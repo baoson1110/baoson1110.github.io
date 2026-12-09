@@ -19,7 +19,8 @@
 		"book": "inside-the-black-box",
 		"file": "08-data",
 		"chapter": 8,
-		"title": "Data"
+		"title": "Data",
+		"figures": "figures"
 	},
 	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch9-summary/ch9_summary.md",

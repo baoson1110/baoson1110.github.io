@@ -4,115 +4,324 @@ title: "Data"
 chapter: 8
 ---
 
-Tóm tắt insights theo từng section của sách (8.1–8.5, cộng phần mở đầu và 8.6), kèm mermaid diagram tổng hợp.
+Nguồn: `v5/.qa_index/itbb.txt`, dòng 6848–7683 (Narang, 3rd ed.), gồm phần mở đầu chapter, các section 8.1–8.6 và sáu chú thích (Notes) ở cuối chapter. Trong sách, phần này nằm ở trang 143–160.
 
-## Insights theo từng part
+Ghi chú về phạm vi:
+
+- Số chapter khớp với tên: trong sách 3rd edition, "Data" đúng là Chapter 8 (mục lục, dòng 141–153).
+- "Từng section" được hiểu là các section có đánh số của sách (8.1–8.6). Mỗi section có một heading riêng, theo đúng thứ tự của sách.
+- Section 8.4 không có subsection. Sách chỉ đi lần lượt qua từng loại lỗi data ("the first common type", "a second type", "another very common type"). Việc tách 8.4 thành sáu mục, đánh số 1–6 và chia chúng thành hai nhóm là của tôi, để dễ tra lại.
+- Các chú thích cuối chapter được đưa vào chỗ sách dẫn tới chúng: Note 2 ở 8.1, Note 3 ở 8.3, Note 4 ở mục corporate action, Note 5 và 6 ở mục timestamp. Note 1 chỉ là nguồn trích dẫn (một bài báo năm 1999 về Mars Climate Orbiter) nên không tóm tắt.
+- Sách có bốn Exhibit. Exhibit 8.1 (cây phân loại data) được đọc từ trang 148 của sách vì bản text làm mất cấu trúc của nó, và được chép lại thành Bảng 1. Exhibit 8.2 và 8.3 là hai đồ thị giá thật trong ngày. Chúng được vẽ lại thành sơ đồ ở Hình 6, với đường giá tổng hợp. Exhibit 8.4 là sơ đồ black box quen thuộc của sách, được mô tả bằng lời ở 8.6.
+- Mọi hình trong file do tôi vẽ, không hình nào là bản sao của hình trong sách. Chú thích của mỗi hình và mỗi bảng nói rõ nó thuộc loại nào: vẽ lại theo một Exhibit, vẽ hoặc tổng hợp từ phần chữ và số liệu của sách, hay sơ đồ minh họa ngoài sách.
+- Sách không in công thức nào trong chapter này. Các phép tính mà sách nói bằng lời được viết lại bằng LaTeX. Mọi ký hiệu và công thức tổng quát là của tôi và được ghi "ngoài sách".
+- Số thập phân dùng dấu chấm như trong sách (0.65, 1.4%, 0.50 USD). Số tiền viết bằng "USD".
+- Cụm tiếng Việt ngắn trong ngoặc đơn ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm. Những định nghĩa dài hơn, phép tính và nhận định tôi thêm vào thì ghi rõ "ngoài sách".
+- Bản HTML `ch8_summary.html` được tạo lại từ file md này bằng lệnh `uv run ~/.claude/skills/chapter-summary/scripts/build_html.py ch8_summary.md` trong cùng thư mục. Các hình SVG được vẽ lại từ `make_figures.py` mỗi lần build. Mọi chỉnh sửa đều làm trên hai file đó.
+
+## Insights theo từng section
 
 ### Mở đầu chapter
 
-- Tác giả xem quant trading system là một input/output model: cùng một input thì luôn cho ra cùng một output. Các chapter trước mô tả phần xử lý ở giữa (chính là "black box"), còn chapter này nói về input, tức là data.
-- Data đi vào hệ thống qua các data server nối với nguồn data. Trên các server này có phần mềm gọi là data feed handler, có nhiệm vụ chuyển data thô về dạng mà các model (alpha, risk, transaction cost, portfolio construction, execution) lưu và dùng được.
+- **Câu trích đầu chapter cho thấy data quý tới mức nào.** Epigraph (câu trích mở đầu) là lời của một quant futures trader giấu tên. Anh ta nói thà bán con mình còn hơn bán data, mà con thì anh ta không bán.
+- **"Garbage in, garbage out".** Câu thành ngữ này nghĩa là đưa input xấu vào thì nhận output xấu ra. Tác giả cho rằng nó áp dụng cho quant trading, vì phần lớn quant dùng một dạng input/output model.
+- **Input/output model là một thuật ngữ từ khoa học máy tính.** Giới kinh tế lượng sau đó mượn nó. Thuật ngữ này chỉ cách một bộ xử lý thông tin, như máy tính, giao tiếp với thế giới xung quanh. Điểm tác giả thích ở loại model này là cùng một input đưa vào một triệu lần thì output đáng lẽ phải nhất quán ở mọi lần.
+- **Black box là phần ở giữa, còn chapter này nói về input.** Quá trình biến input thành output thường là phần người ta gọi là black box trong quant trading, và các chapter trước đã mở phần này ra. Chapter 8 xem xét input của các model, tức là data mà chúng phụ thuộc vào.
+- **Data đi vào black box qua data server.** Data server (máy chủ data) nối với một hoặc nhiều nguồn data. Trên đó thường chạy phần mềm mà một số quant gọi là data feed handler. Phần mềm này chuyển data về dạng có thể lưu và dùng được trong các module của hệ thống: alpha model, risk model, transaction cost model, portfolio construction model và execution model.
 
 ### 8.1 The Importance of Data
 
-- **Data quyết định bạn xây được model gì.** Tác giả so sánh: nếu chỉ được đưa rau xà lách, cà chua và dưa leo thì bạn làm được salad chứ không làm được động cơ phản lực. Tương tự, nếu data của bạn là số liệu kinh tế vĩ mô thì model xây ra gần như chắc chắn sẽ phản ánh các khái niệm vĩ mô.
-- **Đặc điểm của data quyết định cả chi tiết của model.** Ví dụ của sách: bạn chỉ có GDP Mỹ, công bố theo quý, và bạn nhận được nó trễ một tuần so với công chúng. Với data chậm như vậy, bạn khó có khả năng xây được một model giao dịch nhanh, chỉ giữ vị thế vài phút.
-- **Data cũng giới hạn thị trường mà model dùng được.** GDP Mỹ có thể hữu ích để dự báo trái phiếu hoặc tỷ giá, nhưng không đủ để dự báo corn futures. Lý do là GDP chỉ liên quan yếu tới lượng tiêu thụ ngô (phía cầu) và không chứa thông tin gì về phía cung.
-- **Data còn chi phối hạ tầng.** Loại data bạn dùng, và cả cách nó được giao tới bạn, ảnh hưởng tới việc chọn công nghệ database, đôi khi cả hardware và software.
-- **Data sai thì model chạy đúng vẫn cho kết quả hỏng.** Ví dụ của sách là vệ tinh Mars Climate Orbiter (1999, trị giá 200 triệu USD). Phần mềm điều khiển động cơ đẩy được viết để nhận lực theo đơn vị Newton, nhưng data gửi tới lại theo đơn vị pound-force, lệch gần 4.5 lần. Phần mềm chạy đúng như thiết kế, nhưng vệ tinh lệch quỹ đạo và bị phá hủy. NASA không đổ lỗi cho phần mềm mà cho quy trình kiểm tra phần mềm và data đưa vào nó. Bài học là phải có quy trình kiểm tra data.
-- **Lỗi data dễ bị bỏ sót vì "false precision".** Kết quả của model luôn là một con số có thể hiện ra với rất nhiều chữ số thập phân, nên trông có vẻ chính xác. Tuy nhiên nhiều chữ số thập phân không có nghĩa là con số đó đáng tin.
-- **Data đúng nhưng đến trễ cũng vô dụng.** Một model dự báo rất tốt giá cổ phiếu ngày mai sẽ không có giá trị nếu một tuần sau nó mới nhận được data. Theo tác giả, gần như luôn đúng rằng đưa data chính xác vào model càng nhanh thì càng có lợi.
-- **Data sai làm hỏng cả quá trình research.** Researcher xây lý thuyết từ data quan sát được, nên data sai (mà họ không biết) dẫn tới lý thuyết sai và nhiều giờ research bị lãng phí. Khi data có vấn đề nghiêm trọng, bạn không thể biết strategy đang test là tốt hay xấu, dù phương pháp test tinh vi đến đâu.
-- **Các firm giỏi đầu tư rất nhiều vào data.** Phần lớn các firm tốt nhất tự thu data từ nguồn gốc thay vì mua lại từ vendor, và chi nhiều tiền để lấy data nhanh hơn, làm sạch data và lưu data tốt hơn. Một số firm có hàng chục đến hàng trăm nhân viên chỉ làm việc này.
-- **Ghi chú bên lề của tác giả.** Sơ đồ black box ở Chapter 2 tách hệ thống thành các khối riêng biệt, nhưng tác giả nhắc rằng đó là cách đơn giản hóa có chủ ý, vì thực tế mọi thứ liên kết với nhau nhiều hơn. Để minh họa cho sự liên kết bất ngờ này, ông dẫn một paper cho thấy khi công chúng chú ý tới các vụ phóng vệ tinh (đặc biệt là vệ tinh quân sự), mức độ các cổ phiếu Mỹ biến động cùng nhau thay đổi trong vài ngày quanh ngày phóng.
+- **Theo tác giả, khó mà nói quá tầm quan trọng của data.** Ông nhìn vấn đề từ nhiều góc. Góc đầu tiên là data chính là input của quant trading system.
+- **Bản chất của input quyết định bạn làm được gì với hệ thống.** Tác giả lấy ví dụ nguyên liệu. Nếu được đưa rất nhiều rau diếp, cà chua và dưa leo, bạn sẽ rất khó chế tạo một động cơ phản lực, và sẽ thấy chúng hợp để làm salad hơn. Muốn làm động cơ phản lực thì cần linh kiện động cơ, hoặc ít nhất là vật liệu chịu được tốc độ cao, độ cao lớn và dải nhiệt độ rộng. Quant system cũng vậy: nếu data bạn có tập trung vào hoạt động kinh tế vĩ mô, thì cực kỳ khó xây một model hữu ích mà không phản ánh các khái niệm vĩ mô theo cách nào đó.
+- **Đặc điểm của input thường quyết định cả chi tiết của model.** Ví dụ của sách: bạn có data vĩ mô chậm như GDP Mỹ theo quý, và chỉ nhận được nó một tuần sau khi công chúng đã biết. Khi data vừa thưa vừa trễ như vậy, nhiều khả năng bạn không xây được một model giao dịch rất nhanh, chỉ giữ vị thế vài phút.
+- **Input còn giới hạn thị trường mà model dùng được.** Data GDP Mỹ có thể hữu ích để dự báo trái phiếu hoặc quan hệ giữa các đồng tiền, nhưng có thể không đủ để xây một model tốt cho thị trường nông sản. Lấy corn futures (hợp đồng tương lai ngô) làm ví dụ. Ngoài một correlation nhỏ có thể có giữa tăng trưởng GDP và lượng ngô tiêu thụ, data GDP không chứa thông tin gì về phía cung.
+- **Data còn chi phối lựa chọn công nghệ.** Bản chất của data là yếu tố quan trọng khi chọn công nghệ database để lưu và truy xuất (bàn ở 8.5). Đôi khi data còn quyết định nên dùng hardware và software loại nào. Tác giả nhấn mạnh rằng bản chất của data, và cả cách data được giao tới, quyết định phần lớn việc ta làm được gì và làm như thế nào.
+- **Data sai thì model rất ít hy vọng cho ra kết quả chính xác, hay thậm chí dùng được.** Đây là góc nhìn thứ hai: hậu quả của việc thu thập và xử lý data kém. Lý do là quant system là một input/output model, nên chất lượng output không thể tốt hơn input.
+- **Ví dụ của sách: Mars Climate Orbiter.** Đây là vụ hỏng một vệ tinh thăm dò Sao Hỏa năm 1999.
+  - *Chuyện gì xảy ra:* vệ tinh trị giá 200 triệu USD bị ma sát khí quyển phá hủy. Một nhóm kỹ sư lập trình phần mềm điều khiển động cơ đẩy để nhận lực theo đơn vị hệ mét (Newton). Một nhóm khác lại lập trình data gửi tới vệ tinh theo đơn vị Anh (pound-force).
+  - *Kết quả:* phần mềm vẫn chạy đúng như thiết kế. Nhưng data sai đơn vị, lệch gần 4.5 lần, nên vệ tinh trôi khỏi quỹ đạo, xuống quá gần bề mặt Sao Hỏa và bị phá hủy. Con số 4.5 khớp với phép quy đổi $1\ \text{lbf} \approx 4.45\ \text{N}$ (phép quy đổi ngoài sách).
+  - *Kết luận của NASA:* ban lãnh đạo NASA không đổ lỗi cho lỗi phần mềm. Họ đổ lỗi cho quy trình kiểm tra đi kiểm tra lại phần mềm và data đưa vào nó.
+- **Lỗi data dễ bị bỏ sót vì false precision.** Kết quả của model thường là những con số có thể hiện ra với bao nhiêu chữ số thập phân tùy ý. Tác giả gọi đó là false precision (độ chính xác giả). Một con số có nhiều chữ số thập phân không có nghĩa là ta có thể tin vào nó chút nào.
+- **Data đúng nhưng đến muộn cũng mất giá trị.** Kiểu giao dịch mà sách bàn xoay quanh chuyện chọn đúng thời điểm, nên tính kịp thời rất quan trọng. Một model dự báo rất tốt giá cổ phiếu ngày mai sẽ vô dụng nếu một tuần sau nó mới nhận được data. Tác giả thừa nhận đây là ví dụ cực đoan. Dù vậy ông cho rằng gần như luôn đúng rằng đưa thông tin chính xác vào một model tốt càng nhanh thì càng có lợi.
+- **Data sai làm phí nhiều giờ research, và trong trường hợp cực đoan dẫn tới lý thuyết sai.** Muốn xây lý thuyết về thị trường, hay về bất cứ điều gì trong khoa học, thường phải dựa vào data, giống như nhà khoa học tự nhiên dựng lý thuyết từ quan sát. Nếu nhà khoa học nhận thông tin sai mà không biết, nhiều khả năng lý thuyết của họ sẽ sai khi áp vào thế giới thật. Khi data có vấn đề nghiêm trọng, không thể biết hệ thống đang test là tốt hay xấu, dù cách test tinh vi hay model đẹp tới đâu.
+- **Nhiều quant firm cho thấy họ hiểu điều này qua cách hành động.** Phần lớn các firm giỏi nhất tự thu data từ primary source (nơi tạo ra data, xem 8.3) thay vì mua của data vendor. Họ cũng bỏ nhiều nguồn lực để lấy data nhanh hơn, làm sạch data, và thậm chí phát triển cách lưu data tốt hơn. Một số firm có hàng chục, thậm chí hàng trăm nhân viên chỉ chuyên thu thập, làm sạch và lưu data.
+- **Các mảnh của black box gắn với nhau nhiều hơn sơ đồ cho thấy.** Khi giới thiệu sơ đồ black box ở Chapter 2, tác giả đã nói sơ đồ cố ý tách rời những thứ thực ra liên kết chặt hơn. Để minh họa, ông dẫn một paper (Note 2: Hung Xuan Do và cộng sự, "Aerospace Competition, Investor Attention, and Stock Return Comovement").
+  - *Paper tìm thấy gì:* paper nối sự chú ý của công chúng tới các vụ phóng vệ tinh, nhất là vệ tinh quân sự, với mức correlation giữa các cổ phiếu Mỹ vào đúng những ngày đó.
+  - *Vì sao tác giả thấy đáng chú ý:* sự chú ý của công chúng tới các vụ phóng ảnh hưởng tới dispersion (mức giá từng cổ phiếu đi khác nhau) trong vài ngày trước và sau các vụ phóng được chờ đợi.
 
 ### 8.2 Types of Data
 
-Sách chia data thành bốn loại: price data, fundamental data, in-house data và meta-data.
+- **Hai loại data phổ biến và quan trọng nhất là price data và fundamental data.** Sách thêm hai loại nữa là in-house data và meta-data, nên tổng cộng có bốn loại.
+- **Price data không chỉ là giá.** Nó gồm mọi thông tin nhận được hoặc tính ra từ sàn giao dịch hay từ các giao dịch. Ví dụ là volume (khối lượng giao dịch) của cổ phiếu, hay thời điểm và kích thước của từng giao dịch.
+- **Toàn bộ order book cũng là price-related data.** Order book (sổ lệnh) cho thấy chuỗi liên tục mọi lệnh mua (bid) và lệnh bán (offer) của một instrument trong suốt ngày, kèm khối lượng của từng lệnh.
+- **Giá trị tính từ chỉ số cũng thuộc nhóm price-related.** Ví dụ của sách là phần trăm thay đổi tính từ giá trị hằng ngày của chỉ số S&P 500. Con số này vẫn thuộc nhóm price-related, dù nó không phải giá của một instrument được giao dịch.
+- **Fundamental data, hiểu theo một nghĩa, là mọi thứ ngoài giá.** Loại này rất đa dạng nên khó phân loại cho gọn. Theo sách, điểm chung của mọi loại data là chúng được kỳ vọng có ích trong việc xác định giá tương lai của một instrument, hoặc ít nhất mô tả instrument đó ở hiện tại.
+- **Bốn nhóm fundamental data phổ biến nhất.** Mỗi nhóm có ví dụ cho cổ phiếu và cho chứng khoán vĩ mô như trái phiếu chính phủ hay tiền tệ.
+  - *Financial health (sức khỏe tài chính):* với cổ phiếu, balance sheet (bảng cân đối kế toán) chủ yếu dùng để cho thấy sức khỏe tài chính của công ty. Một số phần của báo cáo thu nhập và báo cáo dòng tiền cũng dùng cho mục đích này, ví dụ tỷ lệ accruals (các khoản ghi nhận trên sổ sách nhưng chưa thu hoặc chi bằng tiền, định nghĩa ngoài sách) trên tổng doanh thu, hay tỷ lệ dòng tiền trên lợi nhuận. Với một quốc gia, ngân sách, thâm hụt thương mại hay số liệu tiết kiệm cá nhân có thể cho thấy sức khỏe tài chính. Cán cân thương mại là một ví dụ.
+  - *Financial performance (kết quả hoạt động):* với cổ phiếu là các phần khác của báo cáo thu nhập và báo cáo dòng tiền, như tổng lợi nhuận ròng hay free cash flow (dòng tiền tự do). Với kinh tế vĩ mô, GDP Mỹ là ví dụ.
+  - *Financial worth (giá trị):* data về giá trị của một instrument. Trong thị trường cổ phiếu, ví dụ phổ biến là book value (giá trị sổ sách) hoặc lượng tiền mặt công ty đang nắm.
+  - *Sentiment (tâm lý):* với cổ phiếu là cách analyst xếp hạng cổ phiếu, hoạt động mua bán của người nội bộ công ty, và thông tin về implied volatility (mức biến động mà giá option ngầm định) của option trên cổ phiếu đó. Với vĩ mô, dự báo của các nhà kinh tế về tăng trưởng GDP quý tới là ví dụ.
+- **In-house data là data do chính hoạt động giao dịch của firm tạo ra.** Chỉ một thiểu số nhỏ quant dùng loại này, nhưng tác giả thấy nó vẫn đáng chú ý. Ví dụ đơn giản là lịch sử mọi giao dịch và giá khớp của chúng.
+  - *Công dụng thứ nhất:* tinh chỉnh transaction cost model bằng quan sát thực tế về market impact (tác động của lệnh lên giá) của chính mình (Chapter 5).
+  - *Công dụng thứ hai:* research phải giả định hệ thống mất bao lâu để phát hiện thông tin mới và hành động, tức là đưa được lệnh ra thị trường (Chapter 9). In-house data giúp đo khoảng thời gian này chính xác hơn.
+- **Meta-data là thông tin cần có để dùng các data khác cho đúng.** Ví dụ chính là security master, mà phần lớn equity strategy cần dùng. Security master là nơi tổ chức thông tin định danh để các hệ thống khác dùng mà không nhầm. Mã định danh cổ phiếu là ví dụ điển hình của loại thông tin này.
+- **Ticker không phải là mã định danh đáng tin, vì nó thay đổi theo thời gian.**
+  - *Ticker đổi khi công ty đổi:* Citigroup lấy ký hiệu C sau khi sáp nhập với Travelers. Exxon đổi từ XON sang XOM sau khi sáp nhập với Mobil. Facebook đổi hẳn tên và ticker, từ FB sang META.
+  - *Ticker chuyển sang công ty khác:* V từng là ký hiệu của Vivendi. Sau khi Vivendi hủy niêm yết, ký hiệu này được để trống, và Visa Inc lấy nó vào tháng 3/2008.
+  - *Rủi ro:* nếu không theo dõi kỹ ký hiệu nào ứng với công ty nào, bạn có thể gán số liệu cho nhầm công ty.
+- **Exhibit 8.1 là cây phân loại data của tác giả, chép lại ở Bảng 1.** Gốc của cây tách thành bốn nhánh: Price-Related, Fundamental, In-house và Meta. Các nhánh chia tiếp thành các nhóm (category), rồi tới các mục hoặc nguồn data cụ thể.
 
-- **Price data không chỉ là giá.** Nó gồm mọi thông tin nhận được hoặc tính ra từ sàn và từ các giao dịch: giá, volume, thời điểm và khối lượng của từng giao dịch, và toàn bộ order book (danh sách tất cả lệnh mua và lệnh bán đang chờ, kèm khối lượng). Các giá trị tính từ chỉ số cũng thuộc loại này, ví dụ phần trăm thay đổi hằng ngày của S&P 500, dù nó không phải là giá của một instrument được giao dịch.
-- **Fundamental data, hiểu rộng, là mọi thứ ngoài giá.** Sách chia nó thành bốn nhóm phổ biến, áp dụng cho cả cổ phiếu lẫn tài sản vĩ mô:
-  - *Financial health* (sức khỏe tài chính): balance sheet của công ty, hoặc cán cân thương mại của một quốc gia.
-  - *Financial performance* (kết quả hoạt động): lợi nhuận ròng hoặc free cash flow của công ty, hoặc GDP của một quốc gia.
-  - *Financial worth* (giá trị): book value hoặc lượng tiền mặt công ty đang nắm.
-  - *Sentiment* (tâm lý): đánh giá của analyst, giao dịch mua bán của người nội bộ công ty, implied volatility của option trên cổ phiếu, hoặc dự báo GDP của các nhà kinh tế.
-- **In-house data là data do chính hoạt động giao dịch của firm tạo ra,** ví dụ lịch sử tất cả các lệnh đã khớp và giá khớp. Chỉ một thiểu số nhỏ quant dùng loại này. Nó có hai công dụng: tinh chỉnh transaction cost model bằng market impact thực tế của chính mình, và đo chính xác hệ thống mất bao lâu từ lúc nhận thông tin mới tới lúc đưa được lệnh ra thị trường (một giả định mà quá trình research ở Chapter 9 cần tới).
-- **Meta-data là thông tin cần có để dùng đúng các data khác.** Ví dụ chính là security master, tức bảng quản lý mã định danh của từng chứng khoán để các hệ thống khác dùng mà không nhầm lẫn.
-- **Vì sao cần security master: ticker không phải là mã định danh đáng tin.** Ticker thay đổi theo thời gian: Exxon đổi từ XON sang XOM sau khi sáp nhập với Mobil, Facebook đổi từ FB sang META. Một ticker cũng có thể chuyển sang công ty khác: V từng là của Vivendi, rồi Visa lấy ký hiệu này vào tháng 3/2008. Nếu không theo dõi cẩn thận ticker nào ứng với công ty nào, bạn có thể gán số liệu của công ty này cho công ty khác.
-- **Bảng phân loại này không hoàn chỉnh.** Tác giả nói thẳng rằng taxonomy ở Exhibit 8.1 không thể đầy đủ, và người khác có thể phân loại theo cách khác, ví dụ theo ngành.
-- **Alternative data vẫn là fundamental data về bản chất.** Alternative data là các nguồn mới như ảnh vệ tinh, web scraping, giao dịch thẻ tín dụng, mạng xã hội, clickstream, hoặc data về dòng tiền của khách hàng mà prime broker và ngân hàng bán lại. Theo tác giả, cách thu thập thì mới, nhưng loại thông tin được tìm kiếm thì không đổi: chủ yếu vẫn là chỉ báo về sentiment (hoặc các nhóm fundamental khác) nhanh hơn và vững hơn. Phần lớn alternative data cho tới nay tập trung vào chi tiêu và hoạt động của người tiêu dùng.
-- **Machine learning quan trọng nhất ở khâu thu thập data.** Việc thu thập, tổ chức và tạo cấu trúc cho các dataset mới này phụ thuộc gần như hoàn toàn vào ML. Vì vậy tác giả cho rằng đây nhiều khả năng là mảng ML có tác động lớn nhất trong quant, và khi ML tiến bộ thì số dataset có thể dùng cũng tăng mạnh.
-- **Tần suất cập nhật của data giới hạn tốc độ của strategy.** Price data được cập nhật theo ngày, thậm chí liên tục trong ngày, còn fundamental data thường chỉ có số mới theo tuần, tháng hoặc quý. Vì vậy strategy dùng price data có thể giao dịch nhanh hơn nhiều so với strategy dùng chủ yếu fundamental data. Đây là một rule of thumb chứ không phải quy luật: một số strategy dựa trên sự thay đổi của fundamentals hoặc sentiment vẫn có thể rất ngắn hạn.
+| Nhánh | Nhóm | Mục hoặc nguồn data |
+|---|---|---|
+| Price-Related | Price | Price, Order Book |
+| | Volume | Volume |
+| | Flows/Sentiment | Related Prices (i), Broker Data |
+| Fundamental | Value | Filings (chung với Quality) |
+| | Quality | Filings, Analysts/Agencies, Transcripts/Recordings |
+| | Supply/Demand | Satellite, Weather, Web scrape, Exchange |
+| | Growth: Opportunistic/Tactical (ii) | Covid, Brexit, Election |
+| | Growth: Geo | Satellite, Weather, GPS/Mobile |
+| | Growth: Sentiment | Social Media, Web, Analyst/Professional |
+| | Growth: B2B | Sales, Pricing, Ads |
+| | Growth: Consumer | Behavior (Physical location, Web traffic), Transactions, Credit, Healthcare (iii) |
+| In-house | | Trades, Time-stamps, Latencies |
+| Meta | | Security Master, Root-mapping (iv), Classifications |
+
+*Bảng 1. Exhibit 8.1 (A Taxonomy of Data) chép lại dưới dạng bảng, giữ nguyên tên nhánh, tên nhóm, tên mục và các chú thích i–iv của sách. Bố cục bảng là của tôi. Trong Exhibit, mục Filings nằm chung giữa Value và Quality. Năm nhóm Opportunistic/Tactical, Geo, Sentiment, B2B và Consumer được nối vào Growth bằng đường kẻ, và việc đọc đường nối này là của tôi.*
+
+- **Bốn chú thích của Exhibit 8.1.**
+  - *(i) Related Prices:* giá của các instrument liên quan. Ví dụ là option trên cùng một tài sản cơ sở, hoặc diễn biến giá của các instrument có correlation với nó.
+  - *(ii) Opportunistic/Tactical:* các mục trong nhóm này (Covid, Brexit, Election) là ví dụ trong quá khứ.
+  - *(iii) Healthcare:* đây là mảng data mới, chưa thật sự có sẵn, và tác giả không chắc có nên xếp nó vào nhóm này.
+  - *(iv) Root-mapping:* việc map một instrument về tài sản gốc của nó. Ví dụ một tổ chức có thể phát hành nhiều trái phiếu, và tất cả phải được map về tổ chức phát hành đó.
+- **Tác giả nói rõ cây phân loại này không đầy đủ.** Theo ông, không có khả năng nào cây này đầy đủ, ví dụ ông không triển khai nhóm healthcare data còn non trẻ. Nó cũng khó mà hoàn toàn chính xác, ngay cả với những gì đã có. Nhiều người làm nghề sẽ phân loại khác, ví dụ theo ngành mà data liên quan tới. Dù vậy ông cho rằng cây này hữu ích để thấy phạm vi của các loại data.
+- **Các nhóm trong Exhibit không trùng với bốn nhóm fundamental trong phần chữ (nhận xét ngoài sách).** Phần chữ chia fundamental data thành health, performance, worth và sentiment. Exhibit lại chia thành Value, Quality, Supply/Demand và Growth. Sentiment trong Exhibit nằm dưới Growth, còn Flows/Sentiment nằm dưới Price-Related. Sách không giải thích hai cách chia này khớp với nhau thế nào.
+- **Researcher giỏi luôn tìm thông tin mới mà người khác chưa dùng.** Tiến bộ công nghệ giúp nhiều cho việc này. Trong lần xuất bản trước của sách, các ví dụ "cutting edge" là xử lý ngôn ngữ tự nhiên trên tin tức, theo dõi tàu biển bằng GPS, và dùng data thẻ tín dụng để ước tính doanh thu của nhà bán lẻ. Tới nay các hướng này đều đã tiến xa. Có thêm nhiều sản phẩm mới trong các mảng như geospatial data (data vị trí địa lý), web scraping, mạng xã hội, clickstream ẩn danh (chuỗi click của người dùng web) và ứng dụng điện thoại.
+- **Ngân hàng cũng bán data.** Các prime brokerage (bộ phận của ngân hàng chuyên phục vụ quỹ đầu cơ) và ngân hàng đã bắt đầu cung cấp data tổng hợp về sentiment hoặc dòng tiền của khách hàng của họ. Người mua là những khách hàng khác, tức các quỹ đầu cơ, đặc biệt là quant.
+- **Phần lớn alternative data tới nay xoay quanh chi tiêu và hoạt động của người tiêu dùng.** Sách gọi các nguồn mới kể trên là "alternative data" (data thay thế). Ngoài chi tiêu tiêu dùng, sách nêu thêm hai hướng khác.
+  - *Ghi âm earnings call:* phân tích bản ghi âm buổi gọi công bố kết quả kinh doanh để tìm thông tin ẩn trong giọng người nói, ví dụ qua những tín hiệu tinh tế của ngữ điệu.
+  - *Báo cáo do LLM viết:* dùng large language model (LLM, mô hình ngôn ngữ lớn) để tự động tạo ra cả một báo cáo phân tích.
+- **Machine learning đóng vai trò lớn trong việc thu thập data.** Tác giả cho rằng nhiều khả năng đây là mảng mà ML có tác động lớn nhất trong quant. Lý do là phần lớn các cách thu thập dataset mới, tổ chức chúng, tạo cấu trúc cho chúng và biến chúng thành thứ dùng được đều phụ thuộc hoàn toàn vào kỹ thuật ML. Vì vậy, theo tác giả, không có gì lạ khi các kỹ thuật này tiến bộ và chín muồi thì số dataset mà quant firm có thể dùng cũng bùng nổ.
+- **Theo tác giả, alternative data về bản chất vẫn là fundamental data.** "Cuộc chơi" alternative data phần lớn vẫn là tìm các chỉ báo sentiment (hoặc các loại fundamental khác đã nêu) nhanh hơn và vững hơn. Vì vậy tác giả tin các nguồn này vẫn mang tính fundamental.
+  - *Kể cả với LLM:* ngay cả khi có những bước tiến có thể mang tính cách mạng như LLM trong cách thu thập hay biến đổi data, loại thông tin fundamental được tìm kiếm vẫn không hề khác trước.
+  - *Ý của nhận định này:* tác giả nói ông không muốn hạ thấp sự sáng tạo của những người nghĩ ra các ý tưởng đó. Ông chỉ muốn nói rằng cách phân loại của mình có vẻ giải thích khá tốt các loại data hiện có.
+- **Tần suất cập nhật của data giới hạn tốc độ của strategy.** Price data thường ở thang thời gian ngắn: giá trị hằng ngày, thậm chí liên tục trong ngày. Fundamental data thường chỉ có thông tin mới theo nhịp tuần, tháng hoặc quý. Vì vậy, nói chung, strategy dùng price-related data có thể nhanh hơn nhiều so với strategy dùng chủ yếu fundamental data. Lý do đơn giản là thông tin về chứng khoán được làm mới thường xuyên hơn (Hình 1).
+- **Đây là rule of thumb chứ không phải quy luật.** Một số fundamental strategy, nhất là những strategy dựa vào sự thay đổi của fundamentals hoặc sentiment, có thể rất ngắn hạn. Dù vậy, tác giả cho rằng nhận định này đúng trong phần lớn trường hợp, và là một rule of thumb tiện dụng khi xem xét một quant strategy.
+
+![How often new values arrive in one quarter for price data and fundamental data](./figures/08-data/fig-refresh.svg)
+
+*Hình 1. Số lần có giá trị mới trong một quý: price data trong ngày (dải liền), price data hằng ngày, fundamental data hằng tháng và hằng quý. Sơ đồ minh họa ngoài sách: sách chỉ nêu các nhịp "hằng ngày", "liên tục trong ngày", "tuần, tháng hoặc quý". Số vạch (63 ngày giao dịch trong một quý) là của tôi.*
 
 ### 8.3 Sources of Data
 
-Có ba cấp nguồn data, càng lên cao càng tiện nhưng càng xa data gốc.
+- **Primary source là nơi tạo ra data, và lấy trực tiếp từ đó là cách trực tiếp nhất.** Theo tác giả, đây cũng có lẽ là cách khó nhất. Ví dụ của sách: quant lấy giá các cổ phiếu giao dịch ở New York Stock Exchange (NYSE) trực tiếp từ NYSE.
+- **Lợi ích của primary source: kiểm soát và tốc độ.** Quant được kiểm soát tối đa việc làm sạch và lưu data, và có thể được lợi đáng kể về tốc độ.
+- **Cái giá của primary source: rất lớn.** Phải xây kết nối tới từng primary source. Nếu giao dịch nhiều loại instrument (ví dụ cổ phiếu và futures) trên nhiều thị trường và nhiều sàn, số nguồn có thể bùng nổ. Với mỗi nguồn lại phải viết phần mềm chuyển format riêng của nguồn đó thành dạng mà trading system của quant dùng được.
+- **Sách liệt kê chín loại primary source, gom lại ở Bảng 2.** Hai thuật ngữ trong bảng cần giải thích (định nghĩa ngoài sách). Open interest là số hợp đồng futures hoặc option đang còn mở. Short interest là lượng cổ phiếu đang bị bán khống.
 
-- **Primary source là nơi tạo ra data,** ví dụ lấy giá cổ phiếu NYSE trực tiếp từ NYSE. Các primary source khác gồm regulator (báo cáo tài chính, giao dịch của cổ đông lớn và người nội bộ), chính phủ (số liệu vĩ mô), doanh nghiệp (công bố kết quả kinh doanh), hãng tin, ngân hàng đầu tư và broker (báo cáo phân tích, và gần đây là data về dòng lệnh của khách hàng), website (data lấy bằng web scraping), và các công ty bán data phát sinh từ hoạt động kinh doanh của họ (ví dụ giao dịch thẻ tín dụng).
-- **Lấy từ primary source cho quyền kiểm soát và tốc độ, nhưng rất tốn công.** Quant kiểm soát tối đa cách làm sạch và lưu data, và nhận data nhanh hơn. Đổi lại phải xây kết nối tới từng nguồn và viết phần mềm chuyển format riêng của từng nguồn. Nếu giao dịch nhiều loại instrument trên nhiều thị trường thì số nguồn tăng rất nhanh.
-- **Secondary vendor là bên gom data từ nhiều primary source về một cấu trúc thống nhất.** Ví dụ một vendor lấy báo cáo tài chính từ hồ sơ nộp cho regulator ở nhiều nước và đóng thành một database đã chuẩn hóa. Quant trả tiền để không phải tự làm việc này.
-- **Dùng nhiều secondary vendor thì phải tự ghép data lại.** Giá và fundamental của cùng một cổ phiếu thường đến từ hai vendor khác nhau, và mỗi vendor có thể định danh cổ phiếu theo một kiểu (bên dùng ticker, bên dùng mã SEDOL). Security master giải quyết việc này: nó map mọi kiểu định danh của các vendor về một mã duy nhất mà hệ thống của quant sử dụng, để data của cùng một công ty đi vào đúng một bản ghi.
-- **Việc ghép data còn khó hơn khi công ty sở hữu nhiều thương hiệu.** Giả sử data thẻ tín dụng cho thấy khách chi nhiều hơn dự kiến ở Olive Garden. Cổ phiếu để giao dịch là của công ty mẹ Darden Restaurants (DRI), và Darden còn sở hữu nhiều chuỗi khác, nên phải cộng data của tất cả các chuỗi mới ước tính được kết quả của DRI. Ngoài ra, trước năm 1995 Olive Garden thuộc General Mills, nên một backtest đủ dài phải tính cả lần đổi chủ này.
-- **Tertiary vendor là bên gom data từ nhiều primary và secondary vendor vào một database duy nhất.** Họ còn xây và duy trì security master, và làm sẵn một phần việc làm sạch data, nên rất nhiều firm dùng. Cái giá là thêm một lớp trung gian giữa quant và data gốc: có thể chậm hơn, và quant ít kiểm soát hơn cách data được làm sạch, lưu và truy cập.
-- **In-house data có lẽ là nguồn bị bỏ quên nhiều nhất.** Transaction cost model của quant phần lớn là model chung chung, và có thể làm nó chính xác hơn bằng data từ chính các giao dịch của mình. Ít phổ biến hơn, firm có thể so độ mạnh của từng alpha signal với chi phí giao dịch và lợi nhuận của các lệnh mà signal đó tạo ra. Firm cũng có thể quan sát thị trường phản ứng thế nào với lệnh của mình để điều chỉnh cách đặt lệnh.
+| Primary source | Data |
+|---|---|
+| Sàn giao dịch | giá, volume, timestamp, open interest, short interest, order book |
+| Regulator | báo cáo tài chính của từng công ty, hồ sơ về cổ đông lớn, giao dịch của người nội bộ |
+| Chính phủ | data vĩ mô như việc làm, lạm phát, GDP |
+| Doanh nghiệp | công bố kết quả kinh doanh và các diễn biến khác, ví dụ thay đổi cổ tức |
+| Hãng tin | thông cáo báo chí, bài báo |
+| Ngân hàng, broker | báo cáo của ngân hàng đầu tư, broker và công ty xếp hạng tín nhiệm về kỳ vọng tăng trưởng hoặc chất lượng; data dòng lệnh khách hàng |
+| Website | data lấy bằng web scraping, ví dụ từ mạng xã hội |
+| Alt data vendor | data phát sinh từ hoạt động kinh doanh của họ, ví dụ giao dịch thẻ tín dụng |
+| In-house | data từ chính hoạt động giao dịch của nhà đầu tư |
+
+*Bảng 2. Chín loại primary source và data mà mỗi loại cung cấp. Tổng hợp từ danh sách trong phần chữ của Section 8.3. Bố cục bảng và tên viết gọn ở cột đầu là của tôi, nội dung mỗi ô là của sách.*
+
+- **Ngân hàng, broker và công ty xếp hạng tín nhiệm bán kỳ vọng.** Báo cáo của họ thường nói về công ty (hoặc dự báo vĩ mô), với kỳ vọng về tăng trưởng, như dự báo doanh thu hay lợi nhuận, hoặc về chất lượng, như xếp hạng tín nhiệm. Một số brokerage nay còn cấp phép, thường là có chọn lọc, thông tin về dòng lệnh của khách hàng. Người dùng data này rút ra thông tin cho các dự báo về technical sentiment (tâm lý thể hiện qua hành vi giao dịch).
+- **Website cung cấp data, thường mà không hề hay biết.** Web scraping là việc trích nội dung website thành dạng máy đọc được để phân tích. Ví dụ của sách: viết phần mềm đọc các bài đăng trên X (trước là Twitter) để đo tâm lý công chúng về một sản phẩm mới của Nike, hoặc về chính cổ phiếu Nike.
+- **Ví dụ của sách về alternative data vendor: Envestnet | Yodlee.** Có những công ty tạo ra data như một phần công việc kinh doanh, không hề nghĩ tới việc quant dùng nó.
+  - *Cách họ có data:* Envestnet | Yodlee đã tổng hợp data tài chính như giao dịch thẻ tín dụng từ lâu. Khách hàng chính của họ là ngân hàng và các tổ chức tài chính muốn hiểu khách hàng của chính mình.
+  - *Vì sao nhà đầu tư quan tâm:* data này có thể cho thấy sớm công ty nào nhiều khả năng vượt hoặc hụt kỳ vọng lợi nhuận, và cho thấy mức hoạt động kinh tế nói chung. Vì vậy cấp phép dataset cho quỹ đầu cơ đã trở thành một phần mô hình kinh doanh của công ty này.
+  - *Ví dụ khác của sách:* data giao thông đường bộ, data trạm thời tiết (để dự báo mùa màng hay nhu cầu dầu sưởi mùa đông), ảnh vệ tinh, data định vị và data lưu lượng internet. Với data định vị, các ứng dụng trên điện thoại gộp vị trí của bạn với vị trí của người khác rồi bán cho bất kỳ ai quan tâm và trả được tiền.
+  - *Nhận định của tác giả:* theo ông, một số dataset loại này khá gây tranh cãi, nhưng chúng vẫn tiếp tục sinh sôi.
+- **In-house data có lẽ là nguồn bị bỏ quên nhiều nhất.** Nó phát sinh từ chính hoạt động của nhà đầu tư. Sách nêu ba cách dùng, theo mức tác giả thấy thú vị tăng dần.
+  - *Tinh chỉnh transaction cost model:* model chi phí giao dịch của quant phần lớn là model chung chung, và các giao dịch thật của chính mình có thể dùng để làm nó chính xác hơn.
+  - *Đặt signal cạnh kết quả (ít phổ biến hơn):* so độ mạnh signal của từng alpha với chi phí giao dịch của các lệnh mà signal đó tạo ra, hoặc với lợi nhuận của chính lệnh đó, để rút thêm hiểu biết.
+  - *Quan sát phản ứng của thị trường:* theo dõi thị trường phản ứng thế nào khi mình giao dịch, để thấy tác động mình đang gây ra và điều chỉnh cách giao dịch cho phù hợp.
+- **Secondary data vendor gánh một phần khối lượng công việc đó.** Vì lấy trực tiếp từ primary source tốn quá nhiều công, nhiều firm dùng secondary data vendor (nhà cung cấp data cấp hai) để giải quyết một phần bài toán data. Ví dụ của sách: một số vendor lấy data báo cáo tài chính từ hồ sơ nộp cho regulator trên khắp thế giới, đưa vào database đã lượng hóa, rồi cấp phép cho quant. Vendor được trả tiền vì đã dựng sẵn một khung nhất quán để chứa và phân loại data từ nhiều nguồn trực tiếp.
+- **Dùng nhiều vendor thì phải tự ghép data về đúng công ty.** Một quant firm muốn cả price data lẫn fundamental data của các công ty trên thế giới thường phải lấy chúng từ hai công ty hoàn toàn khác nhau. Hai vendor này còn có thể định danh cổ phiếu khác nhau: một bên dùng ticker, một bên dùng mã SEDOL hoặc một mã khác. Quant phải đảm bảo mọi data về cùng một chứng khoán cuối cùng đi vào đúng bản ghi của công ty đó trong database nội bộ.
+- **Các loại mã định danh phổ biến (Note 3).** SEDOL (Stock Exchange Daily Official List) là danh sách mã định danh, về danh nghĩa là duy nhất, cho cổ phiếu ở Anh và Ireland. Các mã phổ biến khác là ISIN (International Securities Identification Number) và CUSIP (Committee on Uniform Security Identification Procedures). CUSIP chủ yếu dùng cho cổ phiếu Mỹ và Canada. Nhiều vendor còn dùng mã định danh riêng của họ.
+- **Công cụ để ghép thường được gọi là security master.** Đó là master file map mọi cách các vendor định danh cổ phiếu về một mã duy nhất mà quant dùng trong trading system (Hình 2, phần A).
+- **Việc ghép còn khó hơn vì công ty mua bán tài sản, kể cả mua bán công ty khác.** Ví dụ của sách: data thẻ tín dụng cho thấy khách chi tiêu ở chuỗi nhà hàng Olive Garden nhiều hơn dự kiến. Câu hỏi là điều đó có ý nghĩa gì cho lợi nhuận của công ty mẹ Darden Restaurants (DRI). Darden còn sở hữu Ruth's Chris Steakhouse, The Capital Grille và nhiều chuỗi khác. Vì vậy phải cộng gộp data của tất cả các thương hiệu cho đúng thì mới có một ước đoán hữu ích về DRI (Hình 2, phần B).
+- **Quyền sở hữu cũng thay đổi theo thời gian.** DRI sở hữu Olive Garden từ năm 1995, và trước đó chủ sở hữu là General Mills. Nếu backtest đủ dài, phải tính tới lần đổi chủ này, và tới thay đổi tương ứng trong cách map doanh thu, chi phí về công ty mẹ.
+
+![Security master maps several identifiers to one record, and brand data roll up to the parent company](./figures/08-data/fig-mapping.svg)
+
+*Hình 2. Hai bài toán ghép data của Section 8.3. Phần A: security master gom mọi kiểu định danh của các vendor, kể cả ticker cũ, về một bản ghi. Phần B: data của từng thương hiệu phải được cộng gộp về công ty mẹ thì mới dùng được cho cổ phiếu DRI. Vẽ từ phần chữ của Section 8.2 và 8.3. Việc ghép ví dụ ticker của Exxon với mã SEDOL vào cùng một công ty là minh họa của tôi.*
+
+- **Tertiary data vendor gom nhiều vendor và nhiều loại data vào một database thống nhất.** Họ được trả tiền để làm cho quant dễ tiếp cận data. Họ kết nối với nhiều primary source và secondary vendor, xây và duy trì security master, và còn làm một phần việc làm sạch data (bàn ở 8.4). Vì vậy họ rất được ưa chuộng ở nhiều firm.
+- **Cái giá của tertiary vendor là thêm một lớp trung gian.** Dù tiện lợi đến đâu, lớp này vẫn nằm giữa quant và data gốc. Theo tác giả, nó có thể làm mất tốc độ, và có thể làm quant ít kiểm soát hơn cách data được làm sạch, lưu và truy cập về lâu dài (Hình 3).
+
+![Data pass from primary sources through secondary and tertiary vendors to the quant](./figures/08-data/fig-vendors.svg)
+
+*Hình 3. Ba cấp nguồn data của Section 8.3. Mỗi lớp trung gian làm data dễ dùng hơn, nhưng có thể làm quant chậm hơn và ít kiểm soát hơn. Đường nét đứt bên phải là lựa chọn lấy trực tiếp từ primary source. Vẽ từ phần chữ của Section 8.3. Tên các ô (Vendor A, Vendor B, Data sellers) là cách viết gọn của tôi.*
 
 ### 8.4 Cleaning Data
 
-Dù đã qua nhiều lớp vendor, data vẫn thường bị thiếu hoặc sai. Những lỗi mà con người nhìn là thấy ngay lại khó bị phát hiện trong một hệ thống xử lý hàng triệu điểm data mỗi giờ. Sách nêu sáu loại lỗi.
+- **Data thường bị thiếu hoặc sai, dù đã qua nhiều lớp vendor.** Primary source, secondary vendor và đôi khi cả tertiary vendor đều đã cố gắng, nhưng data vẫn thường thiếu hoặc sai theo cách nào đó. Nếu bị bỏ qua, vấn đề này có thể dẫn tới hậu quả thảm khốc cho quant. Section này nêu một số lỗi thường gặp và một số cách xử lý được biết đến nhiều.
+- **Lỗi hiển nhiên với người vẫn khó phát hiện trong hệ thống tự động.** Một số lỗi dưới đây trông quá lộ liễu với con người. Nhưng chúng khó bị nhận ra trong một hệ thống xử lý hàng triệu điểm data mỗi giờ, hoặc thậm chí trong vòng một phút như ở các high-frequency trader (nhà giao dịch tần suất cao).
+- **Sáu loại lỗi, theo thứ tự sách bàn.** Bảng 3 tóm lược chúng trước khi đi vào từng loại. Ba loại đầu làm sai giá trị của data. Ba loại sau làm sai thời điểm của data. Cách chia thành sáu loại và hai nhóm là của tôi (ngoài sách).
 
-**1. Missing data (data bị thiếu)**
+| Lỗi | Hệ thống hiểu sai thành | Cách xử lý sách nêu |
+|---|---|---|
+| 1. Missing data | giá về 0, vị thế long lỗ 100% | phân biệt 0 với trống, giữ giá gần nhất, nội suy |
+| 2. Giá trị sai | giá tăng 100 lần, hoặc một giá chưa từng có | spike filter có người xem, nguồn thứ hai, nội suy, volume |
+| 3. Corporate action | giá giảm 67% qua đêm | tự theo dõi corporate action, kèm spike filter có người xem |
+| 4. Timestamp sai | chuỗi giá bị xáo trộn | tự lưu data và so với đồng hồ máy, hoặc đối chiếu nguồn |
+| 5. Ngày công bố | biết kết quả trước khi nó được công bố | ghi ngày công bố thật, hoặc làm trễ data |
+| 6. Giờ đóng cửa | coi giá đóng cửa các nơi là cùng lúc | không nêu cách cụ thể |
 
-- **Vấn đề:** một giá trị có tồn tại trong thực tế nhưng nhà cung cấp không gửi tới. Nhiều database tự động gán số 0 cho giá trị thiếu. Khi đó model hiểu rằng giá đã về 0, tức là vị thế long đang lỗ 100%, trong khi thực ra chỉ là giá chưa biết.
-- **Cách xử lý thứ nhất:** lập trình để database và trading system phân biệt được "bằng 0" với "không có giá trị". Trong thực tế, điều này thường có nghĩa là tiếp tục dùng giá gần nhất đã biết cho tới khi có giá mới.
-- **Cách xử lý thứ hai (chủ yếu cho data lịch sử):** nội suy một giá trị hợp lý cho điểm bị thiếu. Cách đơn giản là lấy điểm giữa của giá ngay trước và ngay sau. Cách tốt hơn là dùng thêm diễn biến của các thứ liên quan (chỉ số chung, ngành, đối thủ cạnh tranh) trong đúng khoảng thời gian bị thiếu. Giá trị này khó mà chính xác tuyệt đối, nhưng đủ hợp lý để hệ thống không gặp sự cố.
-- **Cách xử lý nâng cao:** dùng correlation để tạo data cho giai đoạn một tài sản chưa có lịch sử, sao cho mọi tài sản có cùng độ dài lịch sử. Ví dụ của sách: A có 5 năm data, B có 10 năm, và correlation giữa A và B là 0.65. Ta điền 5 năm còn thiếu của A bằng một chuỗi có tổng return bằng 0 và có correlation 0.65 với giá thật của B. Lợi ích là một số phép optimization phức tạp trở nên đơn giản hơn nhiều khi mọi tài sản có cùng số điểm data.
+*Bảng 3. Sáu loại lỗi data của Section 8.4. Tổng hợp từ phần chữ của Section 8.4. Cách tách thành sáu dòng và cách viết gọn mỗi ô là của tôi.*
 
-**2. Giá trị sai**
+#### 1. Missing data
 
-- **Lỗi đơn vị:** cổ phiếu Anh có lúc được niêm yết bằng bảng, có lúc bằng pence. Một cổ phiếu giá 10 bảng bị báo thành 1000 (pence) sẽ khiến model tưởng giá vừa tăng 100 lần. Một hệ thống không kiểm tra data có thể bán khống mạnh cổ phiếu đó.
-- **Bad print:** sàn và các nguồn khác thường xuyên phát ra những mức giá chưa từng xảy ra, hoặc không xảy ra đúng như được báo.
-- **Công cụ phổ biến nhất là spike filter.** Nó tìm các biến động giá lớn và đột ngột bất thường, rồi làm mượt hoặc loại bỏ chúng.
-- **Điểm yếu của spike filter là đôi khi spike có thật.** Ngày 15/7/2008, tỷ giá USD so với peso Mexico giảm khoảng 3% rồi hồi lại gần hết chỉ trong vài giây (Exhibit 8.2). Ngày 28/3/2008, futures trái phiếu Đức 10 năm (Bund), một trong những hợp đồng thanh khoản nhất thế giới, giảm khoảng 1.4% trong vài giây rồi hồi ngay (Exhibit 8.3). Spike filter rất có thể coi cả hai là bad print và loại bỏ một giá trị hợp lệ.
-- **Các cách giảm rủi ro loại nhầm:**
-  - Để spike filter chỉ cảnh báo, rồi một người giám sát xem xét và quyết định.
-  - So sánh với một nguồn data thứ hai (chỉ làm được khi có hơn một nguồn). Nếu hai nguồn khớp thì giá nhiều khả năng đúng. Nếu không khớp thì ít nhất một bên sai, và sách không nói phải làm gì trong trường hợp này.
-  - Nội suy giá trị thay thế từ các điểm trước và sau, và từ các instrument liên quan, giống cách xử lý missing data.
-  - Xem volume. Nếu spike có thật nhưng chỉ do một lượng giao dịch rất nhỏ vào lúc thị trường kém thanh khoản, thì mức giá đó không thực sự giao dịch được, và có thể giảm trọng số của nó khi dự báo return hoặc risk.
+- **Missing data là khi một giá trị có tồn tại ngoài đời nhưng nhà cung cấp không gửi tới.** Không có data thì hệ thống không có gì để dựa vào. Tệ hơn, khi chỉ thiếu một phần data, hệ thống có thể tính toán sai.
+- **Cách xử lý thứ nhất: cho hệ thống "hiểu" rằng data có thể bị thiếu.** Mục tiêu là để hệ thống không hành động hấp tấp khi không có data trong một khoảng thời gian ngắn.
+  - *Cái bẫy của số 0:* nhiều database tự động gán số 0 cho điểm data bị thiếu. Nhưng với model, "giá bằng 0" rất khác "giá chưa biết": nếu đang long instrument đó, model sẽ thấy vị thế lỗ 100%.
+  - *Cách sửa:* nhiều quant lập trình database và trading system để phân biệt "bằng 0" với "trống". Trong thực tế, việc này thường chỉ có nghĩa là dùng giá gần nhất đã biết cho tới khi có giá mới.
+- **Cách xử lý thứ hai: nội suy một giá trị hợp lý thay cho điểm bị thiếu.** Cách này hữu ích cho data lịch sử hơn là data real-time. Sách nói một biến thể của nó cũng dùng được cho data real-time, nhưng không mô tả biến thể đó.
+- **Ví dụ của sách: cổ phiếu của một công ty bán dẫn.** Giả sử ta biết giá ngay trước và ngay sau điểm bị thiếu. Đây cũng là lý do cách này chủ yếu dùng để điền ngược (backfill) các điểm thiếu trong database, vì phải chờ có giá sau.
+  - *Cách đơn giản:* lấy điểm giữa của giá ngay trước và ngay sau khoảng trống. Viết bằng ký hiệu (ngoài sách), với $p_{t-1}$ và $p_{t+1}$ là giá ngay trước và ngay sau: $\hat{p}_t = (p_{t-1} + p_{t+1}) / 2$.
+  - *Cách tốt hơn:* dùng thêm diễn biến trong đúng khoảng bị thiếu của các thứ liên quan: chỉ số chung, ngành công nghệ, ngành bán dẫn và vài đối thủ gần. Kết hợp thông tin quanh điểm bị thiếu với diễn biến của các thứ liên quan sẽ cho một giá trị hợp lý.
+  - *Giới hạn:* không có gì đảm bảo, và thật ra cũng không mấy khả năng, rằng ta có đúng con số thật. Nhưng ít nhất ta có một giá trị hợp lý, không làm hệ thống gặp sự cố (Hình 4).
 
-**3. Corporate action không được ghi nhận**
+![Three ways to fill one missing price: store zero, keep the last known price, or take the midpoint](./figures/08-data/fig-missing.svg)
 
-- **Vấn đề:** khi cổ phiếu chia tách 3:1, giá giảm khoảng hai phần ba để bù cho số cổ phiếu tăng gấp ba. Nếu vendor không ghi nhận đây là split và không điều chỉnh giá lịch sử, hệ thống sẽ tưởng cổ phiếu vừa mất 67% giá trị qua đêm. Cổ tức gây lỗi tương tự.
-- **Cách xử lý:** tự theo dõi corporate action một cách độc lập với vendor, kết hợp với spike filter có người giám sát.
+*Hình 4. Cùng một điểm giá bị thiếu, ba cách xử lý cho ba kết quả rất khác nhau. Ghi số 0 (đỏ) tạo ra một khoản lỗ 100% không có thật. Giữ giá gần nhất (xám) và lấy điểm giữa (xanh lá) đều cho giá trị hợp lý. Ba cách xử lý là của sách. Chuỗi giá là sơ đồ minh họa ngoài sách.*
 
-**4. Timestamp sai**
+- **Một cách tinh vi hơn có thể là backfill bằng correlation matrix.** Ý tưởng là dùng ma trận correlation để điền data bị thiếu, kể cả điền ngược về giai đoạn một chứng khoán chưa hề có data. Mục tiêu là mọi tài sản có cùng lượng data.
+- **Ví dụ của sách: hai tài sản A và B.**
+  - *Số liệu:* lịch sử giá của A dài 5 năm, của B dài 10 năm. Correlation giữa A và B là 0.65.
+  - *Cách điền:* có thể điền 5 năm còn thiếu của A bằng một chuỗi có tổng return tích lũy bằng 0, nhưng có correlation 0.65 với lịch sử giá thật của B (Hình 5).
+  - *Lợi ích:* khi mọi tài sản có cùng số điểm data, một số phép optimization phức tạp được đơn giản hóa đáng kể.
+  - *Điều sách không nói (nhận xét ngoài sách):* sách không nói cách tạo ra chuỗi như vậy, và không bàn việc 5 năm được điền không chứa thông tin thật nào về A.
 
-- **Vấn đề:** thứ tự thời gian của chuỗi giá rất quan trọng, vì mục tiêu của alpha model là xác định khi nào nên long, short hoặc đứng ngoài. Nếu timestamp sai làm chuỗi bị xáo trộn, researcher có thể tin strategy hiệu quả trong khi nó không hiệu quả (Type I error), hoặc tin nó không hiệu quả trong khi nó có hiệu quả (Type II error). Lỗi này chủ yếu gặp ở data intraday và real-time, và là một trong những lỗi khó sửa nhất.
-- **Cách hiệu quả nhất:** tự thu và lưu data real-time, rồi so timestamp của từng điểm data với đồng hồ của chính máy mình. Cách này khó vì phải lưu data ổn định theo thời gian thực và việc kiểm tra không được làm chậm hệ thống.
-- **Giới hạn:** firm nào mua database có sẵn thì không làm được cách trên, và chỉ có thể so sánh data giữa các nguồn.
+![Asset A has five years of real prices; the five years before are filled with a series correlated 0.65 with asset B](./figures/08-data/fig-backfill.svg)
 
-**5. Look-ahead bias do ngày ghi trong data khác ngày công bố**
+*Hình 5. Ví dụ backfill bằng correlation của sách. A chỉ có 5 năm giá thật, nên 5 năm trước đó được điền bằng một chuỗi tạo ra, có tổng return bằng 0 và correlation 0.65 với lịch sử giá thật của B. Sau đó A và B có cùng số điểm data. Vẽ từ các con số trong ví dụ của sách.*
 
-- **Định nghĩa:** look-ahead bias là giả định sai rằng bạn đã biết một thông tin trước thời điểm có thể biết nó. Sách gọi vui là "nhận tin của hôm qua từ hôm kia".
-- **Ví dụ của sách:** báo cáo tài chính quý (10-Q) ở Mỹ thường được công bố 4–8 tuần sau khi quý kết thúc. Công ty giả định Acme công bố ngày 1/5/2023 rằng EPS quý 1 là 1 USD, trong khi analyst chỉ kỳ vọng 0.50 USD. Phần lớn vendor sẽ ghi con số 1 USD này vào ngày 31/3, tức ngày cuối quý. Ba năm sau, một quant backtest bằng data đó: model thấy P/E hấp dẫn từ ngày 1/4 nên mua Acme trong tháng 4, rồi lãi lớn vào đầu tháng 5 khi thị trường thực sự biết tin. Khoản lãi này không có thật, vì ngoài đời model không thể biết con số đó trước ngày 1/5.
-- **Data vĩ mô gặp lỗi tương tự.** Các số liệu như tỷ lệ thất nghiệp thường được chỉnh sửa vài tháng sau lần công bố đầu. Nếu không lưu lịch sử chỉnh sửa, backtest sẽ dùng số đã chỉnh, trong khi lúc đó ngoài đời chỉ có số ban đầu kém chính xác hơn.
-- **Hậu quả:** quant mắc Type I error, tức tin rằng strategy có lãi trong khi nó chỉ trông như vậy do lỗi data.
-- **Cách xử lý:** ghi lại ngày thông tin thực sự được công bố và chỉ cho backtest thấy data từ ngày đó. Cách thứ hai là cố ý làm trễ data đáng ngờ, sao cho model biết thông tin muộn đủ để không còn nhìn trước.
-- **Phạm vi:** lỗi này chỉ tồn tại trong research. Trong live trading không có look-ahead bias, và quant muốn nhận data càng sớm càng tốt.
+#### 2. Giá trị sai
 
-**6. Look-ahead bias do các thị trường đóng cửa lệch giờ**
+- **Lỗi đơn vị (decimal error) là một lỗi phổ biến.** Ví dụ của sách: cổ phiếu Anh có lúc được niêm yết bằng bảng (pound), có lúc bằng pence. Một bảng bằng 100 pence (quy đổi ngoài sách). Nếu hệ thống chờ giá tính bằng bảng mà nhận một con số không ghi rõ là đơn vị khác, rắc rối có thể nảy sinh khắp nơi. Ví dụ, giá đáng lẽ là 10 bảng lại được gửi thành 1000, tức 1000 pence.
+- **Hậu quả: model tưởng giá vừa tăng 100 lần.** Model được báo rằng giá vừa tăng vọt, vì $1000 / 10 = 100$. Điều này có thể gây đủ loại hỗn loạn khác. Ví dụ, một hệ thống ngây thơ, không kiểm tra data, có thể muốn bán khống mạnh một cổ phiếu vừa tăng 100 lần trong tích tắc mà không rõ lý do.
+- **Bad print là mức giá chưa từng xảy ra, hoặc không xảy ra như nguồn data báo.** Ngoài lỗi đơn vị, một mức giá cũng có thể đơn giản là sai. Sàn và các nguồn data khác thường xuyên phát ra bad print.
+- **Spike filter là công cụ phổ biến nhất, bỏ xa các công cụ khác.** Spike filter (bộ lọc đột biến) tìm những biến động giá lớn và đột ngột bất thường, rồi làm mượt hoặc loại bỏ hẳn chúng.
+- **Điểm yếu của spike filter: đôi khi spike là thật.** Khi đó spike filter có thể loại một giá trị hợp lệ, bằng cách bỏ qua nó hoặc thay nó bằng một giá trị sai.
+  - *Ví dụ thứ nhất:* trong ngày giao dịch 15/7/2008, tỷ giá USD so với peso Mexico giảm nhanh khoảng 3%, rồi lấy lại gần như toàn bộ trong vài giây. Exhibit 8.2 vẽ diễn biến này trên hợp đồng peso Mexico futures kỳ hạn tháng 9/2008.
+  - *Ví dụ thứ hai:* hiện tượng này không chỉ xảy ra với những instrument ít được giao dịch. Ngày 28/3/2008, hợp đồng futures trái phiếu chính phủ Đức 10 năm (Bund), một trong những hợp đồng futures có thanh khoản cao trên thế giới, giảm khoảng 1.4% trong vài giây rồi hồi lại ngay. Exhibit 8.3 vẽ hợp đồng kỳ hạn tháng 6/2008 trong ngày đó.
+  - *Điều sách rút ra:* một spike filter rất có thể đã gọi đó là bad print, nhưng nó đã thực sự xảy ra (Hình 6).
 
-- **Vấn đề:** giá đóng cửa "cùng một ngày" của các thị trường thực ra được ghi ở những thời điểm khác nhau. Cổ phiếu trong S&P 500 ngừng giao dịch lúc 4:00 chiều, còn ETF SPY giao dịch tới 4:15. Châu Âu đóng cửa lúc 11:00–12:00 giờ New York, và châu Á đã đóng trước khi New York mở. Vì vậy tin tức và diễn biến ở Mỹ thường chỉ tác động tới châu Âu và châu Á vào ngày giao dịch hôm sau.
-- **Ví dụ của sách:** thứ Sáu 10/10/2008, Nikkei 225 giảm hơn 9% và châu Âu giảm 7–10%. Lúc châu Âu đóng cửa, S&P 500 đang giảm khoảng 6%. Sau 2 giờ chiều, khi các thị trường khác đã nghỉ cuối tuần, S&P 500 hồi mạnh và đóng cửa chỉ giảm hơn 1%. Châu Âu và Nhật phải tới các phiên sau mới phản ánh cú hồi này (châu Âu tăng hơn 11% vào thứ Hai 13/10, Nikkei tăng 14% vào ngày 14/10).
-- **Hệ quả:** nếu phân tích giá đóng cửa như thể chúng xảy ra cùng lúc, kết quả sẽ sai nghiêm trọng. Sách không đưa ra cách xử lý cụ thể, chỉ nói rằng quyết định cách quản lý look-ahead bias dưới nhiều dạng của nó là một thách thức chính của quant.
+![Two real price spikes that a spike filter could reject, peso futures and Bund futures](./figures/08-data/fig-spikes.svg)
+
+*Hình 6. Hai spike có thật mà spike filter dễ loại nhầm. Vẽ lại theo hình dạng của Exhibit 8.2 và 8.3: chỉ giữ độ sâu của cú giảm (khoảng 3% và khoảng 1.4%, theo phần chữ) và việc giá hồi lại trong vài giây. Đường giá còn lại là chuỗi tổng hợp ngoài sách, không phải data của hai Exhibit.*
+
+- **Bốn cách giảm rủi ro loại nhầm.**
+  - *Để người xem xét:* một số quant dùng spike filter để báo cho một người giám sát. Người này xem xét kỹ hơn, rồi quyết định xử lý mức giá lạ đó thế nào dựa trên những gì họ thấy là sự thật.
+  - *Đối chiếu với nguồn thứ hai:* đây là một cách phổ biến khác, nhưng chỉ dùng được khi có hơn một nguồn cho cùng một data. Nếu hai nguồn khớp, giá nhiều khả năng đúng. Nếu không khớp, ít nhất một trong hai phải sai. Tác giả nói việc phải làm gì khi hai vendor không khớp là một vấn đề hoàn toàn khác, và không bàn tiếp.
+  - *Nội suy:* cách phổ biến cuối cùng là dùng lại cách xử lý missing data. Ta nhìn vào các điểm trước và sau điểm "xấu", và/hoặc vào diễn biến của các instrument liên quan, để nội suy một giá trị gần đúng.
+  - *Xem volume:* giả sử một spike đúng là có thật, nhưng chỉ do một lượng giao dịch rất nhỏ vào lúc thanh khoản kém trong ngày. Khi đó có thể không ai giao dịch được thật ở mức giá ấy, nên bạn có thể giảm trọng số của nó khi dự báo return, risk hay các đặc điểm khác của tài sản.
+
+#### 3. Corporate action không được ghi nhận
+
+- **Corporate action là các sự kiện của doanh nghiệp làm thay đổi cổ phiếu, như chia tách cổ phiếu (split) và trả cổ tức.** Định nghĩa là của tôi, hai ví dụ là của sách. Sách gọi lỗi liên quan tới corporate action là một loại lỗi data rất phổ biến.
+- **Ví dụ của sách: split 3:1.** Split 3:1 nghĩa là mỗi cổ phiếu cũ thành ba cổ phiếu mới (giải nghĩa ngoài sách). Thông thường giá giảm khoảng hai phần ba để bù cho số cổ phiếu tăng gấp ba. Viết bằng ký hiệu (ngoài sách), với $P_0$ và $P_1$ là giá ngay trước và ngay sau split: $P_1 \approx P_0 / 3$, nên $P_1 / P_0 - 1 \approx -67\%$.
+- **Sách bỏ qua "split effect" để cho đơn giản (Note 4).** Split effect là một hiệu ứng mà nhiều người tin là có. Theo lý thuyết này, cổ phiếu thường không giảm nhiều như mức split gợi ý, vì người ta thích mua cổ phiếu có giá danh nghĩa thấp hơn.
+- **Lỗi xảy ra khi vendor không ghi nhận split.** Nếu vendor không ghi đây là một lần split, họ sẽ không điều chỉnh chuỗi giá lịch sử. Khi đó hệ thống của quant có thể bị đánh lừa rằng cổ phiếu vừa mất 67% giá trị qua đêm (Hình 7).
+- **Cách xử lý thường dùng: tự theo dõi corporate action.** Lỗi này thường được xử lý bằng cách theo dõi corporate action độc lập với vendor, kết hợp với phiên bản spike filter có người giám sát đã nói ở trên. Điều chỉnh chuỗi lịch sử ở đây nghĩa là chia mọi giá trước ngày split cho 3, tức $P^{\text{adj}}_t = P_t / 3$ (ký hiệu ngoài sách).
+- **Với cổ tức, sách chỉ nêu tên.** Cổ tức được nhắc như một ví dụ corporate action, nhưng sách không đi qua một ví dụ cổ tức cụ thể.
+
+![An unadjusted price series drops 67 percent at a 3:1 split while the adjusted series stays smooth](./figures/08-data/fig-split.svg)
+
+*Hình 7. Split 3:1 không được ghi nhận. Chuỗi giá gốc (đen) rơi khoảng hai phần ba ngay tại ngày split (đoạn đỏ), và hệ thống hiểu đó là khoản lỗ 67%. Khi giá lịch sử được chia 3 (xanh, nét đứt), chuỗi liền mạch và không còn cú rơi giả. Tỷ lệ 3:1 và mức 67% là của sách. Các mức giá là sơ đồ minh họa ngoài sách.*
+
+#### 4. Timestamp sai
+
+- **Data đôi khi có timestamp (dấu thời gian) sai.** Đây thường là vấn đề của data trong ngày (intraday) hoặc data real-time, nhưng cũng từng xảy ra với các loại data khác. Tác giả xếp nó vào nhóm vấn đề khó giải quyết hơn cả.
+- **Lỗi này nguy hiểm vì thứ tự thời gian của chuỗi giá rất quan trọng.** Mục tiêu của một quant tập trung vào alpha là tìm ra khi nào nên long, short hoặc đứng ngoài một chứng khoán. Nếu chuỗi giá bị xáo trộn do lỗi của nguồn data, hậu quả có thể rất nghiêm trọng.
+- **Hai sai lầm có thể xảy ra (Note 5 và 6).**
+  - *Type I error:* researcher tin hệ thống của mình hiệu quả trong khi thực ra không. Trong khoa học, đây là chấp nhận một kết quả dương tính giả (false positive), tức tin một giả thuyết là đúng trong khi nó sai.
+  - *Type II error:* researcher tin hệ thống không hiệu quả trong khi thực ra có. Đây là chấp nhận một kết quả âm tính giả (false negative), tức tin một giả thuyết là sai trong khi nó đúng.
+- **Cách có lẽ hiệu quả nhất: tự lưu data real-time và so với đồng hồ của máy.** Nếu firm tự lưu data theo thời gian thực, họ có thể so timestamp nhận được với đồng hồ nội bộ của các máy làm việc lưu trữ, và đảm bảo timestamp đúng.
+- **Cách này khó làm.** Nó đòi hỏi lưu data của chính mình một cách tin cậy theo thời gian thực. Nó còn đòi hỏi phần mềm kiểm tra timestamp của từng điểm data với đồng hồ hệ thống mà không làm hệ thống chậm đi quá nhiều.
+- **Cách này chỉ dùng được với firm tự thu và lưu data real-time.** Firm dựa vào database mua sẵn chỉ có thể đối chiếu data giữa các nguồn.
+
+#### 5. Look-ahead bias từ ngày công bố
+
+- **Look-ahead bias là giả định sai rằng bạn đã có thể biết một điều trước khi điều đó có thể biết được.** Tác giả còn diễn đạt nó bằng câu "getting yesterday's news the day before yesterday", tức là nhận tin của hôm qua từ hôm kia. Nói cách khác, model dùng một thông tin vào thời điểm sớm hơn lúc thông tin đó thật sự xuất hiện. Sách bàn bias này nhiều lần, chủ yếu ở Chapter 9 (Research). Ở đây sách chỉ xét một dạng sinh ra từ data.
+- **Dạng này đến từ asynchronicity trong data.** Asynchronicity (tính không đồng bộ) ở đây là việc thời điểm gắn với data khác thời điểm thông tin thật sự có (giải nghĩa ngoài sách).
+- **Ví dụ thường gặp: báo cáo quý 10-Q ở Mỹ.** 10-Q là hồ sơ báo cáo tài chính mà công ty Mỹ nộp cho regulator mỗi quý. Báo cáo ghi số liệu tính tới ngày cuối quý, nhưng thường chỉ được công bố 4 tới 8 tuần sau khi quý kết thúc.
+- **Ví dụ của sách: công ty giả định Acme Concrete Inc.**
+  - *Sự kiện:* quý 1/2023 vừa kết thúc. Ngày 1/5/2023, Acme công bố EPS (lợi nhuận trên mỗi cổ phiếu) quý 1, tính tới 31/3, là 1 USD. Giới analyst chỉ kỳ vọng 0.50 USD, nên đây là một bất ngờ tích cực lớn.
+  - *Cách vendor ghi:* khi có con số này, phần lớn data vendor sẽ ghi rằng EPS của Acme là 1 USD tính tới 31/3, dù nó chỉ được công bố ngày 1/5.
+  - *Backtest ba năm sau:* một quant test strategy bằng data earnings của vendor này. Model của cô ấy coi con số 1 USD là đã biết. Trong backtest, model mua Acme trong tháng 4, vì từ ngày 1/4 P/E (giá trên lợi nhuận) trông hấp dẫn nhờ EPS 1 USD. Nếu giao dịch thật vào lúc đó, model không thể biết con số này cho tới khi nó được công bố một tháng sau, ngày 1/5.
+  - *Kết quả:* strategy bỗng có khoản lãi lớn trên vị thế này vào đầu tháng 5, đúng lúc thế giới, và cả model nếu chạy thật, mới biết về bất ngờ lợi nhuận. Khoản lãi trong backtest dựa vào thông tin mà ngoài đời chưa ai có (Hình 8).
+- **Data vĩ mô cũng gặp lỗi này.** Các số liệu như tỷ lệ thất nghiệp thường được điều chỉnh vài tháng sau lần công bố đầu. Nếu không theo dõi kỹ lịch sử điều chỉnh, quant sẽ tin rằng mình đã có số đã điều chỉnh trong quá khứ. Thực ra lúc đó chỉ có số công bố lần đầu, kém chính xác hơn.
+- **Hậu quả: lại là Type I error.** Nếu bỏ qua lỗi data này, quant có thể tin strategy có lãi và vững. Trong khi đó strategy có thể chỉ trông như vậy vì cô ấy đã mắc một lỗi data đáng kể.
+- **Hai cách xử lý.** Cách thứ nhất là ghi lại ngày thông tin mới thực sự được công bố, và chỉ cho data vào backtest từ thời điểm phù hợp. Cách thứ hai là cố ý làm trễ những data đáng ngờ, để model biết thông tin đủ muộn mà tránh được look-ahead bias.
+- **Viết gộp hai cách bằng ký hiệu (ngoài sách).** Quy tắc là $x \in \mathcal{I}_t \iff t^{\text{release}}_x + \ell \le t$. Ở đây $\mathcal{I}_t$ là tập thông tin backtest được phép dùng tại ngày $t$, $t^{\text{release}}_x$ là ngày thông tin $x$ thực sự được công bố, và $\ell \ge 0$ là độ trễ cố ý thêm vào. Với Acme, $t^{\text{release}}$ là ngày 1/5 chứ không phải 31/3.
+- **Lỗi này chỉ có trong research.** Look-ahead bias liên quan tới data là chuyện riêng của research (Chapter 9). Trong live trading không tồn tại look-ahead bias, và quant thật ra muốn mọi data liên quan đến tay hệ thống càng sớm càng tốt.
+
+![Timeline of the Acme example: the backtest uses the earnings from April, a month before their release on 1 May](./figures/08-data/fig-lookahead.svg)
+
+*Hình 8. Ví dụ Acme của sách trên trục thời gian. Vendor ghi EPS vào ngày cuối quý (31/3), nên backtest dùng con số này để mua từ 1/4. Ngoài đời con số chỉ được công bố ngày 1/5. Vùng đỏ là khoảng thời gian model biết trước điều chưa ai biết. Đường xanh lá là cách xử lý của sách. Vẽ từ ví dụ trong phần chữ của Section 8.4.*
+
+#### 6. Look-ahead bias từ giờ đóng cửa
+
+- **Giá đóng cửa của "cùng một ngày" được ghi ở những thời điểm khác nhau.** Đây là một dạng look-ahead bias khác, cũng sinh ra từ asynchronicity. Sách nêu các mốc theo giờ New York (Hình 9).
+  - *Mỹ:* ETF SPY (quỹ theo dõi chỉ số S&P 500) giao dịch tới 4:15 chiều, còn các cổ phiếu trong chỉ số S&P 500 ngừng giao dịch lúc 4:00 chiều.
+  - *Châu Âu:* thị trường cổ phiếu châu Âu đóng cửa trong khoảng 11:00 sáng tới 12:00 trưa.
+  - *Châu Á:* thị trường châu Á đã đóng cửa trong ngày trước khi New York mở cửa.
+- **Tác động của Mỹ tới châu Âu và châu Á thường chỉ lộ ra vào ngày hôm sau.** Trong nhiều trường hợp, tác động đáng kể của tin tức và giao dịch ở Mỹ lên thị trường châu Âu hay châu Á chỉ thể hiện được vào ngày giao dịch tiếp theo.
+
+![Closing times in New York time for Asia, Europe, S&P 500 stocks and SPY, with the S&P 500 path of 10 October 2008](./figures/08-data/fig-closes.svg)
+
+*Hình 9. Giờ đóng cửa theo giờ New York của châu Á, châu Âu, cổ phiếu S&P 500 và SPY, kèm ba mốc của S&P 500 ngày thứ Sáu 10/10/2008. Vẽ từ phần chữ của Section 8.4. Sách không nêu giờ mở cửa và độ dài phiên của các thị trường, nên hình không vẽ chúng.*
+
+- **Ví dụ của sách: các phiên 10, 13 và 14/10/2008.** Bảng 4 xếp lại diễn biến theo ngày và theo thị trường.
+  - *Thứ Sáu 10/10:* Nikkei 225 giảm hơn 9% trong ngày, và đã đóng cửa trước khi New York mở. Châu Âu đóng cửa giảm từ 7 tới 10%. Lúc châu Âu đóng cửa, S&P 500 đang giảm khoảng 6%. Ngay sau 2 giờ chiều giờ New York, khi còn hai tiếng giao dịch ở Mỹ nhưng các thị trường khác đã nghỉ cuối tuần, S&P 500 bất ngờ hồi mạnh và đóng cửa chỉ giảm hơn 1%.
+  - *Thứ Hai 13/10:* Nhật nghỉ lễ. Châu Âu cố gỡ lại, và các thị trường chính đóng cửa tăng hơn 11%, trong khi tới giữa trưa ở New York thị trường Mỹ "chỉ" tăng khoảng 6%. Nhưng tới cuối ngày, thị trường Mỹ cũng đóng cửa tăng hơn 11%, lại bỏ châu Âu phía sau.
+  - *Thứ Ba 14/10:* Nikkei mở cửa lại và tăng 14%. Châu Âu, trong phiên kế tiếp của họ, đóng cửa tăng khoảng 3%, còn thị trường Mỹ cuối phiên giảm nhẹ.
+
+| Phiên (2008) | Nikkei 225 | Châu Âu | Thị trường Mỹ |
+|---|---|---|---|
+| Thứ Sáu 10/10 | giảm hơn 9% | đóng cửa giảm 7–10% | khoảng −6% lúc châu Âu đóng cửa, đóng cửa giảm hơn 1% |
+| Thứ Hai 13/10 | nghỉ lễ | đóng cửa tăng hơn 11% | khoảng +6% lúc giữa trưa, đóng cửa tăng hơn 11% |
+| Thứ Ba 14/10 | tăng 14% | đóng cửa tăng khoảng 3% | giảm nhẹ cuối phiên |
+
+*Bảng 4. Diễn biến ba thị trường trong ba phiên tháng 10/2008. Tổng hợp từ ví dụ trong phần chữ của Section 8.4. Mọi con số là của sách. Bố cục bảng, và việc xếp "phiên kế tiếp" của châu Âu vào ngày 14/10, là của tôi.*
+
+- **Bỏ qua tính không đồng bộ này có thể gây sai lệch nghiêm trọng.** Theo tác giả, nó có thể cực kỳ có vấn đề cho các phân tích dùng giá đóng cửa, vì các giá đóng cửa này xảy ra ở những thời điểm khác nhau trong cùng một ngày. Trong ví dụ trên, giá đóng cửa ngày 10/10 của châu Âu và Nhật chưa phản ánh cú hồi của Mỹ, và chỉ phản ánh nó ở các phiên sau (cách đọc ví dụ của tôi, ngoài sách).
+- **Look-ahead bias len vào research theo nhiều cách tinh vi.** Tác giả nói đây chỉ là vài ví dụ. Bias này len vào cả research lẫn quản lý tiền, kể cả với discretionary trader (nhà giao dịch dựa vào phán đoán cá nhân). Theo ông, một thách thức then chốt của quant là quyết định cách quản lý vấn đề này dưới vô số dạng của nó.
+- **Chapter này không nêu cách xử lý riêng cho lỗi giờ đóng cửa (nhận xét ngoài sách).** Với lỗi ngày công bố, sách đưa ra hai cách xử lý. Với lỗi giờ đóng cửa, sách chỉ mô tả vấn đề và gọi việc quản lý look-ahead bias là một thách thức then chốt.
 
 ### 8.5 Storing Data
 
-- **Flat file** là database hai chiều, giống một bảng tính thông thường. Nó gọn và nhanh vì gần như không có overhead. Nhược điểm là việc tìm kiếm thường đi tuần tự từ dòng đầu tới dòng cuối, nên tìm một điểm data nằm gần cuối file hàng triệu dòng sẽ rất lâu. Nhiều quant khắc phục bằng indexed flat file: file có thêm một index, đóng vai trò như bảng tra cứu giúp máy tính tìm nhanh hơn thay vì dò tuần tự.
-- **Relational database** cho phép biểu diễn các quan hệ phức tạp hơn giữa các data. Ví dụ ta muốn theo dõi mỗi cổ phiếu vừa riêng lẻ, vừa theo industry, sector, chỉ số của quốc gia và toàn bộ universe. Với flat file, mỗi nhóm phải là một bảng riêng, và mỗi lần có corporate action hoặc sáp nhập ta phải nhớ cập nhật tất cả các bảng. Với relational database, ta chỉ cần một bảng ghi thuộc tính của từng cổ phiếu (thuộc industry, sector, market nào), và database tự xử lý phần còn lại dựa trên các quan hệ đã khai báo. Nhược điểm là truy vấn có thể chậm và cồng kềnh, vì nó phải đi qua nhiều bảng data và cả các bảng mô tả quan hệ.
-- **Data cube** là một dạng relational database lưu tất cả giá trị của tất cả thuộc tính của tất cả instrument trong một bảng ba chiều, và mỗi ngày có một cube riêng. Một trục là danh sách instrument, hai trục còn lại chứa các thuộc tính và giá trị của chúng tại ngày đó (ví dụ giá đóng cửa, EPS). Ưu điểm là mọi thuộc tính của mọi instrument đều có sẵn cho từng ngày, nên không cần đi tìm ngược lại giá trị gần nhất của một thuộc tính. Nhược điểm là các quan hệ bị cố định sẵn, nên khi bản chất của quan hệ hoặc cách truy vấn data thay đổi thì cấu trúc này gây khó khăn.
-- **Dataset rất lớn cần kỹ thuật riêng.** Data mạng xã hội, giao dịch thẻ tín dụng hoặc internet traffic đôi khi lớn tới mức không lưu vừa trên một thiết bị. Các kỹ thuật như MapReduce cho phép xử lý data nằm trên nhiều thiết bị và chia phép tính thành nhiều luồng chạy song song. Sách không đi vào chi tiết.
-- **Không có cách lưu nào là tốt nhất.** Mỗi cách có ưu và nhược điểm, và cách phù hợp phụ thuộc vào bài toán cần giải. Tác giả nhấn mạnh rằng ở đây, cũng như ở nhiều phần khác của black box, phán đoán của quant quyết định thành bại.
+- **Database dùng để lưu data cho lần dùng sau, và có nhiều loại.** Sách nêu ba loại chính, rồi bàn riêng các dataset quá lớn. Hình 10 vẽ ba loại chính.
+- **Flat file là database hai chiều, giống một bảng tính thông thường.** Người ta thích flat file vì nó gọn: gần như không có gì thừa làm nó chậm đi. Cấu trúc file đơn giản nên dễ tìm kiếm, thường theo kiểu tuần tự, tức đi từ dòng đầu tới dòng cuối.
+- **Điểm yếu của flat file: tìm trong file rất lớn thì chậm.** Tìm một điểm data gần dòng cuối của một flat file hàng triệu dòng có thể mất khá lâu. Để khắc phục, nhiều quant dùng indexed flat file. Index (chỉ mục) thêm một bước xử lý, nhưng giúp tìm trong file lớn dễ hơn, vì nó cho máy một cách tìm thông minh hơn là dò tuần tự từng dòng.
+- **Relational database biểu diễn được quan hệ phức tạp hơn giữa các data.** Ví dụ của sách: ta muốn theo dõi mỗi cổ phiếu không chỉ riêng lẻ, mà còn như một phần của nhóm ngành (industry group), của sector, của chỉ số rộng của quốc gia nơi công ty đặt trụ sở, và của toàn bộ universe cổ phiếu. Tác giả gọi đây là nhu cầu khá bình thường.
+  - *Với flat file:* mỗi nhóm phải là một bảng riêng. Điều này ổn nếu thành phần của các bảng không bao giờ đổi. Nhưng thực tế, mỗi lần có corporate action, sáp nhập hay sự kiện nào làm thay đổi bản ghi của một cổ phiếu, ta phải nhớ cập nhật tất cả các bảng.
+  - *Với relational database:* ta chỉ cần một bảng chứa thuộc tính của từng cổ phiếu, như industry, sector, market và universe mà nó thuộc về. Ta chỉ quản lý bảng thông tin của cổ phiếu và bảng thuộc tính. Database tự lo phần còn lại dựa trên quan hệ đã thiết lập.
+  - *Nhược điểm:* relational database cho phép tìm kiếm mạnh, nhưng có thể chậm và cồng kềnh. Lý do là một lần tìm có thể phải đi qua nhiều bảng data, cộng thêm các meta table (bảng mô tả quan hệ giữa các bảng data).
+- **Data cube là một loại relational database quan trọng.** Cái tên data cube được tác giả mượn từ Sudhir Chhikara, cựu trưởng bộ phận quantitative trading của Stark Investments. Data cube ép một relational database phải nhất quán bằng cách giữ mọi giá trị của mọi thuộc tính của mọi instrument trong một bảng ba chiều duy nhất.
+  - *Ba trục:* với một ngày cho trước, mọi instrument nằm trên một trục. Trục thứ hai chứa giá trị của một thuộc tính cho các instrument, ví dụ giá đóng cửa ngày đó. Trục thứ ba chứa các thuộc tính khác, ví dụ EPS tính tới ngày đó. Mỗi ngày có một data cube riêng chứa mọi data liên quan.
+  - *Ưu điểm:* data cube "cố định cứng" (hardwire) một số quan hệ, và theo tác giả cách đơn giản hóa này khá hữu ích. Vì mọi thuộc tính của mọi instrument đều có sẵn mỗi ngày, không cần đi tìm điểm data gần nhất còn có của một thuộc tính.
+  - *Nhược điểm:* quan hệ bị cố định cứng nên kém linh hoạt. Nếu bản chất của các quan hệ, hoặc cách truy vấn data, thay đổi, cấu trúc này có thể gây khó khăn.
+
+![Three ways to store data: a flat file, a relational database and a data cube](./figures/08-data/fig-storage.svg)
+
+*Hình 10. Ba cách lưu data của Section 8.5. Flat file là một bảng hai chiều, tìm theo từng dòng. Relational database là nhiều bảng nối với nhau bằng quan hệ. Data cube gom mọi thuộc tính của mọi instrument vào một khối ba chiều, mỗi ngày một khối. Vẽ từ phần chữ của Section 8.5. Tên ba bảng trong phần relational database là ví dụ của tôi.*
+
+- **Dataset mới thường lớn tới mức cần kỹ thuật riêng.** Data mạng xã hội, hay data giao dịch thẻ tín dụng kết hợp với data lưu lượng internet, là những dataset khổng lồ. Đôi khi chúng lớn tới mức không lưu vừa trên một thiết bị. Các kỹ thuật như MapReduce cho phép xử lý data nằm trên nhiều thiết bị, và cho phép chia phép tính thành nhiều luồng chạy song song. Sách không đi vào chi tiết MapReduce, chỉ nói có nhiều hướng dẫn trên internet.
+- **Không có cách lưu nào "tốt nhất".** Mỗi cách đều có ưu và nhược điểm. Theo tác giả, ta có thể dễ dàng đặt vài giả định rồi tuyên bố một cách là tốt nhất, nhưng thực tế cách tốt nhất phụ thuộc vào bài toán cần giải. Ở đây, cũng như ở rất nhiều phần khác của black box, phán đoán của quant quyết định thành hay bại.
 
 ### 8.6 Summary
 
-Data không phải là phần hấp dẫn nhất của một quant strategy. Tuy nhiên data là nền của mọi việc quant làm và ảnh hưởng tới cách ta đánh giá cả một quant system, nên rất đáng để hiểu kỹ. Chapter tiếp theo (Chapter 9) nói về Research, điểm dừng cuối cùng trong hành trình khám phá black box.
+- **Data không phải phần hấp dẫn nhất, nhưng rất đáng để hiểu.** Chapter này giải thích một số khái niệm cơ bản về data cho quant trading system. Theo tác giả, data hầu như không phải phần thú vị nhất của một quant strategy. Tuy vậy, data gắn chặt với mọi việc quant làm và quyết định nhiều điều trong cách ta nên nghĩ về một quant system, nên rất đáng để hiểu.
+- **Chapter tiếp theo là Research, điểm dừng cuối trong hành trình khám phá black box.** Exhibit 8.4 vẽ lại sơ đồ black box quen thuộc của sách. Data nằm bên ngoài, có mũi tên đi vào một khung lớn ghi là Research. Trong khung, alpha model, risk model và transaction cost model cùng đi vào portfolio construction model, và portfolio construction model nối hai chiều với execution model.

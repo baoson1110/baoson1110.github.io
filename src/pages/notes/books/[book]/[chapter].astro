@@ -45,20 +45,20 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 	title={`${chapter.data.title} · ${book.data.title}`}
 	description={`Summary of chapter ${chapter.data.chapter} of ${book.data.title} by ${book.data.author}.`}
 >
-	<header class="page-head">
-		<p><a href={url(`/notes/books/${bookId}/`)}>← {book.data.title}</a></p>
-		<p class="meta">Chapter {chapter.data.chapter} · Summary</p>
-		<h1>{chapter.data.title}</h1>
-		{
-			map && (
-				<p class="link-row">
-					<a href={mapHref(chapter)}>Big-picture map →</a>
-				</p>
-			)
-		}
-	</header>
-
 	<div class:list={['reading', { 'with-toc': sections.length > 1 }]}>
+		<header class="page-head">
+			<p><a href={url(`/notes/books/${bookId}/`)}>← {book.data.title}</a></p>
+			<p class="meta">Chapter {chapter.data.chapter} · Summary</p>
+			<h1>{chapter.data.title}</h1>
+			{
+				map && (
+					<p class="link-row">
+						<a href={mapHref(chapter)}>Big-picture map →</a>
+					</p>
+				)
+			}
+		</header>
+
 		{
 			sections.length > 1 && (
 				<>
@@ -153,26 +153,30 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 		color: var(--accent);
 		text-decoration: underline;
 	}
-	/* Wide screens: text on the left, the list pinned on the right. */
+	/* Wide screens: the list pinned on the left, title and text on the right. */
 	@media (min-width: 64rem) {
 		.with-toc {
 			display: grid;
-			grid-template-columns: minmax(0, var(--narrow)) minmax(0, 1fr);
-			gap: 3rem;
+			grid-template-columns: minmax(0, 15rem) minmax(0, var(--narrow));
+			column-gap: 2.5rem;
 			align-items: start;
 		}
 		.with-toc .toc {
 			position: sticky;
 			top: 1.5rem;
-			grid-column: 2;
-			grid-row: 1;
+			grid-column: 1;
+			grid-row: 1 / span 2;
 			max-height: calc(100vh - 3rem);
 			margin: 0;
 			overflow-y: auto;
 		}
-		.with-toc .prose {
-			grid-column: 1;
+		.with-toc .page-head {
+			grid-column: 2;
 			grid-row: 1;
+		}
+		.with-toc .prose {
+			grid-column: 2;
+			grid-row: 2;
 		}
 		.toc summary {
 			list-style: none;
@@ -183,10 +187,12 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			display: none;
 		}
 	}
-	/* Wider still: the list may run past the page column, so long section names fit. */
+	/* Wider still: the list runs into the left margin, so long section names fit. */
 	@media (min-width: 80rem) {
 		.with-toc {
-			margin-right: -7rem;
+			grid-template-columns: minmax(0, 18rem) minmax(0, var(--narrow));
+			column-gap: 3rem;
+			margin-left: -6rem;
 		}
 	}
 

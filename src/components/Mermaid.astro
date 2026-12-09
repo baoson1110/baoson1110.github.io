@@ -2,15 +2,21 @@
 // Draws every ```mermaid fence on the page in the browser. Include it once on a page whose
 // Markdown may contain a diagram. Mermaid is only downloaded when the page has a fence.
 //
-// A diagram that fits the text column is shown as is. A wider one opens as an overview in a
-// scrollable canvas: zoom with the buttons, a double-click or a pinch, drag to pan,
-// or go full screen.
+// A diagram that fits the text column is shown as is. A wider one opens in a viewer that
+// works like the Mermaid Live Editor's: drag to move the diagram, turn the wheel or pinch
+// to zoom around the pointer, double-click for actual size, or go full screen.
+//
+// Inside an article the wheel and a one-finger swipe keep scrolling the page. A page made
+// for its diagram hands them to the viewer by putting `data-diagram-capture` on a parent.
 ---
 
 <script>
-	// A large diagram opens fitted to the canvas, but never smaller than this.
-	const MIN_INITIAL_ZOOM = 0.25;
+	// A large diagram opens fitted to the width of its canvas, but never smaller than this.
+	const MIN_INITIAL_ZOOM = 0.4;
+	const MAX_ZOOM = 3;
 	const ZOOM_STEP = 1.25;
+	// The space around a fitted diagram, in pixels.
+	const MARGIN = 16;
 
 	function button(label: string, title: string, onClick: () => void): HTMLButtonElement {
 		const element = document.createElement('button');
@@ -22,37 +28,64 @@
 		return element;
 	}
 
-	/** Zoom, pan and full-screen controls for a diagram wider than its column. */
-	function addViewer(figure: HTMLElement, canvas: HTMLElement, svg: SVGSVGElement, width: number) {
+	/** Pan, zoom and full-screen controls for a diagram wider than its column. */
+	function addViewer(
+		figure: HTMLElement,
+		canvas: HTMLElement,
+		svg: SVGSVGElement,
+		width: number,
+		height: number,
+	) {
+		// Whether the viewer takes the plain wheel and one-finger drags (see the top of this file).
+		const capture = figure.closest('[data-diagram-capture]') !== null;
 		figure.classList.add('diagram-large');
-		const fit = () => Math.min(1, (canvas.clientWidth - 32) / width);
+		figure.classList.toggle('diagram-capture', capture);
 		const level = document.createElement('span');
-		let zoom = 0;
+		// The view: the zoom factor, and where the diagram's top-left corner sits in the canvas.
+		let zoom = 1;
+		let x = 0;
+		let y = 0;
 
-		// Zooms around a point of the canvas (its centre by default), so that point stays put.
-		const apply = (next: number, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) => {
-			const before = zoom || 1;
-			zoom = Math.min(2, Math.max(fit(), next));
-			const ratio = zoom / before;
-			const left = (canvas.scrollLeft + x) * ratio - x;
-			const top = (canvas.scrollTop + y) * ratio - y;
-			svg.style.width = `${Math.round(width * zoom)}px`;
+		const fitWidth = () => Math.min(1, (canvas.clientWidth - 2 * MARGIN) / width);
+		const fitAll = () => Math.min(fitWidth(), (canvas.clientHeight - 2 * MARGIN) / height);
+		const draw = () => {
+			// The diagram moves freely, as long as it still covers the centre of the canvas.
+			const centreX = canvas.clientWidth / 2;
+			const centreY = canvas.clientHeight / 2;
+			x = Math.min(centreX, Math.max(centreX - width * zoom, x));
+			y = Math.min(centreY, Math.max(centreY - height * zoom, y));
+			svg.style.width = `${width * zoom}px`;
+			svg.style.translate = `${x}px ${y}px`;
 			level.textContent = `${Math.round(zoom * 100)}%`;
-			canvas.scrollTo(left, top);
 		};
-		const pointOf = (event: MouseEvent): [number, number] => {
+		// Zooms around a point of the canvas (its centre by default), so that point stays put.
+		const zoomTo = (next: number, px = canvas.clientWidth / 2, py = canvas.clientHeight / 2) => {
+			const before = zoom;
+			zoom = Math.min(MAX_ZOOM, Math.max(fitAll(), next));
+			x = px - (px - x) * (zoom / before);
+			y = py - (py - y) * (zoom / before);
+			draw();
+		};
+		// Shows the diagram centred, from its top, where the flow begins.
+		const showFromTop = (next: number) => {
+			zoom = next;
+			x = (canvas.clientWidth - width * zoom) / 2;
+			y = MARGIN;
+			draw();
+		};
+		const pointOf = (client: { clientX: number; clientY: number }): [number, number] => {
 			const box = canvas.getBoundingClientRect();
-			return [event.clientX - box.left, event.clientY - box.top];
+			return [client.clientX - box.left, client.clientY - box.top];
 		};
 
 		const tools = document.createElement('div');
 		tools.className = 'diagram-tools';
 		tools.append(
-			button('−', 'Zoom out', () => apply(zoom / ZOOM_STEP)),
+			button('−', 'Zoom out', () => zoomTo(zoom / ZOOM_STEP)),
 			level,
-			button('+', 'Zoom in', () => apply(zoom * ZOOM_STEP)),
-			button('Fit', 'Fit to width', () => apply(fit())),
-			button('100%', 'Actual size', () => apply(1)),
+			button('+', 'Zoom in', () => zoomTo(zoom * ZOOM_STEP)),
+			button('Fit', 'Fit to width', () => showFromTop(fitWidth())),
+			button('100%', 'Actual size', () => zoomTo(1)),
 		);
 		if (document.fullscreenEnabled) {
 			tools.append(
@@ -63,48 +96,73 @@
 		}
 		figure.prepend(tools);
 
-		// Drag to pan with a mouse. Touch and trackpads scroll the canvas natively.
-		let drag: { x: number; y: number; left: number; top: number } | undefined;
+		// One pointer drags the diagram; two fingers move and pinch it.
+		const pointers = new Map<number, { clientX: number; clientY: number }>();
+		const pinch = () => {
+			const [a, b] = [...pointers.values()];
+			return {
+				spread: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+				centre: pointOf({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }),
+			};
+		};
 		canvas.addEventListener('pointerdown', (event) => {
-			if (event.pointerType !== 'mouse' || event.button !== 0) return;
-			drag = { x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop };
+			if (event.pointerType === 'mouse' && event.button !== 0) return;
+			pointers.set(event.pointerId, event);
 			canvas.setPointerCapture(event.pointerId);
 		});
 		canvas.addEventListener('pointermove', (event) => {
-			if (!drag) return;
-			canvas.scrollLeft = drag.left - (event.clientX - drag.x);
-			canvas.scrollTop = drag.top - (event.clientY - drag.y);
+			const last = pointers.get(event.pointerId);
+			if (!last) return;
+			const before = pointers.size === 2 ? pinch().spread : 0;
+			pointers.set(event.pointerId, event);
+			// Without capture, a single finger is the page being scrolled.
+			if (!capture && event.pointerType === 'touch' && pointers.size < 2) return;
+			// With two fingers down, each one moves the diagram by half its own move.
+			x += (event.clientX - last.clientX) / pointers.size;
+			y += (event.clientY - last.clientY) / pointers.size;
+			if (before > 0) {
+				const { spread, centre } = pinch();
+				zoomTo((zoom * spread) / before, ...centre);
+			} else {
+				draw();
+			}
 		});
-		const stop = () => (drag = undefined);
-		canvas.addEventListener('pointerup', stop);
-		canvas.addEventListener('pointercancel', stop);
+		const release = (event: PointerEvent) => pointers.delete(event.pointerId);
+		canvas.addEventListener('pointerup', release);
+		canvas.addEventListener('pointercancel', release);
 
 		// Double-click: read that spot at actual size, or go back to the overview.
 		canvas.addEventListener('dblclick', (event) => {
-			apply(zoom < 1 ? 1 : fit(), ...pointOf(event));
+			zoomTo(zoom < 1 ? 1 : fitWidth(), ...pointOf(event));
 		});
-		// Trackpad pinch (and ctrl/cmd + wheel) zooms around the pointer.
+		// The wheel zooms around the pointer, by 20% a notch at most. A trackpad pinch arrives
+		// as a wheel event with the ctrl key and small steps, so it gets a larger factor.
 		canvas.addEventListener(
 			'wheel',
 			(event) => {
-				if (!event.ctrlKey && !event.metaKey) return;
+				if (!capture && !event.ctrlKey && !event.metaKey) return;
 				event.preventDefault();
-				apply(zoom * Math.exp(-event.deltaY / 200), ...pointOf(event));
+				const pixels = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+				const [limit, rate] = event.ctrlKey ? [20, 0.01] : [60, 0.003];
+				const step = Math.max(-limit, Math.min(limit, pixels)) * rate;
+				zoomTo(zoom * Math.exp(-step), ...pointOf(event));
 			},
 			{ passive: false },
 		);
 
-		apply(Math.max(fit(), MIN_INITIAL_ZOOM));
-		// On a narrow screen the overview does not fit: start at the top centre, where the flow begins.
-		canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+		// The canvas is a window of fixed height onto the diagram (see the styles below).
+		const initial = Math.max(fitWidth(), MIN_INITIAL_ZOOM);
+		canvas.style.setProperty('--diagram-height', `${Math.ceil(height * initial) + 2 * MARGIN}px`);
+		showFromTop(initial);
 	}
 
 	const blocks = document.querySelectorAll<HTMLElement>('pre > code.language-mermaid');
 	if (blocks.length > 0) {
 		const { default: mermaid } = await import('mermaid');
-		// The diagrams colour their own nodes with pastel fills and black text,
-		// so they are always drawn with a light theme on a light canvas.
-		mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+		// Same look as the Mermaid Live Editor: white nodes, tinted subgraphs, squared edges.
+		// The diagrams colour their key nodes with pastel fills and black text,
+		// so they are always drawn light, on a white canvas.
+		mermaid.initialize({ startOnLoad: false, look: 'neo', theme: 'redux-color' });
 
 		let count = 0;
 		for (const code of blocks) {
@@ -120,11 +178,11 @@
 				pre.replaceWith(figure);
 
 				const svg = canvas.querySelector('svg')!;
-				const width = svg.viewBox.baseVal.width;
+				const { width, height } = svg.viewBox.baseVal;
 				svg.removeAttribute('height');
 				svg.style.maxWidth = 'none';
-				if (width > canvas.clientWidth - 32) {
-					addViewer(figure, canvas, svg, width);
+				if (width > canvas.clientWidth - 2 * MARGIN) {
+					addViewer(figure, canvas, svg, width, height);
 				} else {
 					svg.style.width = `${Math.round(width)}px`;
 				}
@@ -154,9 +212,29 @@
 		height: auto;
 		margin: 0 auto;
 	}
+	/* A large diagram is seen through a window of fixed height and moved inside it. */
 	.diagram-large .diagram-canvas {
-		max-height: 80vh;
+		position: relative;
+		height: min(80vh, var(--diagram-height));
+		padding: 0;
+		overflow: hidden;
 		cursor: grab;
+		/* One finger scrolls the page; two fingers reach the viewer. */
+		touch-action: pan-x pan-y;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.diagram-capture .diagram-canvas {
+		touch-action: none;
+	}
+	.diagram-large .diagram-canvas:active {
+		cursor: grabbing;
+	}
+	.diagram-large .diagram-canvas svg {
+		position: absolute;
+		top: 0;
+		left: 0;
+		margin: 0;
 	}
 	.diagram-tools {
 		display: flex;
@@ -195,7 +273,8 @@
 	}
 	.diagram:fullscreen .diagram-canvas {
 		flex: 1;
-		max-height: none;
+		height: auto;
+		min-height: 0;
 	}
 	/* Until the diagram is drawn, show one line instead of its source. */
 	pre:has(> code.language-mermaid):not(.diagram-error) {

@@ -38,7 +38,8 @@ const { Content } = await render(map);
 	title={`Map: ${chapter.data.title} · ${book.data.title}`}
 	description={`Big-picture map of chapter ${chapter.data.chapter} of ${book.data.title} by ${book.data.author}.`}
 >
-	<article class="prose map" lang="vi">
+	{/* This page is made for its diagram: the viewer takes the wheel and one-finger drags. */}
+	<article class="prose map" lang="vi" data-diagram-capture>
 		<header class="page-head">
 			<p>
 				<a href={chapterHref(chapter)}>

@@ -130,8 +130,9 @@ if anything else would change. It writes three things per chapter:
   the site is built. A formula KaTeX cannot read stops the build and names the file.
 - Because of that, a price has to be written `\$10`. The import does this for the strings
   listed under `currency`, and stops when it finds a `$...$` pair that looks like a price.
-- A ` ```mermaid ` block is drawn in the browser (Mermaid 11). A diagram wider than the text
-  gets zoom, drag and full-screen controls.
+- A ` ```mermaid ` block is drawn in the browser (Mermaid 12, with the look of the Mermaid Live
+  Editor). A diagram wider than the text can be dragged, zoomed with the wheel or a pinch, and
+  opened full screen.
 - An image alone in a paragraph is shown as a figure. A paragraph in italics right after it is
   its caption.
 

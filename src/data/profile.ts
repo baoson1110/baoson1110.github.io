@@ -4,14 +4,15 @@
 export const PROFILE = {
 	name: 'Son Tran',
 	role: 'Senior Data Scientist',
-	// One or two sentences shown on the home page.
+	// A few sentences shown on the home page.
 	// Draft: review before publishing.
 	intro:
-		'Data scientist with more than five years of experience, focused on applying data science to business problems so that it creates real impact. I love learning and catch up quickly with new methods and tools.',
+		'Data scientist with more than five years of experience, focused on applying data science to business problems so that it creates real impact. I like owning work end to end, from the data pipeline to the model in production. I love learning and catch up quickly with new methods and tools.',
 	// Paragraphs shown at the top of the About page.
+	// Draft: review before publishing.
 	bio: [
-		'Placeholder: first paragraph of your bio. Where you are now, what you work on, and what kind of problems you like.',
-		'Placeholder: second paragraph. Your background, how you got here, and what you are learning or exploring at the moment.',
+		'My work includes an experimentation platform, a predicted lifetime value (pLTV) model for marketing mobile game apps, and troubleshooting tools based on anomaly detection. I care about statistical rigor: sound A/B tests, and honest uncertainty around predictions, for example with conformal prediction.',
+		'I learn by reading and writing things down. This site holds my notes on books about quant finance, machine learning and recommender systems. At the moment I am exploring how large language models (LLMs) can help me learn faster, and whether they can help trade Vietnamese stocks.',
 	],
 	experience: [
 		{

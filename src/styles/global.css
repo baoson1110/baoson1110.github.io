@@ -301,6 +301,14 @@ hr {
 	overflow-x: auto;
 	overflow-y: hidden;
 }
+/* An equation number (`\tag`) sits at the right edge. When the formula is wider than the
+   column, the number goes after its end instead of on top of it. */
+.prose .katex-display > .katex > .katex-html:has(> .katex-tag) {
+	box-sizing: border-box;
+	width: max-content;
+	min-width: 100%;
+	padding-right: 3.5em;
+}
 
 @media (max-width: 720px) {
 	body {

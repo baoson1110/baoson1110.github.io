@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-label="Schematic with k = 4: the neighborhood rule keeps exactly k raters; the regression rule keeps only raters among the top k, often fewer" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="860" height="250" fill="#ffffff"/>
+<text x="220.0" y="26.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >other users ranked by Pearson similarity to u (1 = most similar)</text>
+<text x="20.0" y="80.0" font-size="14" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Neighborhood (§2.3.1)</text>
+<text x="20.0" y="100.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >first k raters of j down the list</text>
+<circle cx="230.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="230.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<circle cx="272.0" cy="76.0" r="13" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="272.0" y="81.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold"  >2</text>
+<circle cx="314.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="314.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<circle cx="356.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="356.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<circle cx="398.0" cy="76.0" r="13" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="398.0" y="81.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold"  >5</text>
+<circle cx="440.0" cy="76.0" r="13" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="440.0" y="81.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold"  >6</text>
+<circle cx="482.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="482.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<circle cx="524.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="524.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >8</text>
+<circle cx="566.0" cy="76.0" r="13" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="566.0" y="81.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold"  >9</text>
+<circle cx="608.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="608.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >10</text>
+<circle cx="650.0" cy="76.0" r="13" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="650.0" y="81.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >11</text>
+<circle cx="692.0" cy="76.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="692.0" y="81.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >12</text>
+<text x="730.0" y="80.0" font-size="14" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >|Pu(j)| = 4</text>
+<text x="20.0" y="170.0" font-size="14" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Regression (§2.6.1)</text>
+<text x="20.0" y="190.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >top k first, then keep raters of j</text>
+<rect x="206.0" y="140.0" width="172.0" height="58.0" rx="4" fill="none" stroke="#10131a" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="210.0" y="214.0" font-size="11" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >top k = 4</text>
+<circle cx="230.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="230.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<circle cx="272.0" cy="166.0" r="13" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="272.0" y="171.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold"  >2</text>
+<circle cx="314.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="314.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<circle cx="356.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="356.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<circle cx="398.0" cy="166.0" r="13" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="398.0" y="171.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<circle cx="440.0" cy="166.0" r="13" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="440.0" y="171.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<circle cx="482.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="482.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<circle cx="524.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="524.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >8</text>
+<circle cx="566.0" cy="166.0" r="13" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="566.0" y="171.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >9</text>
+<circle cx="608.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="608.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >10</text>
+<circle cx="650.0" cy="166.0" r="13" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="650.0" y="171.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >11</text>
+<circle cx="692.0" cy="166.0" r="13" fill="#fff" stroke="#d4d8e0" stroke-width="1.2"/>
+<text x="692.0" y="171.0" font-size="12" text-anchor="middle" fill="#9aa1ad" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >12</text>
+<text x="730.0" y="170.0" font-size="14" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >|Pu(j)| = 1</text>
+<circle cx="220.0" cy="230.0" r="8" fill="#fff" stroke="#10131a" stroke-width="2"/>
+<text x="234.0" y="234.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >rated item j</text>
+<circle cx="360.0" cy="230.0" r="8" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="374.0" y="234.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >in Pu(j)</text>
+</svg>

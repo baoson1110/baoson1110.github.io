@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="Table 2.1: user-based reads column 6 from users 1 and 2; item-based reads row 3 on items 4 and 5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="920" height="380" fill="#ffffff"/>
+<text x="20.0" y="52.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >item →</text>
+<text x="93.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<text x="139.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<text x="185.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<text x="231.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="277.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<text x="323.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<text x="60.0" y="100.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 1</text>
+<rect x="70.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="93.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="116.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="139.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<rect x="162.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="185.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="208.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="231.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<rect x="254.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="277.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<rect x="300.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#0b4f8a" stroke="#0b4f8a" stroke-width="1" />
+<text x="323.0" y="100.0" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold"  >4</text>
+<text x="60.0" y="134.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 2</text>
+<rect x="70.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="93.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<rect x="116.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="139.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="162.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="185.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="208.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="231.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<rect x="254.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="277.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="300.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#0b4f8a" stroke="#0b4f8a" stroke-width="1" />
+<text x="323.0" y="134.0" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold"  >4</text>
+<text x="60.0" y="168.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 3</text>
+<rect x="70.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="93.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="116.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="139.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="162.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="185.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="208.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="231.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="254.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="277.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="300.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="323.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<text x="60.0" y="202.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 4</text>
+<rect x="70.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="93.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="116.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="139.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="162.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="185.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="208.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="231.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="254.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="277.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="300.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="323.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="60.0" y="236.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 5</text>
+<rect x="70.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="93.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="116.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="139.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="162.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="185.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="208.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="231.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="254.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="277.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="300.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="323.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="301.5" y="147.5" width="43.0" height="31.0" rx="0" fill="none" stroke="#c1121f" stroke-width="3" />
+<rect x="69.0" y="145.0" width="278.0" height="36.0" rx="0" fill="none" stroke="#10131a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="20.0" y="24.0" font-size="15" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >User-based: same column, other rows</text>
+<text x="396.0" y="70.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Pearson(i,3)</text>
+<text x="396.0" y="100.0" font-size="13" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0.894</text>
+<text x="396.0" y="134.0" font-size="13" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0.939</text>
+<text x="396.0" y="168.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1.0</text>
+<text x="396.0" y="202.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >−1.0</text>
+<text x="396.0" y="236.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >−0.817</text>
+<text x="20.0" y="276.0" font-size="13" text-anchor="start" fill="#0b4f8a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >peers = users 1, 2 (top-2 Pearson)</text>
+<text x="20.0" y="296.0" font-size="13" text-anchor="start" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >r̂(3,6) uses their ratings of item 6: 4 and 4</text>
+<text x="20.0" y="316.0" font-size="13" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >mean-centered (Eq 2.4): r̂(3,6) ≈ 0.86</text>
+<text x="480.0" y="52.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >item →</text>
+<text x="553.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<text x="599.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<text x="645.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<text x="691.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="737.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<text x="783.0" y="70.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<text x="520.0" y="100.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 1</text>
+<rect x="530.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="553.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="576.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="599.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<rect x="622.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="645.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="668.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="691.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<rect x="714.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="737.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<rect x="760.0" y="78.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="783.0" y="100.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="520.0" y="134.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 2</text>
+<rect x="530.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="553.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<rect x="576.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="599.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<rect x="622.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="645.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="668.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="691.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<rect x="714.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="737.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="760.0" y="112.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="783.0" y="134.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="520.0" y="168.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 3</text>
+<rect x="530.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="553.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="576.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="599.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="622.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="645.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="668.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#0b4f8a" stroke="#0b4f8a" stroke-width="1" />
+<text x="691.0" y="168.0" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold"  >1</text>
+<rect x="714.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#0b4f8a" stroke="#0b4f8a" stroke-width="1" />
+<text x="737.0" y="168.0" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold"  >1</text>
+<rect x="760.0" y="146.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="783.0" y="168.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<text x="520.0" y="202.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 4</text>
+<rect x="530.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="553.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="576.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="599.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="622.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="645.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="668.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="691.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="714.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="737.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="760.0" y="180.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="783.0" y="202.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="520.0" y="236.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 5</text>
+<rect x="530.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="553.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="576.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="599.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >?</text>
+<rect x="622.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="645.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<rect x="668.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="691.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<rect x="714.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#dfeaf6" stroke="#d4d8e0" stroke-width="1" />
+<text x="737.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="760.0" y="214.0" width="46.0" height="34.0" rx="0" fill="#fff" stroke="#d4d8e0" stroke-width="1" />
+<text x="783.0" y="236.0" font-size="14" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<rect x="761.5" y="147.5" width="43.0" height="31.0" rx="0" fill="none" stroke="#c1121f" stroke-width="3" />
+<rect x="529.0" y="145.0" width="278.0" height="36.0" rx="0" fill="none" stroke="#10131a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="480.0" y="24.0" font-size="15" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Item-based: same row, other columns</text>
+<text x="524.0" y="272.0" font-size="11" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >AdjCos(6,j)</text>
+<text x="553.0" y="272.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >−0.990</text>
+<text x="599.0" y="272.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >−0.622</text>
+<text x="645.0" y="272.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >−0.912</text>
+<text x="691.0" y="272.0" font-size="12" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0.829</text>
+<text x="737.0" y="272.0" font-size="12" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0.730</text>
+<text x="783.0" y="272.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<text x="480.0" y="296.0" font-size="13" text-anchor="start" fill="#0b4f8a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >neighbours of item 6 = items 4, 5</text>
+<text x="480.0" y="316.0" font-size="13" text-anchor="start" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >r̂(3,6) uses user 3's own ratings: 1 and 1  →  r̂(3,6) = 1</text>
+<rect x="20.0" y="352.0" width="14.0" height="14.0" rx="0" fill="none" stroke="#c1121f" stroke-width="3" />
+<text x="42.0" y="364.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >target cell: user 3, item 6</text>
+<rect x="230.0" y="352.0" width="14.0" height="14.0" rx="0" fill="#0b4f8a" stroke="#0b4f8a" stroke-width="1.0" />
+<text x="252.0" y="364.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >ratings used in the prediction</text>
+</svg>

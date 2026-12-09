@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="Figure 2.3 user-item graph: U2 and U4 share no item but are connected through Godfather, U3, Gladiator, U6 and Ben-Hur" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="150.0" y="28.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >users</text>
+<text x="560.0" y="28.0" font-size="13" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >items</text>
+<line x1="172.0" y1="60.0" x2="502.0" y2="60.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="60.0" x2="502.0" y2="210.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="60.0" x2="502.0" y2="310.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="110.0" x2="502.0" y2="110.0" stroke="#c1121f" stroke-width="3"  />
+<line x1="172.0" y1="110.0" x2="502.0" y2="260.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="160.0" x2="502.0" y2="60.0" stroke="#c1121f" stroke-width="3"  />
+<line x1="172.0" y1="160.0" x2="502.0" y2="110.0" stroke="#c1121f" stroke-width="3"  />
+<line x1="172.0" y1="160.0" x2="502.0" y2="210.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="210.0" x2="502.0" y2="160.0" stroke="#c1121f" stroke-width="3"  />
+<line x1="172.0" y1="210.0" x2="502.0" y2="310.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="260.0" x2="502.0" y2="210.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="260.0" x2="502.0" y2="260.0" stroke="#aab0bb" stroke-width="1.2"  />
+<line x1="172.0" y1="310.0" x2="502.0" y2="60.0" stroke="#c1121f" stroke-width="3"  />
+<line x1="172.0" y1="310.0" x2="502.0" y2="160.0" stroke="#c1121f" stroke-width="3"  />
+<circle cx="150.0" cy="60.0" r="20" fill="#fff" stroke="#10131a" stroke-width="1.5"/>
+<text x="150.0" y="65.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >U1</text>
+<circle cx="150.0" cy="110.0" r="20" fill="#c1121f" stroke="#c1121f" stroke-width="1.5"/>
+<text x="150.0" y="115.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="bold"  >U2</text>
+<circle cx="150.0" cy="160.0" r="20" fill="#fff" stroke="#10131a" stroke-width="1.5"/>
+<text x="150.0" y="165.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >U3</text>
+<circle cx="150.0" cy="210.0" r="20" fill="#c1121f" stroke="#c1121f" stroke-width="1.5"/>
+<text x="150.0" y="215.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="bold"  >U4</text>
+<circle cx="150.0" cy="260.0" r="20" fill="#fff" stroke="#10131a" stroke-width="1.5"/>
+<text x="150.0" y="265.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >U5</text>
+<circle cx="150.0" cy="310.0" r="20" fill="#fff" stroke="#10131a" stroke-width="1.5"/>
+<text x="150.0" y="315.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >U6</text>
+<rect x="502.0" y="45.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="65.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Gladiator</text>
+<rect x="502.0" y="95.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="115.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Godfather</text>
+<rect x="502.0" y="145.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="165.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Ben-Hur</text>
+<rect x="502.0" y="195.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="215.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Goodfellas</text>
+<rect x="502.0" y="245.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="265.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Scarface</text>
+<rect x="502.0" y="295.0" width="116.0" height="30.0" rx="15" fill="#fff" stroke="#10131a" stroke-width="1.5" />
+<text x="560.0" y="315.0" font-size="13" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Spartacus</text>
+<text x="20.0" y="345.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >U2 and U4 rate no item in common, yet a path of length 6 links them (red).</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310" width="820" height="310" role="img" aria-label="Table 2.1 predictions for user 3 against her own ratings: raw averages sit above all of them, mean-centered and item-based ones sit inside her range" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="820" height="310" fill="#ffffff"/>
+<rect x="252.7" y="40.0" width="496.0" height="225.0" rx="0" fill="#f4f5f8" stroke="none" stroke-width="1.0" />
+<text x="500.7" y="58.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >allowed rating range 1–7</text>
+<line x1="170.0" y1="100.0" x2="790.0" y2="100.0" stroke="#d4d8e0" stroke-width="1"  />
+<text x="156.0" y="104.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >user 3's own ratings</text>
+<line x1="170.0" y1="165.0" x2="790.0" y2="165.0" stroke="#d4d8e0" stroke-width="1"  />
+<text x="156.0" y="169.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >predicted r̂(3,1), item 1</text>
+<line x1="170.0" y1="230.0" x2="790.0" y2="230.0" stroke="#d4d8e0" stroke-width="1"  />
+<text x="156.0" y="234.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >predicted r̂(3,6), item 6</text>
+<line x1="170.0" y1="265.0" x2="170.0" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="170.0" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0</text>
+<line x1="252.7" y1="265.0" x2="252.7" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="252.7" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1</text>
+<line x1="335.3" y1="265.0" x2="335.3" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="335.3" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2</text>
+<line x1="418.0" y1="265.0" x2="418.0" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="418.0" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3</text>
+<line x1="500.7" y1="265.0" x2="500.7" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="500.7" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<line x1="583.3" y1="265.0" x2="583.3" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="583.3" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >5</text>
+<line x1="666.0" y1="265.0" x2="666.0" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="666.0" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >6</text>
+<line x1="748.7" y1="265.0" x2="748.7" y2="270.0" stroke="#5b6170" stroke-width="1.2"  />
+<text x="748.7" y="286.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >7</text>
+<circle cx="252.7" cy="100.0" r="7" fill="#10131a" stroke="none" stroke-width="1.5"/>
+<text x="252.7" y="86.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >1 (×2)</text>
+<circle cx="418.0" cy="100.0" r="7" fill="#10131a" stroke="none" stroke-width="1.5"/>
+<text x="418.0" y="86.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3 (×2)</text>
+<circle cx="706.5" cy="165.0" r="7" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<text x="706.5" y="151.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >raw avg 6.49</text>
+<circle cx="446.9" cy="165.0" r="7" fill="#c1121f" stroke="none" stroke-width="1.5"/>
+<text x="446.9" y="151.0" font-size="12" text-anchor="middle" fill="#c1121f" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >mean-centered 3.35</text>
+<circle cx="418.0" cy="165.0" r="7" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="418.0" y="189.0" font-size="12" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >item-based 3</text>
+<circle cx="500.7" cy="230.0" r="7" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<text x="500.7" y="216.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >raw avg 4</text>
+<circle cx="241.1" cy="230.0" r="7" fill="#c1121f" stroke="none" stroke-width="1.5"/>
+<text x="235.1" y="216.0" font-size="12" text-anchor="end" fill="#c1121f" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >mean-centered 0.86</text>
+<circle cx="252.7" cy="230.0" r="7" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="258.7" y="254.0" font-size="12" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >item-based 1</text>
+</svg>

@@ -4,6 +4,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { altCaptionPlugin } from './src/markdown-figures.mjs';
 import { displayMathPlugin, katexPlugin } from './src/markdown-math.mjs';
 
 // https://astro.build/config
@@ -21,7 +22,7 @@ export default defineConfig({
 				// Notes are shown as written: no automatic curly quotes, dashes or ellipses.
 				smartPunctuation: false,
 			},
-			mdastPlugins: [displayMathPlugin],
+			mdastPlugins: [displayMathPlugin, altCaptionPlugin],
 			hastPlugins: [katexPlugin],
 		}),
 		// Mermaid fences stay plain <pre><code> so the browser can draw them (see Mermaid.astro).

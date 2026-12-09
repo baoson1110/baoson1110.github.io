@@ -8,12 +8,33 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch4-summary/ch4_summary.md",
+		"book": "inside-the-black-box",
+		"file": "04-risk-models",
+		"chapter": 4,
+		"title": "Risk Models"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch8-v5.2/ch8_summary.md",
+		"book": "inside-the-black-box",
+		"file": "08-data",
+		"chapter": 8,
+		"title": "Data"
+	},
+	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch9-summary/ch9_summary.md",
 		"book": "inside-the-black-box",
 		"file": "09-research",
 		"chapter": 9,
 		"title": "Research",
 		"currency": ["$0,01", "$0,10", "$0,02", "$0,90"]
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch06-ensemble-methods/ch06-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "06-ensemble-methods",
+		"chapter": 6,
+		"title": "Ensemble Methods"
 	},
 	{
 		"source": "Advance Financial Machine Learning/AFML/ch07-cross-validation/ch07-insights-map.md",
@@ -36,6 +57,14 @@
 		"chapter": 1,
 		"title": "An Introduction to Recommender Systems",
 		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch02/ch02_summary.md",
+		"book": "recommender-systems",
+		"file": "02-neighborhood-based-collaborative-filtering",
+		"chapter": 2,
+		"title": "Neighborhood-Based Collaborative Filtering",
+		"figures": "figs"
 	},
 	{
 		"source": "Recommender System/ch03/ch03_summary.md",

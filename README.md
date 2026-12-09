@@ -134,7 +134,7 @@ if anything else would change. It writes three things per chapter:
   Editor). A diagram wider than the text can be dragged, zoomed with the wheel or a pinch, and
   opened full screen.
 - An image alone in a paragraph is shown as a figure. A paragraph in italics right after it is
-  its caption.
+  its caption. Without such a paragraph, the alt text of the image is shown as the caption.
 
 ### Add an article summary or a post
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" role="img" aria-label="Schematic of the predictability graph: linear maps along a directed path carry a rating back to the target user" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="880" height="250" fill="#ffffff"/>
+<circle cx="80.0" cy="100.0" r="26" fill="#fff" stroke="#c1121f" stroke-width="2.5"/>
+<text x="80.0" y="106.0" font-size="16" text-anchor="middle" fill="#c1121f" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >u</text>
+<text x="80.0" y="62.0" font-size="12" text-anchor="middle" fill="#c1121f" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >target user</text>
+<circle cx="300.0" cy="100.0" r="26" fill="#fff" stroke="#10131a" stroke-width="2.5"/>
+<text x="300.0" y="106.0" font-size="16" text-anchor="middle" fill="#10131a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >v1</text>
+<circle cx="520.0" cy="100.0" r="26" fill="#fff" stroke="#0b4f8a" stroke-width="2.5"/>
+<text x="520.0" y="106.0" font-size="16" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >v2</text>
+<text x="520.0" y="62.0" font-size="12" text-anchor="middle" fill="#0b4f8a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >rated item k</text>
+<rect x="700.0" y="80.0" width="150.0" height="40.0" rx="6" fill="#dfeaf6" stroke="#0b4f8a" stroke-width="1.5" />
+<text x="775.0" y="106.0" font-size="14" text-anchor="middle" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >r(v2, k) = 4</text>
+<line x1="108.0" y1="92.0" x2="270.0" y2="92.0" stroke="#10131a" stroke-width="1.2" marker-end="url(#a)" />
+<text x="190.0" y="82.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >v1 predicts u: f1</text>
+<line x1="328.0" y1="92.0" x2="490.0" y2="92.0" stroke="#10131a" stroke-width="1.2" marker-end="url(#a)" />
+<text x="410.0" y="82.0" font-size="12" text-anchor="middle" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >v2 predicts v1: f2</text>
+<line x1="548.0" y1="100.0" x2="696.0" y2="100.0" stroke="#0b4f8a" stroke-width="1.5"  />
+<path d="M700,128 C620,200 180,200 90,132" fill="none" stroke="#c1121f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="400.0" y="205.0" font-size="14" text-anchor="middle" fill="#c1121f" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >prediction flows back: r̂(u,k) = f1( f2( r(v2,k) ) )</text>
+<text x="400.0" y="232.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >edge u → v exists if u horts v (enough overlap) and v predicts u (linear-map error ≤ U); path length ≤ D</text>
+</svg>

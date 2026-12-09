@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="Table 2.3: filling Nero with its mean shrinks its covariances; using only co-rated users raises Gladiator–Nero from 3.27 to 12" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#10131a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10131a"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c1121f"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b4f8a"/></marker></defs>
+<rect width="820" height="260" fill="#ffffff"/>
+<circle cx="234.0" cy="22.0" r="6" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<text x="246.0" y="26.0" font-size="12" text-anchor="start" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >mean-filling</text>
+<circle cx="354.0" cy="22.0" r="6" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="366.0" y="26.0" font-size="12" text-anchor="start" fill="#0b4f8a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >specified entries only (max. likelihood)</text>
+<text x="214.0" y="74.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Godfather–Gladiator cov</text>
+<line x1="230.0" y1="70.0" x2="780.0" y2="70.0" stroke="#d4d8e0" stroke-width="1"  />
+<circle cx="414.5" cy="70.0" r="6" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<circle cx="414.5" cy="70.0" r="6" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="404.5" y="60.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4.36</text>
+<text x="214.0" y="116.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Gladiator–Nero cov</text>
+<line x1="230.0" y1="112.0" x2="780.0" y2="112.0" stroke="#d4d8e0" stroke-width="1"  />
+<line x1="368.3" y1="112.0" x2="729.7" y2="112.0" stroke="#0b4f8a" stroke-width="2.5"  />
+<circle cx="368.3" cy="112.0" r="6" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<circle cx="737.7" cy="112.0" r="6" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="358.3" y="102.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3.27</text>
+<text x="747.7" y="116.0" font-size="12" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >12</text>
+<text x="214.0" y="158.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Godfather–Nero cov</text>
+<line x1="230.0" y1="154.0" x2="780.0" y2="154.0" stroke="#d4d8e0" stroke-width="1"  />
+<line x1="322.2" y1="154.0" x2="560.5" y2="154.0" stroke="#0b4f8a" stroke-width="2.5"  />
+<circle cx="322.2" cy="154.0" r="6" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<circle cx="568.5" cy="154.0" r="6" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="312.2" y="144.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >2.18</text>
+<text x="578.5" y="158.0" font-size="12" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >8</text>
+<text x="214.0" y="200.0" font-size="13" text-anchor="end" fill="#10131a" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >Nero variance</text>
+<line x1="230.0" y1="196.0" x2="780.0" y2="196.0" stroke="#d4d8e0" stroke-width="1"  />
+<line x1="368.3" y1="196.0" x2="729.7" y2="196.0" stroke="#0b4f8a" stroke-width="2.5"  />
+<circle cx="368.3" cy="196.0" r="6" fill="#fff" stroke="#5b6170" stroke-width="2"/>
+<circle cx="737.7" cy="196.0" r="6" fill="#0b4f8a" stroke="none" stroke-width="1.5"/>
+<text x="358.3" y="186.0" font-size="12" text-anchor="end" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >3.27</text>
+<text x="747.7" y="200.0" font-size="12" text-anchor="start" fill="#0b4f8a" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >12</text>
+<text x="230.0" y="248.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >0</text>
+<text x="399.2" y="248.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >4</text>
+<text x="568.5" y="248.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >8</text>
+<text x="737.7" y="248.0" font-size="12" text-anchor="middle" fill="#5b6170" font-weight="normal" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" >12</text>
+</svg>

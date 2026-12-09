@@ -62,20 +62,66 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 		{
 			sections.length > 1 && (
 				<>
-					<details class="toc" open>
-						<summary>On this page</summary>
-						<ol>
-							{sections.map((section) => (
-								<li class={`depth-${section.depth}`}>
-									<a href={`#${section.slug}`}>{section.text}</a>
-								</li>
-							))}
-						</ol>
-					</details>
+					<nav class="toc-wrap" aria-label="On this page">
+						<button type="button" class="toc-tab" title="Keep the list open">
+							<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+								<path
+									d="M2 4h12M2 8h12M2 12h12"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.5"
+									stroke-linecap="round"
+								/>
+							</svg>
+							On this page
+						</button>
+						<details class="toc" open>
+							<summary>
+								On this page
+								<button type="button" class="toc-pin">Hide</button>
+							</summary>
+							<ol>
+								{sections.map((section) => (
+									<li class={`depth-${section.depth}`}>
+										<a href={`#${section.slug}`}>{section.text}</a>
+									</li>
+								))}
+							</ol>
+						</details>
+					</nav>
 					<script is:inline>
-						// The list sits above the text on narrow screens: start it collapsed there.
-						if (!matchMedia('(min-width: 64rem)').matches) {
-							document.currentScript.previousElementSibling.open = false;
+						{
+							const wrap = document.currentScript.previousElementSibling;
+							// The list sits above the text on narrow screens: start it collapsed there.
+							if (!matchMedia('(min-width: 64rem)').matches) wrap.querySelector('details').open = false;
+
+							// On wide screens the reader can hide the list. A tab stays at the left edge of the
+							// window: the list slides in while the pointer is over it, and a click puts the
+							// list back beside the text. The choice is kept for the next chapter.
+							const tab = wrap.querySelector('.toc-tab');
+							const pin = wrap.querySelector('.toc-pin');
+							const hide = (hidden) => {
+								wrap.classList.toggle('toc-hidden', hidden);
+								pin.textContent = hidden ? 'Keep open' : 'Hide';
+							};
+							hide(localStorage.getItem('toc') === 'hidden');
+							for (const button of [tab, pin]) {
+								button.addEventListener('click', () => {
+									const hidden = !wrap.classList.contains('toc-hidden');
+									hide(hidden);
+									// Slide out at once, although the pointer may still be over the list:
+									// hovering counts again the next time the pointer comes in.
+									wrap.classList.toggle('toc-closing', hidden);
+									// The button that was clicked is gone: the focus goes to the one that undoes it.
+									(hidden ? tab : pin).focus();
+									localStorage.setItem('toc', hidden ? 'hidden' : 'pinned');
+								});
+							}
+							wrap.addEventListener('pointerenter', () => wrap.classList.remove('toc-closing'));
+							// Escape sends the panel away without moving the pointer.
+							addEventListener('keydown', (event) => {
+								if (event.key === 'Escape' && wrap.matches('.toc-hidden:hover')) wrap.classList.add('toc-closing');
+							});
 						}
 					</script>
 				</>
@@ -153,6 +199,11 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 		color: var(--accent);
 		text-decoration: underline;
 	}
+	/* Only for the list pinned on the left (wide screens, below). */
+	.toc-tab,
+	.toc-pin {
+		display: none;
+	}
 	/* Wide screens: the list pinned on the left, title and text on the right. */
 	@media (min-width: 64rem) {
 		.with-toc {
@@ -161,11 +212,13 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			column-gap: 2.5rem;
 			align-items: start;
 		}
-		.with-toc .toc {
+		.with-toc .toc-wrap {
 			position: sticky;
 			top: 1.5rem;
 			grid-column: 1;
 			grid-row: 1 / span 2;
+		}
+		.with-toc .toc {
 			max-height: calc(100vh - 3rem);
 			margin: 0;
 			overflow-y: auto;
@@ -179,12 +232,94 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			grid-row: 2;
 		}
 		.toc summary {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0.5rem;
 			list-style: none;
 			cursor: default;
 			pointer-events: none;
 		}
 		.toc summary::-webkit-details-marker {
 			display: none;
+		}
+		.toc-pin {
+			display: block;
+			padding: 0.1rem 0.5rem;
+			background: none;
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			color: var(--muted);
+			font: inherit;
+			font-size: 0.8rem;
+			font-weight: 400;
+			cursor: pointer;
+			pointer-events: auto;
+		}
+
+		/* Hidden by the reader: a tab at the left edge of the window, and the list as a panel
+		   that slides in over the margin, never over the text. */
+		.toc-hidden .toc-tab {
+			position: fixed;
+			top: 4.75rem;
+			left: 0;
+			z-index: 10;
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			padding: 0.4rem 0.75rem 0.4rem 0.6rem;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-left: 0;
+			border-radius: 0 var(--radius) var(--radius) 0;
+			color: var(--muted);
+			font: inherit;
+			font-size: 0.85rem;
+			font-weight: 600;
+			cursor: pointer;
+		}
+		.toc-pin:hover,
+		.toc-hidden .toc-tab:hover {
+			color: var(--accent);
+			border-color: var(--accent);
+		}
+		/* The left edge of the window opens the panel as well. */
+		.toc-hidden::before {
+			position: fixed;
+			inset: 0 auto 0 0;
+			width: 0.5rem;
+			content: '';
+		}
+		.toc-hidden .toc {
+			position: fixed;
+			top: 4.75rem;
+			left: 0;
+			z-index: 11;
+			width: 16rem;
+			max-height: calc(100vh - 5.75rem);
+			border-left: 0;
+			border-radius: 0 var(--radius) var(--radius) 0;
+			box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.14);
+			/* Off the page, and out of the tab order. It leaves half a second after the pointer. */
+			visibility: hidden;
+			transform: translateX(-100%);
+			transition:
+				transform 0.2s ease 0.5s,
+				visibility 0s linear 0.7s;
+		}
+		.toc-hidden.toc-closing .toc {
+			transition-delay: 0s, 0.2s;
+		}
+		/* It comes in once the pointer has rested on the tab, the edge or the panel itself. */
+		.toc-hidden:hover:not(.toc-closing) .toc {
+			visibility: visible;
+			transform: none;
+			transition-delay: 0.3s;
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.toc-hidden .toc {
+				transition-duration: 0s;
+			}
 		}
 	}
 	/* Wider still: the text sits on the centre line of the page, the list in the margin beside it. */

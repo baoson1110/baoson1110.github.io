@@ -31,6 +31,14 @@
 		"title": "Risk Models"
 	},
 	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch5-summary/ch5_summary.md",
+		"book": "inside-the-black-box",
+		"file": "05-transaction-cost-models",
+		"chapter": 5,
+		"title": "Transaction Cost Models",
+		"figures": "figures"
+	},
+	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch8-v5.2/ch8_summary.md",
 		"book": "inside-the-black-box",
 		"file": "08-data",

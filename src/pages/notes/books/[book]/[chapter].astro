@@ -187,12 +187,21 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			display: none;
 		}
 	}
-	/* Wider still: the list runs into the left margin, so long section names fit. */
+	/* Wider still: the text sits on the centre line of the page, the list in the margin beside it. */
 	@media (min-width: 80rem) {
 		.with-toc {
-			grid-template-columns: minmax(0, 18rem) minmax(0, var(--narrow));
-			column-gap: 3rem;
-			margin-left: -6rem;
+			--toc: 15rem;
+			--gap: 2rem;
+			grid-template-columns: var(--toc) minmax(0, var(--narrow));
+			column-gap: var(--gap);
+			/* Half of what the text leaves free in main (2.5rem is main's padding), less the list. */
+			margin-left: calc((var(--wide) - 2.5rem - var(--narrow)) / 2 - var(--toc) - var(--gap));
+		}
+	}
+	@media (min-width: 88rem) {
+		.with-toc {
+			--toc: 18rem;
+			--gap: 3rem;
 		}
 	}
 

@@ -1,5 +1,21 @@
 [
 	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch1-summary/ch1_summary.md",
+		"book": "inside-the-black-box",
+		"file": "01-why-does-quant-trading-matter",
+		"chapter": 1,
+		"title": "Why Does Quant Trading Matter?",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch2-summary/ch2_summary.md",
+		"book": "inside-the-black-box",
+		"file": "02-an-introduction-to-quantitative-trading",
+		"chapter": 2,
+		"title": "An Introduction to Quantitative Trading",
+		"figures": "figures"
+	},
+	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch3-summary/ch3_summary.md",
 		"book": "inside-the-black-box",
 		"file": "03-alpha-models",

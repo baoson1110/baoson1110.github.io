@@ -27,7 +27,7 @@
 		"file": "09-research",
 		"chapter": 9,
 		"title": "Research",
-		"currency": ["$0,01", "$0,10", "$0,02", "$0,90"]
+		"figures": "figures"
 	},
 	{
 		"source": "Advance Financial Machine Learning/AFML/ch01-financial-ml-distinct-subject/ch01-insights-map.md",

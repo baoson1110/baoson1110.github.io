@@ -4,118 +4,405 @@ title: "Research"
 chapter: 9
 ---
 
-Nguồn: `v5/.qa_index/itbb.txt`, dòng 7684–9089 (phần mở chương, §9.1–§9.4). Exhibit 9.6 và 9.7 là hình ảnh, không có trong bản text nên không được tóm tắt.
+Nguồn: `v5/.qa_index/itbb.txt`, dòng 7684–9089 (Narang, 3rd ed.), gồm phần mở đầu chapter, các section 9.1–9.4 và Note 1. Các Exhibit được đọc từ bản PDF của sách, trang 169–187 theo số trang in.
 
-## Insights từng phần
+Ghi chú về phạm vi:
 
-### Phần mở chương — Research là gì và để làm gì
-- Tác giả coi research là phần quan trọng nhất của quant trading. Theo ông, các quant giỏi nhất thành công phần lớn nhờ một chương trình research được thiết kế tốt, chặt chẽ và làm không ngừng.
-- Chương này chủ yếu nói về research cho alpha model. Tuy vậy, các nguyên tắc chung của nó áp dụng cho mọi phần khác của black box: risk model, transaction cost model, portfolio construction model, execution algorithm và công cụ monitoring.
-- Mục đích của research là xây dựng một investment strategy và kiểm tra nó thật kỹ. Số strategy có thể chọn là vô hạn, nên quant cần một cách chọn có kỷ luật. Cách đó là research, và nó mượn phương pháp của khoa học tự nhiên.
+- Mỗi section và subsection có đánh số có một mục riêng, theo đúng thứ tự của sách. Section 9.3.2 chia tiếp thành mười tiểu mục 9.3.2.1–9.3.2.10, tức sách đánh số bốn cấp. Trang chỉ hiển thị heading đến cấp `####`, nên file đặt 9.3 và 9.3.1–9.3.5 ở `###` cạnh 9.1 và 9.2, và đặt 9.3.2.1–9.3.2.10 ở `####`. Mấy đoạn cuối của 9.3.2, nằm sau 9.3.2.10 và không có số, có mục riêng "Cuối 9.3.2".
+- Note 1 của chapter (nguồn về Richard Donchian) được ghi ở bullet về Donchian, chỗ sách dẫn nó.
+- Exhibit 9.1–9.5, 9.7 và 9.8 là biểu đồ hoặc sơ đồ. Bản text chỉ còn tên trục và nhãn của chúng, nên tôi đọc chúng từ PDF. Exhibit 9.6 là hai tấm ảnh chụp, được mô tả bằng lời ở 9.3.3. Mọi hình và bảng trong file do tôi vẽ lại, không hình nào là bản sao của hình trong sách. Chú thích của mỗi hình nói rõ nó thuộc loại nào: tính từ số liệu của sách, vẽ lại theo một Exhibit (với giá trị tôi đọc gần đúng từ hình), vẽ từ phần chữ của một section, hay sơ đồ ngoài sách với dữ liệu giả lập.
+- Exhibit 9.3 có chỗ phần chữ và hình không khớp nhau. Cách xử lý được ghi ở 9.3.2.5.
+- Trong câu văn, số viết theo kiểu Việt Nam (dấu phẩy thập phân, ví dụ 12,1%). Trong công thức LaTeX và trong hình, số giữ dấu chấm như sách in. Tiền viết dạng "0,01 USD".
+- Cụm tiếng Việt ngắn trong ngoặc đơn ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm để dễ đọc. Những định nghĩa dài hơn, phép tính và nhận định tôi thêm vào đều ghi rõ "ngoài sách" ngay trong bullet hoặc chú thích hình.
+- Bản HTML `ch9_summary.html` được tạo lại từ file md này và `make_figures.py` bằng `build_html.py` của skill chapter-summary, nên mọi chỉnh sửa đều làm trên file md hoặc file vẽ hình.
 
-### §9.1 Blueprint for Research: The Scientific Method
-- Research là khâu mà quant phải tự phán đoán (judgment) nhiều nhất trong cả quy trình. Scientific method đưa sự chặt chẽ và kỷ luật vào đúng khâu này. Nếu không có nó, quant dễ tin vào điều mình muốn tin (wishful thinking) thay vì tin vào bằng chứng.
-- Scientific method có bốn bước. Bước 1: quan sát thấy một pattern. Bước 2: đặt ra một theory để giải thích pattern đó. Bước 3: suy ra các hệ quả phải đúng nếu theory đúng. Bước 4: test các hệ quả đó.
-- Bước test không nhằm chứng minh theory đúng. Nó đi tìm bằng chứng cho thấy theory sai, và Karl Popper gọi cách làm này là falsification. Một theory chưa bị bác bỏ chỉ được chấp nhận tạm thời, vì quan sát tiếp theo vẫn có thể bác bỏ nó. Ví dụ: theory hấp dẫn của Newton chưa từng được "chứng minh", và sau đó bị thuyết tương đối của Einstein thay thế.
-- Quant áp dụng đúng bốn bước này. Ví dụ của sách: một researcher quan sát thấy thị trường thường tăng một thời gian dài rồi giảm một thời gian dài. Cô đặt ra theory rằng có hiện tượng "trend", tức giá sắp tới có xu hướng đi cùng chiều với giá gần đây. Hệ quả là chỉ cần dữ liệu giá quá khứ, cô có thể dự báo tốt hơn đoán ngẫu nhiên. Cô test điều này (ví dụ bằng moving average crossover ở Ch 3) và bằng chứng không bác bỏ theory.
-- Dù test cho kết quả tốt, researcher vẫn không bao giờ chắc chắn theory đúng. Điều tốt nhất cô có được là đủ tự tin rằng mình đã test chặt chẽ, và sự tự tin đó đủ để cô chấp nhận đặt một phần vốn vào theory.
-- Quant khác nhà khoa học ở một điểm quan trọng. Tự nhiên tương đối ổn định, nên một theory tốt trong khoa học không cần sửa mà vẫn đúng. Thị trường thì thay đổi liên tục vì quy định mới, vì tâm lý nhà đầu tư thay đổi và vì các trader cạnh tranh giành alpha. Do đó quant phải research liên tục và phải cho ra nhiều kết quả research, với cùng mức chặt chẽ như khi xây strategy ban đầu.
+**Ký hiệu và thuật ngữ dùng xuyên suốt.**
 
-### §9.2 Idea Generation
-- Bước đầu tiên của research là có một theory để test. Tác giả nêu bốn nguồn ý tưởng phổ biến: quan sát thị trường, tài liệu học thuật, nhân sự chuyển từ quỹ này sang quỹ khác, và bài học từ discretionary trader (người giao dịch theo phán đoán cá nhân).
-- **Quan sát thị trường** là cách chính để quant tự nghĩ ra ý tưởng, và cũng là cách gần với scientific method nhất. Ví dụ là Richard Donchian, người được coi là cha đẻ của trend following. Ông quan sát thấy nhiều thị trường có những đợt tăng hoặc giảm lớn, rồi chuyển quan sát đó thành một quy tắc đơn giản. Mua khi giá vượt mức đóng cửa cao nhất của hai tuần qua. Short (bán khống) khi giá xuống dưới mức đóng cửa thấp nhất của hai tuần qua. Với quy tắc này ông có thành tích tốt từ 1950 đến 1970, và từ đó hình thành một ngành hiện quản lý hàng trăm tỷ đô la.
-- **Tài liệu học thuật** là nguồn thứ hai. Nhiều quỹ quant dành nhiều thời gian đọc journal, working paper và bài trình bày ở hội nghị để tìm ý tưởng có thể test. Ví dụ: có nhiều paper mô tả cách các CFO chỉnh số liệu lợi nhuận cho đẹp, và một số quỹ đã xây strategy tìm đúng những hành vi đó. Ví dụ có lẽ kinh điển nhất là paper "Portfolio Selection" của Harry Markowitz, nơi đề xuất mean variance optimization (Ch 6). Quant cũng lấy ý tưởng từ các ngành khác như thiên văn, vật lý và tâm lý học.
-- **Nhân sự chuyển quỹ** là nguồn thứ ba. Khi một researcher hay portfolio manager chuyển sang quỹ khác, họ mang theo ý tưởng của nơi cũ, dù nhiều quỹ dùng thỏa thuận noncompete và nondisclosure để ngăn việc này. Sách kể vài ví dụ: cách làm quant của AQR bắt nguồn từ Goldman Sachs. Người sáng lập D. E. Shaw từng làm ở bàn statistical arbitrage của Morgan Stanley, và D. E. Shaw sau đó lại sinh ra Two Sigma. Nhà đầu tư cũng có thể làm ý tưởng lan đi: họ được xem bên trong một quỹ khi thẩm định nó, rồi kể lại cho quỹ khác.
-- **Discretionary trader** là nguồn thứ tư. Quant lấy kinh nghiệm của các trader thành công rồi viết thành quy tắc để test. Ví dụ: câu "Ride winners and cut losers" (giữ vị thế đang lãi, cắt vị thế đang lỗ) được viết thành stop-loss policy, tức quy tắc tự động chốt lỗ ở những vị thế không hiệu quả.
-- Không phải kinh nghiệm nào của trader cũng chuyển được thành hệ thống. Nhiều quỹ quant đã cố viết các chart pattern của technical trader (như head and shoulders) thành quy tắc giao dịch, và phần lớn các quỹ đó đã biến mất. Tác giả nêu hai lý do có thể: ý tưởng gốc không dựa trên theory hợp lệ, hoặc trader thực ra làm việc ít theo quy tắc hơn người ta nghĩ nên không hệ thống hóa được.
-- Bài học tác giả rút ra từ chuyện chart pattern: không phải trader thành công nào cũng có kỹ năng thật. Cách để biết một ý tưởng có hiệu quả hay không là đưa nó qua toàn bộ quy trình research và xem nó có còn đứng vững không.
-- Với các quant dùng machine learning để tìm alpha từ dữ liệu, việc chọn và tạo feature (feature selection/feature engineering, Section 3.3) vẫn là khâu then chốt. Sách dẫn lời một quant: một feature tự nó không có khả năng dự báo thì sẽ không trở nên hữu ích chỉ vì được ghép với feature khác. Vì vậy tác giả cho rằng ý tưởng về feature nhiều khả năng cũng đến từ chính bốn nguồn trên.
+- **S&P strategy** là strategy ví dụ của tác giả trong 9.3.2. Nó dự báo chỉ số S&P 500 cho ngày hôm sau bằng một phiên bản điều chỉnh của equity risk premium. Mọi con số "của S&P strategy" trong file là kết quả back-test (chạy thử trên dữ liệu quá khứ) từ 6/1982 đến 12/2000, trước transaction cost và phí.
+- **In-sample** là phần dữ liệu dùng để train (fit) model. **Out-of-sample** là phần dữ liệu để riêng, dùng để test model sau khi đã fit. Hình và diagram viết tắt hai từ này là IS và OOS; cách viết tắt là của tôi, ngoài sách.
+- **Fit** một model là chọn giá trị parameter sao cho model khớp với dữ liệu in-sample. "Fit nhiều hơn" trong 9.3.3 nghĩa là model được may đo sát hơn cho dữ liệu, ví dụ một model riêng cho từng sector.
 
-### §9.3.1 In-Sample Testing (Training)
-- Quy trình testing phổ biến nhất có hai nửa. Nửa đầu là train model trên một phần dữ liệu, gọi là in-sample. Nửa sau là test model trên một phần dữ liệu khác, gọi là out-of-sample, để xem nó có lãi không.
-- Parameter là những con số xác định một model, và ta có thể đặt chúng ở mức tùy ý. Ví dụ: ta muốn test ý tưởng "cổ phiếu rẻ sẽ tăng tốt hơn cổ phiếu đắt" và đo độ rẻ bằng earnings yield (earnings/price). Khi đó mức earnings yield bao nhiêu thì coi là "rẻ" và bao nhiêu thì coi là "đắt" chính là các parameter. Đổi các mức này thì model cho kết quả khác.
-- Train một model nghĩa là tìm bộ parameter tối ưu, tức bộ cho kết quả tốt nhất theo metric (thước đo) mà ta chọn. Trên thực tế người ta thường thử nhiều bộ parameter và hy vọng có ít nhất một bộ cho kết quả hấp dẫn.
-- Sách so sánh việc này với một người tư vấn mua nhà. Bạn không nói cho anh ta biết mình thích gì, nên anh ta cho bạn xem nhiều căn và quan sát phản ứng của bạn. Sau nhiều lần, anh ta suy ra được, chẳng hạn, bạn coi trọng khu phố hơn diện tích, và chỉnh dần lựa chọn cho đến khi tìm được căn hợp nhất.
-- In-sample là giai đoạn dễ nhất cho model, vì toàn bộ dữ liệu đã biết trước và model không phải dự báo gì. Sách ví nó như có sẵn đáp án của bài kiểm tra: model chỉ cần giải thích hợp lý những gì đã xảy ra. Đây là cơ hội tốt nhất để model tỏ ra hiệu quả, và là giai đoạn duy nhất của research mà người làm có nhiều hy vọng.
-- Researcher phải quyết định dùng dữ liệu nào để fit model. Có hai chiều cần chọn: breadth (dùng bao nhiêu instrument và những instrument nào) và length (dùng khoảng thời gian nào). Lựa chọn phổ biến nhất là dùng tất cả instrument trong một phần của khoảng thời gian có dữ liệu, nhưng không phải ai cũng làm vậy.
-- Việc chọn lượng dữ liệu là một đánh đổi. Dùng nhiều dữ liệu hơn thì model phải khớp với nhiều tình huống thị trường hơn, nên nó có thể bền vững (robust) hơn khi chạy thật. Nhưng model được thấy càng nhiều dữ liệu khi train thì càng dễ trở thành một lời giải thích tốt cho quá khứ và không hơn. Vì vậy nhiều quant chỉ dùng một phần hợp lý của dữ liệu cho in-sample, không dùng hết.
+## Insights theo từng section
 
-### §9.3.2 What Constitutes a "Good" Model?
-- Quant dùng nhiều metric để đánh giá một model, cả ở in-sample lẫn out-of-sample. Tác giả minh họa từng metric bằng một strategy dự báo S&P 500 cho một ngày tới. Strategy này so earnings yield của S&P 500 với lợi suất trái phiếu chính phủ Mỹ 10 năm: nếu earnings yield của S&P cao hơn thì long cổ phiếu, nếu thấp hơn thì short. Mức chênh giữa hai con số này gọi là equity risk premium, và strategy dùng một phiên bản có điều chỉnh của nó. Kết quả test dùng giá đóng cửa hàng ngày từ 6/1982 đến 12/2000.
-- Tác giả xây strategy này giữa thập niên 1990 nhưng chưa bao giờ giao dịch nó. Ông nói lý do sẽ rõ khi ta xem các metric dưới đây.
-- **Đồ thị cumulative profit.** Đồ thị lợi nhuận tích lũy theo thời gian cho thấy ngay strategy có lãi không, lãi có đều không, và rủi ro giảm giá lớn cỡ nào. Strategy S&P có lãi trong giai đoạn test, nhưng lãi rất không đều: có những giai đoạn dài gần như không giao dịch, có vài lần lỗ mạnh và vài lần lãi rất nhanh. Ví dụ, từ cuối 1989 đến đầu 1995 nó gần như không giao dịch và không có lãi.
-- **Average rate of return.** Thước đo này cho biết strategy đã kiếm được bao nhiêu trong quá khứ. Một strategy không có lãi khi test thì rất khó có lãi khi chạy thật. Strategy S&P lãi tổng cộng 746%, tương đương 12,1% mỗi năm, chưa trừ transaction cost và phí.
-- **Variability of returns.** Thước đo này cho biết return dao động quanh mức trung bình nhiều hay ít, và sách đo nó bằng standard deviation. Với cùng một mức return, dao động càng thấp càng tốt, vì ta có thể tin vào mức return đó hơn. Ví dụ: return trung bình 20%/năm với standard deviation 2% tốt hơn cùng return đó với standard deviation 20%. Strategy S&P có standard deviation hàng năm là 21,2%.
-- Công ty của tác giả còn dùng một metric tự đặt tên là lumpiness. Nó đo phần của tổng return đến từ những giai đoạn có lãi cao hơn hẳn mức trung bình, và là một cách khác để đo return có đều hay không. Tác giả lưu ý rằng độ đều không phải lúc nào cũng là mục tiêu chính, nhưng biết nó giúp ta nhận ra khi strategy bắt đầu hành xử khác đi.
-- **Worst peak-to-valley drawdown.** Thước đo này là mức sụt lớn nhất của đường lợi nhuận, tính từ một đỉnh xuống đáy sau đó. Ví dụ: strategy lãi 10%, rồi lỗ 15%, rồi lãi 15% thì tổng return khoảng +7,5%, nhưng drawdown là −15%. Nói cách khác, nhà đầu tư phải chịu rủi ro 15% để kiếm 7,5%. Drawdown càng thấp càng tốt.
-- Nhiều quant đo vài drawdown lớn nhất chứ không chỉ một, và đo cả thời gian hồi phục sau mỗi lần sụt. Thời gian hồi phục dài bị coi là xấu, vì strategy sẽ nằm trong vùng lỗ lâu. Drawdown tệ nhất của strategy S&P là −39,7%, xảy ra khi nó short S&P 500 trong mùa hè 1987, trước cú sập tháng 10/1987.
-- Số liệu drawdown có hai hạn chế cần nhớ:
-  - *Sample bias.* Giai đoạn dùng để đo có thể không đại diện cho mọi tình huống có thể xảy ra. Ví dụ: strategy convertible bond arbitrage có drawdown rất nhỏ trong tám năm 1990–1997, vì giai đoạn này gần như hoàn toàn thuận lợi cho nó. Đến 1998 các strategy này thua lỗ nặng. Tác giả nói không có giải pháp tốt cho vấn đề này. Nếu không thể mở rộng sample, quant chỉ còn cách tự ước lượng mọi thứ có thể xấu hơn bao nhiêu, và con số đó chỉ là ước lượng thô.
-  - *Lịch sử chỉ là một trong nhiều kịch bản có thể xảy ra.* Cùng một tập return, nếu xảy ra theo thứ tự khác thì sẽ cho drawdown khác. Kỹ thuật resampling xử lý điều này: xáo trộn thứ tự các return trong lịch sử hàng nghìn lần, mỗi lần được một chuỗi return mới, rồi tính drawdown tệ nhất của từng chuỗi. Kết quả là một ước lượng rủi ro giảm giá đáng tin hơn so với một con số duy nhất từ lịch sử thật. Tuy vậy resampling không sửa được sample bias, vì tập return ban đầu vẫn chỉ là một phần của những gì có thể xảy ra và có thể chứa quá nhiều giai đoạn tốt.
-- **Predictive power (R²).** R² cho biết signal giải thích được bao nhiêu phần dao động của thứ ta đang dự báo. Nó nằm trong khoảng từ 0 đến 1, và 1 nghĩa là signal giải thích 100%. Trong quant finance R² rất thấp: theo tác giả, R² 0,05 out-of-sample đã là xuất sắc, và sách dẫn lời một quant rằng có người đã giàu nhờ R² 0,02. R² bằng 1 về cơ bản là không thể, trừ khi có lỗi phương pháp. R² của strategy S&P là 0,0085.
-- **Quantile study.** Đây là cách thứ hai để kiểm tra khả năng dự báo. Ta xếp các forecast từ bi quan nhất đến lạc quan nhất và chia thành các nhóm (5 nhóm gọi là quintile, 10 nhóm gọi là decile). Sau đó ta tính return thực tế trung bình của từng nhóm. Một model dự báo tốt sẽ cho return tăng dần qua từng nhóm: nhóm forecast bi quan nhất có return thấp nhất, nhóm kế tiếp cao hơn, và cứ thế. Quan hệ tăng dần đều này gọi là monotonic. Nếu return không tăng dần đều theo forecast, strategy có thể chỉ đang có lãi do tình cờ.
-- Strategy S&P đạt yêu cầu monotonic trong quintile study, và tác giả nhận xét rằng ít nhất ở bài test này nó "trông hợp lý". *Ghi chú về Exhibit 9.3:* phần chữ nói hai nhóm bi quan nhất có return trung bình −2,35% và −0,19%. Nhưng trong hình, hai số này nằm trên trục signal, còn trục return chỉ chạy từ −0,04% đến 0,14%. Chữ và hình không khớp nhau, nên ở đây chỉ có kết luận "monotonic" là chắc chắn.
-- **Percentage winning trades / winning periods.** Thước đo này cho biết lãi đến từ nhiều giao dịch thắng nhỏ, hay từ một số ít giao dịch thắng lớn. Cũng có thể đo theo thời gian, thường là tỷ lệ số ngày có lãi. Kết quả càng đều thì ta càng tin strategy. Strategy S&P chỉ phát signal khi nó thấy cơ hội đủ hấp dẫn, nên 65% số ngày nó không có signal. Tính trên những ngày có signal, nó thắng khoảng 54%, và tác giả gọi kết quả này là "không tệ".
-- **Các ratio return/risk.** Các ratio này đo ta phải chịu bao nhiêu rủi ro để có một đơn vị return. Ratio càng cao càng tốt.
-  - Sharpe ratio = (return trung bình − risk-free rate, tức lãi suất phi rủi ro) / độ dao động của return. Tác giả coi Sharpe bằng 2 là khá tốt.
-  - Information ratio giống Sharpe, nhưng thay risk-free rate bằng một benchmark bất kỳ, thường là 0.
-  - Sterling ratio = return trung bình / độ dao động của các return dưới trung bình.
-  - Calmar ratio = return trung bình / drawdown tệ nhất.
-  - Omega ratio = tổng các return dương / tổng các return âm.
-  - Strategy S&P có information ratio 0,57, Sterling 0,87, Calmar 0,31 và Omega 1,26 (trước chi phí). Tác giả coi Calmar là con số đáng thất vọng nhất: strategy chỉ tạo ra 0,31% return cho mỗi 1% drawdown phải chịu.
-- **Quan hệ với các strategy khác.** Nhiều quant chạy nhiều strategy cùng lúc, nên họ đang quản lý một portfolio gồm các strategy và cần diversification (đa dạng hóa). Một ý tưởng mới chỉ có ích khi nó làm cả portfolio tốt lên. Cách đo thường gặp là tính correlation giữa ý tưởng mới và portfolio hiện có. Nhiều quant còn so kết quả của portfolio khi có và khi không có ý tưởng mới.
-- **Time decay.** Bài test này hỏi hai điều: nếu vào lệnh trễ so với lúc có signal thì strategy còn lãi không, và hiệu ứng mà signal dự báo kéo dài bao lâu. Cách làm là chạy lại strategy với giả định chỉ được vào lệnh sau 1 ngày, 2 ngày, 3 ngày… Kết quả cho biết strategy phụ thuộc vào thông tin kịp thời đến mức nào. Nó cũng gợi ý strategy có "crowded" không, tức có quá nhiều người cùng dùng không: càng đông người dùng thì giá điều chỉnh càng nhanh và cơ hội lãi mất càng sớm.
-- Ví dụ về time decay là strategy giao dịch theo thay đổi khuyến nghị của analyst. Ngày 28/4/2006, MSFT bị năm analyst hạ khuyến nghị trước giờ mở cửa. Giá mở cửa hôm đó đã thấp hơn khoảng 11,1%, nên back-test không được giả định là mình kịp bán trước mức giảm này. Sách xét kết quả sau hai tuần của lệnh short MSFT, tùy theo ngày vào lệnh. Nếu short vào giá đóng cửa ngày 28/4, 1/5 hoặc 2/5 thì lệnh có lãi. Nếu short vào bất kỳ ngày nào từ 3/5 đến 12/5 thì lệnh lỗ. Hiệu ứng của loại signal này rất ngắn và rất phụ thuộc vào việc nhận tin sớm.
-- Vào lệnh trễ không phải lúc nào cũng làm kết quả xấu đi. Strategy S&P thường phát signal quá sớm: thị trường về sau có đi đúng hướng dự báo, nhưng chưa đi ngay. Vì vậy vào lệnh trễ một ngày lại làm tổng return tăng từ 746% (12,1%/năm) lên 870% (12,9%/năm). Tác giả viết rằng điều này không hẳn là dấu hiệu tốt cho strategy. Theo ông, thật không yên tâm khi cách dùng tốt nhất cho một signal là bỏ qua nó ít nhất một ngày sau khi nhận được.
-- **Sensitivity to parameters.** Bài test này xem kết quả thay đổi bao nhiêu khi ta đổi parameter một chút. Ví dụ: một strategy coi cổ phiếu có P/E dưới 12 là rẻ, và P/E trên 50 hoặc âm là đắt. Giả sử ta đổi hai ngưỡng thành 11 và 49. Nếu kết quả khác hẳn, ta không nên tin cả hai kết quả, vì trong thực tế P/E 11 và P/E 12 không khác nhau đáng kể. Researcher muốn thấy các bộ parameter gần nhau cho kết quả gần nhau. Nếu không, đó có thể là dấu hiệu overfitting.
-- Kết luận của phần này: các metric trên dùng để đánh giá model cả lúc xây lẫn lúc đang chạy, nhưng cuối cùng researcher vẫn phải tự phán đoán rất nhiều. Theo tác giả, researcher giỏi cần hai điều cùng lúc. Họ phải đủ tự tin để tin rằng có thể xây hoặc cải thiện theory. Họ cũng phải đủ hoài nghi và khiêm tốn để chấp nhận rằng phần lớn ý tưởng không hiệu quả.
+### Mở đầu chapter: research là gì và để làm gì
 
-### §9.3.3 (Over)fitting
-- Overfitting là khi một model khớp quá sát với một tập dữ liệu cụ thể, nên có thể không khớp với dữ liệu mới và dự báo không đáng tin. Tác giả diễn giải thêm: gốc của lỗi này là kỳ vọng quá nhiều ở dữ liệu mình có, tức tin rằng một sample đại diện được cho toàn bộ thực tế.
-- Ví dụ của sách: ta muốn biết chiều cao có liên quan đến năng khiếu toán không, nhưng dữ liệu gồm trẻ từ 4 đến 15 tuổi và không chia theo tuổi. Ta sẽ thấy chiều cao và kỹ năng toán đi cùng nhau, nhưng lý do chỉ là trẻ lớn tuổi hơn thì vừa cao hơn vừa giỏi toán hơn. Nếu sample rộng hơn, ví dụ đến 28 tuổi, ta có thể đã không rút ra kết luận đó.
-- Trên thị trường không bao giờ có sample đại diện cho cả tương lai. Dữ liệu từ 1950 thì nhiều, nhưng phần lớn không còn liên quan đến thị trường hôm nay, nên nó cho cảm giác an toàn giả. Dữ liệu vài năm gần đây thì liên quan hơn, nhưng quá ít để fit một model trong môi trường nhiều noise (nhiễu).
-- **Cách chọn parameter (Exhibit 9.5).** Hình vẽ kết quả của strategy theo từng giá trị của một parameter, với bốn lựa chọn A, B, C, D:
-  - A cho kết quả kém nên bị loại.
-  - D cho kết quả cao nhất, nhưng các giá trị ngay cạnh nó đều kém. Một đỉnh đơn độc như vậy nhiều khả năng là trùng hợp ngẫu nhiên trong giai đoạn fit, và nhiều khả năng sẽ không lặp lại.
-  - C là điểm cao nhất của một vùng kết quả tốt và rộng, nhưng nằm sát mép vùng đó: lệch một chút là kết quả giảm mạnh.
-  - B là lựa chọn tốt nhất. Nó không phải điểm cao nhất, nhưng các giá trị ở cả hai phía của nó đều cho kết quả tốt, nên nó có biên an toàn.
-- Lý do chọn B thay vì D: chọn D là ngầm đặt cược rằng tương lai sẽ giống hệt quá khứ. Tác giả cho rằng quá khứ chỉ nên được coi là chỉ dẫn chung cho tương lai, không phải bản sao của nó. Vì vậy quant gọi B là "robust" hơn D: B tốt không chỉ nhờ một sự tình cờ của dữ liệu.
-- **Parsimony** là nguyên tắc dùng ít giả định nhất và giữ model đơn giản nhất có thể. Nó bắt nguồn từ Occam's razor. Model có nhiều parameter hoặc nhiều signal bị nghi ngờ nhiều hơn, vì rủi ro overfitting cao hơn. Theo Karl Popper, theory đơn giản tốt hơn vì dễ test hơn.
-- Đơn giản quá mức cũng là lỗi, và đây là ý của câu Einstein ở đầu chương. Sách quay lại ví dụ người tư vấn mua nhà. Nếu anh ta xét cả màu gạch phòng tắm hay loại mái nhà, phân tích sẽ rối. Nếu anh ta chỉ xét diện tích và khu trường học, model có thể không dự báo tốt sở thích của bạn. Researcher phải cân bằng giữa giải thích quá khứ quá kỹ và giải thích nó quá ít.
-- Tác giả nối hai lỗi này với hai loại lỗi trong khoa học. Overfitting là Type I error (false positive): tin một kết quả có ý nghĩa trong khi nó không có. Underfitting là Type II error (false negative): cho rằng một kết quả không có ý nghĩa trong khi nó có.
-- Theo tác giả, có hai yếu tố quyết định nên fit nhiều hay ít trong một tình huống: cung và cầu của alpha, và độ mạnh của prior. Các bullet dưới đây giải thích từng yếu tố.
-- **Yếu tố thứ nhất: cung và cầu của alpha.** Đến khoảng đầu thập niên 2010, overfitting gần như là mối lo duy nhất của researcher. Tác giả cho rằng lý do là cung và cầu của alpha. Trong nhiều thập kỷ, alpha dồi dào so với số người đi tìm nó, nên ưu tiên tránh overfitting là hợp lý. Khi cạnh tranh tăng và các inefficiency của thị trường biến mất dần (ví dụ do quy định Reg-FD với cổ phiếu Mỹ), các model rộng, dùng chung cho mọi thứ trở nên khó kiếm tiền hơn. Researcher bắt đầu chấp nhận fit nhiều hơn.
-- Fit nhiều hơn trong thực tế nghĩa là model hẹp hơn. Quant thập niên 1990 tránh model riêng cho từng sector, vì một signal chỉ hiệu quả ở một nhóm instrument thì dễ là overfit hơn một signal hiệu quả ở mọi nhóm. Họ bỏ qua cả những dữ liệu chỉ liên quan đến một số ngành. Ngày nay người ta thấy rõ rằng không nên đánh giá ngân hàng giống công ty biotech. Ví dụ: inventory quan trọng với nhà sản xuất và nhà bán lẻ nhưng không liên quan đến ngân hàng, còn chi phí R&D rất quan trọng với biotech.
-- Cạnh tranh nói trên là phía cầu của alpha. Phía cung, tức những thứ giúp tìm ra alpha, cũng thay đổi và làm cho việc fit nhiều hơn trở nên khả thi. Có thêm nhiều alternative dataset, kỹ thuật machine learning tiến bộ, sức mạnh tính toán tăng, và nhiều nghiên cứu hàng đầu đã có dạng thư viện open-source.
-- **Yếu tố thứ hai: độ mạnh của prior.** Prior là niềm tin ta có trước khi xem dữ liệu, dựa trên hiểu biết về cách sự việc vận hành. Khi prior rất mạnh, ta có thể chấp nhận ít dữ liệu để kiểm chứng nó.
-  - Ví dụ 1: đầu 2020 khi COVID-19 bắt đầu, gần như không có dữ liệu lịch sử để test. Nhưng rất rõ là các công ty sống nhờ việc mọi người đi lại và tụ tập sẽ gặp khó, ví dụ nhà hàng, hãng bay và khách sạn. Cũng rõ là các công ty phục vụ việc ở nhà hoặc chữa trị sẽ hưởng lợi, ví dụ Zoom và các nhà sản xuất vaccine.
-  - Ví dụ 2: doanh số là một chỉ số quan trọng của online retailer. Nếu một dataset giao dịch thẻ tín dụng phản ánh khá tốt doanh số của một nhóm online retailer, ta có lý do vững để tin nó giúp đoán trước kết quả kinh doanh sắp công bố. Lịch sử của dataset này ngắn, nhưng với prior mạnh như vậy thì điều đó không quan trọng lắm.
-- **Quan điểm của tác giả.** Những điều trên không cho phép bỏ qua rủi ro overfitting. Chúng chỉ đòi hỏi cân bằng giữa rủi ro overfitting và rủi ro underfitting. Phần tiếp theo tác giả nói rõ là ý kiến cá nhân. Ông cho rằng điểm cân bằng đúng không nằm chính giữa. Ông cũng cho rằng có nhiều khả năng ngành đang đánh giá quá cao lợi ích của việc fit nhiều hơn, nhất là với các forecast không thuộc loại rất ngắn hạn. Ba lý do ông nêu: thị trường luôn thay đổi, dữ liệu vốn ít, và signal rất yếu so với noise ngay cả ở những forecast thành công.
-- Để tìm điểm cân bằng trong một tình huống cụ thể, tác giả đề nghị hỏi hai câu. Cung và cầu alpha ở mảng này đang thế nào? Prior của tôi mạnh đến đâu? Sách nói overfitting sẽ được bàn tiếp ở Ch 11.
+- **Research là phần cốt lõi của quant trading, theo tác giả.** Sách gọi research là "the heart of quant trading". Theo tác giả, các quant giỏi nhất có được danh tiếng phần lớn nhờ một chương trình research được thiết kế tốt, chặt chẽ và làm không ngừng nghỉ.
+- **Chương này nói chủ yếu về research cho alpha model.** Alpha model là phần của black box đưa ra dự báo để kiếm lợi nhuận (Ch 3). Research cũng được làm cho risk model, transaction cost model, portfolio construction model, execution algorithm và công cụ monitoring (giám sát). Tác giả nói các nguyên tắc chung của chương đúng cho mọi phần của black box.
+- **Mục đích của research là xây dựng và soi xét kỹ một investment strategy.** Strategy là một đường hướng hành động dài hạn nhằm đạt một mục tiêu, thường là thành công hay chiến thắng. Trong hầu hết tình huống thực tế, strategy được chọn từ vô số phương án, ví dụ khi chữa ung thư, chơi một trận bóng chày, đánh một cuộc chiến hay theo một vụ kiện. Trong quant trading, strategy được chọn dựa trên research, và research bắt nguồn từ khoa học tự nhiên.
 
-### §9.3.4 Out-of-Sample Testing
-- Out-of-sample test là nửa sau của testing. Lúc này parameter đã được cố định từ in-sample, và câu hỏi duy nhất là model có còn hiệu quả trên dữ liệu nó chưa từng thấy không. Các metric dùng ở đây phần lớn giống các metric ở §9.3.2.
-- Có thêm một metric riêng: tỷ lệ giữa R² out-of-sample và R² in-sample. Nếu tỷ lệ này khoảng một nửa trở lên thì được coi là tốt. Nếu thấp hơn nhiều, researcher nên nghi ngờ model.
-- Sách nêu ba cách làm out-of-sample test:
-  - Cách đơn giản nhất là test trên toàn bộ phần dữ liệu đã để riêng.
-  - Cách rolling: bỏ điểm dữ liệu cũ nhất và thêm một điểm mới, rồi fit và test lại, lặp như vậy qua toàn bộ dữ liệu. Cách này giúp model được làm mới theo thời gian. Điểm yếu là model luôn biết quá khứ gần, và điều này có thể làm nó kém robust. Tác giả nói đánh đổi này rất tinh tế và phải xét theo từng trường hợp, nên không thể kết luận chung là cách này tốt hay xấu.
-  - Cách thứ ba dùng một cửa sổ dữ liệu dài dần lên khi có thêm dữ liệu mới.
-- **Bẫy thứ nhất: dùng lại dữ liệu out-of-sample.** Giả sử model fit xong nhưng cho kết quả kém out-of-sample. Researcher tìm hiểu lý do, sửa model theo điều vừa học được, fit lại, test lại và thấy kết quả tốt hơn nhiều. Vấn đề là anh ta đã dùng thông tin từ dữ liệu out-of-sample để train model, nên dữ liệu đó thực chất đã trở thành in-sample. Tác giả gọi việc đi qua đi lại giữa hai tập dữ liệu là một ý tưởng rất tồi.
-- **Bẫy thứ hai: burning data.** Researcher thường đã biết chuyện gì xảy ra trên thị trường trong giai đoạn out-of-sample, nên có xu hướng chọn model và parameter mà họ tin sẽ hiệu quả ở giai đoạn đó. Ví dụ: hôm nay ai cũng biết bong bóng Internet cuối thập niên 1990 cuối cùng đã vỡ, nhưng năm 1999 không ai biết chắc điều đó. Một model xây hôm nay rồi test trên giai đoạn ấy đã được hưởng hiểu biết mà người thời đó không có. Đây là một dạng look-ahead bias khó nhận ra. Researcher càng quen với giai đoạn out-of-sample thì càng dễ mắc lỗi này.
-- Các quỹ giảm burning data bằng vài cách. Cách mạnh tay là tách người research strategy khỏi người chọn strategy, và giấu hẳn một phần lớn dữ liệu khỏi researcher. Cách nhẹ hơn là không cho researcher biết phần nào là out-of-sample, hoặc thay đổi ngẫu nhiên cách chia in-sample và out-of-sample.
-- Một số quant đi theo hướng khác. Họ cho rằng với researcher có kinh nghiệm, một bài out-of-sample test thật sự "sạch" khó mà có được, nên họ bỏ hẳn nó. Thay vào đó họ dùng ít parameter nhất có thể, đặt giá trị parameter ở mức hợp lý thay vì fit, và xét kết quả in-sample khắt khe hơn.
+### 9.1 Blueprint for Research: The Scientific Method
 
-### §9.3.5 Assumptions of Testing
-- Khi test một strategy trên dữ liệu lịch sử, researcher luôn phải giả định về việc strategy đó sẽ được giao dịch thế nào. Sách nêu hai giả định làm ví dụ: transaction cost và khả năng short cổ phiếu.
-- **Transaction cost.** Strategy chưa từng chạy trong quá khứ, nên không có số liệu thật về chi phí của nó (gồm commission và phí, slippage, market impact — Ch 5). Researcher buộc phải giả định, và giả định này có thể quyết định strategy trông tốt hay xấu.
-- Ví dụ của sách: một model đúng 55% số lần và lãi \$0,01 mỗi cổ phiếu khi đúng. Nó sai 45% số lần và lỗ \$0,01 mỗi cổ phiếu khi sai. Nếu giao dịch miễn phí, cứ 100 cổ phiếu nó lãi kỳ vọng \$0,10 (55 × \$0,01 − 45 × \$0,01). Nếu chi phí thật là \$0,01 mỗi cổ phiếu, lần đúng thành hòa vốn và lần sai thành lỗ \$0,02. Khi đó cứ 100 cổ phiếu nó lỗ \$0,90 (45 × \$0,02).
-- Ước lượng chi phí sai theo hướng nào cũng có hại. Ước lượng quá cao làm quant giữ vị thế lâu hơn mức tối ưu. Ước lượng quá thấp làm quant giao dịch quá nhiều và mất tiền vì chi phí. Theo tác giả, nếu buộc phải sai thì nên sai về phía ước lượng cao, nhưng tốt nhất vẫn là ước lượng gần đúng.
-- **Short availability.** Giả định này áp dụng cho strategy market-neutral hoặc long/short cổ phiếu. Muốn short một cổ phiếu thì broker phải tìm được cổ phiếu để cho vay. Những mã broker không tìm được nằm trong hard-to-borrow list và thường không short được, vì short mà không mượn được cổ phiếu (naked short) là bất hợp pháp ở Mỹ.
-- Vấn đề xảy ra khi những mã strategy muốn short, và nhất là những mã short lãi nhất, lại nằm trong hard-to-borrow list. Nếu back-test không tính đến điều này, researcher sẽ tin rằng phần short tạo ra lợi nhuận mà thực tế không có. Khi chạy thật, anh ta không vào được các lệnh short tốt nhất và phải thay bằng các lệnh kém hơn. Sách không đưa ra cách sửa cụ thể, chỉ nói rằng đưa điều này vào back-test không dễ vì dữ liệu hard-to-borrow lịch sử khó kiếm.
+- **Scientific method đưa kỷ luật vào khâu cần phán đoán nhiều nhất.** Theo tác giả, một điểm chung của các quant làm việc đúng mực là tuân theo scientific method (phương pháp khoa học) khi làm research. Điều này quan trọng vì research là khâu dựa vào phán đoán (judgment) nhiều nhất trong cả quy trình quant trading. Thiếu sự chặt chẽ đó, quant dễ bị dẫn dắt bởi mong muốn chủ quan (wishful thinking) và cảm xúc thay vì bởi logic.
+- **Scientific method có bốn bước.** Bước 1 là quan sát thấy một pattern (quy luật lặp lại) có thể giải thích được. Bước 2 là đặt ra một theory để giải thích các quan sát đó. Bước 3 là suy ra các hệ quả của theory. Bước 4 là test theory. Bảng 1 đặt hai ví dụ của sách cạnh nhau.
 
-### §9.4 Summary
-- Research là khâu mà phán đoán của quant ảnh hưởng rõ và mạnh nhất. Một sai lầm trong research sẽ nằm trong strategy suốt thời gian nó tồn tại. Vì strategy được thực thi một cách có hệ thống, sai lầm đó cũng bị lặp lại có hệ thống và có thể gây hậu quả rất nặng. Do đó research phải được làm rất cẩn thận.
-- Research không phải việc làm một lần. Quant phải duy trì một chương trình research liên tục và cho ra nhiều kết quả thì mới có lợi nhuận đều theo thời gian.
-- Thách thức cốt lõi của researcher là đánh đổi giữa tổng quát và cụ thể. Model tổng quát hơn thì robust hơn theo thời gian, nhưng ít khi rất chính xác ở một thời điểm cụ thể. Model cụ thể hơn có cơ hội chính xác hơn, nhưng dễ hỏng hoàn toàn khi điều kiện thị trường thay đổi.
-- Tác giả nói ông không biết lời giải chung nào cho đánh đổi này. Nguyên tắc dẫn đường mà ông chọn là câu của Einstein: "Everything should be made as simple as possible, but not simpler."
-- Chương này kết thúc phần giới thiệu các bộ phận của black box (Exhibit 9.8): alpha model, risk model, transaction cost model, portfolio construction model và execution model, cùng hai thứ nuôi chúng là data và research. Các chương sau nói về cách đánh giá quant trader và strategy của họ.
+| Bước | Ví dụ gravity | Ví dụ trend (quant) |
+|---|---|---|
+| 1. Quan sát | Vật không được đỡ thì rơi xuống đất | Thị trường tăng kéo dài, rồi giảm một thời gian |
+| 2. Theory | Mọi vật có xu hướng hút nhau | Có trend: giá sắp tới đi cùng chiều giá gần đây |
+| 3. Hệ quả | Quỹ đạo hành tinh dự đoán được | Dự báo tốt hơn ngẫu nhiên, chỉ từ giá quá khứ |
+| 4. Test | Dự đoán ra sao Hải Vương từ quỹ đạo sao Thiên Vương | Test bằng một thước đo trend, ví dụ moving average crossover (Ch 3) |
+
+*Bảng 1. Bốn bước của scientific method với hai ví dụ của sách. Tổng hợp từ phần chữ của Section 9.1; cách xếp bảng là của tôi, nội dung mỗi ô là của sách.*
+
+- **Test đi tìm bằng chứng bác bỏ theory, không tìm cách chứng minh nó.** Theo sách, khoa học làm đúng cách không tìm cách "chứng minh" theory. Nó tìm điều ngược lại với các hệ quả đã suy ra, vì điều đó sẽ bác bỏ theory. Karl Popper, một triết gia khoa học lớn, gọi cách làm này là falsification (kiểm chứng bằng cách tìm cách bác bỏ). Một theory chưa bị bác bỏ có thể được chấp nhận là đúng ở thời điểm đó, nhưng ta không bao giờ chắc rằng quan sát tiếp theo sẽ không bác bỏ nó.
+- **Ví dụ của sách: theory hấp dẫn.** Theory của Newton từng được dùng để dự đoán sự tồn tại của sao Hải Vương, dựa trên những chuyển động trong quỹ đạo sao Thiên Vương mà các thiên thể đã biết khi đó không giải thích được. Thành công đó cùng lắm chỉ củng cố theory, không bao giờ chứng minh được nó. Theory của Newton về sau bị thuyết tương đối rộng của Einstein thay thế. Thuyết tương đối cũng chưa được chứng minh. Đã có những theory khác được đề xuất để giải thích các hiện tượng mà cả hai, ở dạng hiện tại, chưa giải thích được, như việc vũ trụ giãn nở ngày càng nhanh, hay các ngôi sao ở rìa thiên hà chuyển động nhanh bất thường.
+- **Quant làm research theo đúng bốn bước này.** Ví dụ của sách: một researcher thấy các thị trường có những giai đoạn có xu hướng tăng kéo dài, nối tiếp bởi những giai đoạn có xu hướng giảm. Cô đặt theory rằng có một hiện tượng gọi là trend, khiến giá sắp tới đi cùng chiều với giá gần đây, vì lý do gì thì chưa cần biết. Hệ quả là chỉ từ thông tin về giá quá khứ, cô có thể dự báo tốt hơn ngẫu nhiên. Cô test theory bằng một thước đo trend như moving average crossover ở Ch 3, và thấy bằng chứng không mâu thuẫn với theory.
+- **Test tốt cho sự tự tin, không cho sự chắc chắn.** Researcher trong ví dụ không bao giờ chắc chắn theory đúng. Tốt nhất, cô đủ tự tin rằng các bài test đã đủ chặt chẽ để đáng đặt một phần vốn vào theory.
+- **Khác biệt với nhà khoa học: thị trường không ổn định như tự nhiên.** Trong khoa học tự nhiên, một theory tốt, tức được bằng chứng ủng hộ và hữu ích trong nhiều ứng dụng như thuyết tương đối, không cần sửa mà vẫn đúng. Thị trường thì khác. Theo tác giả, thị trường là những quá trình rất động, vì quy định thay đổi, vì tâm lý chung của nhà đầu tư và trader thay đổi, và vì cuộc cạnh tranh giành alpha không ngừng. Vì vậy quant không có lựa chọn nào khác ngoài research liên tục, cho ra nhiều kết quả, và với cùng mức chặt chẽ như khi xây strategy ban đầu.
+
+### 9.2 Idea Generation
+
+- **Bước then chốt đầu tiên là có theory để test.** Theo sách, bước đầu của research là phát triển theory, hoặc một cách data mining có cơ sở theory. Data mining là tìm pattern trực tiếp trong dữ liệu (giải nghĩa ngoài sách). Tác giả thấy bốn nguồn ý tưởng phổ biến: quan sát thị trường, tài liệu học thuật, sự di chuyển của nhân sự giữa các quỹ (migration), và bài học từ discretionary trader (trader ra quyết định theo phán đoán cá nhân).
+- **Nguồn thứ nhất: quan sát thị trường.** Đây là cách chính để quant tự nghĩ ra ý tưởng, và là cách thể hiện trực tiếp nhất tinh thần của scientific method.
+- **Ví dụ của sách: Richard Donchian và trend following.** Theo sách, trend following trên hợp đồng futures là strategy quant trading lâu đời nhất, và Donchian là cha đẻ của nó.
+  - *Lý lịch.* Donchian ban đầu giao dịch cổ phiếu. Năm 1948 ông lập Futures, Inc., quỹ hàng hóa đầu tiên được niêm yết công khai. Tháng 12/1960 ông công bố triết lý giao dịch của mình trong bản tin Commodity Trend Timing. Sách dẫn các thông tin này từ website của Richard Donchian Foundation (Note 1).
+  - *Quan sát.* Nhiều thị trường có những đợt biến động lớn mà người ta gọi là bull market hay bear market. Ông cho rằng có thể xây một hệ thống phát hiện khi trend đã bắt đầu, rồi đi theo nó.
+  - *Quy tắc.* Mua khi giá vượt mức đóng cửa cao nhất của hai tuần qua. Short (bán khống) khi giá xuống dưới mức đóng cửa thấp nhất của hai tuần qua. Giữa hai tín hiệu thì giữ nguyên vị thế đang có.
+  - *Kết quả.* Với hệ thống cực kỳ đơn giản này, từ 1950 đến 1970 ông xây được một thành tích tốt, và từ đó sinh ra một ngành hiện quản lý hàng trăm tỷ USD.
+- **Nguồn thứ hai: tài liệu học thuật.** Tài liệu về quantitative finance và finance nói chung có rất nhiều paper về những chủ đề quant quan tâm. Nhiều quỹ quant dành nhiều thời gian đọc journal, working paper và bài trình bày ở hội nghị để tìm ý tưởng có thể test bằng scientific method. Quant cũng thường lấy ý tưởng từ tài liệu của các ngành khoa học khác như thiên văn học, vật lý và tâm lý học.
+- **Ví dụ của sách: CFO "làm đẹp" số liệu.** Nhiều paper tài chính mô tả những cách khéo léo mà CFO (giám đốc tài chính) dùng để "chỉnh" lợi nhuận và các con số tài chính khác của công ty, nhằm giữ niềm tin của cổ đông. Một số quỹ quant hiện có strategy tìm đúng những hành vi được mô tả trong các paper đó để tìm cơ hội giao dịch.
+- **Ví dụ có lẽ kinh điển nhất: Markowitz.** Paper "Portfolio Selection" của Harry Markowitz đề xuất một thuật toán tính portfolio "tối ưu" bằng mean variance optimization (Ch 6). Theo tác giả, sau nhiều thập kỷ research về portfolio construction kể từ paper đó, kỹ thuật này và các biến thể của nó vẫn là công cụ chủ chốt của quant trading.
+- **Nguồn thứ ba: nhân sự chuyển quỹ.** Khi một researcher hay portfolio manager chuyển từ quỹ quant này sang quỹ khác, ý tưởng đi theo họ. Nhiều quỹ cố làm việc này khó hơn bằng thỏa thuận noncompete (không làm cho đối thủ) và nondisclosure (không tiết lộ). Tác giả coi việc ý tưởng lan đi như vậy là điều có thể đoán trước. Lý do ông đưa ra là quant nào cũng muốn biết đối thủ đang làm gì, nhất là đối thủ thành công. Vì vậy một phần sức hút của người mới tuyển từ nơi khác hẳn là khả năng học được hoạt động, có khi cả bí mật, của đối thủ.
+- **Các ví dụ sách kể về migration.**
+  - *Goldman Sachs* là nơi khai sinh cách làm quant của AQR cho global tactical asset allocation và global equity market-neutral trading.
+  - *Richard Dennis* đào tạo trend following cho một nhóm trader mới tên là Turtles, không ai trong số họ có kinh nghiệm giao dịch. Ông làm vậy như một thí nghiệm xã hội, và để phân định một vụ cá cược với bạn ông là William Eckhardt.
+  - *D. E. Shaw* được lập sau khi người sáng lập có kinh nghiệm ở bàn statistical arbitrage tự doanh của Morgan Stanley. D. E. Shaw sau đó lại sinh ra nhiều cựu nhân viên thành công, trong đó có Two Sigma.
+  - *Renaissance Technologies* nổi tiếng giữ chân nhân tài, một phần nhờ bắt researcher ký thỏa thuận noncompete rất chặt. Có lần hai researcher của Renaissance chuyển sang Millennium Partners. Renaissance kiện Millennium, và hóa ra hai người này bằng cách nào đó đã không ký noncompete khi còn ở Renaissance. Dù vậy, Millennium cuối cùng cho hai người nghỉ việc, vì thấy giữ họ phiền phức hơn lợi ích mang lại.
+  - *Nhà đầu tư* đôi khi cũng mang ý tưởng từ quỹ này sang quỹ khác. Họ được xem bên trong một quỹ khi thẩm định nó, rồi kể lại những gì đã thấy cho người khác.
+- **Nguồn thứ tư: discretionary trader thành công.** Ví dụ của sách: câu châm ngôn "Ride winners and cut losers" (giữ vị thế đang lãi, cắt vị thế đang lỗ) dễ dàng được viết thành quy tắc và test. Nó trở thành stop-loss policy, tức quy tắc chốt lỗ một cách có hệ thống ở những vị thế không hiệu quả. Có nhiều ví dụ quant làm việc sát với discretionary trader thành công để viết một phần hành vi của họ thành hệ thống giao dịch.
+- **Không phải nỗ lực nào cũng chắc thành công: chart pattern.** Technical trader là trader phân tích đồ thị giá một cách chủ quan và ra quyết định theo các "quy tắc" về hình dạng của đồ thị, như head and shoulders hay upward triangle. Nhiều quỹ quant đã cố biến các pattern này thành quy tắc giao dịch có hệ thống. Theo sách, nhiều quỹ như vậy đã ra đời và phần lớn đã biến mất. Tác giả nêu hai khả năng:
+  - *Ý tưởng không có theory hợp lệ.* Bản thân ý tưởng có thể không dựa trên một theory hợp lệ.
+  - *Con người ít theo quy tắc hơn người ta tưởng.* Cách technical trader thật sự làm có thể rốt cuộc ít dựa trên quy tắc hơn mức người ta muốn tin. Nếu vậy, một bản hệ thống hóa hoàn toàn sẽ không thể thành công.
+- **Bài học vẫn có: không phải trader thành công nào cũng có kỹ năng.** Theo tác giả, một cách hữu ích để bắt đầu phân biệt cái gì thật sự hiệu quả là đưa ý tưởng qua toàn bộ quy trình research, và xem nó còn đứng vững ở cuối quy trình hay không.
+- **Với data-driven alpha, feature vẫn là khâu then chốt.** Data-driven alpha là alpha tìm ra chủ yếu bằng cách để thuật toán học từ dữ liệu, thay vì đi từ một theory (Section 3.3; giải nghĩa ngoài sách). Theo sách, ngay cả những người làm "machine-learning alpha" thuần túy nhất cũng thường đồng ý rằng feature selection và feature engineering (chọn và tạo biến đầu vào cho model) là then chốt. Tác giả dẫn lại ý của hai quant, không nguyên văn:
+  - *Quant thứ nhất:* khi xây thuật toán machine learning để dự báo giá tài sản, cần dùng mọi hiểu biết của researcher và không bỏ đi thông tin hữu ích về điều gì hiệu quả.
+  - *Quant thứ hai:* nếu không cẩn thận chỉ dùng những feature có alpha, kể cả alpha không mạnh, thì chắc chắn thất bại. Sai lầm là nghĩ rằng một feature tự nó không có khả năng dự báo sẽ trở nên hữu ích khi ghép với feature khác.
+  - *Kết luận của tác giả:* ý tưởng dẫn đến việc chọn hay tạo feature của một quant data-driven nhiều khả năng đến từ cùng bốn nguồn ở trên.
+
+### 9.3 Testing
+
+- **Testing là trung tâm của research.** Thoạt nhìn, dạng phổ biến nhất của quy trình này khá đơn giản. Đầu tiên, xây một model và train nó trên một phần dữ liệu, gọi là in-sample period. Sau đó test model trên một phần dữ liệu khác, gọi là out-of-sample period, để xem nó có lãi không.
+- **Nhưng research đầy rủi ro.** Theo tác giả, researcher liên tục có cơ hội bỏ qua sự chặt chẽ để chiều theo mong muốn chủ quan. Các mục 9.3.1–9.3.5 bàn về những công việc và thách thức này.
+
+### 9.3.1 In-Sample Testing, a.k.a. Training
+
+- **Model là một phép xấp xỉ của thế giới.** Trong quant trading, model dùng dữ liệu làm đầu vào để dự báo tương lai. Phần đầu của testing là train model, tức tìm parameter tối ưu trên in-sample period.
+- **Parameter là những con số định nghĩa model và có thể đặt tùy ý.** Ví dụ của sách: ta muốn test ý tưởng cổ phiếu rẻ tăng tốt hơn cổ phiếu đắt. Ta đo độ rẻ bằng earnings yield, tức lợi nhuận chia giá, và earnings yield càng cao thì cổ phiếu càng rẻ. Earnings yield cao đến đâu thì đủ để nghĩ cổ phiếu sẽ tăng tốt hơn? Thấp đến đâu thì coi là đắt và nhiều khả năng tăng kém? Các ngưỡng đó là parameter. Đổi giá trị parameter thì chính model thay đổi và cho kết quả khác.
+- **Ví dụ của sách: người tư vấn mua nhà.** Bạn thuê một người tư vấn tìm căn nhà "tối ưu". Anh ta liệt kê các biến có thể ảnh hưởng đến quyết định, như diện tích, tình trạng nhà, vị trí và khu trường học. Nếu bạn không nói mức mong muốn của từng biến, anh ta có thể suy ra bằng cách quan sát phản ứng của bạn với từng căn. Một căn lớn ở khu kém được bạn đón nhận hờ hững, còn một căn nhỏ hơn ở khu tốt làm bạn quan tâm hơn. Từ đó anh ta suy ra bạn không thích khu thứ nhất, thích khu thứ hai, và có thể coi trọng khu phố hơn diện tích. Lặp lại các "thí nghiệm" này, anh ta tinh chỉnh dần các lựa chọn cho đến khi tìm được căn hợp nhất.
+- **Train model là tìm bộ parameter tối ưu.** Parameter tối ưu là bộ cho kết quả tốt nhất theo metric (thước đo) mà ta chọn để đo độ "tốt". Thường người ta làm việc này bằng cách thử một số bộ parameter và hy vọng ít nhất một bộ trông hấp dẫn.
+- **In-sample là phần "dễ chịu" của research.** Ngoài đời, model liên tục bị thông tin mới và sự kiện bất ngờ tác động. Còn dữ liệu in-sample thì model biết toàn bộ, và không có gì cần dự báo. Sách ví in-sample như có sẵn đáp án của bài kiểm tra: model chỉ cần giải thích hợp lý những gì đã xảy ra, khi đã thấy toàn cảnh. Vì vậy đây là cơ hội tốt nhất để model tỏ ra hiệu quả, và là phần duy nhất của research mà người ta có nhiều hy vọng.
+- **Chọn sample: breadth và length.** Sample được mô tả bằng hai thứ. Breadth (bề rộng) là dùng bao nhiêu instrument và chọn những instrument nào. Length (độ dài) là dùng khoảng thời gian nào. Ví dụ của sách: một researcher định xây strategy cho gần 4.000 cổ phiếu niêm yết ở Mỹ, với dữ liệu từ 1990 đến nay.
+  - *Về breadth,* cô phải chọn giữa một lát cắt rộng qua các sector và mức vốn hóa, một lát cắt hẹp hơn, hay toàn bộ cổ phiếu.
+  - *Về length,* cô phải chọn dữ liệu gần nhất, dữ liệu cũ nhất, một tập ngẫu nhiên các cửa sổ thời gian ngắn, hay toàn bộ dữ liệu từ 1990.
+- **Lựa chọn phổ biến nhất là dùng mọi instrument cho một phần thời gian.** Theo tác giả, đây là cách quant ưa dùng nhất, nhưng còn xa mới phổ quát, vì có một đánh đổi:
+  - *Lợi của nhiều dữ liệu.* Model phải khớp với nhiều kịch bản và sự kiện thị trường hơn, và điều này có thể giúp nó robust (bền vững) hơn. Khi chạy thật, nó đã "thấy" và thích nghi với các môi trường trong giai đoạn in-sample dài.
+  - *Cái giá.* Model được thấy càng nhiều dữ liệu khi tinh chỉnh thì rủi ro càng lớn rằng nó chỉ là một lời giải thích tốt cho quá khứ, không hơn.
+  - *Cách nhiều quant chọn.* Vì vậy nhiều quant dùng một lát cắt hợp lý (reasonable cross-section) của dữ liệu để test in-sample và fit model.
+
+### 9.3.2 What Constitutes a "Good" Model?
+
+- **Quant dùng nhiều metric để đánh giá độ "tốt" của model.** Các metric này dùng cho cả in-sample lẫn out-of-sample (9.3.4). Tác giả minh họa từng metric bằng S&P strategy của ông.
+- **S&P strategy dự báo S&P 500 cho ngày hôm sau.** Nó dùng một phiên bản điều chỉnh của equity risk premium. Mỗi ngày, equity risk premium được tính bằng earnings yield của S&P 500 trừ lợi suất của 10-year Treasury note (trái phiếu chính phủ Mỹ kỳ hạn 10 năm). Nếu earnings yield của S&P cao hơn lợi suất trái phiếu thì đó là signal long cổ phiếu. Nếu thấp hơn thì là signal short.
+- **Tác giả xây strategy này nhưng chưa bao giờ giao dịch nó.** Ông xây nó giữa thập niên 1990 cho mục đích tactical asset allocation (phân bổ tài sản chiến thuật). Ông nói lý do không giao dịch sẽ rõ khi xem các metric, và chỉ dùng strategy để minh họa các bài test mà một strategy phải vượt qua trước khi chạy bằng tiền thật. Kết quả dựa trên giá đóng cửa hàng ngày từ 6/1982 đến 12/2000.
+
+#### 9.3.2.1 Graph of the Cumulative Profits Over Time
+
+- **Đồ thị lợi nhuận tích lũy là một trong những output mạnh nhất của testing.** Nhìn vào nó, ta thấy ngay strategy đã kiếm tiền hay không, kiếm đều đến đâu, và rủi ro giảm giá ra sao.
+- **S&P strategy có lãi nhưng lợi nhuận rất "lumpy".** Lumpy nghĩa là lợi nhuận đến thành từng cục, không đều. Exhibit 9.1 cho thấy strategy có lãi trong giai đoạn test, nhưng có những giai đoạn dài không hoạt động (có lần kéo dài vài năm), vài lần lỗ mạnh và vài lần lãi rất dốc. Hình 1 vẽ lại đồ thị này.
+- **Researcher thấy ngay strategy có vấn đề thật.** Tác giả hỏi: có thực tế không khi chấp nhận ngồi ngoài, gần như không giao dịch và chắc chắn không có lãi, từ cuối 1989 đến đầu 1995?
+
+![Value of 1,000 USD invested in the S&P strategy, 1982 to 2000, approximate](./figures/09-research/fig-cumulative-profits.svg)
+
+*Hình 1. Giá trị của khoản đầu tư 1.000 USD vào S&P strategy, 6/1982–12/2000, trước chi phí. Vẽ lại theo Exhibit 9.1: các giá trị do tôi đọc gần đúng từ hình của sách, bỏ các dao động nhỏ. Hai chú thích trên hình lấy từ phần chữ của 9.3.2.1 và 9.3.2.4. Điểm cuối 8.460 là phép tính ngoài sách từ tổng lợi nhuận 746% ở 9.3.2.2, $1000 \times (1 + 7.46) = 8460$, và khớp với đỉnh cuối của Exhibit 9.1.*
+
+#### 9.3.2.2 Average Rate of Return
+
+- **Average rate of return cho biết strategy đã kiếm được bao nhiêu trong quá khứ.** Theo tác giả, nếu strategy không hiệu quả khi test thì rất khó hiệu quả ngoài đời.
+- **Testing dễ làm researcher tưởng kiếm tiền là chuyện dễ.** Tác giả viết rằng nhận thức sai này chủ yếu đến từ rất nhiều cái bẫy nguy hiểm, mà phần sau của chương sẽ nói tới.
+- **S&P strategy: tổng cộng 746%, tức 12,1% mỗi năm.** Đây là lợi nhuận tích lũy trong mô phỏng, trước mọi transaction cost và phí.
+
+#### 9.3.2.3 Variability of Returns Over Time
+
+- **Variability đo độ bất định quanh mức return trung bình.** Sách đo nó bằng standard deviation (độ lệch chuẩn) của return. Theo sách, với cùng một mức return, variability càng thấp thì strategy thường được coi là càng tốt, vì ta tin vào mức return đó hơn.
+- **Ví dụ của sách: cùng 20% mỗi năm, khác variability.** Strategy thứ nhất có return trung bình 20%/năm với standard deviation 2%/năm. Strategy thứ hai có cùng 20% nhưng standard deviation 20%/năm. Theo sách, khoảng 67% thời gian return năm nằm trong khoảng một standard deviation quanh mức trung bình. Vậy strategy thứ nhất phần lớn thời gian cho từ 18% đến 22%, còn strategy thứ hai cho từ 0% đến 40%. Strategy thứ nhất tốt hơn. Sách viết 67%; với phân phối chuẩn con số là khoảng 68% (ghi chú ngoài sách).
+
+$$20\% \pm 2\% \;\Rightarrow\; 18\%\text{ to }22\%, \qquad 20\% \pm 20\% \;\Rightarrow\; 0\%\text{ to }40\%$$
+
+- **Lumpiness là metric riêng của công ty tác giả.** Nó đo phần của tổng return đến từ những giai đoạn có return cao hơn hẳn mức trung bình, và là một cách khác để đo độ đều của return. Tác giả lưu ý rằng độ đều không phải lúc nào cũng nên là mục tiêu chính. Dù vậy, biết trước độ đều giúp nhà đầu tư và người vận hành strategy biết nên kỳ vọng gì, ít nhất là để nhận ra khi hành vi của strategy bắt đầu thay đổi.
+- **S&P strategy: standard deviation 21,2% mỗi năm.** Đây là standard deviation của return hàng ngày, quy ra theo năm, trên toàn giai đoạn test.
+
+#### 9.3.2.4 Worst Peak-to-Valley Drawdown(s)
+
+- **Drawdown là mức sụt lớn nhất tính từ một đỉnh của đường lợi nhuận tích lũy.** Peak-to-valley nghĩa là tính từ đỉnh xuống đáy sau đó.
+- **Ví dụ của sách: lãi 10%, lỗ 15%, lãi 15%.** Tổng return gộp lãi kép của cả giai đoạn là khoảng +7,5%, nhưng peak-to-valley drawdown là −15% (Hình 2). Nói cách khác, nhà đầu tư phải chịu rủi ro 15% để kiếm 7,5%. Theo sách, drawdown càng thấp càng tốt. Phép tính lãi kép dưới đây là của tôi (ngoài sách).
+
+$$1.10 \times 0.85 \times 1.15 = 1.0753 \;\Rightarrow\; +7.5\%$$
+
+![Peak-to-valley drawdown in the book's example](./figures/09-research/fig-drawdown-example.svg)
+
+*Hình 2. Ví dụ drawdown của sách: một tài khoản lãi 10%, lỗ 15%, rồi lãi 15%. Tính từ số liệu của sách; giá trị tài khoản ở từng bước (bắt đầu từ 100) là phép tính ngoài sách.*
+
+- **Nhiều quant đo vài drawdown, không chỉ một.** Mục đích là thấy cả rủi ro giảm giá cực đoan lẫn rủi ro giảm giá thường gặp trong lịch sử của strategy. Người ta cũng thường đo recovery time (thời gian hồi phục) sau mỗi drawdown, để biết model hành xử ra sao sau khi làm ăn kém. Recovery time dài thường bị coi là xấu, vì nó hàm ý nếu strategy rơi vào một drawdown lớn thì sẽ nằm trong vùng lỗ khá lâu.
+- **S&P strategy: drawdown tệ nhất −39,7%.** Nó xảy ra khi strategy short S&P 500 vào mùa hè 1987, trước khi cú sập tháng 10/1987 thực sự làm lệnh short đó trông đúng.
+- **Hạn chế thứ nhất: sample bias.** Sample bias là khi sample dùng để tính drawdown "tệ nhất" không đại diện công bằng cho toàn bộ các kết cục có thể xảy ra.
+  - *Ví dụ của sách: convertible bond arbitrage.* Return của strategy này từ 1990 đến 1997 cho thấy drawdown rất hạn chế. Tám năm dữ liệu được coi là "track record dài" trong ngành hedge fund. Nhưng năm 1998 các strategy này bị tổn thất nặng. Giai đoạn 1990–1997 dù "dài" nhưng gần như hoàn toàn thuận lợi cho strategy, nên khiến người ta đánh giá thấp rủi ro giảm giá.
+  - *Không có giải pháp tốt.* Theo tác giả, hoặc sample đủ lớn để bao gồm nhiều market regime (trạng thái thị trường), cả thuận lẫn nghịch với strategy đang test, hoặc không. Nếu không thể làm sample lớn hơn và đại diện hơn cho population (tổng thể mọi khả năng), quant chỉ có thể tự phán đoán tình hình có thể tệ hơn bao nhiêu nếu môi trường xấu đi. Việc này phụ thuộc nặng vào phán đoán của researcher, và tốt nhất cũng chỉ cho một con số ước chừng.
+- **Hạn chế thứ hai: lịch sử chỉ là một trong nhiều đường đi có thể.** Drawdown tệ nhất trong lịch sử chỉ là một đường đi mà ngay cả sample có bias này có thể đã tạo ra.
+  - *Resampling.* Sách ví phân phối return lịch sử như một bộ bài. Lật các lá theo thứ tự có sẵn thì được chuỗi return lịch sử. Xáo bộ bài rồi lật lại thì được một chuỗi return khác từ cùng phân phối. Làm vậy hàng nghìn lần sẽ cho nhiều đường đi có thể có về mặt lý thuyết từ một lịch sử thật. Kỹ thuật này gọi là resampling, dùng để tăng sức mạnh của một sample lịch sử. Tính drawdown tệ nhất của từng đường đi sẽ cho một ước lượng rủi ro giảm giá robust hơn (Hình 3).
+  - *Giới hạn của resampling.* Theo tác giả, nên nhớ rằng chính bộ bài chỉ chứa một phần của mọi lá bài có thể được chia trong tương lai. Nói cách khác, tập return gốc có thể chứa quá nhiều return tốt và quá ít return xấu, và việc xáo thứ tự không sửa được điều đó.
+
+![Resampling on synthetic returns](./figures/09-research/fig-resampling.svg)
+
+*Hình 3. Resampling trên 120 return tháng giả lập (synthetic, seed cố định). Panel trên là đường đi theo thứ tự "lịch sử" và bốn đường đi từ đúng các return đó nhưng xáo thứ tự. Panel dưới là drawdown tệ nhất của 2.000 đường đi đã xáo. Seed được chọn sao cho drawdown "lịch sử" (−17%) nhẹ hơn 82% số đường đi đã xáo, tức đúng trường hợp lịch sử làm người ta đánh giá thấp rủi ro. Toàn bộ hình là ngoài sách. Mọi đường đi kết thúc ở cùng một giá trị vì lãi kép là phép nhân, không phụ thuộc thứ tự (ngoài sách).*
+
+#### 9.3.2.5 Predictive Power
+
+- **R² đo phần biến động của mục tiêu mà signal giải thích được.** R² (R-squared) cho biết bao nhiêu phần variability của thứ đang được dự báo là do thứ dùng để dự báo nó giải thích. Giá trị nằm từ 0 đến 1. Có vài cách tính hợp lệ, và hầu hết phần mềm thống kê, kể cả Excel, đều tính được. R² bằng 1 nghĩa là predictor giải thích 100% biến động. Trong quant trading, "thứ đang được dự báo" là giá, return hay hướng đi của một instrument như cổ phiếu hay hợp đồng futures.
+- **Trong quant finance, R² bằng 0,05 đã là xuất sắc.** Theo tác giả, R² bằng 1 về cơ bản là không thể, trừ khi mắc lỗi phương pháp. Ông viết rằng một R² xuất sắc trong ngành là 0,05, đo out-of-sample (9.3.4). Sách dẫn hai câu:
+  - *Câu của một cựu nhân viên của tác giả.* Nếu thấy R² trên 0,15 mà không phải do mình làm sai, hãy tránh xa, vì dùng nó thì SEC sẽ bắt bạn vì insider trading. R² 0,15 nghĩa là predictor mô tả 15% biến động tương lai của mục tiêu. Ý câu đùa là một R² cao như vậy khó có được bằng thông tin hợp pháp (cách hiểu của tôi, ngoài sách).
+  - *Câu của một quant trader khác.* "People have gotten rich off a 0.02 R²", tức đã có người giàu lên nhờ một R² bằng 0,02.
+- **S&P strategy: R² dưới 0,01.** Phần chữ nói R² của strategy dưới 0,01 trong giai đoạn 1982–2000. Exhibit 9.2, đồ thị scatter của signal và return S&P 500 ngày hôm sau, ghi R² = 0,0085. Hình 4 cho thấy các mức R² được nhắc đến trông thế nào trên dữ liệu giả lập.
+
+![Synthetic scatter plots at R² 0.0085, 0.05 and 0.15](./figures/09-research/fig-r2-scatter.svg)
+
+*Hình 4. Ba mức R²: 0,0085 (S&P strategy, Exhibit 9.2), 0,05 (mức "xuất sắc" theo tác giả) và 0,15 (mức trong câu đùa). Mỗi panel là 400 điểm giả lập (synthetic) có quan hệ tuyến tính, được chọn để R² của sample gần mức đích. Đường thẳng là đường hồi quy. Toàn bộ dữ liệu là ngoài sách; chỉ ba mức R² lấy từ sách.*
+
+- **Quantile study là cách thứ hai để kiểm tra khả năng dự báo.** Ta chia return của các instrument vào các nhóm (bucket) theo decile, tức 10 nhóm, hoặc theo bất kỳ quantile nào researcher muốn của forecast. Theo sách, model có khả năng dự báo đáng tin sẽ cho return tệ nhất ở bucket mà forecast tệ nhất. Mỗi bucket kế tiếp có forecast tốt hơn thì return thực tế cũng tốt hơn bucket trước. Quan hệ tăng dần đều như vậy gọi là monotonic.
+- **Return không tăng monotonic có thể là dấu hiệu may mắn.** Theo sách, nếu return của các instrument không tăng monotonic theo forecast, đó có thể là dấu hiệu strategy hiệu quả hoàn toàn do tình cờ.
+- **S&P strategy trông hợp lý trong quintile study.** Quintile là chia thành 5 nhóm. Tác giả nhận xét rằng ít nhất trong bài test này, strategy "looks reasonable": return S&P 500 ngày hôm sau tăng dần qua các bucket, từ bucket bi quan nhất đến bucket lạc quan nhất (Hình 5). Đây là quan hệ monotonic giữa alpha signal (equity risk premium đã điều chỉnh) và mục tiêu dự báo (return của S&P 500 ngày hôm sau).
+- **Phần chữ và Exhibit 9.3 không khớp nhau.** Phần chữ nói bucket bi quan nhất có return trung bình −2,35% và bucket thứ hai có −0,19%. Trong Exhibit 9.3 của bản PDF, −2,35 và −0,19 là nhãn signal in dưới hai cột đầu, còn trục return chỉ chạy từ −0,04% đến 0,14%. Theo cách tôi đọc hình, cột thứ nhất khoảng −0,03% và cột thứ hai dương, khoảng +0,03%. Có lẽ phần chữ đã lấy nhầm nhãn trục signal làm return (nhận định ngoài sách). Hình 5 vẽ theo Exhibit. Kết luận monotonic thì phần chữ và hình đều đồng ý.
+
+![Quintile study of the S&P strategy, approximate](./figures/09-research/fig-quintile.svg)
+
+*Hình 5. Quintile study của S&P strategy: return trung bình của S&P 500 ngày hôm sau theo từng nhóm signal. Vẽ lại theo Exhibit 9.3; chiều cao các cột do tôi đọc gần đúng từ hình của sách. Nhãn dưới mỗi cột là nhãn signal in trong Exhibit.*
+
+#### 9.3.2.6 Percentage Winning Trades or Winning Time Periods
+
+- **Tỷ lệ thắng là một thước đo khác của độ đều.** Nó cho biết lợi nhuận đến từ một phần nhỏ các giao dịch tình cờ thắng rất lớn, hay từ nhiều giao dịch mà mỗi cái chỉ góp một ít. Tương tự, có thể đếm số giai đoạn có lãi trên tổng số giai đoạn, thường là tỷ lệ ngày có lãi. Theo sách, ở cả hai cách đo, người ta thường tin hơn vào strategy đều đặn hơn.
+- **S&P strategy là trường hợp hơi bất thường.** Nó không được thiết kế để phát signal mỗi ngày, mà chỉ phát khi model thấy cơ hội đủ hấp dẫn để giao dịch. Kết quả: 65% số ngày signal bằng 0, khoảng 19% số ngày có giao dịch thắng và khoảng 16% số ngày có giao dịch thua. Trong những ngày có signal khác 0, strategy thắng khoảng 54% số ngày. Tác giả nhận xét đây cũng không phải kết quả tệ. Phép kiểm tra dưới đây là của tôi (ngoài sách).
+
+$$\frac{19\%}{19\% + 16\%} = \frac{19}{35} \approx 54\%$$
+
+#### 9.3.2.7 Various Ratios of Return versus Risk
+
+- **Các ratio return/risk đo "giá" của một mức return, tính bằng rủi ro.** Có rất nhiều thước đo risk-adjusted return (return đã điều chỉnh theo rủi ro) được đề xuất. Bảng 2 gom định nghĩa của sách và kết quả của S&P strategy.
+- **Sharpe ratio là ví dụ kinh điển.** Nó mang tên William Sharpe, người cùng Harry Markowitz nhận giải Nobel Kinh tế năm 1990. Sharpe ratio bằng return trung bình mỗi kỳ vượt trên risk-free rate (lãi suất phi rủi ro), chia cho variability của return mỗi kỳ. Sharpe càng cao càng tốt.
+- **"2 Sharpe" là một Sharpe khá tốt, theo tác giả.** Dân trong nghề thường bỏ chữ "ratio". Strategy "2 Sharpe" mang lại 2 điểm phần trăm return trên risk-free rate cho mỗi điểm variability. Tác giả gọi đó là một Sharpe khá tốt, "nếu bạn đạt được".
+- **Information ratio là "họ hàng gần" của Sharpe.** Nó chỉ khác Sharpe ở chỗ thay risk-free rate bằng một benchmark return tùy chọn, thường là 0. Khi benchmark là 0, nó so thẳng tổng return theo năm với tổng rủi ro theo năm.
+- **S&P strategy: information ratio chỉ 0,57.** Nghĩa là nhà đầu tư nhận 0,57% return cho mỗi 1% rủi ro, trước transaction cost, phí và các chi phí triển khai khác. Phép kiểm tra ngoài sách: $12.1\% / 21.2\% \approx 0.57$, khớp với hai con số ở 9.3.2.2 và 9.3.2.3.
+- **Ba ratio phổ biến khác: Sterling, Calmar, Omega.** Định nghĩa nằm ở Bảng 2. Trên giai đoạn 1982–2000, S&P strategy có Sterling 0,87, Calmar 0,31 và Omega 1,26.
+- **Calmar là con số đáng thất vọng nhất, theo tác giả.** Calmar 0,31 nghĩa là strategy chỉ tạo ra 0,31% return cho mỗi 1 điểm phần trăm drawdown phải chịu. Phép kiểm tra ngoài sách: $12.1\% / 39.7\% \approx 0.30$, gần với 0,31 của sách.
+
+| Ratio | Định nghĩa của sách | S&P strategy |
+|---|---|---|
+| Sharpe | $(\bar r - r_f)/\sigma$ | sách không nêu |
+| Information | $(\bar r - r_b)/\sigma$, thường $r_b = 0$ | 0,57 |
+| Sterling | $\bar r / \sigma_{\text{below}}$ | 0,87 |
+| Calmar | $\bar r / \lvert \text{worst drawdown} \rvert$ | 0,31 |
+| Omega | $\sum \text{gains} / \lvert \sum \text{losses} \rvert$ | 1,26 |
+
+*Bảng 2. Các ratio return/risk và kết quả của S&P strategy giai đoạn 1982–2000, trước chi phí. Sách định nghĩa các ratio bằng lời; ký hiệu là của tôi (ngoài sách). $\bar r$ là return trung bình mỗi kỳ, $r_f$ là risk-free rate, $r_b$ là benchmark return, $\sigma$ là variability của return, $\sigma_{\text{below}}$ là variability của các return dưới trung bình. Với Omega, "gains" là tổng các return dương và "losses" là tổng các return âm; dấu giá trị tuyệt đối là tôi thêm. Các con số là của sách.*
+
+#### 9.3.2.8 Relationship with Other Strategies
+
+- **Quant thường quản lý một portfolio gồm nhiều strategy.** Nhiều quant chạy nhiều loại strategy cùng lúc. Portfolio các strategy này cũng như mọi portfolio khác: diversification (đa dạng hóa) là điều đáng có.
+- **Ý tưởng tốt mà không cải thiện portfolio thì rốt cuộc không có ích.** Vì vậy quant thường đo xem ý tưởng mới khớp thế nào với các ý tưởng đang dùng, để chắc nó thật sự thêm giá trị.
+- **Hai cách đo.** Cách phổ biến là tính correlation coefficient (hệ số tương quan) giữa ý tưởng mới và portfolio strategy hiện có. Nhiều quant còn so kết quả của strategy hiện có khi có và khi không có ý tưởng mới. Nếu kết quả cải thiện đáng kể, giữa ý tưởng mới và strategy hiện có có quan hệ cộng hưởng (synergistic).
+
+#### 9.3.2.9 Time Decay
+
+- **Time decay hỏi hai câu.** Strategy nhạy đến đâu với việc nhận thông tin kịp thời? Hiệu ứng mà forecast dự báo kéo dài bao lâu trên thị trường?
+- **Cách test: giả định vào lệnh trễ.** Nhiều quant xem return của strategy sẽ ra sao nếu chỉ được vào lệnh trễ một khoảng sau khi có signal. Ví dụ của sách: strategy phát signal bán Microsoft (MSFT) ngày 28/4/2006, và quant xem kết quả với MSFT sẽ thế nào nếu không được bán trong một ngày, hai ngày, ba ngày, và cứ thế.
+- **Kết quả cho biết hai điều.** Thứ nhất là độ nhạy của strategy với thông tin kịp thời. Thứ hai là strategy "đông" (crowded) đến đâu, tức có nhiều người cùng chạy nó hay không. Lý do: càng đông người thì giá càng chuyển nhanh sang trạng thái cân bằng mới, nên tiềm năng lợi nhuận mất đi càng nhanh.
+- **Ví dụ của sách: strategy theo khuyến nghị của analyst.** Strategy long một công ty khi mức khuyến nghị đồng thuận (consensus recommendation) của các analyst Phố Wall về công ty đó tăng lên, và short khi mức đó xấu đi. Theo sách, strategy này phổ biến, được nhiều quant và discretionary trader dùng. Nhưng hiệu ứng của nó rất ngắn và rất nhạy với thời điểm nhận thông tin.
+- **Trường hợp MSFT năm 2006 (Exhibit 9.4).** Ngày 28/4/2006, MSFT bị năm lần hạ khuyến nghị, và hôm đó MSFT kém S&P 500 khoảng 11,4%. Các lần hạ đều xảy ra trước giờ mở cửa, nên giá mở cửa ngày 28 đã thấp hơn khoảng 11,1%. Vì vậy mô phỏng không được giả định là kịp bán MSFT để hưởng phần nào trong 11,1% đó. Để thận trọng, quant có thể test kết quả sau một khoảng, chẳng hạn hai tuần, của lệnh short nếu vào lệnh ở các ngày khác nhau sau lần đổi khuyến nghị đầu tiên.
+- **Kết quả: lệnh khá tầm thường, có lãi nếu vào trong ba ngày đầu và lỗ nếu vào từ 3/5 đến 12/5.** Theo sách, bán MSFT ở bất kỳ lúc nào sau giá đóng cửa ngày 27/4 (đêm trước khi tin được công bố) thì lệnh thực ra khá tầm thường. Bán ở giá đóng cửa ngày 28/4, 1/5 (ngày làm việc kế tiếp) hoặc 2/5 thì có lãi. Bán vào bất kỳ ngày nào từ 3/5 đến 12/5 thì lỗ (Hình 6). Tác giả rút ra rằng cần stress-test (kiểm tra trong điều kiện bất lợi) mức phụ thuộc của strategy vào thông tin kịp thời, vì không phải lúc nào cũng có được thông tin đó.
+- **Exhibit 9.4 vẽ gì.** Exhibit vẽ hai đường từ 3/2006 đến 10/2006: một chỉ số MSFT so với S&P 500 (đi lên nghĩa là MSFT tốt hơn S&P) và số thay đổi mức khuyến nghị cộng dồn. Theo cách tôi đọc hình, chỉ số rơi từ khoảng 100 xuống khoảng 87 cuối tháng 4, đi ngang thấp đến tháng 7, rồi hồi về gần 100 vào tháng 10 (ngoài sách).
+
+![Two-week result of shorting MSFT, by entry day](./figures/09-research/fig-msft-entry-days.svg)
+
+*Hình 6. Kết quả sau hai tuần của lệnh short MSFT tùy ngày vào lệnh (giá đóng cửa), sau năm lần hạ khuyến nghị ngày 28/4/2006. Vẽ từ phần chữ của Section 9.3.2.9. Sách chỉ nói "từ 3/5 đến 12/5"; danh sách từng ngày làm việc là tôi lập theo lịch năm 2006 (ngoài sách).*
+
+- **Vào lệnh trễ không phải lúc nào cũng cho kết quả xấu hơn.** S&P strategy có xu hướng "sớm": nó thường short quá sớm và long quá sớm, dù trung bình thị trường về sau có đi theo hướng dự báo. Vì vậy chỉ trễ một ngày đã làm tổng return tăng mạnh, từ 746% (12,1%/năm) lên 870% (12,9%/năm).
+- **Điều này không nhất thiết là dấu hiệu tốt cho strategy.** Tác giả viết nó "does not necessarily bode well". Kết quả đáng mong hơn là một signal có thể chờ một lúc mới thực hiện mà không mất gì. Ở đây, bỏ qua signal ít nhất trọn một ngày lại cho kết quả tốt hơn, và theo tác giả, nói chung biết điều đó không làm người ta yên tâm.
+
+#### 9.3.2.10 Sensitivity to Specific Parameters
+
+- **Kết quả thay đổi bao nhiêu khi parameter đổi một chút?** Theo tác giả, có thể học được nhiều về chất lượng strategy từ câu hỏi này.
+- **Ví dụ của sách: strategy P/E thấp.** P/E là giá chia lợi nhuận mỗi cổ phiếu, nghịch đảo của earnings yield (giải nghĩa ngoài sách). Strategy coi P/E trên 50 hoặc âm (do lợi nhuận âm) là đắt, và P/E dưới 12 là rẻ. Giả sử test strategy với các parameter này theo các metric ở trên, và nó cho return 10%/năm với variability 15%/năm. Rồi ta đổi nhẹ parameter: P/E dưới 11 là rẻ, P/E âm hoặc trên 49 là đắt.
+- **Nếu kết quả khác hẳn, đừng tin cả hai.** Theo sách, nếu phiên bản có parameter hơi khác cho kết quả khác đáng kể, ta nên nghi ngờ cả hai kết quả và không dùng phiên bản nào trong model. Lý do là model đã tỏ ra quá nhạy với một thay đổi nhỏ của parameter, điều không có nhiều ý nghĩa ngoài đời thực.
+- **Sách hỏi: P/E 10 và P/E 11 có khác gì nhau nhiều không?** Sách hỏi thêm về P/E 50 và P/E 49. Ngưỡng "rẻ" trong ví dụ đổi từ 12 sang 11, nên cặp đúng ra là P/E 12 và 11, nhưng sách in "10 và 11" (ghi chú của tôi, ngoài sách). Ý của câu hỏi không đổi: hai giá trị gần nhau như vậy không nên cho kết quả khác hẳn.
+- **Researcher muốn kết quả thay đổi mượt theo parameter.** Theo sách, nhiều researcher tìm sự mượt (smoothness) của độ tốt kết quả theo giá trị parameter. Các bộ parameter gần nhau nên cho kết quả khá giống nhau. Nếu không, researcher nên hơi nghi ngờ, vì đó có thể là dấu hiệu overfitting (9.3.3).
+
+#### Cuối 9.3.2: metric không thay được phán đoán
+
+- **Các metric trên chỉ là một mẫu.** Quant dùng chúng để đánh giá model cả khi đang xây lẫn khi đang chạy. Nhiều nhà đầu tư hedge fund cũng nhìn phần lớn các metric này để đánh giá các trader. Bảng 3 gom kết quả của S&P strategy.
+- **Cuối cùng vẫn cần nhiều phán đoán.** Researcher đánh giá theory bằng rất nhiều phép đo và kỹ thuật, nhưng rốt cuộc vẫn dùng một lượng phán đoán đáng kể. Tác giả khẳng định không có gì phải nghi ngờ rằng điều phân biệt researcher thành công với phần còn lại là phán đoán tốt về các vấn đề nêu trong chương.
+- **Researcher giỏi cần hai phẩm chất tưởng như ngược nhau.** Theo tác giả, họ phải đủ tự tin và kỹ năng để tin rằng có thể phát triển hoặc cải thiện theory. Quan trọng ít nhất ngang như vậy, họ phải đủ hoài nghi và khiêm tốn để biết, và hoàn toàn chấp nhận, rằng phần lớn ý tưởng đơn giản là không hiệu quả.
+
+| Metric | S&P strategy | Lời của tác giả |
+|---|---|---|
+| Đồ thị lợi nhuận | lumpy, gần như đứng yên cuối 1989–đầu 1995 | "some real problems" |
+| Tổng return | 746% (12,1%/năm) | — |
+| Standard deviation | 21,2%/năm | — |
+| Drawdown tệ nhất | −39,7% (hè 1987) | — |
+| R² | 0,0085 (Exhibit 9.2) | — |
+| Quintile study | monotonic | "looks reasonable" |
+| Ngày thắng | khoảng 54% số ngày có signal | "not a terrible outcome" |
+| Information ratio | 0,57 | "a mere 0.57" |
+| Sterling, Calmar, Omega | 0,87, 0,31, 1,26 | Calmar "most discouraging" |
+| Vào lệnh trễ 1 ngày | 870% (12,9%/năm) | "does not necessarily bode well" |
+
+*Bảng 3. Bảng điểm của S&P strategy, 6/1982–12/2000, trước transaction cost và phí. Tổng hợp từ phần chữ của Section 9.3.2, riêng R² lấy từ Exhibit 9.2; cách xếp bảng là của tôi, các con số và lời trong ngoặc kép là của sách. Tác giả nói lý do ông chưa bao giờ giao dịch strategy này sẽ rõ qua các metric, nhưng không tóm lại thành một câu.*
+
+### 9.3.3 (Over)fitting
+
+- **Trong nhiều thập kỷ, overfit là lỗi nặng nhất của quant.** Tác giả giới hạn nhận định này: ít nhất là trong quantitative finance. Theo Oxford English Dictionary, overfitting là tạo ra một phân tích khớp quá sát hoặc khớp chính xác với một tập dữ liệu cụ thể, nên có thể không khớp với dữ liệu bổ sung hoặc không dự báo đáng tin các quan sát tương lai.
+- **Về bản chất, overfitting là đòi hỏi quá nhiều ở dữ liệu mình có.** Tác giả diễn giải rằng, theo một nghĩa nào đó, overfitting là kỳ vọng một sample kể được toàn bộ câu chuyện.
+- **Ví dụ của sách: chiều cao và năng khiếu toán.** Ta muốn hiểu quan hệ giữa chiều cao và năng khiếu toán, nhưng dataset bị lệch: chẳng hạn nó gồm trẻ từ 4 đến 15 tuổi mà không chia theo tuổi. Ta sẽ thấy chiều cao có correlation với kỹ năng toán, nhưng quan hệ này chỉ đơn giản là do tuổi (confounded by age). Tuổi là biến thứ ba khiến cả hai cùng tăng (giải nghĩa ngoài sách). Theo tác giả, lỗi thật sự là giả định sample đại diện cho toàn bộ population. Với một sample rộng hơn nhiều, chẳng hạn đến 28 tuổi, ta có thể đã rút ra kết luận khác, và theo tác giả có lẽ là không có kết luận nào.
+- **Thị trường không bao giờ cho một sample đại diện như vậy.** Theo tác giả, nếu fit được model trên một sample thật sự đại diện cho toàn bộ population và tương lai, nhiều khả năng ta không phải lo nhiều về overfitting. Nhưng tình huống lý tưởng này là không thể, nhất là với các hệ thống phức tạp và động như thị trường vốn.
+  - *Dữ liệu từ 1950.* Đây là sample lớn hơn hẳn, nhưng phần lớn lịch sử đó liên quan được bao nhiêu đến thị trường hôm nay? Nó cho cảm giác an toàn giả: nhiều dữ liệu nhưng phần lớn không hữu ích.
+  - *Dữ liệu vài năm gần đây.* Dữ liệu này chắc chắn liên quan hơn, nhưng đơn giản là không đủ để fit model trong một môi trường nhiều noise (nhiễu) và hỗn loạn.
+- **Ví dụ của sách: chọn giá trị parameter (Exhibit 9.5).** Exhibit vẽ độ tốt của kết quả theo giá trị của một parameter, với bốn lựa chọn A, B, C, D (Hình 7). Tác giả gọi fitting là một bài toán nhiều chiều và hỏi người đọc nên chọn điểm nào.
+  - *A* trông không tốt, vì strategy có vẻ cho kết quả kém khi dùng nó.
+  - *D* có vẻ cho kết quả tốt nhất, nhưng khá không đáng tin, vì các giá trị ngay cạnh nó đều kém.
+  - *C* hấp dẫn vì là điểm cao nhất của một vùng cao rộng. Nhưng nó quá gần một chỗ tụt dốc đứng, nên ta không thể chắc mình có đang chọn thiếu khôn ngoan hay không.
+  - *B* là lựa chọn tốt nhất còn lại. Nó không phải điểm cao nhất của vùng cao, nhưng có biên an toàn ở cả hai phía.
+
+![Goodness of outcome as a function of a parameter value, choices A to D](./figures/09-research/fig-parameter-choice.svg)
+
+*Hình 7. Độ tốt của kết quả theo giá trị một parameter, với bốn lựa chọn A–D. Vẽ lại theo Exhibit 9.5; tọa độ của đường cong và của bốn điểm do tôi đọc gần đúng từ hình của sách, và nhãn ngắn cạnh mỗi điểm tóm lời bình của sách.*
+
+- **Một đỉnh đơn độc như D nhiều khả năng là trùng hợp.** Theo tác giả, khi thấy một đỉnh đơn độc, nhiều khả năng bài test đã tìm ra một sự trùng hợp ngẫu nhiên trong giai đoạn fit, khiến riêng giá trị parameter đó có lợi. Và nhiều khả năng sự trùng hợp đó không kéo dài sang tương lai. Chọn D là ngầm đặt cược rằng tương lai sẽ giống hệt quá khứ.
+- **Thị trường không như cờ vua, cờ vây hay ngôn ngữ.** Nếu có một sample thật sự đại diện cho mọi khả năng tương lai, ta có thể không phải lo vấn đề này. Nhưng theo tác giả, trong ngành này về cơ bản là không bao giờ có. Cờ vua, cờ vây hay ngôn ngữ thì hoặc không thay đổi, hoặc thay đổi đủ chậm để không phải lo.
+- **Quá khứ là chỉ dẫn chung, không phải bản sao của tương lai.** Câu cảnh báo chuẩn nói "Past performance is not an indication of future results", vậy mà ai cũng đánh giá portfolio manager ít nhất một phần qua thành tích, tức tin rằng quá khứ có thể nói lên phần nào về tương lai. Theo tác giả, mọi quant trading, và thực ra mọi khoa học, đều ngầm giả định rằng quá khứ có giá trị nào đó cho việc hiểu tương lai, nên scientific method mới bắt đầu từ quan sát. Nhưng cách nghĩ đúng là coi quá khứ là chỉ dẫn chung. Model là một mô tả tổng quát của chỉ dẫn chung đó, nên ta muốn nó nghiêng về phía thận trọng.
+- **Vì vậy B "robust" hơn D.** Theo tác giả, quant hợp lý sẽ gọi B là robust hơn D, vì B có cơ hội tốt hơn để cho kết quả tốt mà không chỉ nhờ một sự tình cờ của dữ liệu dùng để tìm ra nó. Model giải thích quá khứ tốt nhưng bám sát quá khứ đến mức có thể vô dụng cho dự báo tương lai là model bị overfitting. Sách nói sẽ bàn tiếp vấn đề này ở Ch 11 (Criticisms of Quant Trading).
+- **Parsimony là thêm một nguyên tắc dẫn đường cực kỳ quan trọng.** Parsimony đến từ chữ Latin parsimonia, nghĩa là sự dè sẻn, tằn tiện. Với quant, nó là sự thận trọng khi đi tới một giả thuyết, và theo tác giả nó tuyệt đối trung tâm với research trong quant trading. Model parsimonious dùng càng ít giả định và càng đơn giản càng tốt để giải thích tương lai. Vì vậy model có nhiều parameter hoặc nhiều trading signal thường bị nhìn với nhiều hoài nghi hơn, do rủi ro overfitting cao hơn.
+- **Gốc của parsimony là Occam's razor.** William of Occam, một tu sĩ dòng Phanxicô và nhà logic học, nêu nguyên tắc dịch đại ý từ tiếng Latin là "Entities must not be multiplied beyond necessity", tức không thêm thực thể quá mức cần thiết. Trong khoa học, nguyên tắc này được hiểu là nên dùng càng ít giả định và theory càng đơn giản càng tốt để giải thích các quan sát. Sách viết rằng Karl Popper, năm 1992, chỉ ra theory đơn giản tốt hơn vì dễ test hơn, nên chứa nhiều giá trị thực nghiệm hơn. Theo sách, các nhà khoa học đều đồng ý rằng parsimony đơn giản là khoa học tốt hơn.
+- **Nhưng đơn giản hóa quá mức cũng không giúp gì.** Đây là lưu ý trong câu của Einstein ở đầu chương. Sách quay lại người tư vấn mua nhà:
+  - *Quá phức tạp.* Nếu anh ta thêm nhiều yếu tố như màu gạch phòng tắm cho khách hay loại vật liệu lợp mái, trong khi không có lý do để tin trước rằng chúng quan trọng với bạn, phân tích sẽ rối và lẫn lộn.
+  - *Quá đơn giản.* Nếu anh ta chỉ dùng hai yếu tố là diện tích và khu trường học, dù cả hai có thể quan trọng, model có thể không dự báo tốt sở thích của bạn.
+  - *Việc của researcher.* Researcher phải giữ cân bằng giữa giải thích quá khứ quá hoàn hảo và giải thích nó quá ít. Một bên là thất bại vì model quá phức tạp, bên kia là thất bại vì model quá đơn giản.
+- **Overfitting và underfitting tương ứng với lỗi Type I và Type II.** Tác giả chỉ ra một sự tương đồng mà ông cho là ít được để ý (Bảng 4). Ông nhắc lại rằng nguyên nhân chính của overfitting là dựa quá nhiều vào một sample lệch, không đại diện cho các khả năng thực tế. Exhibit 9.6 (trang 180) minh họa bằng hai ảnh chụp. Ảnh "Type I" là một bác sĩ nói với một ông cụ "You're pregnant!". Ảnh "Type II" là một bác sĩ nói với một phụ nữ mang thai rõ ràng "You're not pregnant!". Một mũi tên dưới hai ảnh nối overfitting với underfitting.
+
+| Lỗi | Trong khoa học | Trong fitting | Ảnh ở Exhibit 9.6 |
+|---|---|---|---|
+| Type I | Tin là có ý nghĩa, thật ra không (false positive) | Overfitting | Nói ông cụ "You're pregnant!" |
+| Type II | Tin là không có ý nghĩa, thật ra có (false negative) | Underfitting | Nói bà bầu "You're not pregnant!" |
+
+*Bảng 4. Hai loại lỗi khoa học và hai lỗi fitting. Tổng hợp từ phần chữ của Section 9.3.3 và Exhibit 9.6; cách xếp bảng là của tôi. Exhibit 9.6 là hai ảnh chụp nên chỉ được mô tả, không vẽ lại.*
+
+- **Vì sao trước khoảng đầu thập niên 2010 overfitting là mối lo chính?** Tác giả viết overfitting là mối bận tâm chính của hầu hết researcher, và đặt dấu hỏi liệu có phải là duy nhất. Overfitting chắc chắn là rủi ro, nhưng underfitting cũng vậy. Ông nghĩ câu trả lời liên quan đến cung và cầu của alpha. Alpha ở đây là return đến từ kỹ năng chọn thời điểm cho việc chọn và/hoặc định cỡ vị thế, theo định nghĩa của tác giả ở Ch 3.
+- **Khi alpha dồi dào, nghiêng về tránh overfitting là hợp lý.** Trong nhiều thập kỷ, cung alpha dồi dào so với cầu, nên theo tác giả researcher nghiêng về tránh lỗi Type I là "ít nhiều hợp lý".
+- **Khi alpha khan hơn, researcher chấp nhận fit nhiều hơn.** Cạnh tranh tăng, và các inefficiency (chỗ giá chưa phản ánh đúng thông tin) của thị trường biến mất vì nhiều lý do khác nữa. Sách lấy ví dụ quy định Reg-FD với cổ phiếu Mỹ, một quy định buộc công ty công bố thông tin quan trọng cho mọi nhà đầu tư cùng lúc (giải nghĩa ngoài sách). Kiếm tiền bằng model rộng, dùng chung cho mọi thứ trở nên khó hơn. Ngày càng nhiều researcher bắt đầu chấp nhận rủi ro fit nhiều hơn, tìm điểm cân bằng giữa rủi ro Type I và Type II.
+- **Khi cơ hội dễ cạn, người ta tìm đến model hẹp hơn.** Sách dùng hình ảnh hái quả trên cây. Ý là khi cơ hội dễ kiếm còn nhiều thì người ta bỏ qua các cơ hội khó và rủi ro hơn, còn khi cơ hội dễ hiếm đi thì phải tìm đến chúng. Trong quant investing, điều đó nghĩa là model hẹp hơn và được fit nhiều hơn.
+  - *Thập niên 1990.* Phần lớn quant sẽ e ngại ý tưởng dùng model riêng cho từng sector trong cổ phiếu, hay riêng cho từng asset class trong futures và macro trading.
+  - *Hôm nay.* Theo tác giả, giờ đây gần như hiển nhiên ngang như vậy rằng không nên đo và đánh giá một ngân hàng theo cùng cách với một công ty deep tech hay biotech. Có những dataset áp dụng khá hẹp cho sector này hay sector kia, nhưng có ý nghĩa đáng kể ở đó.
+- **Quant thập niên 1990 bỏ qua dữ liệu hẹp, và có lý do đủ tốt.** Theo tác giả, một quant thời đó nhiều khả năng bỏ qua những dataset hẹp như vậy, vì ngành vốn thiếu dữ liệu liên quan. Khi đó rất cần test ý tưởng out-of-sample theo cả hai chiều: theo thời gian (longitudinally) và qua các nhóm instrument (latitudinally). Vì vậy người ta bỏ qua cả dữ liệu sẵn có nếu nó không liên quan đến mọi nhóm.
+  - *Ví dụ của sách: trend indicator.* Một trend indicator chỉ hiệu quả với treasuries (trái phiếu chính phủ Mỹ) dễ là overfit hơn một indicator hiệu quả với cả mọi sector khác. Điều này đúng kể cả khi, in-sample, indicator thứ hai kém hơn một chút so với indicator được may đo cho riêng nhóm hẹp kia.
+  - *Ví dụ của sách: dữ liệu theo ngành.* Inventory (hàng tồn kho) không liên quan đến ngân hàng nhưng khá quan trọng với nhà sản xuất và nhà bán lẻ. Chi phí R&D cực kỳ liên quan đến công ty biotech nhưng phần lớn không liên quan đến ngành du lịch và khách sạn.
+  - *Ý tưởng dùng được rộng.* Earnings yield, book yield, price momentum, mean reversion và put/call ratio áp dụng được rộng. Vì vậy chúng cho researcher đang tập trung tránh lỗi overfitting thêm chút yên tâm.
+- **Mô hình chung về mức fit "đúng" (Exhibit 9.7).** Tác giả viết "I suppose" (tôi cho là) mô hình đó có thể tóm trong Exhibit 9.7: alpha càng dồi dào thì mức fit đúng càng thấp, và ngược lại (Hình 8).
+
+![The correct amount of fitting falls as alpha becomes more abundant](./figures/09-research/fig-fitting-vs-alpha.svg)
+
+*Hình 8. Mức fit đúng giảm khi alpha dồi dào hơn. Vẽ lại theo Exhibit 9.7, vốn chỉ có một đường thẳng dốc xuống trên hai trục không có số. Hai chú thích bên đường là của tôi, lấy từ phần chữ của Section 9.3.3.*
+
+- **Cách tiếp cận modeling cũng đi theo xu hướng này.** Theo tác giả, năm 2005 một researcher đề nghị dùng các kỹ thuật machine learning như ngày nay nhiều khả năng đã bị cười nhạo ngay trong cuộc họp. Hôm nay, phần không nhỏ vì alpha dễ kiếm đã tương đối khan hiếm, đề nghị đó nằm đâu đó giữa bình thường và cực kỳ hiển nhiên.
+- **Phía cung của alpha cũng thay đổi.** Cạnh tranh giành alpha là phía cầu. Phía cung, tức những thứ giúp tìm ra alpha, cũng tiến lên, làm cho điều từng là khoa học viễn tưởng trở nên khả thi, thậm chí có thể dễ dàng. Điều này cũng tạo điều kiện để quant fit nhiều hơn.
+  - *Dữ liệu:* ngày càng nhiều alternative dataset (dữ liệu phi truyền thống) thú vị.
+  - *Kỹ thuật:* machine learning và kỹ thuật thống kê nói chung đã tiến bộ.
+  - *Tính toán:* sức mạnh tính toán tăng theo định luật Moore.
+  - *Mã nguồn mở:* nhiều research hàng đầu thế giới đã thành thư viện open-source. Theo tác giả, state of the art đã được phổ cập nhiều, dù còn xa mới hoàn toàn.
+- **Yếu tố thứ hai: độ mạnh của prior so với lượng dữ liệu.** Prior là niềm tin có trước khi xem dữ liệu (giải nghĩa ngoài sách). Tác giả nói có một sự giằng co giữa độ mạnh của prior và lượng dữ liệu để kiểm chứng nó. Statistical significance (ý nghĩa thống kê) không quan tâm đến sự giằng co này, nhưng theo ông "perhaps should", có lẽ nên quan tâm.
+  - *Ví dụ của sách: COVID-19 đầu năm 2020.* Khá rõ rằng mọi công ty phụ thuộc nhiều vào việc con người đi lại hay tụ tập sẽ khốn đốn một thời gian, như nhà hàng ăn tại chỗ, hòa nhạc, hãng bay, khách sạn và tòa nhà văn phòng. Còn các công ty cung cấp sản phẩm hay dịch vụ cho việc cách ly hoặc điều trị sẽ phát đạt, như nhà sản xuất giấy vệ sinh, giải pháp làm việc từ xa như Zoom, hay nhà sản xuất vaccine. Có bao nhiêu dữ liệu để test giả thuyết này? Gần như không có. Nhưng nó rõ đến đâu? Rất rõ.
+  - *Ví dụ có lẽ phổ biến hơn: dữ liệu thẻ tín dụng.* Ta hiểu các chỉ số hoạt động then chốt của, chẳng hạn, một online retailer. Nếu doanh số là một trong số đó, và một dataset giao dịch thẻ tín dụng phản ánh khá đại diện doanh số của một nhóm online retailer, ta có prior tốt rằng dataset này có thể giúp biết trước kết quả công bố sắp tới của công ty, để đặt vị thế ngay từ bây giờ. Lịch sử của dataset dài không? Không lắm. Điều đó có quan trọng không? Theo tác giả, không thật sự.
+  - *Ý nghĩa.* Ở đây researcher cũng tìm điểm cân bằng giữa rủi ro overfitting và underfitting, nhưng theo độ mạnh của prior so với lượng dữ liệu có được, không theo cung và cầu alpha.
+- **Không có gì ở trên cho phép bỏ qua rủi ro overfitting.** Theo tác giả, các yếu tố trên chỉ đòi hỏi một sự cân bằng lành mạnh giữa việc chấp nhận rủi ro overfitting và rủi ro underfitting.
+- **Ý kiến cá nhân của tác giả: điểm cân bằng đúng không nằm chính giữa.** Ông tự nhận có lẽ mình chỉ là người lỗi thời, nhưng nêu ba lý do:
+  - *Thị trường luôn biến đổi.*
+  - *Dữ liệu khan hiếm,* kể cả khi không tính đến sự biến đổi đó.
+  - *Signal-to-noise ratio rất thấp,* tức tín hiệu rất yếu so với nhiễu, ngay cả ở những forecast rất thành công.
+  - *Kết luận của ông.* Ông nghĩ "there is a good chance", tức khả năng khá cao, rằng ngành đang đánh giá quá cao lợi ích của việc fit nhiều hơn, nhất là ngoài các horizon dự báo rất ngắn. Từ câu này có thể hiểu ông nghiêng về phía fit ít hơn (cách đọc của tôi, ngoài sách).
+- **Hai câu hỏi để tìm điểm cân bằng.** Dù vậy, theo tác giả, ở mỗi thời điểm và hoàn cảnh có một điểm cân bằng lý tưởng nào đó, và ông muốn đưa ra một khung để suy nghĩ về nó. Câu thứ nhất: cung và cầu alpha trong mảng này thế nào? Câu thứ hai: prior của tôi mạnh đến đâu?
+
+### 9.3.4 Out-of-Sample Testing
+
+- **Out-of-sample test là nửa sau của testing.** Nó cho researcher biết theory đã được formalize có thật sự hiệu quả ngoài đời không, khi không còn "tờ phao" như lúc test in-sample. Lúc này parameter đã được cố định bằng dữ liệu in-sample, và câu hỏi chỉ là model với parameter đã chọn có hiệu quả trên một tập dữ liệu mới không. Nhiều metric dùng ở đây giống các metric ở 9.3.2.
+- **Metric thêm: R² out-of-sample chia R² in-sample.** Nhiều quant dùng tỷ lệ này như một cách khác để cảm nhận độ robust của model. Nếu R² out-of-sample khá gần R² in-sample, tức tỷ lệ khoảng một nửa trở lên, thì được coi là tốt. Nếu nhỏ hơn đáng kể, researcher phải nghi ngờ triển vọng của model.
+
+$$\frac{R^2_{\text{OOS}}}{R^2_{\text{IS}}} \gtrsim 0.5 \;\Rightarrow\; \text{good}$$
+
+- **Ba cách làm out-of-sample test.** Hình 9 vẽ cả ba.
+  - *Đơn giản nhất:* dùng toàn bộ dữ liệu đã để riêng khỏi in-sample test.
+  - *Rolling:* bỏ điểm dữ liệu cũ nhất và thêm một điểm mới vào cả giai đoạn fit (in-sample) lẫn giai đoạn test (out-of-sample), rồi lặp lại qua toàn bộ dữ liệu.
+  - *Growing window:* dùng một cửa sổ dữ liệu ngày càng dài cho out-of-sample test liên tục, khi thời gian trôi qua và có thêm dữ liệu. Sách chỉ mô tả cách này trong một câu. Hình 9 vẽ theo cách tôi hiểu câu đó, với in-sample cố định và cửa sổ test dài dần (ngoài sách).
+- **Rolling có lợi và có hại, và tác giả không đánh giá chung.** Cách rolling được cho là giúp làm mới model theo thời gian, để nó không phụ thuộc vào một bộ test chạy từ nhiều năm trước. Nhưng tùy hoàn cảnh, nó có thể có điểm yếu: model luôn được biết quá khứ gần, và điều này có thể làm giảm độ robust. Theo tác giả, đánh đổi này cực kỳ tinh tế và có thể tranh luận trong từng trường hợp, nên không thể có một đánh giá chung về hiệu quả của nó.
+
+![Three out-of-sample schemes](./figures/09-research/fig-oos-schemes.svg)
+
+*Hình 9. Ba cách chia in-sample và out-of-sample theo thời gian. Sơ đồ vẽ từ phần chữ của Section 9.3.4. Độ dài các khối là minh họa, và cách vẽ growing window là cách tôi hiểu một câu mô tả của sách (ngoài sách).*
+
+- **Out-of-sample test cần thiết nhưng khó làm đúng.** Theo tác giả, mục tiêu của nó rõ ràng là hợp lệ và cần thiết, nhưng làm cho đúng lại khá khó. Hai bẫy dưới đây cho thấy vì sao.
+- **Bẫy thứ nhất: học từ dữ liệu out-of-sample rồi fit lại.**
+  - *Tình huống của sách.* Researcher fit xong model trên dữ liệu in-sample, và model có vẻ robust. Nhưng test out-of-sample cho kết quả kém. Đã đầu tư nhiều thời gian, anh ta tìm lý do và thấy môi trường đã thay đổi giữa hai giai đoạn, khiến model giao dịch thua trong giai đoạn out-of-sample. Anh ta sửa model theo bài học đó, fit lại in-sample, test lại out-of-sample, và kết quả tốt hơn nhiều.
+  - *Vấn đề.* Học từ dữ liệu out-of-sample rồi dùng thông tin đó để train lại model là đã dùng hết dữ liệu out-of-sample, biến nó thành một phần của in-sample. Theo tác giả, nói chung việc đi qua đi lại giữa hai tập dữ liệu là một ý tưởng tồi tệ.
+- **Bẫy thứ hai, tinh vi hơn: burning data.**
+  - *Cơ chế.* Ta thường biết khá rõ những gì đã xảy ra trên thị trường trong giai đoạn out-of-sample, nên có xu hướng xây model và chọn parameter mà ta tin sẽ hiệu quả ở giai đoạn đó. Điều này làm hỏng mục đích của out-of-sample test, vì theo nhiều nghĩa ta đang nhìn trước tương lai.
+  - *Ví dụ của sách: bong bóng Internet.* Nhìn lại bong bóng Internet cuối thập niên 1990, hôm nay ta biết thế giới và nền kinh tế thực ra không thay đổi, và về dài hạn lợi nhuận âm không nên được thưởng quá mức. Xây strategy hôm nay, ta biết bong bóng Internet có thể xảy ra nhưng cuối cùng sẽ vỡ. Năm 1999 thì không ai biết chắc điều đó.
+  - *Vì sao nguy hiểm.* Theo tác giả, đem tư duy tốt nhất hiện nay đi đấu với đối thủ của quá khứ là một dạng wishful thinking. Đây là một dạng look-ahead bias (sai lệch do dùng thông tin mà ở thời điểm đó chưa có) tinh vi và độc hại, một vấn đề nghiêm trọng của research. Researcher càng quen với giai đoạn out-of-sample thì càng dễ ngầm giả định mình biết về tương lai nhiều hơn mức thực sự biết nếu hỏi cùng câu hỏi vào thời điểm đó. Một số quant gọi việc này là burning data.
+- **Cách giảm burning data.**
+  - *Cách mạnh tay.* Một số quỹ tách chức năng research strategy khỏi chức năng chọn strategy, và giấu một phần đáng kể của toàn bộ database khỏi researcher. Về lý thuyết, researcher khi đó không biết mình có và không có dữ liệu nào, nên khó nhìn trước hơn nhiều.
+  - *Cách nhẹ hơn.* Researcher không được biết hay thấy dữ liệu nào dùng cho out-of-sample. Hoặc phần dữ liệu dùng cho in-sample và out-of-sample được thay đổi ngẫu nhiên hay không báo cho researcher.
+  - *Nhận xét của tác giả.* Dù chọn cách nào, testing vẫn khó và cần suy tính rất kỹ thì mới có hy vọng thành công.
+- **Một hướng khác: bỏ hẳn out-of-sample test.** Một số người cho rằng out-of-sample test vốn ít nhiều là chuyện hoang đường, nhất là với researcher có kinh nghiệm và tinh ý. Họ thay nó bằng cách soi kết quả in-sample cảnh giác hơn, kết hợp với fit parameter tối thiểu. Theo cách này, quant dùng càng ít parameter càng tốt, đặt giá trị của chúng ở mức hợp lý, rồi test strategy và xem mọi metric hiệu quả có đủ cao không.
+
+### 9.3.5 Assumptions of Testing
+
+- **Test trên dữ liệu lịch sử cần giả định về cách strategy được giao dịch.** Sách bàn hai ví dụ: transaction cost, và khả năng short (với strategy equity market-neutral hoặc long/short).
+- **Transaction cost trong quá khứ không có số liệu thật.** Transaction cost gồm commission và phí, slippage và market impact (Ch 5). Strategy chưa từng chạy trong quá khứ mà chỉ đang được research hôm nay bằng dữ liệu lịch sử, nên không có bằng chứng thực nghiệm nào về chi phí của nó. Researcher buộc phải giả định lệnh của mình thật ra tốn bao nhiêu market impact.
+- **Giả định chi phí có thể quyết định strategy tốt hay xấu.** Sách xét trường hợp cực đoan: giả định giao dịch hoàn toàn miễn phí. Khi đó một strategy tần suất rất cao có thể trông cực kỳ hấp dẫn, vì chỉ cần dự báo đúng một biến động giá, dù nhỏ đến đâu, thì giao dịch có vẻ đáng làm.
+- **Ví dụ của sách: đúng 55%, lãi hoặc lỗ 0,01 USD mỗi cổ phiếu.** Model đúng 55% số lần và lãi 0,01 USD mỗi cổ phiếu khi đúng. Nó sai 45% số lần và lỗ 0,01 USD mỗi cổ phiếu khi sai. Khi chạy thật, hóa ra chi phí giao dịch trung bình là 0,01 USD mỗi cổ phiếu, gộp mọi thành phần. Khi đó lần đúng thành hòa vốn và lần sai lỗ 0,02 USD mỗi cổ phiếu. Thay vì lãi 0,10 USD mỗi 100 cổ phiếu, strategy thực ra lỗ 0,90 USD (Bảng 5).
+
+$$100 \times (0.55 \times 0.01 - 0.45 \times 0.01) = 0.10, \qquad 100 \times (0.55 \times 0 - 0.45 \times 0.02) = -0.90$$
+
+| Trường hợp | Khi đúng (55%) | Khi sai (45%) | Mỗi 100 cổ phiếu |
+|---|---|---|---|
+| Không chi phí | +0,01 USD | −0,01 USD | +0,10 USD |
+| Chi phí 0,01 USD | 0 (hòa vốn) | −0,02 USD | −0,90 USD |
+
+*Bảng 5. Ví dụ transaction cost của sách, tính trên mỗi cổ phiếu. Các con số là của sách; cách xếp bảng và hai phép tính kỳ vọng dạng LaTeX ở trên là của tôi (ngoài sách).*
+
+- **Sai theo hướng nào cũng có hại.** Ước lượng chi phí quá cao làm quant giữ vị thế lâu hơn mức có lẽ là tối ưu. Ước lượng quá thấp làm quant xoay vòng portfolio quá nhanh và bị chi phí giao dịch dư thừa bào mòn. Theo tác giả, nếu buộc phải sai thì ước lượng cao hợp lý hơn ước lượng thấp, nhưng luôn tốt hơn nếu ước lượng gần đúng.
+- **Short availability: cổ phiếu muốn short có thể không mượn được.**
+  - *Tình huống của sách.* Một quant market-neutral ở Mỹ theo thiết kế giữ một portfolio short có quy mô gần bằng portfolio long. Theo thời gian, phần short thêm nhiều giá trị. Nó tìm ra cổ phiếu bị định giá quá cao, kiếm tiền khi thị trường sụt, và nhờ đó giảm rủi ro của strategy.
+  - *Vấn đề.* Hóa ra những mã strategy muốn short, nhất là những lệnh short thành công nhất, lại nằm trong hard-to-borrow list. Đây là danh sách cổ phiếu mà broker thường hạn chế short, vì broker không tìm được cổ phiếu để mượn, một bước bắt buộc khi short. Nếu không tìm được cổ phiếu, giao dịch sẽ là naked short sale, bất hợp pháp ở Mỹ. Vậy giao dịch không được thực hiện như back-test giả định.
+  - *Hậu quả.* Nếu model không biết đến vấn đề hard-to-borrow, researcher dễ bị đánh lừa rằng portfolio short sẽ mang lại giá trị mà thực tế không tồn tại. Khi chạy thật, anh ta không vào được các lệnh short tốt nhất và phải thay bằng các lệnh short kém hơn.
+  - *Vì sao khó sửa.* Theo sách, làm cho model biết về vấn đề này trong quá khứ không đơn giản, vì dữ liệu hard-to-borrow lịch sử khó kiếm. Sách không đưa ra cách sửa cụ thể.
+
+### 9.4 Summary
+
+- **Chương mới chỉ đề cập một phần nhỏ của research.** Tác giả nói đây chỉ là phần nhỏ của công việc research mà quant phải làm, và làm tốt, để thành công lâu dài.
+- **Research là nơi phán đoán của quant tác động rõ và mạnh nhất.** Đây là giai đoạn hình thành của strategy, nên researcher phải làm hết sức cẩn thận. Sai lầm trong research nằm lại trong strategy suốt vòng đời của nó, và việc thực thi có hệ thống sai lầm đó có thể trở nên tàn phá.
+- **Research không phải việc làm một lần.** Quant phải liên tục duy trì một chương trình research mạnh mẽ và nhiều sản phẩm để có lợi nhuận đều đặn theo thời gian.
+- **Thách thức then chốt là chọn giữa tổng quát và cụ thể.** Theo định nghĩa, model là biểu diễn tổng quát của hành vi quá khứ của thị trường.
+  - *Model tổng quát hơn* robust hơn theo thời gian, nhưng ít khả năng rất chính xác ở một thời điểm cụ thể.
+  - *Model cụ thể hơn* có cơ hội chính xác hơn, nhưng cũng dễ hỏng hoàn toàn khi điều kiện thị trường thay đổi.
+  - *Đánh đổi.* Theo tác giả, đánh đổi giữa tính tổng quát và tính cụ thể, giữa robustness và accuracy, là thách thức then chốt của quant researcher.
+- **Tác giả không biết lời giải chung nào.** Ông viết rằng không có câu trả lời dùng được cho mọi trường hợp nào mà ông biết. Ông nghĩ nguyên tắc dẫn đường tốt nhất là câu của Einstein ở đầu chương: "Everything should be made as simple as possible, but not simpler."
+- **Chương này khép lại chuyến tham quan black box.** Sách đã đi qua các model thành phần của black box và hai yếu tố vận hành nó là data và research (Exhibit 9.8, vẽ lại ở Hình 10). Các chương sau nói về cách đánh giá quant trader và strategy của họ.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
+flowchart TD
+  D["Data"] --> BB
+  subgraph BB["Research"]
+    A["Alpha Model"] --> P["Portfolio Construction Model"]
+    R["Risk Model"] --> P
+    T["Transaction Cost Model"] --> P
+    P --> E["Execution Model"]
+    E --> P
+  end
+```
+
+*Hình 10. Sơ đồ black box. Vẽ lại theo Exhibit 9.8: khung Research bao quanh năm model, Data đi vào từ bên ngoài, và hai mũi tên ngược chiều nối Portfolio Construction Model với Execution Model như trong sách.*

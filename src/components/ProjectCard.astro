@@ -1,32 +1,42 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { projectHref } from '../links';
 
 interface Props {
-	project: CollectionEntry<'projects'>['data'];
+	project: CollectionEntry<'projects'>;
 }
 
 const { project } = Astro.props;
+const { title, description, kind, year, role, status, tags, repo, demo } = project.data;
+const href = projectHref(project);
 ---
 
 <article class="card">
 	<p class="meta">
-		<span>{project.year}</span>
-		<span class="badge">{project.status}</span>
+		<span class="badge">{kind}</span>
+		<span>{year}</span>
+		{role && <span>{role}</span>}
+		{status && <span class="status">{status}</span>}
 	</p>
-	<h3>{project.title}</h3>
-	<p>{project.description}</p>
-	{project.tech.length > 0 && <ul class="tags">{project.tech.map((t) => <li>{t}</li>)}</ul>}
+	<h3>{href ? <a href={href}>{title}</a> : title}</h3>
+	<p>{description}</p>
+	{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
 	{
-		(project.repo || project.demo) && (
+		(href || repo || demo) && (
 			<ul class="link-row links">
-				{project.repo && (
+				{href && (
 					<li>
-						<a href={project.repo}>Source code</a>
+						<a href={href}>Read case study</a>
 					</li>
 				)}
-				{project.demo && (
+				{repo && (
 					<li>
-						<a href={project.demo}>Live demo</a>
+						<a href={repo}>Source code</a>
+					</li>
+				)}
+				{demo && (
+					<li>
+						<a href={demo}>Live demo</a>
 					</li>
 				)}
 			</ul>
@@ -34,6 +44,9 @@ const { project } = Astro.props;
 	}
 </article>
 <style>
+	.status {
+		text-transform: capitalize;
+	}
 	/* Keep the links on the bottom edge so cards in one row line up. */
 	.links {
 		margin-top: auto;

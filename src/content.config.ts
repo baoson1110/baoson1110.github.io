@@ -2,35 +2,23 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Personal / side projects: short cards that link out. One YAML file, one entry per project.
+// Projects, both from work and personal. One Markdown file per project.
+// A file with a body gets its own case-study page; a file with only frontmatter stays a card.
 const projects = defineCollection({
-	loader: file('./src/content/projects.yaml'),
+	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
+		kind: z.enum(['work', 'personal']),
+		// Used for ordering (newest first).
 		year: z.number(),
-		status: z.enum(['active', 'completed', 'archived']),
-		tech: z.array(z.string()).default([]),
+		role: z.string().optional(),
+		status: z.enum(['active', 'completed', 'archived']).optional(),
+		tags: z.array(z.string()).default([]),
 		repo: z.string().url().optional(),
 		demo: z.string().url().optional(),
 		// Featured projects are shown on the home page.
 		featured: z.boolean().default(false),
-	}),
-});
-
-// Portfolio: selected work written up as case studies. One Markdown file per case study.
-const portfolio = defineCollection({
-	loader: glob({ base: './src/content/portfolio', pattern: '**/*.{md,mdx}' }),
-	schema: z.object({
-		title: z.string(),
-		summary: z.string(),
-		// Used for ordering (newest first).
-		date: z.coerce.date(),
-		// Free text shown to the reader, e.g. "2024 — 2025".
-		period: z.string().optional(),
-		role: z.string().optional(),
-		tags: z.array(z.string()).default([]),
-		link: z.string().url().optional(),
 	}),
 });
 
@@ -47,16 +35,47 @@ const achievements = defineCollection({
 	}),
 });
 
-// Reading: your own blog posts and summaries of books / articles. One Markdown file per post.
-const reading = defineCollection({
-	loader: glob({ base: './src/content/reading', pattern: '**/*.{md,mdx}' }),
+// Books: one folder per book. `index.md` describes the book; its id is the folder name.
+const books = defineCollection({
+	loader: glob({ base: './src/content/books', pattern: '*/index.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		author: z.string(),
+		description: z.string(),
+		status: z.enum(['reading', 'finished']),
+		// Used for ordering (newest first).
+		started: z.coerce.date(),
+		url: z.string().url().optional(),
+	}),
+});
+
+// Chapter summaries: every other Markdown file in a book's folder. Id is `<book>/<file>`.
+const chapters = defineCollection({
+	loader: glob({
+		base: './src/content/books',
+		pattern: ['*/*.{md,mdx}', '!*/index.{md,mdx}'],
+	}),
+	schema: z.object({
+		title: z.string(),
+		// Chapter number: used for ordering and shown to the reader.
+		chapter: z.number(),
+		// File name of a standalone HTML chapter in `public/notes/books/<book>/`.
+		// When set, the chapter links to that file and the Markdown body is not used.
+		html: z.string().optional(),
+	}),
+});
+
+// Notes outside of books: summaries of single articles, and your own posts.
+const notes = defineCollection({
+	loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
-		type: z.enum(['blog', 'summary']),
-		// For summaries: the book or article being summarised.
+		// article: summary of something you read. post: your own writing.
+		type: z.enum(['article', 'post']),
+		// For article summaries: what is being summarised.
 		source: z
 			.object({
 				title: z.string(),
@@ -68,4 +87,4 @@ const reading = defineCollection({
 	}),
 });
 
-export const collections = { projects, portfolio, achievements, reading };
+export const collections = { projects, achievements, books, chapters, notes };

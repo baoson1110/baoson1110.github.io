@@ -5,13 +5,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { url } from '../../url';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('reading');
+	const posts = await getCollection('notes');
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: post,
 	}));
 }
-type Props = CollectionEntry<'reading'>;
+type Props = CollectionEntry<'notes'>;
 
 const post = Astro.props;
 const { title, description, pubDate, updatedDate, type, source, tags } = post.data;
@@ -21,7 +21,7 @@ const { Content } = await render(post);
 <BaseLayout title={title} description={description}>
 	<article class="prose">
 		<header class="page-head">
-			<p><a href={url('/reading')}>← Reading</a></p>
+			<p><a href={url('/notes')}>← Notes</a></p>
 			<p class="meta">
 				<FormattedDate date={pubDate} />
 				<span class="badge">{type}</span>

@@ -1,0 +1,77 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import FormattedDate from '../../../../components/FormattedDate.astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { chapterHref, getChaptersOf, isHtmlChapter } from '../../../../links';
+import { url } from '../../../../url';
+
+export async function getStaticPaths() {
+	const books = await getCollection('books');
+	return books.map((book) => ({
+		params: { book: book.id },
+		props: book,
+	}));
+}
+type Props = CollectionEntry<'books'>;
+
+const book = Astro.props;
+const { title, author, description, status, started, url: sourceUrl } = book.data;
+const chapters = await getChaptersOf(book.id);
+const { Content } = await render(book);
+---
+
+<BaseLayout title={title} description={description}>
+	<article class="prose">
+		<header class="page-head">
+			<p><a href={url('/notes')}>← Notes</a></p>
+			<p class="meta">
+				<span class="badge">{status}</span>
+				<span>by {author}</span>
+				<span>Started <FormattedDate date={started} /></span>
+				{sourceUrl && <a href={sourceUrl}>About the book</a>}
+			</p>
+			<h1>{title}</h1>
+			<p class="lead">{description}</p>
+		</header>
+
+		<Content />
+
+		<h2>Chapters</h2>
+		{
+			chapters.length === 0 ? (
+				<p>No chapter summaries yet.</p>
+			) : (
+				<ol class="chapters">
+					{chapters.map((chapter) => (
+						<li>
+							<span class="number">{chapter.data.chapter}</span>
+							<a href={chapterHref(chapter)}>{chapter.data.title}</a>
+							{isHtmlChapter(chapter) && <span class="badge">Interactive</span>}
+						</li>
+					))}
+				</ol>
+			)
+		}
+	</article>
+</BaseLayout>
+<style>
+	.chapters {
+		padding: 0;
+		border-top: 1px solid var(--border);
+		list-style: none;
+	}
+	.chapters li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin: 0;
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.number {
+		min-width: 1.75rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

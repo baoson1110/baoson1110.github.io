@@ -1,6 +1,14 @@
 ---
+import { getCollection } from 'astro:content';
+import AchievementItem from '../components/AchievementItem.astro';
 import { PROFILE } from '../data/profile';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../url';
+
+// The three most recent achievements; the full log lives on /achievements.
+const highlights = (await getCollection('achievements'))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
 ---
 
 <BaseLayout title="About" description={PROFILE.intro}>
@@ -25,6 +33,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				</div>
 			))
 		}
+
+		<div class="section-head">
+			<h2>Recent achievements</h2>
+			<a href={url('/achievements')}>Full timeline →</a>
+		</div>
+		<ul class="timeline">
+			{highlights.map((a) => <AchievementItem achievement={a.data} />)}
+		</ul>
 
 		<div class="section-head"><h2>Education</h2></div>
 		{

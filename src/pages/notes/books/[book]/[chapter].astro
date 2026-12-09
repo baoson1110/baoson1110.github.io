@@ -1,0 +1,90 @@
+---
+import { type CollectionEntry, getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { chapterHref, chapterParams, getChaptersOf, isHtmlChapter } from '../../../../links';
+import { url } from '../../../../url';
+
+// Only Markdown chapters get a page; HTML chapters are standalone files in `public/`.
+export async function getStaticPaths() {
+	const chapters = await getCollection('chapters', (c) => !isHtmlChapter(c));
+	return chapters.map((chapter) => ({
+		params: chapterParams(chapter),
+		props: chapter,
+	}));
+}
+type Props = CollectionEntry<'chapters'>;
+
+const chapter = Astro.props;
+const bookId = chapterParams(chapter).book;
+const book = await getEntry('books', bookId);
+if (!book) {
+	throw new Error(`Chapter "${chapter.id}" has no book: add src/content/books/${bookId}/index.md`);
+}
+
+// Previous / next follow chapter order and may point at an HTML chapter.
+const siblings = await getChaptersOf(bookId);
+const position = siblings.findIndex((c) => c.id === chapter.id);
+const previous = siblings[position - 1];
+const next = siblings[position + 1];
+
+const { Content } = await render(chapter);
+---
+
+<BaseLayout
+	title={`${chapter.data.title} · ${book.data.title}`}
+	description={`Summary of chapter ${chapter.data.chapter} of ${book.data.title} by ${book.data.author}.`}
+>
+	<article class="prose">
+		<header class="page-head">
+			<p><a href={url(`/notes/books/${bookId}/`)}>← {book.data.title}</a></p>
+			<p class="meta">Chapter {chapter.data.chapter}</p>
+			<h1>{chapter.data.title}</h1>
+		</header>
+
+		<Content />
+
+		<nav class="pager" aria-label="Chapters">
+			{
+				previous ? (
+					<a href={chapterHref(previous)}>
+						<span class="meta">← Chapter {previous.data.chapter}</span>
+						{previous.data.title}
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				next && (
+					<a class="next" href={chapterHref(next)}>
+						<span class="meta">Chapter {next.data.chapter} →</span>
+						{next.data.title}
+					</a>
+				)
+			}
+		</nav>
+	</article>
+</BaseLayout>
+<style>
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border);
+	}
+	.pager a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		text-decoration: none;
+	}
+	.pager a:hover {
+		text-decoration: underline;
+	}
+	.pager .next {
+		align-items: flex-end;
+		text-align: right;
+	}
+</style>

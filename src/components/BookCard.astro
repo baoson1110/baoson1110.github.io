@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getChaptersOf } from '../links';
+import { url } from '../url';
+
+interface Props {
+	book: CollectionEntry<'books'>;
+}
+
+const { book } = Astro.props;
+const { title, author, description, status } = book.data;
+const chapterCount = (await getChaptersOf(book.id)).length;
+---
+
+<article class="card">
+	<p class="meta">
+		<span class="badge">{status}</span>
+		<span>{author}</span>
+	</p>
+	<h3><a href={url(`/notes/books/${book.id}/`)}>{title}</a></h3>
+	<p>{description}</p>
+	<p class="meta count">
+		{`${chapterCount} ${chapterCount === 1 ? 'chapter' : 'chapters'} summarised`}
+	</p>
+</article>
+<style>
+	.count {
+		margin-top: auto;
+		padding-top: 0.4rem;
+	}
+</style>

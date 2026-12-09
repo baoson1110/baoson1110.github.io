@@ -4,12 +4,11 @@
 import { PROFILE } from './data/profile';
 
 export const SITE_TITLE = PROFILE.name;
-export const SITE_DESCRIPTION = `Personal website of ${PROFILE.name}: profile, projects, portfolio, achievements and reading notes.`;
+export const SITE_DESCRIPTION = `Personal website of ${PROFILE.name}: profile, projects, achievements and notes on what I read.`;
 
 export const NAV_LINKS = [
-	{ href: '/about', label: 'About' },
 	{ href: '/projects', label: 'Projects' },
-	{ href: '/portfolio', label: 'Portfolio' },
+	{ href: '/notes', label: 'Notes' },
 	{ href: '/achievements', label: 'Achievements' },
-	{ href: '/reading', label: 'Reading' },
+	{ href: '/about', label: 'About' },
 ];

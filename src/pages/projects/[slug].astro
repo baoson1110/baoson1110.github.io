@@ -1,0 +1,39 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { hasCaseStudy } from '../../links';
+import { url } from '../../url';
+
+// Only projects with a Markdown body get a page; the rest stay cards on /projects.
+export async function getStaticPaths() {
+	const projects = await getCollection('projects', hasCaseStudy);
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: project,
+	}));
+}
+type Props = CollectionEntry<'projects'>;
+
+const project = Astro.props;
+const { title, description, kind, year, role, tags, repo, demo } = project.data;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={title} description={description}>
+	<article class="prose">
+		<header class="page-head">
+			<p><a href={url('/projects')}>← Projects</a></p>
+			<p class="meta">
+				<span class="badge">{kind}</span>
+				<span>{year}</span>
+				{role && <span>{role}</span>}
+				{repo && <a href={repo}>Source code</a>}
+				{demo && <a href={demo}>Live demo</a>}
+			</p>
+			<h1>{title}</h1>
+			<p class="lead">{description}</p>
+			{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+		</header>
+		<Content />
+	</article>
+</BaseLayout>

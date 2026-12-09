@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BookCard from '../../components/BookCard.astro';
+import NoteItem from '../../components/NoteItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const description =
+	'Chapter-by-chapter summaries of the books I read, summaries of single articles, and my own posts.';
+const books = (await getCollection('books')).sort(
+	(a, b) => b.data.started.valueOf() - a.data.started.valueOf(),
+);
+const posts = (await getCollection('notes')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title="Notes" description={description}>
+	<header class="page-head">
+		<h1>Notes</h1>
+		<p class="lead">{description}</p>
+	</header>
+
+	<section id="books">
+		<div class="section-head first">
+			<h2>Books</h2>
+		</div>
+		<div class="grid">
+			{books.map((book) => <BookCard book={book} />)}
+		</div>
+	</section>
+
+	<section id="articles-and-posts">
+		<div class="section-head">
+			<h2>Articles &amp; posts</h2>
+		</div>
+		<div class="narrow">
+			{posts.map((post) => <NoteItem post={post} />)}
+		</div>
+	</section>
+</BaseLayout>
+<style>
+	.section-head.first {
+		margin-top: 0;
+	}
+</style>

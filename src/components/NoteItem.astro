@@ -4,7 +4,7 @@ import FormattedDate from './FormattedDate.astro';
 import { url } from '../url';
 
 interface Props {
-	post: CollectionEntry<'reading'>;
+	post: CollectionEntry<'notes'>;
 }
 
 const { post } = Astro.props;
@@ -17,7 +17,7 @@ const { title, description, pubDate, type, source } = post.data;
 		<span class="badge">{type}</span>
 		{source && <span>{[source.title, source.author].filter(Boolean).join(' · ')}</span>}
 	</p>
-	<h3><a href={url(`/reading/${post.id}/`)}>{title}</a></h3>
+	<h3><a href={url(`/notes/${post.id}/`)}>{title}</a></h3>
 	<p>{description}</p>
 </article>
 <style>

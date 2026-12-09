@@ -191,7 +191,7 @@ hr {
 	list-style: none;
 }
 
-/* Long-form Markdown content (reading posts and portfolio case studies). */
+/* Long-form Markdown content (notes, book chapters and project case studies). */
 .prose {
 	max-width: var(--narrow);
 }

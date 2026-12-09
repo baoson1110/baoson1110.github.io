@@ -2,11 +2,11 @@
 title: 'Sample post: something you learned'
 description: 'Placeholder: one sentence that tells the reader what they will get from this post.'
 pubDate: 2026-01-05
-type: blog
+type: post
 tags: ['sample']
 ---
 
-This is a sample blog post. Replace it with your own writing.
+This is a sample post: your own writing, not a summary. Replace it.
 
 Posts are plain Markdown, so everything you expect works: **bold**, _italic_,
 [links](https://example.com), lists, quotes, tables and code.

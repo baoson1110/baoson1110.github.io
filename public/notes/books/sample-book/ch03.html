@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Sample interactive chapter</title>
+		<style>
+			body {
+				max-width: 40rem;
+				margin: 3rem auto;
+				padding: 0 1.25rem;
+				font-family: system-ui, sans-serif;
+				line-height: 1.6;
+			}
+			button {
+				padding: 0.5rem 1rem;
+				font-size: 1rem;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Sample only: replace this file with your own standalone HTML chapter. -->
+		<p><a href="./">← Back to the book</a></p>
+		<h1>Sample interactive chapter</h1>
+		<p>
+			This is a standalone HTML file. The site serves it exactly as it is, so its own styles and
+			scripts keep working.
+		</p>
+		<button id="counter" type="button">Clicked 0 times</button>
+		<script>
+			const button = document.getElementById('counter');
+			let count = 0;
+			button.addEventListener('click', () => {
+				count += 1;
+				button.textContent = `Clicked ${count} times`;
+			});
+		</script>
+	</body>
+</html>

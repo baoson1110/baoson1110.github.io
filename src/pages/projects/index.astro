@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const description = 'What I have built, at work and on my own time.';
+const projects = (await getCollection('projects')).sort((a, b) => b.data.year - a.data.year);
+
+const groups = [
+	{
+		id: 'work',
+		title: 'Work',
+		intro: 'Projects from my job. Some have a full case study, others only a short description.',
+		items: projects.filter((p) => p.data.kind === 'work'),
+	},
+	{
+		id: 'personal',
+		title: 'Personal',
+		intro: 'Side projects: things I build to learn, to scratch an itch, or for fun.',
+		items: projects.filter((p) => p.data.kind === 'personal'),
+	},
+].filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title="Projects" description={description}>
+	<header class="page-head">
+		<h1>Projects</h1>
+		<p class="lead">{description}</p>
+	</header>
+	{
+		groups.map((group) => (
+			<section id={group.id}>
+				<div class="section-head">
+					<h2>{group.title}</h2>
+				</div>
+				<p class="intro">{group.intro}</p>
+				<div class="grid">
+					{group.items.map((project) => (
+						<ProjectCard project={project} />
+					))}
+				</div>
+			</section>
+		))
+	}
+</BaseLayout>
+<style>
+	section:first-of-type .section-head {
+		margin-top: 0;
+	}
+	.intro {
+		margin-bottom: 1.25rem;
+		color: var(--muted);
+	}
+</style>

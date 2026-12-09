@@ -1,14 +1,15 @@
 ---
-title: 'Sample case study'
-summary: 'Placeholder: one sentence on the problem you solved and the result you got.'
-date: 2026-01-15
-period: '20XX — 20XX'
+title: 'Sample work project with a case study'
+description: 'Placeholder: one sentence on the problem you solved at work and the result you got.'
+kind: work
+year: 2026
 role: 'Placeholder: your role'
 tags: ['Tag A', 'Tag B']
+featured: true
 ---
 
-This is a sample case study. Replace it with a piece of work you are proud of.
-A simple structure that works well:
+This is a sample case study. Because this file has a body, the project gets its
+own page. Replace it with a piece of work you are allowed to share.
 
 ## Context
 

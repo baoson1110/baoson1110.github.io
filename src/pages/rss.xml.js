@@ -4,7 +4,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { url } from '../url';
 
 export async function GET(context) {
-	const posts = (await getCollection('reading')).sort(
+	const posts = (await getCollection('notes')).sort(
 		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 	);
 	return rss({
@@ -15,7 +15,7 @@ export async function GET(context) {
 			title: post.data.title,
 			description: post.data.description,
 			pubDate: post.data.pubDate,
-			link: url(`/reading/${post.id}/`),
+			link: url(`/notes/${post.id}/`),
 		})),
 	});
 }

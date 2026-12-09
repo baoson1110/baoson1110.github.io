@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'astro/types';
 import { url } from '../url';
 
-// `href` is site-relative (e.g. `/reading`); the base path is added when rendering.
+// `href` is site-relative (e.g. `/notes`); the base path is added when rendering.
 type Props = HTMLAttributes<'a'> & { href: string };
 
 const { href, class: className, ...props } = Astro.props;

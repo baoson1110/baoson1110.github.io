@@ -30,6 +30,14 @@
 		"currency": ["$0,01", "$0,10", "$0,02", "$0,90"]
 	},
 	{
+		"source": "Advance Financial Machine Learning/AFML/ch01-financial-ml-distinct-subject/ch01-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "01-financial-machine-learning-as-a-distinct-subject",
+		"chapter": 1,
+		"title": "Financial Machine Learning as a Distinct Subject",
+		"figures": "figures"
+	},
+	{
 		"source": "Advance Financial Machine Learning/AFML/ch06-ensemble-methods/ch06-insights-map.md",
 		"book": "advances-in-financial-machine-learning",
 		"file": "06-ensemble-methods",

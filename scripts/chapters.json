@@ -67,21 +67,24 @@
 		"book": "advances-in-financial-machine-learning",
 		"file": "06-ensemble-methods",
 		"chapter": 6,
-		"title": "Ensemble Methods"
+		"title": "Ensemble Methods",
+		"figures": "figures"
 	},
 	{
 		"source": "Advance Financial Machine Learning/AFML/ch07-cross-validation/ch07-insights-map.md",
 		"book": "advances-in-financial-machine-learning",
 		"file": "07-cross-validation-in-finance",
 		"chapter": 7,
-		"title": "Cross-Validation in Finance"
+		"title": "Cross-Validation in Finance",
+		"figures": "figures"
 	},
 	{
 		"source": "Advance Financial Machine Learning/AFML/ch08-feature-importance/ch08-insights-map.md",
 		"book": "advances-in-financial-machine-learning",
 		"file": "08-feature-importance",
 		"chapter": 8,
-		"title": "Feature Importance"
+		"title": "Feature Importance",
+		"figures": "figures"
 	},
 	{
 		"source": "Recommender System/ch01/ch01_summary.md",

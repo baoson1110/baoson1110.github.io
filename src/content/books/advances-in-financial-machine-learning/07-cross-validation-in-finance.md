@@ -4,99 +4,164 @@ title: "Cross-Validation in Finance"
 chapter: 7
 ---
 
-**Cách đọc file này**
+Nguồn: `source.txt` trong cùng folder, dòng 1–370 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 7.1 tới 7.5, Exercises và Bibliography. Ba figure của sách được đọc lại trên trang PDF (trang 104, 107 và 108 của sách).
 
-- **Cách chia part.** Sách không chia chương thành "part". Tôi đọc "part" là các section của sách, giữ đúng thứ tự của sách, và tách §7.4 thành ba subsection. Sáu part dưới đây trùng số với sáu subgraph ①–⑥ trong diagram.
-- **Nhãn "ngoài sách".** Chỗ nào ghi "ngoài sách" là phần tôi thêm vào.
-- **Thuật ngữ sách coi là đã biết.** Sách không định nghĩa các thuật ngữ sau trong chương này: generalization error, overfitting, IID, hyper-parameter tuning, backtesting, bar, serial correlation, multiple testing, bagging, bootstrap sample, early stopping, sample uniqueness, recalibrate, random forest, average uniqueness, sequential bootstrap, triple-barrier, ARMA, sample weight, log loss, `classes_`. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
+Ghi chú về phạm vi:
 
-## Part 1 — CV đo cái gì, và vì sao cần cả một chương cho nó? (§7.1–7.2)
+- Số chapter và tên chapter khớp nhau.
+- Summary đi theo các section có số của sách, đúng thứ tự của sách. "Part" được hiểu là section của sách. Section 7.4 có một đoạn mở đầu riêng trước ba subsection, nên đoạn đó có bullet riêng dưới tiêu đề 7.4.
+- Exercises 7.1–7.5 (dòng 319–352) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi, vì sách không cho đáp án. Bibliography (dòng 354–370) không được tóm tắt. Chapter không có footnote. Hai đường dẫn tới issue của scikit-learn nằm trong thân bài và được giữ ở Section 7.5 dưới dạng số issue.
+- Sách in ba figure, đều là hình vẽ mà bản text không giữ được. Figure 7.1 được vẽ lại ở Hình 1. Figure 7.2 và 7.3 là chuỗi giá có đánh dấu các dải train, test, overlap và embargo. Hình 4 vẽ lại hai hình này thành hai hàng timeline và bỏ chuỗi giá. Hình 2 được vẽ từ phần chữ của Section 7.4.1 và 7.4.2. Hình 3 là schematic ngoài sách. Caption của mỗi hình nói nội dung lấy từ đâu.
+- Sách in bốn snippet. Snippet 7.1 được viết lại cho pandas hiện tại, in ở Section 7.4.1 và chạy thử một lần. Snippet 7.2, 7.3 và 7.4 được kể bằng lời. Tôi cũng viết lại và chạy thử ba snippet này một lần (pandas 3.1.2, scikit-learn 1.9.1) để kiểm tra các nhận xét ngoài sách về chúng.
+- Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu" hay "theo cách tôi đọc code". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "thường (typically)".
+- Sách không định nghĩa các thuật ngữ sau trong chương này: generalization error, overfitting, IID, hyper-parameter tuning, backtesting, bar, serial correlation, multiple testing, false discovery, bagging, bootstrap sample, early stopping, sample uniqueness, recalibrate, random forest, average uniqueness, sequential bootstrap, triple-barrier, ARMA, sample weight, log loss, `classes_`. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
+- "Chapter N" là một chapter khác của cùng sách. Section của chapter khác được ghi như "Chapter 4, Section 4.3".
+- Số thập phân viết bằng dấu chấm như sách, vì chapter có tham số code (`pctEmbargo=0.`) và tỷ lệ như $h \approx 0.01T$. Viết khác nhau giữa chữ và code sẽ dễ nhầm hơn.
 
-- **Cross-validation (CV) dùng để ước lượng generalization error.** Generalization error là sai số của model trên dữ liệu nó chưa từng thấy. Biết sai số này thì ngăn được overfitting, tức là tình trạng model học thuộc training data thay vì học cấu trúc chung của dữ liệu.
+**Ký hiệu dùng xuyên suốt.** Các ký hiệu là của sách. Section ghi trong ngoặc là nơi sách dùng chúng lần đầu.
+
+- **$k$** là số fold của k-fold CV, tức số subset mà dataset được chia ra (Section 7.2).
+- **$X$ và $Y$.** $X$ là feature, $Y$ là label. Chỉ số dưới chỉ observation: $X_t$ và $Y_t$ là feature và label của observation $t$ (Section 7.3).
+- **$i$ và $j$ mang nhiều nghĩa.** Trong phần chữ của Section 7.3 và 7.4, $i$ là một observation trong training set và $j$ là một observation trong testing set. Ở Section 7.2, $i$ là số thứ tự của subset làm test. Trong Snippet 7.1, `i` và `j` là thời điểm bắt đầu và kết thúc của một khoảng test. Mỗi bullet dùng $i$, $j$ theo nghĩa khác thì nói rõ nghĩa đó.
+- **$t_{j,0}$ và $t_{j,1}$** là bar đầu và bar cuối của khoảng mà label $Y_j$ được tính trên đó, nên $Y_j = f[[t_{j,0}, t_{j,1}]]$. $t_{i,0}$ và $t_{i,1}$ là hai mốc tương ứng của label $Y_i$ (Section 7.4.1).
+- **$\Phi_j$** là tập thông tin dùng để quyết định label $Y_j$ (Section 7.4.1).
+- **$T$ và $k^*$.** $T$ là số bar. $k^*$ là giá trị của $k$ mà vượt qua nó thì performance không tăng nữa, khi purging đã đủ (Section 7.4.1). Ngoài sách: Snippet 7.3 chia fold và tính embargo theo số dòng của `X`, tức số observation. File này gọi số đó là $n$ để khỏi lẫn với $T$.
+- **$h$** là độ dài embargo (Section 7.4.2). Sách viết một giá trị nhỏ $h \approx 0.01T$ thường (often) là đủ.
+- **`t1`** trong code là một pandas Series. Index của nó là thời điểm observation bắt đầu, value là thời điểm observation kết thúc (Snippet 7.1 và 7.3). Ngoài sách: với label $Y_i$, index giữ $t_{i,0}$ và value giữ $t_{i,1}$.
+
+## Insights theo từng section
+
+### 7.1 Motivation
+
+- **Cross-validation (CV) dùng để ước lượng generalization error.** Generalization error là sai số của model trên dữ liệu nó chưa từng thấy. Mục đích là ngăn overfitting, tức là tình trạng model học thuộc training data thay vì học cấu trúc chung của dữ liệu.
 - **Standard CV hỏng khi áp vào finance.** Tác giả nêu hai hậu quả. Thứ nhất, overfitting vẫn xảy ra mà CV không phát hiện được. Thứ hai, CV còn góp phần gây overfitting thông qua hyper-parameter tuning, tức là việc thử nhiều cấu hình model rồi chọn cấu hình có điểm CV cao nhất.
-- **Test trên chính training data thì không đo được gì.** Kết quả khi đó luôn rất đẹp. Tác giả so một model bị dùng sai kiểu này với thuật toán nén file có mất mát (lossy compression). Nó tóm tắt dữ liệu cũ rất sát, nhưng khả năng dự báo bằng không.
-- **CV chia observations thành training set và testing set.** Mỗi observation thuộc đúng một trong hai tập. Mục đích là ngăn leakage, tức là thông tin của tập này lọt sang tập kia. Nếu có leakage thì testing set không còn là dữ liệu "chưa thấy" nữa.
-- **Giả định nền của CV là observations IID.** IID (independent and identically distributed) nghĩa là các observation độc lập với nhau và cùng một phân phối. Sách viết rằng CV chia các observation "được rút từ một IID process". Part 2 cho thấy giả định này không dùng được trong finance.
-- **k-fold CV là một trong những scheme phổ biến nhất.**
-  - *Procedure.* Chia dataset thành k subset. Với mỗi subset i, train model trên tất cả subset còn lại rồi test model đó trên subset i.
-  - *Output.* Kết quả là một mảng k × 1 các điểm performance, mỗi fold một điểm.
-  - *Figure 7.1.* Hình vẽ trường hợp k = 5. Có năm hàng, mỗi hàng là một fold gồm năm khối. Ở mỗi hàng có đúng một khối là test và bốn khối còn lại là train. Khối test dịch qua một vị trí khác ở mỗi hàng.
-- **Ngưỡng "có học được gì" của binary classifier là accuracy 1/2.** Tung một đồng xu cân cũng đạt accuracy 1/2. Vì vậy cross-validated accuracy phải trên 1/2 thì model mới được coi là đã học được điều gì đó.
-- **Hai chỗ dùng CV trong finance.** Chỗ thứ nhất là model development, ví dụ hyper-parameter tuning. Chỗ thứ hai là backtesting, tức là chạy thử một strategy trên dữ liệu lịch sử, được bàn ở Chapter 10–16. Chương này chỉ bàn CV cho model development.
 
-## Part 2 — Vì sao k-fold CV cho điểm đẹp mà sai trong finance? (§7.3)
+### 7.2 The goal of cross-validation
+
+- **Test trên chính training data thì không nói gì về khả năng dự báo.** Không có gì bất ngờ khi kết quả lúc đó rất đẹp (spectacular). Tác giả so một model bị dùng sai kiểu này với thuật toán nén file có mất mát (lossy compression). Nó tóm tắt dữ liệu cũ rất sát, nhưng khả năng dự báo bằng không.
+- **CV chia observations thành training set và testing set.** Mỗi observation thuộc đúng một trong hai tập. Mục đích là ngăn leakage, tức là thông tin của tập này lọt sang tập kia. Nếu có leakage thì testing set không còn là dữ liệu "chưa thấy" nữa.
+- **Giả định nền của CV là observations IID.** IID (independent and identically distributed) nghĩa là các observation độc lập với nhau và cùng một phân phối. Sách viết rằng CV chia các observation "được rút từ một IID process". Section 7.3 cho thấy giả định này không dùng được trong finance.
+- **k-fold CV là một trong những scheme phổ biến nhất.**
+  - *Procedure.* Chia dataset thành $k$ subset. Với mỗi subset $i$, train model trên tất cả subset còn lại rồi test model đó trên subset $i$.
+  - *Output.* Kết quả là một mảng $k \times 1$ các điểm performance, mỗi fold một điểm.
+  - *Figure 7.1.* Hình vẽ trường hợp $k = 5$. Có năm hàng, mỗi hàng là một fold gồm năm khối. Ở mỗi hàng có đúng một khối là test và bốn khối còn lại là train. Khối test dịch qua một vị trí khác ở mỗi hàng. Hình 1 vẽ lại hình này.
+
+![Train and test subsets of a 5-fold cross-validation](./figures/07-cross-validation-in-finance/fig-kfold-splits.svg)
+
+*Hình 1. Các cặp train/test của k-fold CV với $k = 5$. Vẽ lại theo Figure 7.1 của sách: giữ năm fold, năm subset và vị trí của subset test ở từng fold, với test của Fold 1 là subset cuối. Màu và cột score bên phải là tôi thêm. Cột score lấy từ phần chữ của Section 7.2: output của k-fold CV là một mảng $k \times 1$, mỗi fold cho một điểm.*
+
+- **Ngưỡng "có học được gì" của binary classifier là accuracy 1/2.** Tung một đồng xu cân cũng đạt accuracy 1/2. Vì vậy cross-validated accuracy phải trên 1/2 thì model mới được coi là đã học được điều gì đó.
+- **Hai chỗ dùng CV trong finance.** Trong finance, CV thường (typically) được dùng ở hai chỗ. Chỗ thứ nhất là model development, ví dụ hyper-parameter tuning. Chỗ thứ hai là backtesting, tức là chạy thử một strategy trên dữ liệu lịch sử, được bàn ở Chapter 10–16. Chương này tập trung vào CV cho model development.
+
+### 7.3 Why k-fold CV fails in finance
 
 - **Tác giả cho rằng gần như chắc chắn các kết quả k-fold CV trong paper finance là sai.** Ông nói về những paper đưa k-fold CV ra làm bằng chứng rằng một ML algorithm hoạt động tốt. Mức chắc chắn trong sách là "almost certain".
 - **Hai nguyên nhân làm CV thất bại.**
   - *Nguyên nhân 1.* Observations trong finance không thể giả định là rút từ một IID process.
   - *Nguyên nhân 2.* Testing set bị dùng nhiều lần trong quá trình phát triển model. Việc đó dẫn tới multiple testing, tức là thử nhiều lần trên cùng một dữ liệu, và selection bias, tức là chỉ giữ lại kết quả đẹp. Sách để nguyên nhân này cho Chapter 11–13. Chương này chỉ xử lý nguyên nhân 1.
-- **Leakage là khi training set chứa thông tin cũng xuất hiện trong testing set.** Đây là cơ chế biến nguyên nhân 1 thành điểm CV đẹp giả.
+- **Leakage là khi training set chứa thông tin cũng xuất hiện trong testing set.** Theo tôi hiểu, đây là cơ chế biến nguyên nhân 1 thành điểm CV đẹp giả.
 - **Ví dụ của sách: feature có serial correlation, label tính trên dữ liệu chồng nhau.**
-  - *Thiết lập.* Feature X có serial correlation, tức là giá trị ở bar t gần giống giá trị ở bar t+1, nên Xt ≈ Xt+1. Bar là một dòng trong chuỗi dữ liệu giá, và mỗi observation gắn với một bar. Label Y được tính trên các khoảng dữ liệu chồng lên nhau, nên Yt ≈ Yt+1.
-  - *Chuyện gì xảy ra.* Giả sử observation t nằm trong training set và observation t+1 nằm trong testing set. Classifier được train trên (Xt, Yt), rồi phải dự đoán Yt+1 từ Xt+1. Vì cặp test gần giống cặp nó vừa học, classifier có nhiều khả năng đoán đúng Yt+1 hơn.
-  - *Điều nó cho thấy.* Classifier đoán đúng nhiều hơn ngay cả khi X là một feature không liên quan gì tới Y. Điểm CV cao lúc đó đến từ thông tin bị lọt, không đến từ khả năng dự báo.
-- **Leakage gây hại chính ở trường hợp feature vô dụng.** Nếu X thật sự có khả năng dự báo, leakage chỉ làm đẹp thêm performance của một strategy vốn đã có giá trị. Nếu X không liên quan, leakage dẫn tới false discovery, tức là kết luận sai rằng feature hay strategy đó có hiệu quả.
+  - *Thiết lập.* Feature $X$ có serial correlation, tức là giá trị ở bar $t$ gần giống giá trị ở bar $t+1$, nên $X_t \approx X_{t+1}$. Bar là một dòng trong chuỗi dữ liệu giá, và mỗi observation gắn với một bar. Label $Y$ được tính trên các khoảng dữ liệu chồng lên nhau, nên $Y_t \approx Y_{t+1}$.
+  - *Chuyện gì xảy ra.* Giả sử observation $t$ nằm trong training set và observation $t+1$ nằm trong testing set. Classifier được train trên $(X_t, Y_t)$, rồi phải dự đoán $Y_{t+1}$ từ $X_{t+1}$. Vì cặp test gần giống cặp nó vừa học, classifier có nhiều khả năng đoán đúng $Y_{t+1}$ hơn.
+  - *Điều nó cho thấy.* Classifier đoán đúng nhiều hơn ngay cả khi $X$ là một feature không liên quan gì tới $Y$. Sách viết rằng khi đặt $t$ và $t+1$ vào hai tập khác nhau thì thông tin bị lọt (information is leaked).
+- **Leakage gây hại chính ở trường hợp feature vô dụng.** Nếu $X$ thật sự có khả năng dự báo, leakage sẽ làm đẹp thêm performance của một strategy vốn đã có giá trị. Nếu $X$ không liên quan, leakage dẫn tới false discovery, tức là kết luận sai rằng feature hay strategy đó có hiệu quả.
 - **Có ít nhất hai cách giảm khả năng xảy ra leakage.**
-  - *Cách 1: bỏ bớt training observation.* Bỏ khỏi training set mọi observation i mà label Yi là hàm của thông tin cũng được dùng để xác định Yj, với j thuộc testing set. Ví dụ Yi và Yj không nên phủ các khoảng thời gian chồng nhau. Chapter 4 bàn chuyện này dưới tên sample uniqueness, tức là mức độ label của một observation không chồng với label của observation khác. Part 3 và Part 4 triển khai cách này.
+  - *Cách 1: bỏ bớt training observation.* Bỏ khỏi training set mọi observation $i$ mà label $Y_i$ là hàm của thông tin cũng được dùng để xác định $Y_j$, với $j$ thuộc testing set. Ví dụ $Y_i$ và $Y_j$ không nên phủ các khoảng thời gian chồng nhau. Chapter 4 bàn chuyện này dưới tên sample uniqueness, tức là mức độ label của một observation không chồng với label của observation khác. Section 7.4.1 và 7.4.2 triển khai cách này.
   - *Cách 2: tránh overfit classifier.* Khi classifier không overfit, dù có một ít leakage thì nó cũng không khai thác được. Sách nêu hai công cụ. Công cụ thứ nhất là early stopping cho base estimators, tức là cho từng model con dừng học sớm (Chapter 6). Công cụ thứ hai là bagging, tức là train nhiều classifier trên các bootstrap sample rồi gộp dự báo. Bootstrap sample là một mẫu rút ngẫu nhiên có hoàn lại từ training set. Sách thêm điều kiện là không rút quá nhiều observation trùng lặp để các classifier khác nhau nhiều nhất có thể.
   - *Hai cách kiểm soát trùng lặp khi bagging.* Cách thứ nhất là đặt `max_samples` bằng average uniqueness, là giá trị trung bình của sample uniqueness trên các observation. Cách thứ hai là dùng sequential bootstrap, là cách bootstrap rút từng observation và ưu tiên observation ít chồng với những cái đã rút. Cả hai đều ở Chapter 4.
-- **Điều kiện chính xác của leakage: cả cặp (X, Y) phải gần giống nhau.** Sách hỏi một trường hợp cụ thể. Xi và Xj được tính trên thông tin chồng nhau, i ở training set, j ở testing set. Đó chưa chắc là leakage, miễn là Yi và Yj độc lập. Leakage chỉ xảy ra khi (Xi, Yi) ≈ (Xj, Yj). Chỉ riêng Xi ≈ Xj là chưa đủ, và ngay cả chỉ riêng Yi ≈ Yj cũng chưa đủ.
+- **Điều kiện chính xác của leakage: cả cặp $(X, Y)$ phải gần giống nhau.** Sách hỏi một trường hợp cụ thể. $X_i$ và $X_j$ được tính trên thông tin chồng nhau, $i$ ở training set, $j$ ở testing set. Đó chưa chắc là leakage, miễn là $Y_i$ và $Y_j$ độc lập. Leakage chỉ xảy ra khi $(X_i, Y_i) \approx (X_j, Y_j)$. Chỉ riêng $X_i \approx X_j$ là chưa đủ, và ngay cả chỉ riêng $Y_i \approx Y_j$ cũng chưa đủ.
 
-## Part 3 — Purging: bỏ những training observation nào? (§7.4 mở đầu, §7.4.1)
+### 7.4 A solution: purged k-fold CV
 
-- **Purging là bỏ khỏi training set mọi observation có label chồng thời gian với label trong testing set.** Tên gọi "purging" do tác giả đặt. Đây là phần triển khai của Cách 1 ở Part 2.
-- **Tiêu chí chồng: hai label concurrent.** Label test Yj được quyết định dựa trên một tập thông tin Φj. Ta muốn bỏ mọi training observation i mà tập thông tin Φi của label Yi có phần chung với Φj. Sách xác định có phần chung khi Yi và Yj concurrent theo nghĩa của Chapter 4 §4.3, tức là cả hai label cùng phụ thuộc vào ít nhất một lần rút ngẫu nhiên chung.
-  - *Lưu ý về ký hiệu (ngoài sách).* Sách in điều kiện là Φi ∩ Φj = ∅, tức là giao bằng rỗng. Câu ngay sau đó lại định nghĩa trường hợp cần bỏ là trường hợp hai label có chung thông tin. Tôi đọc dấu "=" là lỗi in và hiểu điều kiện là giao khác rỗng.
-- **Mỗi label là hàm của một khoảng bar.** Sách viết Yj = f[[tj,0, tj,1]], với tj,0 là bar bắt đầu và tj,1 là bar kết thúc của label j. Ví dụ với triple-barrier (Chapter 3), là phương pháp gán label theo barrier nào bị chạm trước trong ba barrier chốt lời, cắt lỗ và hết thời gian. Khi đó label là dấu của return tính từ bar tj,0 tới bar tj,1.
-- **Ba điều kiện đủ để label train Yi chồng với label test Yj.** Chỉ cần một trong ba điều kiện đúng là observation i bị bỏ.
-  - *Điều kiện 1.* tj,0 ≤ ti,0 ≤ tj,1. Label train bắt đầu bên trong khoảng của label test.
-  - *Điều kiện 2.* tj,0 ≤ ti,1 ≤ tj,1. Label train kết thúc bên trong khoảng của label test.
-  - *Điều kiện 3.* ti,0 ≤ tj,0 ≤ tj,1 ≤ ti,1. Label train bao trùm toàn bộ khoảng của label test.
+- **Purging là bỏ khỏi training set mọi observation có label chồng thời gian với label trong testing set.** Tên gọi "purging" do tác giả đặt. Sách giới thiệu purging là một cách (one way) để giảm leakage. Theo tôi hiểu, đây là phần triển khai của Cách 1 ở Section 7.3.
+- **Embargo là bỏ thêm các training observation nằm ngay sau testing set.** Tên gọi "embargo" do tác giả đặt. Lý do sách nêu là financial features thường chứa các chuỗi có serial correlation, ví dụ ARMA process, là mô hình chuỗi thời gian mà giá trị hiện tại phụ thuộc vào giá trị và nhiễu của các kỳ trước. Theo tôi hiểu, ý là thông tin của giai đoạn test còn kéo dài sang các bar ngay sau đó. Sách không viết thẳng câu này.
+
+#### 7.4.1 Purging the training set
+
+- **Tiêu chí chồng: hai label concurrent.** Label test $Y_j$ được quyết định dựa trên một tập thông tin $\Phi_j$. Ta muốn bỏ mọi training observation $i$ mà tập thông tin $\Phi_i$ của label $Y_i$ có phần chung với $\Phi_j$. Sách xác định có phần chung khi $Y_i$ và $Y_j$ concurrent theo nghĩa của Chapter 4, Section 4.3, tức là cả hai label cùng phụ thuộc vào ít nhất một lần rút ngẫu nhiên chung.
+  - *Lưu ý về ký hiệu (ngoài sách).* Sách in điều kiện là $\Phi_i \cap \Phi_j = \emptyset$, tức là giao bằng rỗng. Câu ngay sau đó lại định nghĩa trường hợp cần bỏ là trường hợp hai label có chung thông tin. Tôi đọc dấu "=" là lỗi in và hiểu điều kiện là giao khác rỗng, $\Phi_i \cap \Phi_j \neq \emptyset$. Trang PDF (trang 106 của sách) cũng in "=", nên đây là lỗi của bản in chứ không phải lỗi khi trích text.
+- **Mỗi label là hàm của một khoảng bar.** Sách viết $Y_j = f[[t_{j,0}, t_{j,1}]]$, với $t_{j,0}$ là bar bắt đầu và $t_{j,1}$ là bar kết thúc của label $j$. Ví dụ với triple-barrier (Chapter 3), là phương pháp gán label theo barrier nào bị chạm trước trong ba barrier chốt lời, cắt lỗ và hết thời gian. Khi đó label là dấu của return tính từ bar $t_{j,0}$ tới bar $t_{j,1}$, tức $\mathrm{sgn}[r_{t_{j,0},t_{j,1}}]$.
+- **Ba điều kiện đủ để label train $Y_i$ chồng với label test $Y_j$.** Chỉ cần một trong ba điều kiện đúng là observation $i$ bị bỏ. Hình 2 vẽ ba trường hợp này.
+  - *Điều kiện 1.* $t_{j,0} \le t_{i,0} \le t_{j,1}$. Label train bắt đầu bên trong khoảng của label test.
+  - *Điều kiện 2.* $t_{j,0} \le t_{i,1} \le t_{j,1}$. Label train kết thúc bên trong khoảng của label test.
+  - *Điều kiện 3.* $t_{i,0} \le t_{j,0} \le t_{j,1} \le t_{i,1}$. Label train bao trùm toàn bộ khoảng của label test.
+
+![Training labels that overlap a test label, or start just after it, against ones that are kept](./figures/07-cross-validation-in-finance/fig-overlap-conditions.svg)
+
+*Hình 2. Label train nào bị bỏ so với một label test $Y_j$. Ba hàng ngay dưới label test là ba điều kiện chồng lấn của Section 7.4.1, nên bị purge. Hàng "starts within h after" là trường hợp embargo của Section 7.4.2, $t_{j,1} \le t_{i,0} \le t_{j,1} + h$. Hai hàng màu xanh được giữ lại. Vẽ từ phần chữ của Section 7.4.1 và 7.4.2, vì sách không in hình cho phần này. Vị trí các khoảng là minh hoạ của tôi (ngoài sách).*
+
 - **Snippet 7.1 `getTrainTimes(t1, testTimes)` cài ba điều kiện đó.**
   - *Input.* `t1` là một pandas Series. Index của nó là thời điểm mỗi observation bắt đầu và value là thời điểm observation đó kết thúc. `testTimes` cũng là một Series cùng dạng, mỗi dòng là một khoảng test.
-  - *Logic.* Hàm copy `t1` thành `trn`. Với mỗi khoảng test từ i tới j, hàm tìm ba nhóm trong `trn`. Nhóm `df0` gồm các observation bắt đầu trong khoảng [i, j]. Nhóm `df1` gồm các observation kết thúc trong khoảng [i, j]. Nhóm `df2` gồm các observation bắt đầu không muộn hơn i và kết thúc không sớm hơn j. Hàm bỏ hợp của ba nhóm khỏi `trn`.
+  - *Logic.* Hàm copy `t1` thành `trn`. Với mỗi khoảng test từ `i` tới `j`, hàm tìm ba nhóm trong `trn`. Nhóm `df0` gồm các observation bắt đầu trong khoảng [`i`, `j`]. Nhóm `df1` gồm các observation kết thúc trong khoảng [`i`, `j`]. Nhóm `df2` gồm các observation bắt đầu không muộn hơn `i` và kết thúc không sớm hơn `j`. Hàm bỏ hợp của ba nhóm khỏi `trn`.
   - *Output.* Hàm trả về `trn`, là các training observation còn lại sau khi purge.
   - *Tăng tốc.* Nếu testing set liền khối, nghĩa là không có training observation nào nằm giữa observation test đầu tiên và cuối cùng, thì `testTimes` chỉ cần một dòng duy nhất phủ cả testing set. Vòng lặp khi đó chỉ chạy một lần.
-  - *Chạy với pandas mới (ngoài sách).* `Series.iteritems()` đã bị bỏ từ pandas 2.0. Thay bằng `Series.items()`.
-- **Cách kiểm tra còn leakage hay không: tăng k dần về T.** T là số bar. Sách mô tả hai tình huống.
-  - *Khi có leakage.* Performance tăng lên chỉ nhờ việc tăng k. Lý do sách nêu là càng nhiều testing split thì càng nhiều observation chồng lấn nằm trong training set.
-  - *Khi purging đã đủ.* Sách viết rằng trong nhiều trường hợp purging là đủ để ngăn leakage. Khi đó performance vẫn tăng theo k, vì model được recalibrate, tức là fit lại, thường xuyên hơn. Tuy nhiên vượt qua một giá trị k\* nào đó thì performance không tăng nữa. Điều đó cho thấy backtest không hưởng lợi từ leakage.
-  - *Cách đọc tín hiệu.* Performance tăng theo k tự nó chưa phải dấu hiệu leakage. Dấu hiệu leakage là performance cứ tăng mãi khi k tiến về T.
-- **Figure 7.2 vẽ một partition của k-fold CV.** Hình là một chuỗi giá, trục thời gian có nhãn từ 2011 tới 2016. Testing set nằm ở giữa, bắt đầu gần mốc 2014 và kết thúc gần mốc 2015 trên hình. Hai training set nằm hai bên. Ở mỗi biên của testing set có một dải hẹp ghi "overlap". Đó là hai vùng chồng lấn phải purge để ngăn leakage.
+  - *Chạy với pandas mới (ngoài sách).* `Series.iteritems()` đã bị bỏ từ pandas 2.0. Thay bằng `Series.items()`. Bản dưới đây là Snippet 7.1 viết lại: chỉ đổi chỗ đó, viết lại docstring và comment, và thêm số điều kiện vào comment. Tên hàm, tên biến và logic giữ như sách. Tôi chạy nó một lần với pandas 3.1.2 trên bảy label giả định quanh một label test, và hàm bỏ đúng ba label rơi vào ba điều kiện.
 
-## Part 4 — Embargo: vì sao cần thêm một khoảng trống sau testing set? (§7.4 mở đầu, §7.4.2)
+    ```python
+    # Snippet 7.1 rewritten for pandas 2 and later: Series.iteritems() was removed, use Series.items()
+    def getTrainTimes(t1, testTimes):
+        """Given testTimes, find the times of the training observations.
+        t1.index: time when the observation started.
+        t1.values: time when the observation ended.
+        testTimes: times of the testing observations (index = start, value = end).
+        """
+        trn = t1.copy(deep=True)
+        for i, j in testTimes.items():  # i, j: start and end of one test interval
+            df0 = trn[(i <= trn.index) & (trn.index <= j)].index  # train starts within test (condition 1)
+            df1 = trn[(i <= trn) & (trn <= j)].index  # train ends within test (condition 2)
+            df2 = trn[(trn.index <= i) & (j <= trn)].index  # train envelops test (condition 3)
+            trn = trn.drop(df0.union(df1).union(df2))
+        return trn
+    ```
 
-- **Embargo là bỏ thêm các training observation nằm ngay sau testing set.** Tên gọi "embargo" do tác giả đặt. Lý do sách nêu là financial features thường chứa các chuỗi có serial correlation, ví dụ ARMA process, là mô hình chuỗi thời gian mà giá trị hiện tại phụ thuộc vào giá trị và nhiễu của các kỳ trước. Theo tôi hiểu, ý là thông tin của giai đoạn test còn kéo dài sang các bar ngay sau đó. Sách không viết thẳng câu này.
-- **Embargo dùng cho những trường hợp purging không ngăn hết leakage.** Nó là lớp bổ sung sau purging, không thay thế purging.
-- **Chỉ cần embargo ở phía sau testing set.** Xét một training label Yi = f[[ti,0, ti,1]] kết thúc trước khi test bắt đầu, tức là ti,1 < tj,0. Label này chỉ chứa thông tin đã có sẵn tại thời điểm test tj,0, nên giữ nó lại không phải là leakage. Vì vậy ta chỉ phải lo các training label bắt đầu ngay sau test, tức là tj,1 ≤ ti,0 ≤ tj,1 + h, với h là độ dài embargo.
-- **Cách cài: kéo dài label test thêm h rồi mới purge.** Ta đặt Yj = f[[tj,0, tj,1 + h]] trước khi chạy purging. Khi đó mọi training observation bắt đầu trong h bar sau test sẽ rơi vào điều kiện 1 của Part 3 và bị bỏ. Câu này là suy ra từ ba điều kiện, ngoài sách.
-- **Một h nhỏ thường là đủ.** Sách viết h ≈ 0.01T thường đủ để ngăn mọi leakage. Cách xác nhận là dùng lại phép kiểm tra ở Part 3: performance không được tăng mãi khi k tiến về T.
+- **Cách kiểm tra còn leakage hay không: tăng $k$ dần về $T$.** $T$ là số bar. Sách mô tả hai tình huống.
+  - *Khi có leakage.* Performance tăng lên chỉ nhờ việc tăng $k$. Lý do sách nêu là càng nhiều testing split thì càng nhiều observation chồng lấn nằm trong training set.
+  - *Khi purging đã đủ.* Sách viết rằng trong nhiều trường hợp purging là đủ để ngăn leakage. Khi đó performance vẫn tăng theo $k$, vì model được recalibrate, tức là fit lại, thường xuyên hơn. Tuy nhiên vượt qua một giá trị $k^*$ nào đó thì performance không tăng nữa. Điều đó cho thấy backtest không hưởng lợi từ leakage.
+  - *Cách đọc tín hiệu (ngoài sách).* Performance tăng theo $k$ tự nó chưa phải dấu hiệu leakage. Dấu hiệu leakage là performance cứ tăng mãi khi $k$ tiến về $T$. Hình 3 vẽ hai tình huống này thành schematic.
+
+![Schematic: CV performance against the number of folds k, with and without leakage](./figures/07-cross-validation-in-finance/fig-leak-check.svg)
+
+*Hình 3. Phép kiểm tra leakage của Section 7.4.1: performance của CV khi tăng số fold $k$ về $T$. Schematic ngoài sách: sách không in số hay hình cho phép kiểm tra này, nên hình dạng hai đường là giả định. Chỉ hai hành vi lấy từ sách. Khi purging đã đủ, performance vẫn tăng theo $k$ vì model được recalibrate thường xuyên hơn, nhưng không tăng nữa sau một giá trị $k^*$. Khi có leakage, performance cứ tăng khi $k \to T$, vì càng nhiều testing split thì càng nhiều observation chồng lấn nằm trong training set.*
+
+- **Figure 7.2 vẽ một partition của k-fold CV.** Hình là một chuỗi giá, trục thời gian có nhãn từ 2011 tới 2016. Testing set nằm ở giữa, bắt đầu gần mốc 2014 và kết thúc gần mốc 2015 trên hình. Hai training set nằm hai bên. Ở mỗi biên của testing set có một dải hẹp ghi "overlap". Đó là hai vùng chồng lấn phải purge để ngăn leakage. Hàng trên của Hình 4 vẽ lại hình này.
+
+![Purging overlaps on both sides of the test set, and an embargo after it](./figures/07-cross-validation-in-finance/fig-purge-embargo.svg)
+
+*Hình 4. Một partition của k-fold CV, với testing set ở giữa và hai training set hai bên. Hàng trên vẽ lại Figure 7.2 của sách: hai dải "overlap" ở hai biên của test là phần phải purge. Hàng dưới vẽ lại Figure 7.3: dải "embargo" nằm ngay sau dải overlap bên phải, và training set bên phải chỉ bắt đầu sau dải đó. Giữ các nhãn train, test, overlap, embargo và trục năm của sách. Bỏ chuỗi giá mà sách vẽ bên dưới các dải, và thêm màu. Vị trí các dải được đọc bằng mắt từ hai hình của sách, vốn hơi lệch nhau, rồi canh thẳng hàng để hai hàng so được với nhau (ngoài sách).*
+
+#### 7.4.2 Embargo
+
+- **Embargo dùng cho những trường hợp purging không ngăn hết leakage.** Theo tôi hiểu, nó là lớp bổ sung sau purging, không thay thế purging.
+- **Chỉ cần embargo ở phía sau testing set.** Xét một training label $Y_i = f[[t_{i,0}, t_{i,1}]]$ kết thúc trước khi test bắt đầu, tức là $t_{i,1} < t_{j,0}$. Label này chứa thông tin đã có sẵn tại thời điểm test $t_{j,0}$, nên giữ nó lại không phải là leakage. Vì vậy ta chỉ phải lo các training label bắt đầu ngay sau test, tức là $t_{j,1} \le t_{i,0} \le t_{j,1} + h$, với $h$ là độ dài embargo. Trong Hình 2, label kết thúc trước $t_{j,0}$ được giữ, còn label bắt đầu trong khoảng $h$ sau $t_{j,1}$ bị embargo.
+- **Cách cài: kéo dài label test thêm $h$ rồi mới purge.** Ta đặt $Y_j = f[[t_{j,0}, t_{j,1} + h]]$ trước khi chạy purging. Khi đó mọi training observation bắt đầu trong $h$ bar sau test sẽ rơi vào điều kiện 1 của Section 7.4.1 và bị bỏ. Câu này là suy ra từ ba điều kiện, ngoài sách.
+- **Một $h$ nhỏ thường là đủ.** Sách viết $h \approx 0.01T$ thường đủ để ngăn mọi leakage. Cách xác nhận là dùng lại phép kiểm tra ở Section 7.4.1: performance không được tăng mãi khi $k$ tiến về $T$.
 - **Snippet 7.2 `getEmbargoTimes(times, pctEmbargo)` tính thời điểm hết embargo cho từng bar.**
   - *Logic.* Hàm tính `step` bằng phần nguyên của số bar nhân `pctEmbargo`. Nó trả về một Series `mbrg` ánh xạ mỗi bar tới bar đứng sau nó `step` vị trí. `step` bar cuối cùng không còn bar nào phía sau đủ xa, nên chúng được ánh xạ tới bar cuối. Nếu `step` bằng 0 thì mỗi bar ánh xạ tới chính nó.
-  - *Cách dùng trong sách.* Với một testing set đi từ `dt0` tới `dt1`, sách tạo `testTimes` gồm một dòng duy nhất, bắt đầu ở `dt0` và kết thúc ở `mbrg[dt1]`. Dòng này được đưa vào `getTrainTimes` để purge. Sau đó testing set thật vẫn được lấy là các observation từ `dt0` tới `dt1`. Embargo chỉ làm training set nhỏ đi, không làm testing set dài ra.
-  - *Ví dụ số (ngoài sách).* Với 1000 bar và `pctEmbargo` = 0.01 thì `step` = 10. Bar ở vị trí 500 được ánh xạ tới bar ở vị trí 510.
+  - *Cách dùng trong sách.* Với một testing set đi từ `dt0` tới `dt1`, sách tạo `testTimes` gồm một dòng duy nhất, bắt đầu ở `dt0` và kết thúc ở `mbrg[dt1]`. Dòng này được đưa vào `getTrainTimes` để purge. Sau đó testing set thật vẫn được lấy là các observation từ `dt0` tới `dt1`. Theo cách tôi đọc code, embargo chỉ làm training set nhỏ đi, không làm testing set dài ra.
+  - *Ví dụ số (ngoài sách).* Với 1000 bar và `pctEmbargo` = 0.01 thì `step` $= \lfloor 1000 \times 0.01 \rfloor = 10$. Bar ở vị trí 500 được ánh xạ tới bar ở vị trí 510.
   - *Chạy với pandas mới (ngoài sách).* `Series.append()` đã bị bỏ từ pandas 2.0. Thay bằng `pd.concat([...])`.
-- **Figure 7.3 thêm dải embargo vào Figure 7.2.** Hình dùng cùng chuỗi giá và cùng vị trí test. Bên phải test có hai dải liền nhau: dải "overlap" như ở Figure 7.2, rồi tới dải "embargo". Training set bên phải chỉ bắt đầu sau dải embargo. Bên trái test chỉ có dải overlap.
+- **Figure 7.3 thêm dải embargo vào Figure 7.2.** Hình dùng cùng chuỗi giá và cùng vị trí test. Bên phải test có hai dải liền nhau: dải "overlap" như ở Figure 7.2, rồi tới dải "embargo". Training set bên phải chỉ bắt đầu sau dải embargo. Bên trái test chỉ có dải overlap. Hàng dưới của Hình 4 vẽ lại hình này.
 
-## Part 5 — PurgedKFold: gói purge và embargo vào một splitter (§7.4.3)
+#### 7.4.3 The purged k-fold class
 
-- **Purge và embargo cần ở mọi lần tạo train/test split.** Các section trước bàn chúng trong bối cảnh model development. Sách nói rõ rằng nói chung ta phải purge và embargo các training observation chồng lấn mỗi khi tạo một train/test split, dù split đó dùng cho hyper-parameter fitting, backtesting hay performance evaluation.
+- **Nói chung, purge và embargo cần ở mọi lần tạo train/test split.** Các section trước bàn chúng trong bối cảnh model development. Sách nói rõ rằng nói chung ta phải purge và embargo các training observation chồng lấn mỗi khi tạo một train/test split, dù split đó dùng cho hyper-parameter fitting, backtesting hay performance evaluation.
 - **Snippet 7.3 `PurgedKFold` mở rộng class `KFold` của scikit-learn.** Class kế thừa `_BaseKFold` và nhận ba tham số.
   - *`n_splits`.* Số fold, mặc định là 3.
   - *`t1`.* Series có index là thời điểm bắt đầu và value là thời điểm kết thúc của mỗi label. Class báo `ValueError` nếu `t1` không phải pandas Series.
   - *`pctEmbargo`.* Tỷ lệ embargo trên tổng số observation, mặc định là 0.
 - **Hai giả định của class.** Class luôn đặt `shuffle=False`, tức là không xáo trộn thứ tự observation. Nó cũng giả định testing set liền khối, không có training sample nào xen giữa. Ngoài ra `split()` báo `ValueError` nếu index của X không trùng với index của `t1`.
 - **`split()` dựng mỗi fold theo ba bước.**
-  - *Test.* Các vị trí từ 0 tới T − 1 được `np.array_split` chia thành `n_splits` khối liên tiếp. Mỗi khối lần lượt làm testing set.
-  - *Train bên trái.* Gọi t0 là thời điểm bắt đầu của observation test đầu tiên. Train bên trái gồm các observation có label kết thúc không muộn hơn t0. Đây là purging ở biên trái.
-  - *Train bên phải.* Class tìm thời điểm kết thúc muộn nhất trong các label của test, rồi tìm vị trí bar đầu tiên bắt đầu từ thời điểm đó trở đi, gọi là `maxT1Idx`. Train bên phải bắt đầu từ vị trí `maxT1Idx + mbrg`, với `mbrg` là phần nguyên của T nhân `pctEmbargo`. Đây là purging ở biên phải cộng embargo. Nếu `maxT1Idx` đã ở cuối dữ liệu thì không có train bên phải.
+  - *Test.* Các vị trí từ 0 tới $n - 1$, với $n$ là số dòng của `X`, được `np.array_split` chia thành `n_splits` khối liên tiếp. Mỗi khối lần lượt làm testing set.
+  - *Train bên trái.* Gọi `t0` là thời điểm bắt đầu của observation test đầu tiên. Train bên trái gồm các observation có label kết thúc không muộn hơn `t0`. Đây là purging ở biên trái.
+  - *Train bên phải.* Class tìm thời điểm kết thúc muộn nhất trong các label của test, rồi tìm vị trí bar đầu tiên bắt đầu từ thời điểm đó trở đi, gọi là `maxT1Idx`. Train bên phải bắt đầu từ vị trí `maxT1Idx + mbrg`, với `mbrg` là phần nguyên của $n$ nhân `pctEmbargo`. Đây là purging ở biên phải cộng embargo. Nếu `maxT1Idx` đã ở cuối dữ liệu thì không có train bên phải.
   - *Output.* Mỗi vòng trả về một cặp `train_indices` và `test_indices`, là vị trí nguyên của các dòng trong X.
-- **Embargo trong class cũng chỉ nằm bên phải test.** Điều này khớp với lập luận ở Part 4 rằng không cần embargo trước test.
-- **Hai snippet xử lý điểm biên hơi khác nhau (ngoài sách).** Snippet 7.1 bỏ một training observation kết thúc đúng tại thời điểm test bắt đầu, vì điều kiện 2 dùng dấu ≤. `PurgedKFold` lại giữ observation đó, vì nó giữ mọi label kết thúc không muộn hơn t0. Đây là nhận xét của tôi khi đọc code. Sách không bàn chỗ này.
+  - *Chạy với pandas mới (ngoài sách).* Dòng tính `maxT1Idx` lấy `self.t1[test_indices]` theo vị trí. Với pandas 3.1.2 dòng này báo `KeyError`, vì số nguyên trong `[]` giờ được hiểu là nhãn của index chứ không phải vị trí. Thay bằng `self.t1.iloc[test_indices]`.
+- **Embargo trong class cũng chỉ nằm bên phải test.** Theo tôi hiểu, điều này khớp với lập luận ở Section 7.4.2 rằng không cần embargo trước test.
+- **Hai snippet xử lý điểm biên hơi khác nhau (ngoài sách).** Snippet 7.1 bỏ một training observation kết thúc đúng tại thời điểm test bắt đầu, vì điều kiện 2 dùng dấu $\le$. `PurgedKFold` lại giữ observation đó, vì nó giữ mọi label kết thúc không muộn hơn `t0`. Biên phải cũng lệch theo cùng kiểu. Snippet 7.1 bỏ một training observation bắt đầu đúng lúc label test cuối cùng kết thúc, vì điều kiện 1 dùng dấu $\le$. `PurgedKFold` giữ observation đó khi không có embargo, vì train bên phải bắt đầu đúng tại `maxT1Idx`. Đây là nhận xét của tôi khi đọc code, và tôi đã chạy hai snippet viết lại trên 12 observation giả định để xác nhận cả hai biên. Sách không bàn chỗ này.
 
-## Part 6 — Tính điểm CV: hai bug của sklearn và hàm cvScore (§7.5)
+### 7.5 Bugs in sklearn's cross-validation
 
-- **Tác giả dùng hai bug này để nhắc phải đọc mọi dòng code mình chạy.** Ông viết rằng CV quan trọng tới mức ta tưởng nó phải được cài hoàn hảo trong một trong những thư viện ML phổ biến nhất, nhưng thực tế không phải vậy. Ông coi đây là một lý lẽ mạnh ủng hộ open source, vì với open source ta kiểm tra được mọi thứ và sửa theo nhu cầu.
+- **Tác giả dùng hai bug này để nhắc rằng phải luôn đọc mọi dòng code mình chạy.** Ông viết rằng CV quan trọng tới mức ta tưởng nó phải được cài hoàn hảo trong một trong những thư viện ML phổ biến nhất, nhưng thực tế không phải vậy. Ông coi đây là một lý lẽ mạnh ủng hộ open source, vì với open source ta kiểm tra được mọi thứ và sửa theo nhu cầu.
 - **Bug 1: các scoring function không biết `classes_`.** `classes_` là danh sách các class mà classifier đã thấy khi fit. Sách nêu nguyên nhân là sklearn dựa vào numpy array thay vì pandas Series. Tham chiếu là issue 6231 của scikit-learn.
 - **Bug 2: `cross_val_score` cho kết quả khác.** Hàm này truyền sample weight, tức là trọng số của từng observation, vào method `fit` nhưng không truyền vào `log_loss`. Model được train có trọng số nhưng lại được chấm điểm không trọng số. Tham chiếu là issue 9144 của scikit-learn.
 - **Snippet 7.4 `cvScore` sửa cả hai bug và dùng `PurgedKFold`.**
@@ -109,12 +174,12 @@ chapter: 7
 - **Khuyến nghị của sách: dùng `cvScore`, tránh `cross_val_score`.** Tác giả viết rằng có thể còn lâu mới có bản sửa được thống nhất, cài, test và phát hành. Cho tới lúc đó nên dùng `cvScore`.
   - *Trạng thái hiện nay (ngoài sách).* Tôi chưa kiểm tra hai issue này đã được sửa trong các bản sklearn hiện tại hay chưa.
 
-## Exercises — sách hỏi thêm điều gì
+### Exercises
 
-Phần này không có số trong diagram. Sách chỉ đặt câu hỏi và không đưa đáp án.
+Phần này không có trong chapter map. Sách chỉ đặt câu hỏi và không đưa đáp án.
 
 - **Exercise 7.1–7.3 hỏi về shuffling và purged CV.** Sách yêu cầu chạy 10-fold CV với random forest (RF), là một ensemble gồm nhiều decision tree, trên cùng một cặp (X, y) theo ba cách: không shuffle, có shuffle, và purged CV với embargo 1%. Sau đó sách hỏi vì sao kết quả có shuffle và không shuffle khác nhau nhiều, và vì sao kết quả purged thấp hơn nhưng thực tế hơn.
-  - *Trả lời ngắn (ngoài sách).* Sau khi shuffle, hai observation liền kề t và t+1 rơi vào hai fold khác nhau với xác suất cao. Đó đúng là cấu hình gây leakage ở Part 2, nên điểm CV bị thổi phồng. Purge và embargo bỏ phần thông tin bị lọt, nên điểm thấp hơn và gần với performance thật hơn.
-- **Exercise 7.4 hỏi lý do thứ hai khiến CV thất bại.** §7.3 đã nêu câu trả lời: testing set bị dùng nhiều lần, dẫn tới multiple testing và selection bias.
+  - *Trả lời ngắn (ngoài sách).* Sau khi shuffle, hai observation liền kề $t$ và $t+1$ rơi vào hai fold khác nhau với xác suất cao. Đó đúng là cấu hình gây leakage ở Section 7.3, nên điểm CV bị thổi phồng. Purge và embargo bỏ phần thông tin bị lọt, nên điểm thấp hơn và gần với performance thật hơn.
+- **Exercise 7.4 hỏi lý do thứ hai khiến CV thất bại.** Section 7.3 đã nêu câu trả lời: testing set bị dùng nhiều lần, dẫn tới multiple testing và selection bias.
 - **Exercise 7.5 mô tả selection bias bằng một ví dụ.** Giả sử ta thử một nghìn cấu hình của cùng một investment strategy và chạy CV cho từng cấu hình. Một số kết quả chắc chắn sẽ trông đẹp chỉ do may mắn. Nếu ta chỉ công bố các kết quả đẹp và giấu phần còn lại, người đọc không thể suy ra rằng đó là false positive. Sách gọi hiện tượng này là selection bias.
   - *Câu hỏi còn mở.* Sách hỏi có procedure nào ngăn được chuyện này, và hỏi cách chia ba tập training, validation, testing vẫn thất bại trong trường hợp nào. Chương này không trả lời. Chủ đề này thuộc Chapter 11–13.

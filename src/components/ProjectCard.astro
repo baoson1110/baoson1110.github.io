@@ -7,14 +7,14 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, description, kind, year, role, status, tags, repo, demo } = project.data;
+const { title, description, kind, year, role, status, tags, repo, demo, links } = project.data;
 const href = projectHref(project);
 ---
 
 <article class="card">
 	<p class="meta">
 		<span class="badge">{kind}</span>
-		<span>{year}</span>
+		{year && <span>{year}</span>}
 		{role && <span>{role}</span>}
 		{status && <span class="status">{status}</span>}
 	</p>
@@ -22,7 +22,7 @@ const href = projectHref(project);
 	<p>{description}</p>
 	{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
 	{
-		(href || repo || demo) && (
+		(href || repo || demo || links.length > 0) && (
 			<ul class="link-row links">
 				{href && (
 					<li>
@@ -39,6 +39,11 @@ const href = projectHref(project);
 						<a href={demo}>Live demo</a>
 					</li>
 				)}
+				{links.map((link) => (
+					<li>
+						<a href={link.href}>{link.label}</a>
+					</li>
+				))}
 			</ul>
 		)
 	}

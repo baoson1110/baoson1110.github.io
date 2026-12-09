@@ -12,9 +12,42 @@ import HeaderLink from './HeaderLink.astro';
 		</div>
 	</nav>
 </header>
+<script>
+	// Narrow screens: the header steps aside while the reader scrolls down and comes back
+	// on the first scroll up, so the way home is never more than a flick away.
+	const header = document.querySelector<HTMLElement>('body > header')!;
+	let last = scrollY;
+	addEventListener(
+		'scroll',
+		() => {
+			const y = scrollY;
+			if (Math.abs(y - last) < 6) return;
+			header.classList.toggle('away', y > last && y > header.offsetHeight);
+			last = y;
+		},
+		{ passive: true },
+	);
+</script>
 <style>
+	/* The header stays at the top of the window, so Home and the menu are always one click away. */
 	header {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		background: var(--bg);
 		border-bottom: 1px solid var(--border);
+		transition: translate 0.2s ease;
+	}
+	/* On a phone the menu takes two rows: it only shows while scrolling up (see the script). */
+	@media (max-width: 47.99rem) {
+		header.away:not(:focus-within) {
+			translate: 0 -100%;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		header {
+			transition: none;
+		}
 	}
 	nav {
 		display: flex;

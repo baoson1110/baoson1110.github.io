@@ -3,10 +3,11 @@
 
 export const PROFILE = {
 	name: 'Son Tran',
-	role: 'Placeholder: your role or title',
+	role: 'Senior Data Scientist',
 	// One or two sentences shown on the home page.
+	// Draft: review before publishing.
 	intro:
-		'Placeholder: a short introduction. Say what you do, what you care about, and what a visitor will find on this site.',
+		'Data scientist with more than five years of experience, focused on applying data science to business problems so that it creates real impact. I love learning and catch up quickly with new methods and tools.',
 	// Paragraphs shown at the top of the About page.
 	bio: [
 		'Placeholder: first paragraph of your bio. Where you are now, what you work on, and what kind of problems you like.',

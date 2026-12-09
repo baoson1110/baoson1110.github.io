@@ -37,12 +37,15 @@ Create `src/content/projects/my-project.md`:
 title: 'Project name'
 description: 'One or two sentences shown on the card.'
 kind: work # or: personal
-year: 2026
+year: 2026 # optional: projects without a year are listed last
 role: 'Your role' # optional
 status: active # optional: active | completed | archived
 tags: ['Tag A']
 repo: https://github.com/you/repo # optional
 demo: https://example.com # optional
+links: # optional: other links, each with its own label
+  - label: 'Paper'
+    href: https://example.com/the-paper
 featured: true # optional: show on the home page
 ---
 

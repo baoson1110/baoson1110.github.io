@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'projects'>;
 
 const project = Astro.props;
-const { title, description, kind, year, role, tags, repo, demo } = project.data;
+const { title, description, kind, year, role, tags, repo, demo, links } = project.data;
 const { Content } = await render(project);
 ---
 
@@ -25,10 +25,11 @@ const { Content } = await render(project);
 			<p><a href={url('/projects')}>← Projects</a></p>
 			<p class="meta">
 				<span class="badge">{kind}</span>
-				<span>{year}</span>
+				{year && <span>{year}</span>}
 				{role && <span>{role}</span>}
 				{repo && <a href={repo}>Source code</a>}
 				{demo && <a href={demo}>Live demo</a>}
+				{links.map((link) => <a href={link.href}>{link.label}</a>)}
 			</p>
 			<h1>{title}</h1>
 			<p class="lead">{description}</p>

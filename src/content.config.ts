@@ -10,13 +10,15 @@ const projects = defineCollection({
 		title: z.string(),
 		description: z.string(),
 		kind: z.enum(['work', 'personal']),
-		// Used for ordering (newest first).
-		year: z.number(),
+		// Used for ordering (newest first). Projects without a year come last.
+		year: z.number().optional(),
 		role: z.string().optional(),
 		status: z.enum(['active', 'completed', 'archived']).optional(),
 		tags: z.array(z.string()).default([]),
 		repo: z.string().url().optional(),
 		demo: z.string().url().optional(),
+		// Any other links, each with its own label (a leaderboard, a paper, a write-up).
+		links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
 		// Featured projects are shown on the home page.
 		featured: z.boolean().default(false),
 	}),

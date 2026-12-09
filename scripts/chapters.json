@@ -73,5 +73,13 @@
 		"chapter": 3,
 		"title": "Model-Based Collaborative Filtering",
 		"figures": "figs"
+	},
+	{
+		"source": "Recommender System/ch04/ch04_summary.md",
+		"book": "recommender-systems",
+		"file": "04-content-based-recommender-systems",
+		"chapter": 4,
+		"title": "Content-Based Recommender Systems",
+		"figures": "figures"
 	}
 ]

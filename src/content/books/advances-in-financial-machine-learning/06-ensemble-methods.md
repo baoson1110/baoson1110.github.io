@@ -4,111 +4,177 @@ title: "Ensemble Methods"
 chapter: 6
 ---
 
-Cách đọc file này:
+Nguồn: `source.txt` trong cùng folder, dòng 1–433 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 6.1 tới 6.7, Exercises, References và Bibliography. Ba figure của sách được đọc lại trên trang PDF (trang 95, 97 và 100 của sách).
 
-- "Part" được hiểu là section của sách. Summary đi đúng thứ tự của sách, từ §6.1 tới §6.7.
-- Mỗi heading ghi số topic ①–⑥ của section đó trên map ở cuối file.
-- "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm, hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet đó. Mọi câu đứng trước nó lấy từ sách.
+Ghi chú về phạm vi:
 
-## §6.1 Motivation (map ①)
+- Số chapter và tên chapter khớp nhau.
+- Summary đi theo các section có số của sách, đúng thứ tự của sách. "Part" được hiểu là section của sách.
+- Phần không tóm tắt: Exercises 6.1–6.5, References và Bibliography (dòng 388–433). Bốn footnote của chapter đều là đường dẫn web tới bài giới thiệu bên ngoài (trang ensemble của sklearn, bài bias–variance trên Wikipedia, hai bài của QuantDare), nên không được tóm tắt. Đường dẫn tới bug của sklearn nằm trong thân bài và được giữ ở Section 6.3.
+- Sách in ba figure. Figure 6.1 và 6.2 là heat map; tôi vẽ lại chúng thành đồ thị đường (Hình 1, Hình 2), tính bằng chính công thức của sách. Figure 6.3 là sơ đồ của AdaBoost, được vẽ lại thành sơ đồ mermaid (Hình 4). Hình 3 là schematic ngoài sách. Hai bảng do tôi gom từ phần chữ. Caption của mỗi hình và bảng nói nội dung lấy từ đâu.
+- Sách in hai snippet. Snippet 6.1 được viết lại cho Python 3 và chạy thử. Snippet 6.2 được kể bằng lời, từng tham số một.
+- "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet đó. Mọi câu đứng trước nó lấy từ sách. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "có thể (may)".
+- "Ch 4" là Chapter 4 (Sample Weights) của cùng sách. Câu nào lấy từ Chapter 4 chứ không từ chapter này thì ghi "theo Ch 4". Số section của Chapter 4 mà chapter này không ghi, như 4.5.1, là do tôi tra ở Chapter 4.
+- Số thập phân viết bằng dấu chấm như sách, vì chapter đầy tham số code (`tol=1E-3`, `max_features=1.`) và xác suất như 0.5. Viết khác nhau giữa chữ và code sẽ dễ nhầm hơn.
 
-- **Chương này không dạy lại cách dùng ensemble methods.** Tác giả giả định người đọc đã từng dùng các method này. Ngoài sách: ensemble method là cách ghép nhiều model lại để dự báo chung. Định nghĩa của chính sách nằm ở §6.2.
+**Ký hiệu dùng xuyên suốt.** Các ký hiệu là của sách. Section ghi trong ngoặc là nơi sách định nghĩa chúng.
+
+- **$N$** là số estimator trong ensemble (Section 6.3).
+- **$\bar\sigma^2$ và $\bar\rho$.** $\bar\sigma^2$ là variance trung bình của prediction từ một estimator. $\bar\rho$ là correlation trung bình giữa forecast của các estimator (Section 6.3.1).
+- **$p$, $k$ và $X$.** $p$ là accuracy của một classifier, $k$ là số class, $X$ là số phiếu đúng trong $N$ phiếu (Section 6.3.2).
+- **$f$, $\hat f$ và $\varepsilon$.** $f$ là hàm thật nối feature với outcome, $\hat f$ là ước lượng của nó, $\varepsilon$ là noise với variance $\sigma_\varepsilon^2$ (Section 6.2).
+- **Estimator, learner, classifier.** Sách dùng ba từ gần như thay nhau cho một model con trong ensemble. Ngoài sách: classifier là estimator dự báo class.
+
+## Insights theo từng section
+
+### 6.1 Motivation
+
+- **Chương này không dạy lại cách dùng ensemble methods.** Tác giả giả định người đọc đã từng dùng các method này. Ngoài sách: ensemble method là cách ghép nhiều model lại để dự báo chung. Định nghĩa của chính sách nằm ở Section 6.2.
 - **Mục tiêu của chương gồm hai việc.** Việc thứ nhất là giải thích điều gì làm các method này hiệu quả. Việc thứ hai là chỉ cách tránh những lỗi phổ biến dẫn tới dùng sai chúng trong finance.
 - **Sách không nêu tên method ở section này.** Sách chỉ nói sẽ bàn hai trong số các ensemble method phổ biến nhất. Ngoài sách: theo nội dung các section sau, hai method đó là bagging và boosting, còn random forest được trình bày như một họ hàng gần của bagging.
 
-## §6.2 The three sources of errors (map ①)
+### 6.2 The three sources of errors
 
 - **Ba nguồn lỗi.** Sách nói ML model nhìn chung (generally) mắc ba loại lỗi.
   - *Bias.* Đây là lỗi do giả định phi thực tế. Khi bias cao, thuật toán không nhận ra các quan hệ quan trọng giữa features và outcomes. Tình trạng này gọi là underfit.
-  - *Variance.* Đây là lỗi do model nhạy với thay đổi nhỏ của training set. Khi variance cao, thuật toán đã overfit training set, nên training set chỉ cần đổi rất ít là dự báo đã khác hẳn. Model lúc này không học pattern chung mà nhầm noise thành signal.
+  - *Variance.* Đây là lỗi do model nhạy với thay đổi nhỏ của training set. Khi variance cao, thuật toán đã overfit training set, nên chỉ một thay đổi rất nhỏ của training set cũng có thể (can) cho dự báo khác hẳn. Model lúc này không học pattern chung mà nhầm noise thành signal.
   - *Noise.* Đây là lỗi do variance của chính các giá trị quan sát, ví dụ biến động không đoán được hoặc measurement error (sai số đo). Noise là irreducible error, tức phần lỗi không model nào giải thích được.
-- **Bài toán sách dùng để viết công thức.** Có một training set gồm các observation xᵢ và outcome yᵢ là số thực. Giả sử tồn tại hàm f sao cho y = f[x] + ε. Ở đây ε là white noise với E[εᵢ] = 0 và E[εᵢ²] = σ²ε. Ta muốn tìm ước lượng f̂ khớp f nhất, theo nghĩa làm mean squared error (MSE) E[(yᵢ − f̂[xᵢ])²] nhỏ nhất. Ngoài sách: white noise là nhiễu ngẫu nhiên không có pattern.
-- **MSE tách thành ba số hạng.** Công thức là `E[(yᵢ − f̂[xᵢ])²] = (E[f̂[xᵢ] − f[xᵢ]])² + V[f̂[xᵢ]] + σ²ε`. Số hạng đầu là bias bình phương. Số hạng thứ hai là variance. Số hạng thứ ba là noise.
-- **MSE không thể bằng 0.** Lý do là số hạng noise σ²ε luôn còn đó, dù f̂ tốt tới đâu.
+- **Bài toán sách dùng để viết công thức.** Có một training set gồm các observation $x_i$ và outcome $y_i$ là số thực, với $i = 1, \dots, n$. Giả sử tồn tại hàm $f$ sao cho $y = f[x] + \varepsilon$. Ở đây $\varepsilon$ là white noise với $\mathrm{E}[\varepsilon_i] = 0$ và $\mathrm{E}[\varepsilon_i^2] = \sigma_\varepsilon^2$. Ta muốn tìm ước lượng $\hat f[x]$ khớp $f[x]$ nhất, theo nghĩa làm mean squared error (MSE) $\mathrm{E}[(y_i - \hat f[x_i])^2]$ nhỏ nhất. Ngoài sách: white noise là nhiễu ngẫu nhiên không có pattern.
+- **MSE tách thành ba số hạng.** Số hạng đầu là bias bình phương, số hạng thứ hai là variance, số hạng thứ ba là noise.
+
+  $$\mathrm{E}\big[(y_i - \hat f[x_i])^2\big] = \underbrace{\big(\mathrm{E}[\hat f[x_i] - f[x_i]]\big)^2}_{\text{bias}^2} + \underbrace{\mathrm{V}[\hat f[x_i]]}_{\text{variance}} + \underbrace{\sigma_\varepsilon^2}_{\text{noise}}$$
+
+- **MSE không thể bằng 0.** Lý do là số hạng noise $\sigma_\varepsilon^2$ luôn còn đó, dù $\hat f$ tốt tới đâu.
 - **Ensemble method theo định nghĩa của sách.** Đó là method ghép một tập weak learners, tất cả dựa trên cùng một learning algorithm, để tạo ra một learner mạnh hơn bất kỳ learner riêng lẻ nào. Ngoài sách: weak learner là model có sức dự báo yếu khi đứng một mình.
 - **Ensemble methods giúp giảm bias và/hoặc variance.** Ngoài sách: vì vậy cách đọc phần còn lại của chương là hỏi mỗi method giảm số hạng nào trong công thức MSE.
 
-## §6.3 Bootstrap aggregation (map ②)
+### 6.3 Bootstrap aggregation
 
 - **Bagging là một cách hiệu quả để giảm variance của forecast.** Bagging là tên gọi tắt của bootstrap aggregation. Ngoài sách: bootstrap là lấy mẫu ngẫu nhiên có hoàn lại (with replacement), nên một observation có thể được rút nhiều lần.
 - **Ba bước của bagging.**
-  - *Bước 1.* Tạo N training set bằng random sampling with replacement.
-  - *Bước 2.* Fit N estimator, mỗi estimator trên một training set. Các estimator được fit độc lập với nhau, nên có thể fit song song.
-  - *Bước 3.* Forecast của ensemble là trung bình cộng đơn giản của N forecast riêng lẻ.
+  - *Bước 1.* Tạo $N$ training set bằng random sampling with replacement.
+  - *Bước 2.* Fit $N$ estimator, mỗi estimator trên một training set. Các estimator được fit độc lập với nhau, nên có thể fit song song.
+  - *Bước 3.* Forecast của ensemble là trung bình cộng đơn giản của $N$ forecast riêng lẻ.
 - **Với biến phân loại, bagging dùng majority voting.** Xác suất một observation thuộc một class bằng tỷ lệ estimator xếp observation đó vào class ấy.
-- **Bagging có thể lấy trung bình xác suất.** Khi base estimator dự báo kèm prediction probability, bagging classifier có thể (may) lấy trung bình các xác suất đó. Ngoài sách: base estimator là loại estimator được nhân bản N lần trong ensemble.
+- **Bagging có thể lấy trung bình xác suất.** Khi base estimator dự báo kèm prediction probability, bagging classifier có thể (may) lấy trung bình các xác suất đó. Ngoài sách: base estimator là loại estimator được nhân bản $N$ lần trong ensemble.
 - **Cảnh báo về bug của sklearn.** Sách báo có bug khi dùng class `BaggingClassifier` của sklearn để tính out-of-bag accuracy, và dẫn tới issue 8933 trên GitHub của scikit-learn. Một cách né là đổi tên các label thành số nguyên theo thứ tự liên tiếp. Ngoài sách: out-of-bag (OOB) accuracy là accuracy đo trên những observation mà một estimator không rút trúng khi bootstrap.
 
-## §6.3.1 Variance reduction (map ②, hub của map)
+#### 6.3.1 Variance reduction
 
 - **Lợi thế chính của bagging là giảm variance của forecast.** Nhờ đó bagging giúp xử lý overfitting.
-- **Variance của bagged prediction phụ thuộc ba đại lượng.** N là số estimator được bag. σ̄² là variance trung bình của prediction từ một estimator. ρ̄ là correlation trung bình giữa các forecast của các estimator.
-- **Công thức.** `V[(1/N) Σᵢ φᵢ[c]] = σ̄² · (ρ̄ + (1 − ρ̄)/N)`, trong đó φᵢ[c] là prediction của estimator thứ i.
-- **Cách sách suy ra công thức.** Variance của trung bình N prediction bằng tổng mọi covariance σᵢ,ⱼ chia cho N². Tổng đó gồm N variance riêng σᵢ² và các covariance chéo σᵢσⱼρᵢ,ⱼ. Thay các giá trị riêng bằng giá trị trung bình σ̄² và ρ̄ thì được (σ̄² + (N − 1)σ̄²ρ̄)/N. Rút gọn biểu thức này cho ra công thức trên.
-- **Bagging chỉ hiệu quả ở mức độ ρ̄ < 1.** Khi ρ̄ → 1 thì V → σ̄². Nghĩa là variance của cả ensemble bằng variance của một estimator đứng riêng.
-- **Tăng N không xử lý được phần ρ̄.** Ngoài sách, đọc từ công thức: N chỉ làm nhỏ số hạng (1 − ρ̄)/N. Khi N rất lớn, V tiến về σ̄²ρ̄ chứ không về 0.
-- **Liên hệ với Chapter 4.** Sequential bootstrap là cách bootstrap trong đó xác suất rút mỗi observation thay đổi sau từng lượt rút, để giảm khả năng rút trúng observation trùng lặp (Ch 4, §4.5.1). Một trong các mục tiêu của nó là tạo ra các sample độc lập nhất có thể. Sample độc lập hơn làm ρ̄ giảm. Sách viết rằng điều đó "should" làm variance của bagging classifier thấp hơn.
-- **Figure 6.1 vẽ standard deviation, không phải variance.** Hình là heat map của standard deviation của bagged prediction, với N ∈ [5, 30], ρ̄ ∈ [0, 1] và σ̄ = 1. Trục ngang là ρ̄, trục dọc là N, màu càng sáng thì standard deviation càng lớn. Ngoài sách, đọc từ hình: vùng tối nhất nằm ở góc ρ̄ nhỏ và N lớn, còn tại ρ̄ = 1 thì màu sáng nhất ở mọi N.
+- **Variance của bagged prediction phụ thuộc ba đại lượng.** Đó là số estimator được bag $N$, variance trung bình $\bar\sigma^2$ của prediction từ một estimator, và correlation trung bình $\bar\rho$ giữa các forecast của các estimator. Gọi $\varphi_i[c]$ là prediction của estimator thứ $i$, công thức của sách là:
 
-## §6.3.2 Improved accuracy (map ②)
+  $$\mathrm{V}\Big[\frac{1}{N}\sum_{i=1}^{N}\varphi_i[c]\Big] = \bar\sigma^2\Big(\bar\rho + \frac{1-\bar\rho}{N}\Big)$$
 
-- **Bài toán.** Một bagging classifier dự báo trên k class bằng majority voting giữa N classifier độc lập. Mỗi dự báo được gán nhãn 1 nếu đúng và 0 nếu sai. Accuracy p của một classifier là xác suất dự báo của nó nhận nhãn 1. Trung bình sẽ có Np dự báo nhận nhãn 1, với variance Np(1 − p). Gọi X là tổng các nhãn, tức số phiếu đúng.
+- **Cách sách suy ra công thức.** Variance của trung bình $N$ prediction bằng tổng mọi covariance $\sigma_{i,j}$ chia cho $N^2$. Tổng đó gồm $N$ variance riêng $\sigma_i^2$ và các covariance chéo $\sigma_i\sigma_j\rho_{i,j}$:
+
+  $$\mathrm{V}\Big[\frac{1}{N}\sum_{i=1}^{N}\varphi_i[c]\Big] = \frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N}\sigma_{i,j} = \frac{1}{N^2}\sum_{i=1}^{N}\Big(\sigma_i^2 + \sum_{j\neq i}^{N}\sigma_i\sigma_j\rho_{i,j}\Big)$$
+
+  Sách định nghĩa $\bar\sigma^2 = N^{-1}\sum_{i=1}^{N}\sigma_i^2$ và $\bar\rho = \big(\bar\sigma^2 N(N-1)\big)^{-1}\sum_{i=1}^{N}\sum_{j\neq i}\sigma_i\sigma_j\rho_{i,j}$. Thay các giá trị riêng bằng hai giá trị trung bình này thì với mỗi $i$, tổng các covariance chéo bằng $(N-1)\bar\sigma^2\bar\rho$. Rút gọn cho ra công thức trên:
+
+  $$\frac{1}{N^2}\sum_{i=1}^{N}\big(\bar\sigma^2 + (N-1)\bar\sigma^2\bar\rho\big) = \frac{\bar\sigma^2 + (N-1)\bar\sigma^2\bar\rho}{N} = \bar\sigma^2\Big(\bar\rho + \frac{1-\bar\rho}{N}\Big)$$
+
+- **Bagging chỉ hiệu quả ở mức độ $\bar\rho < 1$.** Khi $\bar\rho \to 1$ thì variance của bagged prediction tiến về $\bar\sigma^2$. Nghĩa là variance của cả ensemble bằng variance của một estimator đứng riêng.
+- **Tăng $N$ không xử lý được phần $\bar\rho$.** Ngoài sách, đọc từ công thức: $N$ chỉ làm nhỏ số hạng $(1-\bar\rho)/N$. Khi $N$ rất lớn, variance tiến về $\bar\sigma^2\bar\rho$ chứ không về 0. Đường đứt trong Hình 1 là giới hạn này.
+- **Liên hệ với Chapter 4.** Sequential bootstrap là cách bootstrap trong đó xác suất rút mỗi observation thay đổi sau từng lượt rút, để giảm khả năng rút trúng observation trùng lặp (Ch 4, Section 4.5.1). Một trong các mục tiêu của nó là tạo ra các sample độc lập nhất có thể. Sample độc lập hơn làm $\bar\rho$ giảm. Sách viết rằng điều đó "should" làm variance của bagging classifier thấp hơn.
+- **Figure 6.1 của sách vẽ standard deviation, không phải variance.** Đó là heat map của standard deviation của bagged prediction, với $N \in [5, 30]$, $\bar\rho \in [0, 1]$ và $\bar\sigma = 1$. Trục ngang là $\bar\rho$, trục dọc là $N$, màu càng sáng thì standard deviation càng lớn. Hình 1 vẽ lại cùng công thức thành ba đường. Ngoài sách, đọc từ hình: standard deviation nhỏ nhất ở góc $\bar\rho$ nhỏ và $N$ lớn, với 0.18 tại $\bar\rho = 0$ và $N = 30$. Tại $\bar\rho = 1$ nó bằng 1 ở mọi $N$.
+
+![Standard deviation of the bagged prediction against average correlation for N = 5, 10 and 30](./figures/06-ensemble-methods/fig-bagged-std.svg)
+
+*Hình 1. Standard deviation của bagged prediction theo $\bar\rho$, với $N$ = 5, 10 và 30 và $\bar\sigma = 1$. Tính từ công thức của Section 6.3.1 (lấy căn bậc hai), trong đúng khoảng $N \in [5, 30]$ và $\bar\rho \in [0, 1]$ mà sách dùng cho Figure 6.1. Sách vẽ heat map; tôi chọn ba giá trị $N$ và vẽ thành đường. Đường đứt $N \to \infty$, tức $\sqrt{\bar\rho}$, là phép tính ngoài sách.*
+
+#### 6.3.2 Improved accuracy
+
+- **Bài toán.** Một bagging classifier dự báo trên $k$ class bằng majority voting giữa $N$ classifier độc lập. Mỗi dự báo được gán nhãn 1 nếu đúng và 0 nếu sai. Accuracy $p$ của một classifier là xác suất dự báo của nó nhận nhãn 1. Trung bình sẽ có $Np$ dự báo nhận nhãn 1, với variance $Np(1-p)$. Gọi $X$ là tổng các nhãn, tức số phiếu đúng.
 - **Majority voting đúng khi class nhiều phiếu nhất là class thực tế.**
-- **Ví dụ của sách: N = 10, k = 3.** Class thực tế là A. Ở trường hợp thứ nhất, số phiếu cho [A, B, C] là [4, 3, 3]. Bagging classifier dự báo đúng, vì A nhiều phiếu nhất. Ở trường hợp thứ hai, số phiếu là [4, 1, 5]. Bagging classifier dự báo sai, vì C nhiều phiếu nhất. Ngoài sách: cả hai trường hợp đều có X = 4 phiếu đúng. Ví dụ vì thế cho thấy cùng một số phiếu đúng có thể thắng hoặc thua, tuỳ các phiếu sai chia nhau ra sao.
-- **Hai điều kiện trên X.**
-  - *Điều kiện đủ.* X > N/2. Ngoài sách: khi quá nửa số phiếu là đúng thì không class nào khác có thể nhiều phiếu hơn.
-  - *Điều kiện cần nhưng không đủ.* X > N/k. Ngoài sách: trong trường hợp [4, 1, 5] ở trên, X = 4 lớn hơn N/k = 10/3 nhưng dự báo vẫn sai.
-- **Xác suất của điều kiện cần.** `P[X > N/k] = 1 − P[X ≤ N/k] = 1 − Σ_{i=0}^{⌊N/k⌋} C(N, i) pⁱ (1 − p)^(N−i)`. Ngoài sách: đây là xác suất binomial, vì X đếm số lần đúng trong N lần thử độc lập, mỗi lần đúng với xác suất p.
-- **Kết luận của sách.** Với N đủ lớn, sách đưa ngưỡng "say" N > p(p − 1/k)⁻², thì p > 1/k kéo theo P[X > N/k] > p. Từ đó sách kết luận accuracy của bagging classifier vượt accuracy trung bình của các classifier riêng lẻ.
-- **Chỗ cần đọc cẩn thận.** Ngoài sách: kết luận trên được suy từ X > N/k, là điều kiện mà chính sách gọi là cần chứ không đủ. Với k = 2 thì N/k = N/2, hai điều kiện trùng nhau và lập luận khép kín. Với k > 2, P[X > N/k] chỉ là cận trên của accuracy thật.
-- **Snippet 6.1.** Snippet tính P[X > N/k] theo công thức trên với N = 100, p = 1/3, k = 3, rồi in ra p và kết quả. Sách không in output. Ngoài sách: tôi chạy lại công thức và được khoảng 0.48. Giá trị p ở đây đúng bằng 1/k, không lớn hơn 1/k, nên snippet không minh hoạ đúng trường hợp p > 1/k.
+- **Ví dụ của sách: $N = 10$, $k = 3$.** Class thực tế là A. Ở trường hợp thứ nhất, số phiếu cho [A, B, C] là [4, 3, 3]. Bagging classifier dự báo đúng, vì A nhiều phiếu nhất. Ở trường hợp thứ hai, số phiếu là [4, 1, 5]. Bagging classifier dự báo sai, vì C nhiều phiếu nhất. Ngoài sách: cả hai trường hợp đều có $X = 4$ phiếu đúng, như Bảng 1 xếp cạnh nhau. Ví dụ vì thế cho thấy cùng một số phiếu đúng có thể thắng hoặc thua, tuỳ các phiếu sai chia nhau ra sao.
+
+| Trường hợp | Phiếu [A, B, C] | $X$ | Kết quả |
+|---|---|---|---|
+| 1 | [4, 3, 3] | 4 | Đúng: A nhiều phiếu nhất |
+| 2 | [4, 1, 5] | 4 | Sai: C nhiều phiếu nhất |
+
+*Bảng 1. Ví dụ của Section 6.3.2 với $N = 10$ classifier, $k = 3$ class và class thực tế là A. Phiếu và kết quả lấy từ sách. Cột $X$ là phép đếm của tôi. So với hai ngưỡng ở bullet sau, cả hai trường hợp đều không đạt điều kiện đủ $X > N/2 = 5$ nhưng đều đạt điều kiện cần $X > N/k \approx 3.33$ (ngoài sách).*
+
+- **Hai điều kiện trên $X$.**
+  - *Điều kiện đủ.* $X > N/2$. Ngoài sách: khi quá nửa số phiếu là đúng thì không class nào khác có thể nhiều phiếu hơn.
+  - *Điều kiện cần nhưng không đủ.* $X > N/k$. Ngoài sách: trong trường hợp [4, 1, 5] ở trên, $X = 4$ lớn hơn $N/k = 10/3$ nhưng dự báo vẫn sai.
+- **Xác suất của điều kiện cần.** Sách viết:
+
+  $$\mathrm{P}\Big[X > \frac{N}{k}\Big] = 1 - \mathrm{P}\Big[X \le \frac{N}{k}\Big] = 1 - \sum_{i=0}^{\lfloor N/k \rfloor}\binom{N}{i}p^i(1-p)^{N-i}$$
+
+  Ngoài sách: đây là xác suất binomial, vì $X$ đếm số lần đúng trong $N$ lần thử độc lập, mỗi lần đúng với xác suất $p$.
+- **Kết luận của sách.** Với $N$ đủ lớn, sách đưa ngưỡng "say" $N > p(p - 1/k)^{-2}$, thì $p > 1/k \Rightarrow \mathrm{P}[X > N/k] > p$. Từ đó sách kết luận accuracy của bagging classifier vượt accuracy trung bình của các classifier riêng lẻ.
+- **Chỗ cần đọc cẩn thận.** Ngoài sách: kết luận trên được suy từ $X > N/k$, là điều kiện mà chính sách gọi là cần chứ không đủ. Với $k = 2$ thì $N/k = N/2$, hai điều kiện trùng nhau và lập luận khép kín. Với $k > 2$, $\mathrm{P}[X > N/k]$ chỉ là cận trên của accuracy thật.
+- **Snippet 6.1 tính $\mathrm{P}[X > N/k]$.** Snippet dùng công thức trên với $N = 100$, $p = 1/3$, $k = 3$, rồi in ra $p$ và kết quả. Sách không in output. Bản dưới đây là snippet viết lại cho Python 3, vì `scipy.misc.comb`, `xrange` và lệnh `print` không có dấu ngoặc của bản gốc không còn chạy được. Tên biến và phép tính giữ như sách.
+
+  ```python
+  # Snippet 6.1 rewritten for Python 3: scipy.misc.comb was removed, xrange and print changed
+  from scipy.special import comb
+  N, p, k = 100, 1./3, 3.
+  p_ = 0
+  for i in range(0, int(N/k) + 1):
+      p_ += comb(N, i) * p**i * (1-p)**(N-i)
+  print(p, 1 - p_)  # 0.3333333333333333 0.4811966952738904
+  ```
+
+  Ngoài sách: kết quả là khoảng 0.48. Giá trị $p$ ở đây đúng bằng $1/k$, không lớn hơn $1/k$, nên snippet không minh hoạ trường hợp $p > 1/k$ của kết luận. Với $p = 0.4$, cùng $N = 100$ và $k = 3$, ngưỡng $p(p-1/k)^{-2}$ bằng 90 nên $N = 100$ vượt ngưỡng, và công thức cho khoảng 0.91, lớn hơn $p = 0.4$.
 - **Lý lẽ ủng hộ bagging.** Sách gọi kết quả này là một lý lẽ mạnh để bag mọi classifier nói chung, khi yêu cầu tính toán cho phép.
-- **Bagging không cứu được classifier tồi.** Khác với boosting, bagging không thể cải thiện accuracy của các classifier kém. Nếu các learner riêng lẻ là classifier tồi (p ≪ 1/k), majority voting vẫn cho kết quả kém, chỉ là với variance thấp hơn.
-- **Figure 6.2 minh hoạ cho k = 2.** Hình là heat map của accuracy của bagging classifier theo accuracy p của từng estimator và số estimator N. Ngoài sách, đọc từ hình: trục ngang là p từ 0.2 tới 0.8, trục dọc là N từ 1 tới 101. Vùng p < 0.5 tối, tức accuracy thấp. Vùng p > 0.5 sáng, tức accuracy cao. Ranh giới quanh p = 0.5 càng sắc khi N càng lớn.
-- **Bagging nhiều khả năng giảm variance hơn là giảm bias.** Lý do sách đưa ra là đạt ρ̄ ≪ 1 dễ hơn đạt p > 1/k.
+- **Bagging không cứu được classifier tồi.** Khác với boosting, bagging không thể cải thiện accuracy của các classifier kém. Nếu các learner riêng lẻ là classifier tồi ($p \ll 1/k$), majority voting vẫn cho kết quả kém, chỉ là với variance thấp hơn.
+- **Figure 6.2 của sách minh hoạ hai điều trên cho $k = 2$.** Đó là heat map của accuracy của bagging classifier theo accuracy $p$ của từng estimator (trục ngang, từ 0.2 tới 0.8) và số estimator $N$ (trục dọc, từ 1 tới 101). Hình 2 vẽ lại cùng công thức cho $N$ = 1, 11 và 101. Ngoài sách, đọc từ hình: khi $p > 0.5$, accuracy của bagging classifier cao hơn $p$ và tăng theo $N$. Ví dụ với $p = 0.65$, $N = 11$ cho khoảng 0.85 và $N = 101$ cho khoảng 0.999. Khi $p < 0.5$ thì ngược lại, accuracy của bagging classifier thấp hơn $p$. Ranh giới quanh $p = 0.5$ càng sắc khi $N$ càng lớn.
+
+![Accuracy of a bagging classifier against individual accuracy p for N = 1, 11 and 101, k = 2](./figures/06-ensemble-methods/fig-bagging-accuracy.svg)
+
+*Hình 2. Accuracy của bagging classifier theo accuracy $p$ của một classifier, với $k = 2$ và $N$ = 1, 11, 101. Tính từ công thức $\mathrm{P}[X > N/k]$ của Section 6.3.2, trong khoảng $p \in [0.2, 0.8]$ mà Figure 6.2 của sách dùng. Ba giá trị $N$ là giá trị đầu, giá trị thứ hai và giá trị cuối trên trục $N$ của Figure 6.2; sách vẽ heat map, tôi vẽ thành đường. Đường đứt $N = 1$ chính là đường accuracy bằng $p$. Hai con số 0.85 và 0.999 là phép tính của tôi.*
+
+- **Bagging nhiều khả năng giảm variance hơn là giảm bias.** Lý do sách đưa ra là đạt $\bar\rho \ll 1$ dễ hơn đạt $p > 1/k$.
 - **Đọc thêm.** Sách chỉ tới Condorcet's Jury Theorem. Định lý này được chứng minh cho majority voting trong khoa học chính trị. Bài toán nó giải có điểm tương đồng với lập luận trên.
 
-## §6.3.3 Observation redundancy (map ③)
+#### 6.3.3 Observation redundancy
 
 - **Observation trong finance không thể giả định là IID.** Chapter 4 nêu một lý do: label của các observation gần nhau được tính trên các khoảng thời gian chồng lên nhau, nên chúng chứa thông tin trùng lặp. Sách gọi các observation như vậy là redundant. Ngoài sách: IID nghĩa là các observation độc lập với nhau và có cùng phân phối.
 - **Hai tác hại.** Sách nói observation redundant gây hai tác hại cho bagging.
 - **Tác hại 1: bagging không còn giảm variance.**
-  - *Vấn đề.* Các sample rút with replacement dễ (more likely) gần như giống hệt nhau, kể cả khi chúng không chứa cùng observation. Điều này làm ρ̄ ≈ 1. Khi đó bagging không giảm variance, bất kể N bằng bao nhiêu.
-  - *Ví dụ của sách.* Mỗi observation tại thời điểm t được gán label theo return từ t tới t + 100. Khi đó ta nên sample 1% số observation cho mỗi bagged estimator, không nhiều hơn. Sách chỉ đưa con số, không giải thích. Ngoài sách: cách hiểu của tôi là mỗi label chồng lên khoảng 100 label lân cận, nên chỉ khoảng 1/100 số observation mang thông tin riêng.
-  - *Cách sửa thứ nhất (Ch 4, §4.5).* Đặt `max_samples=out['tW'].mean()` trong bagging classifier của sklearn. Giá trị này là average uniqueness, tức mức độ trung bình mà label của một observation không chồng lên label khác (Ch 4). Mỗi estimator khi đó chỉ rút một tỷ lệ observation bằng average uniqueness.
-  - *Cách sửa thứ hai (Ch 4, §4.5.1).* Dùng sequential bootstrap. Sách gọi đây là giải pháp tốt hơn.
-  - *Giải pháp còn lại của §4.5.* Sách nhắc §4.5 đề xuất ba giải pháp nhưng chỉ kể hai. Theo Ch 4, giải pháp được nêu đầu tiên trong ba giải pháp là bỏ hẳn các outcome chồng nhau trước khi bootstrap. Ch 4 khuyên không dùng, vì cách này làm mất rất nhiều thông tin.
+  - *Vấn đề.* Các sample rút with replacement dễ (more likely) gần như giống hệt nhau, kể cả khi chúng không chứa cùng observation. Điều này làm $\bar\rho \approx 1$. Khi đó bagging không giảm variance, bất kể $N$ bằng bao nhiêu.
+  - *Ví dụ của sách.* Mỗi observation tại thời điểm $t$ được gán label theo return từ $t$ tới $t + 100$. Khi đó ta nên sample 1% số observation cho mỗi bagged estimator, không nhiều hơn. Sách chỉ đưa con số, không giải thích. Ngoài sách: cách hiểu của tôi là mỗi label chồng lên khoảng 100 label lân cận, nên chỉ khoảng 1/100 số observation mang thông tin riêng.
+  - *Cách sửa thứ nhất (Ch 4, Section 4.5).* Đặt `max_samples=out['tW'].mean()` trong bagging classifier của sklearn. Giá trị này là average uniqueness, tức mức độ trung bình mà label của một observation không chồng lên label khác (Ch 4). Mỗi estimator khi đó chỉ rút một tỷ lệ observation bằng average uniqueness.
+  - *Cách sửa thứ hai (Ch 4, Section 4.5.1).* Dùng sequential bootstrap. Sách gọi đây là giải pháp tốt hơn.
+  - *Giải pháp còn lại của Section 4.5.* Sách nhắc Section 4.5 đề xuất ba giải pháp nhưng chỉ kể hai. Theo Ch 4, giải pháp được nêu đầu tiên trong ba giải pháp là bỏ hẳn các outcome chồng nhau trước khi bootstrap. Ch 4 khuyên không dùng, vì cách này làm mất rất nhiều thông tin.
 - **Tác hại 2: OOB accuracy bị inflated (cao hơn thực tế).**
-  - *Vấn đề.* Random sampling with replacement đưa vào training set những sample rất giống các sample out-of-bag. Ngoài sách: estimator vì thế được chấm điểm trên dữ liệu gần giống dữ liệu nó đã học.
-  - *Dấu hiệu sách nêu.* Một stratified k-fold cross-validation làm đúng cách, không shuffle trước khi chia fold, sẽ cho testing-set accuracy thấp hơn nhiều so với accuracy ước lượng out-of-bag. Ngoài sách: cross-validation là cách đo accuracy trên phần data không dùng để fit. Stratified k-fold chia data thành k phần giữ nguyên tỷ lệ các class, rồi lần lượt dùng mỗi phần làm testing set.
+  - *Vấn đề.* Random sampling with replacement đưa vào training set những sample rất giống các sample out-of-bag. Ngoài sách: estimator vì thế được chấm điểm trên dữ liệu gần giống dữ liệu nó đã học. Hàng trên của Hình 3 minh hoạ điều này.
+  - *Dấu hiệu sách nêu.* Một stratified k-fold cross-validation làm đúng cách, không shuffle trước khi chia fold, sẽ cho testing-set accuracy thấp hơn nhiều so với accuracy ước lượng out-of-bag. Ngoài sách: cross-validation là cách đo accuracy trên phần data không dùng để fit. Stratified k-fold chia data thành $k$ phần giữ nguyên tỷ lệ các class, rồi lần lượt dùng mỗi phần làm testing set.
   - *Cách sửa.* Sách khuyên (advisable) đặt `StratifiedKFold(n_splits=k, shuffle=False)`, cross-validate bagging classifier, và bỏ qua kết quả OOB accuracy.
   - *Vì sao không shuffle.* Ngoài sách: không shuffle thì mỗi fold là một khối thời gian liền nhau. Shuffle sẽ rải các observation chồng nhau vào cả training set lẫn testing set.
-  - *Giới hạn.* Sách ưu tiên k thấp hơn k cao. Chia quá nhiều fold sẽ lại đưa vào testing set những sample quá giống sample trong training set.
+  - *Giới hạn.* Sách ưu tiên $k$ thấp hơn $k$ cao. Chia quá nhiều fold sẽ lại đưa vào testing set những sample quá giống sample trong training set. Ngoài sách: hai hàng dưới của Hình 3 cho thấy vì sao, vì fold càng ngắn thì phần observation nằm sát mép training set càng lớn.
 
-## §6.4 Random forest (map ④)
+![Bootstrap versus unshuffled k-fold splits of 24 overlapping observations](./figures/06-ensemble-methods/fig-oob-vs-kfold.svg)
+
+*Hình 3. Vì sao OOB accuracy bị inflated và vì sao $k$ thấp được ưu tiên. Schematic ngoài sách: 24 observation giả định theo thứ tự thời gian, label của mỗi observation trải hai bar nên chồng lên label của hai observation kề bên. Hàng trên là một lần bootstrap 24 lượt rút có hoàn lại (seed cố định): cả 10 observation out-of-bag đều nằm cạnh một observation in-bag. Hai hàng dưới là một fold của k-fold không shuffle: chỉ observation ở hai mép testing set chồng với training set, 2 trên 6 khi $k = 4$ và 2 trên 2 khi $k = 12$. Cơ chế lấy từ phần chữ của Section 6.3.3. Con số và cách vẽ là của tôi.*
+
+### 6.4 Random forest
 
 - **Vì sao có random forest.** Decision tree được biết là dễ overfit, và điều đó làm variance của forecast tăng. Random forest (RF) được thiết kế để tạo ensemble forecast có variance thấp hơn. Ngoài sách: decision tree là model chia data bằng một chuỗi câu hỏi trên từng feature.
 - **RF giống bagging ở cách train.** RF cũng train độc lập từng estimator trên các bootstrapped subset của data.
 - **RF khác bagging ở tầng ngẫu nhiên thứ hai.** Khi tối ưu mỗi node split, RF chỉ xét một random subsample của các attribute, rút without replacement. Mục đích là decorrelate các estimator thêm nữa. Ngoài sách: node split là điểm cây chia nhánh, và attribute là feature. Decorrelate nghĩa là làm forecast của các cây ít tương quan với nhau hơn.
 - **Ba lợi thế của RF.**
-  - *Giảm variance mà không overfit.* RF làm được điều này giống bagging, và với cùng điều kiện ρ̄ < 1.
+  - *Giảm variance mà không overfit.* RF làm được điều này giống bagging, và với cùng điều kiện $\bar\rho < 1$.
   - *Feature importance.* RF đánh giá được mức quan trọng của từng feature. Chapter 8 bàn kỹ việc này.
-  - *OOB accuracy.* RF cho sẵn ước lượng OOB accuracy. Tuy nhiên trong ứng dụng finance, các ước lượng này nhiều khả năng (likely) bị inflated, như §6.3.3 đã nêu.
+  - *OOB accuracy.* RF cho sẵn ước lượng OOB accuracy. Tuy nhiên trong ứng dụng finance, các ước lượng này nhiều khả năng (likely) bị inflated, như Section 6.3.3 đã nêu.
 - **Giới hạn về bias.** Giống bagging, RF không nhất thiết có bias thấp hơn từng decision tree riêng lẻ.
 - **RF vẫn overfit khi nhiều sample redundant.**
-  - *Vấn đề.* Nếu một số lượng lớn sample là redundant (non-IID), random sampling with replacement sẽ dựng nên rất nhiều cây về cơ bản giống hệt nhau (ρ̄ ≈ 1). Mỗi cây trong số đó lại overfit.
-  - *Vì sao RF không tự sửa được.* Khác bagging, RF luôn cố định kích thước bootstrapped sample bằng kích thước training set. Ch 4 (§4.5) nói thêm rằng RF không có tham số `max_samples`, và lối ra là bag một số lượng lớn decision tree. Ngoài sách: từ sklearn 0.22, `RandomForestClassifier` đã có tham số `max_samples`.
+  - *Vấn đề.* Nếu một số lượng lớn sample là redundant (non-IID), random sampling with replacement sẽ dựng nên rất nhiều cây về cơ bản giống hệt nhau ($\bar\rho \approx 1$). Mỗi cây trong số đó lại overfit.
+  - *Vì sao RF không tự sửa được.* Khác bagging, RF luôn cố định kích thước bootstrapped sample bằng kích thước training set. Ch 4 (Section 4.5) nói thêm rằng RF không có tham số `max_samples`, và lối ra là bag một số lượng lớn decision tree. Ngoài sách: từ sklearn 0.22, `RandomForestClassifier` đã có tham số `max_samples`.
 - **Năm cách xử lý RF overfitting.** Sách minh hoạ bằng class của sklearn và nói các giải pháp áp dụng được cho mọi implementation.
   - *Cách 1: hạ `max_features`.* Giá trị thấp ép các cây khác nhau. Ngoài sách: `max_features` là số feature được xét ở mỗi node split.
-  - *Cách 2: early stopping.* Đặt tham số regularization `min_weight_fraction_leaf` đủ lớn, ví dụ 5%, sao cho OOB accuracy hội tụ về out-of-sample (k-fold) accuracy. Tham số này là tỷ lệ tối thiểu của tổng weight mà một leaf node phải chứa (§6.7). Ngoài sách: giá trị lớn buộc cây dừng chia nhánh sớm. Regularization là việc giới hạn độ phức tạp của model để giảm overfitting. Out-of-sample accuracy là accuracy đo trên data không dùng để fit.
+  - *Cách 2: early stopping.* Đặt tham số regularization `min_weight_fraction_leaf` đủ lớn, ví dụ 5%, sao cho OOB accuracy hội tụ về out-of-sample (k-fold) accuracy. Tham số này là tỷ lệ tối thiểu của tổng weight mà một leaf node phải chứa (Section 6.7). Ngoài sách: giá trị lớn buộc cây dừng chia nhánh sớm. Regularization là việc giới hạn độ phức tạp của model để giảm overfitting. Out-of-sample accuracy là accuracy đo trên data không dùng để fit.
   - *Cách 3: `BaggingClassifier` trên `DecisionTreeClassifier`.* Đặt `max_samples` bằng average uniqueness (`avgU`) giữa các sample. Cấu hình sách in ra cho cây là `criterion='entropy'`, `max_features='auto'`, `class_weight='balanced'`. Cấu hình cho bagging là `n_estimators=1000`, `max_samples=avgU`, `max_features=1.`.
   - *Cách 4: `BaggingClassifier` trên `RandomForestClassifier`.* Cũng đặt `max_samples=avgU`. RF bên trong chỉ có một cây và tắt bootstrap: `n_estimators=1`, `criterion='entropy'`, `bootstrap=False`, `class_weight='balanced_subsample'`. Bagging bên ngoài dùng `n_estimators=1000`, `max_samples=avgU`, `max_features=1.`.
   - *Cách 5: sửa class RF.* Thay standard bootstrap bằng sequential bootstrap.
-- **Snippet 6.2 gom lại ba cách dựng một RF.** `clf0` là `RandomForestClassifier` chuẩn với `n_estimators=1000`, `class_weight='balanced_subsample'`, `criterion='entropy'`. `clf1` là cách 3. `clf2` là cách 4. Ngoài sách: `max_features='auto'` và tham số `base_estimator` trong snippet đã bị gỡ khỏi các bản sklearn mới, trong đó `base_estimator` được đổi tên thành `estimator`.
+- **Snippet 6.2 gom lại ba cách dựng một RF.** `clf0` là `RandomForestClassifier` chuẩn với `n_estimators=1000`, `class_weight='balanced_subsample'`, `criterion='entropy'`. `clf1` là cách 3. `clf2` là cách 4. Ngoài sách: trong snippet, `clf1` không truyền `max_features=1.` cho bagging như cách 3 ở phần chữ. `max_features='auto'` và tham số `base_estimator` trong snippet đã bị gỡ khỏi các bản sklearn mới, trong đó `base_estimator` được đổi tên thành `estimator`.
 - **Mẹo thứ nhất: fit RF trên PCA của features.** Khi fit decision tree, xoay feature space theo hướng thẳng hàng với các trục thường (typically) làm giảm số level cây cần. Vì vậy tác giả gợi ý fit RF trên PCA của features. Cách này có thể (may) tăng tốc tính toán và giảm một phần overfitting. Chapter 8 nói thêm. Ngoài sách: PCA (principal component analysis) là phép xoay feature space sang các trục không tương quan với nhau.
-- **Mẹo thứ hai: `class_weight='balanced_subsample'`.** Theo Ch 4 §4.8, thiết lập này giúp tránh việc các cây phân loại sai minority class. Ngoài sách: minority class là class có ít observation.
+- **Mẹo thứ hai: `class_weight='balanced_subsample'`.** Theo Ch 4 Section 4.8, thiết lập này giúp tránh việc các cây phân loại sai minority class. Ngoài sách: minority class là class có ít observation.
 
-## §6.5 Boosting (map ⑤)
+### 6.5 Boosting
 
 - **Câu hỏi khởi đầu của boosting.** Kearns và Valiant [1989] nằm trong số những người đầu tiên hỏi liệu có thể ghép các weak estimator để được một estimator có accuracy cao hay không. Không lâu sau, Schapire [1990] chứng minh câu trả lời là có, bằng procedure ngày nay gọi là boosting.
 - **Sáu bước, sách mô tả ở mức tổng quát.**
@@ -116,13 +182,30 @@ Cách đọc file này:
   - *Bước 2.* Fit một estimator trên training set đó.
   - *Bước 3.* Nếu estimator đạt accuracy lớn hơn acceptance threshold thì giữ lại, không thì bỏ. Ví dụ của sách là threshold 50% với binary classifier, để estimator tốt hơn đoán ngẫu nhiên.
   - *Bước 4.* Tăng weight cho các observation bị phân loại sai, và giảm weight cho các observation được phân loại đúng.
-  - *Bước 5.* Lặp lại các bước trên cho tới khi có N estimator.
-  - *Bước 6.* Forecast của ensemble là trung bình có trọng số của N forecast riêng lẻ. Trọng số được xác định theo accuracy của từng estimator.
+  - *Bước 5.* Lặp lại các bước trên cho tới khi có $N$ estimator.
+  - *Bước 6.* Forecast của ensemble là trung bình có trọng số của $N$ forecast riêng lẻ. Trọng số được xác định theo accuracy của từng estimator.
 - **AdaBoost.** Có nhiều thuật toán boosting. AdaBoost là một trong những thuật toán phổ biến nhất (Geron [2017]).
-- **Figure 6.3 vẽ decision flow của một AdaBoost chuẩn.** Vòng lặp bắt đầu với n = 1, weight w = 1 và threshold A. Nếu n > N thì dừng và trả về classifier cuối Φ = Σₙ ωₙφₙ. Nếu chưa, thuật toán sample with replacement theo weight w để có training data Xₙ. Kế tiếp nó fit classifier φₙ trên Xₙ và lấy accuracy ωₙ. Sau đó nó cập nhật weight: wₖ tăng nếu observation k bị phân loại sai, và giảm nếu đúng. Cuối cùng nó kiểm tra ωₙ ≥ A. Nếu đạt thì n tăng 1 và quay lại đầu vòng. Nếu không đạt thì quay lại bước fit.
+- **Figure 6.3 vẽ decision flow của một AdaBoost chuẩn.** Hình 4 vẽ lại nó. Vòng lặp bắt đầu với $n = 1$, weight $w = 1$ và threshold $A$. Nếu $n > N$ thì dừng và trả về classifier cuối $\Phi = \sum_n \omega_n\varphi_n$. Nếu chưa, thuật toán sample with replacement theo weight $w$ để có training data $X_n$. Kế tiếp nó fit classifier $\varphi_n$ trên $X_n$ và lấy accuracy $\omega_n$. Sau đó nó cập nhật weight: $w_k$ tăng nếu observation $k$ bị phân loại sai, và giảm nếu đúng. Cuối cùng nó kiểm tra $\omega_n \ge A$. Nếu đạt thì $n$ tăng 1 và quay lại đầu vòng. Nếu không đạt thì quay lại bước fit.
 - **Text và hình xếp thứ tự hơi khác nhau.** Ngoài sách: text kiểm tra threshold (bước 3) trước khi cập nhật weight (bước 4). Figure 6.3 cập nhật weight trước rồi mới kiểm tra threshold.
 
-## §6.6 Bagging vs. boosting in finance (map ⑤ và takeaway)
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
+flowchart TD
+  S(["Start: n = 1, w = 1, threshold A"]) --> Q{"n > N ?"}
+  Q -- "Yes" --> F(["Final: Φ = Σₙ ωₙ·φₙ"])
+  Q -- "No" --> SM["Sample with replacement,<br/>using weights w → training data Xₙ"]
+  SM --> FIT["Fit classifier φₙ on Xₙ,<br/>obtain accuracy ωₙ"]
+  FIT --> UP["Update weights: wₖ ↑ if<br/>misclassified, else wₖ ↓"]
+  UP --> T{"ωₙ ≥ A ?"}
+  T -- "Yes: n += 1" --> Q
+  T -- "No" --> FIT
+  classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class F win
+```
+
+*Hình 4. Decision flow của một AdaBoost chuẩn. Vẽ lại theo Figure 6.3 của sách: giữ nguyên các bước, hai điều kiện và ký hiệu, chỉ đổi cách bố trí. $\Phi$ là classifier cuối, $\omega_n$ là accuracy của classifier $\varphi_n$, $A$ là threshold. Hai mũi tên đi lên là hai vòng lặp của sách.*
+
+### 6.6 Bagging vs. boosting in finance
 
 - **Bốn điểm làm boosting khác bagging.**
   - *Fit tuần tự.* Các classifier riêng lẻ được fit lần lượt.
@@ -134,8 +217,20 @@ Cách đọc file này:
 - **Kết luận cho finance, kèm hedge của tác giả.** Tác giả viết "it could be argued", tức có thể lập luận rằng trong ứng dụng finance, bagging nhìn chung (generally) đáng chọn hơn boosting. Sách đưa hai lý do.
   - *Lý do 1: overfitting là mối lo lớn hơn.* Bagging xử lý overfitting, còn boosting xử lý underfitting. Overfitting thường (often) đáng lo hơn underfitting, vì overfit một thuật toán ML vào financial data không khó. Nguyên nhân sách nêu là signal-to-noise ratio thấp. Ngoài sách: signal-to-noise ratio là tỷ lệ giữa phần pattern dự báo được và phần biến động ngẫu nhiên.
   - *Lý do 2: tính toán.* Bagging song song hoá được, còn boosting nhìn chung (generally) phải chạy tuần tự.
+- **Bảng 2 đặt hai method cạnh nhau.** Bảng gom các điểm khác nhau từ Section 6.3 tới 6.6.
 
-## §6.7 Bagging for scalability (map ⑥)
+| Khía cạnh | Bagging | Boosting |
+|---|---|---|
+| Cách fit | Độc lập, song song được (6.3) | Tuần tự (6.6) |
+| Classifier kém | Không có bước loại (6.3) | Bị loại nếu dưới threshold (6.5) |
+| Sample weight | Không có (6.3) | Đổi sau mỗi vòng (6.5) |
+| Forecast | Trung bình đơn giản (6.3) | Trung bình có trọng số theo accuracy (6.5) |
+| Giảm | Variance, nhiều khả năng hơn là bias (6.3.2) | Cả variance lẫn bias (6.6) |
+| Xử lý | Overfitting (6.6) | Underfitting, với rủi ro overfitting lớn hơn (6.6) |
+
+*Bảng 2. Bagging và boosting đặt cạnh nhau. Bảng do tôi gom từ phần chữ của Section 6.3, 6.3.2, 6.5 và 6.6; số trong ngoặc là section. Cách xếp hàng và cột là của tôi, nội dung từng ô là của sách. Riêng hai ô "Không có bước loại" và "Không có" ở cột Bagging là tôi đọc từ ba bước của bagging, vì sách không nói thẳng (ngoài sách).*
+
+### 6.7 Bagging for scalability
 
 - **Vấn đề: một số thuật toán không scale theo sample size.** Sách nói một số (several) thuật toán ML phổ biến không scale tốt khi số observation tăng. Support vector machine (SVM) là ví dụ điển hình.
 - **Ví dụ của sách: SVM trên một triệu observation.** Nếu fit một SVM trên một triệu observation, có thể phải chờ khá lâu (may take a while) thuật toán mới hội tụ. Kể cả khi đã hội tụ, không có gì đảm bảo lời giải là global optimum, hay lời giải không overfit. Ngoài sách: SVM là classifier tìm đường biên tách các class với khoảng cách lớn nhất. Bài toán SVM chuẩn là convex, nên lời giải đã hội tụ là global optimum. Mối lo về global optimum chỉ thật khi SVM bị dừng sớm.
@@ -144,5 +239,5 @@ Cách đọc file này:
   - *SVM của sklearn, lựa chọn 2.* Nâng tolerance level qua tham số `tol`. Default là `tol=1E-3`.
   - *Thuật toán khác.* Dùng tham số tương đương. Sách nêu hai ví dụ: số level của RF (`max_depth`), và `min_weight_fraction_leaf`, là tỷ lệ tối thiểu của tổng weight của mọi input sample mà một leaf node phải có.
 - **Vì sao cách này nhanh.** Bagging song song hoá được. Một task tuần tự lớn vì thế được biến thành nhiều task nhỏ chạy cùng lúc.
-- **Cái giá và cách bù.** Early stopping làm variance của output từ từng base estimator tăng. Tuy nhiên mức tăng đó có thể (can) được bù quá mức bởi variance reduction của bagging. Ta điều khiển mức giảm này bằng cách thêm base estimator độc lập. Ngoài sách: theo công thức §6.3.1, early stopping làm σ̄² tăng, còn thêm estimator làm số hạng (1 − ρ̄)/N giảm.
+- **Cái giá và cách bù.** Early stopping làm variance của output từ từng base estimator tăng. Tuy nhiên mức tăng đó có thể (can) được bù quá mức bởi variance reduction của bagging. Ta điều khiển mức giảm này bằng cách thêm base estimator độc lập. Ngoài sách: theo công thức của Section 6.3.1, early stopping làm $\bar\sigma^2$ tăng, còn thêm estimator làm số hạng $(1-\bar\rho)/N$ giảm.
 - **Kết quả.** Dùng theo cách này, bagging cho ước lượng nhanh và robust trên dataset cực lớn.

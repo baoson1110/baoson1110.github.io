@@ -9,7 +9,19 @@
 	--radius: 10px;
 	--wide: 60rem;
 	--narrow: 42rem;
+	/* Height of the sticky header on wide screens (Header.astro). */
+	--header-h: 4rem;
 	color-scheme: light dark;
+}
+/* A link to a heading lands below the sticky header, not under it. */
+html {
+	scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+/* On a phone the menu wraps to a second row, so the header is taller. */
+@media (max-width: 47.99rem) {
+	:root {
+		--header-h: 6.25rem;
+	}
 }
 @media (prefers-color-scheme: dark) {
 	:root {

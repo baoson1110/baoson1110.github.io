@@ -128,6 +128,23 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			)
 		}
 
+		{/* The book's chapters, in the right margin. Shown only where the page is wide enough. */}
+		<nav class="book-nav" aria-label="All chapters">
+			<p class="book-nav-title">Chapters</p>
+			<ol>
+				{
+					siblings.map((c) => (
+						<li>
+							<a href={chapterHref(c)} aria-current={c.id === chapter.id ? 'page' : undefined}>
+								<span class="number">{c.data.chapter}</span>
+								<span>{c.data.title}</span>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+		</nav>
+
 		<article class="prose" lang="vi">
 			<Content />
 			<Mermaid />
@@ -214,12 +231,12 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 		}
 		.with-toc .toc-wrap {
 			position: sticky;
-			top: 1.5rem;
+			top: calc(var(--header-h) + 1.5rem);
 			grid-column: 1;
 			grid-row: 1 / span 2;
 		}
 		.with-toc .toc {
-			max-height: calc(100vh - 3rem);
+			max-height: calc(100vh - var(--header-h) - 3rem);
 			margin: 0;
 			overflow-y: auto;
 		}
@@ -322,22 +339,87 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			}
 		}
 	}
-	/* Wider still: the text sits on the centre line of the page, the list in the margin beside it. */
+	/* The book's chapters: only in the right margin of the widest layout (below). Narrower
+	   screens reach them through the book link at the top and the previous / next links. */
+	.book-nav {
+		display: none;
+	}
+	/* Wider still: the text sits on the centre line of the page, the list of this page in the
+	   left margin and the book's chapters in the right one. */
 	@media (min-width: 80rem) {
-		.with-toc {
-			--toc: 15rem;
+		.reading {
+			--side: 15rem;
 			--gap: 2rem;
-			grid-template-columns: var(--toc) minmax(0, var(--narrow));
+			--width: calc(var(--narrow) + 2 * (var(--side) + var(--gap)));
+			display: grid;
+			grid-template-columns: var(--side) minmax(0, var(--narrow)) var(--side);
 			column-gap: var(--gap);
-			/* Half of what the text leaves free in main (2.5rem is main's padding), less the list. */
-			margin-left: calc((var(--wide) - 2.5rem - var(--narrow)) / 2 - var(--toc) - var(--gap));
+			align-items: start;
+			width: var(--width);
+			/* Centred on main, which is centred on the page: the grid spills into both margins. */
+			margin-left: calc((100% - var(--width)) / 2);
+		}
+		.reading .page-head {
+			grid-column: 2;
+			grid-row: 1;
+		}
+		.reading .prose {
+			grid-column: 2;
+			grid-row: 2;
+		}
+		.book-nav {
+			position: sticky;
+			top: calc(var(--header-h) + 1.5rem);
+			display: block;
+			grid-column: 3;
+			grid-row: 1 / span 2;
+			max-height: calc(100vh - var(--header-h) - 3rem);
+			padding: 0.75rem 1rem;
+			overflow-y: auto;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			font-size: 0.9rem;
 		}
 	}
 	@media (min-width: 88rem) {
-		.with-toc {
-			--toc: 18rem;
+		.reading {
+			--side: 18rem;
 			--gap: 3rem;
 		}
+	}
+	.book-nav-title {
+		margin: 0;
+		color: var(--muted);
+		font-weight: 600;
+	}
+	.book-nav ol {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.book-nav li {
+		margin: 0.3rem 0;
+		line-height: 1.35;
+	}
+	.book-nav a {
+		display: flex;
+		gap: 0.5rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.book-nav a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+	.book-nav .number {
+		min-width: 1.25rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.book-nav a[aria-current='page'] {
+		color: var(--accent);
+		font-weight: 600;
 	}
 
 	.map-link {

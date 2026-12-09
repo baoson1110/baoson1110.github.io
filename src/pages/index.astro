@@ -11,7 +11,7 @@ import { url } from '../url';
 
 const projects = (await getCollection('projects'))
 	.filter((p) => p.data.featured)
-	.sort((a, b) => b.data.year - a.data.year)
+	.sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0))
 	.slice(0, 3);
 const books = (await getCollection('books'))
 	.sort(byStartedDesc)

@@ -1,0 +1,48 @@
+[
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch3-summary/ch3_summary.md",
+		"book": "inside-the-black-box",
+		"file": "03-alpha-models",
+		"chapter": 3,
+		"title": "Alpha Models: How Quants Make Money",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch9-summary/ch9_summary.md",
+		"book": "inside-the-black-box",
+		"file": "09-research",
+		"chapter": 9,
+		"title": "Research",
+		"currency": ["$0,01", "$0,10", "$0,02", "$0,90"]
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch07-cross-validation/ch07-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "07-cross-validation-in-finance",
+		"chapter": 7,
+		"title": "Cross-Validation in Finance"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch08-feature-importance/ch08-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "08-feature-importance",
+		"chapter": 8,
+		"title": "Feature Importance"
+	},
+	{
+		"source": "Recommender System/ch01/ch01_summary.md",
+		"book": "recommender-systems",
+		"file": "01-introduction",
+		"chapter": 1,
+		"title": "An Introduction to Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch03/ch03_summary.md",
+		"book": "recommender-systems",
+		"file": "03-model-based-collaborative-filtering",
+		"chapter": 3,
+		"title": "Model-Based Collaborative Filtering",
+		"figures": "figs"
+	}
+]

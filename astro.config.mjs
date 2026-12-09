@@ -1,8 +1,10 @@
 // @ts-check
 
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { displayMathPlugin, katexPlugin } from './src/markdown-math.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,6 +13,20 @@ export default defineConfig({
 	site: 'https://baoson1110.github.io',
 	base: '/my_website',
 	integrations: [mdx(), sitemap()],
+	markdown: {
+		processor: satteri({
+			features: {
+				// `$...$` and `$$...$$` are LaTeX. Write a literal dollar sign as `\\$`.
+				math: true,
+				// Notes are shown as written: no automatic curly quotes, dashes or ellipses.
+				smartPunctuation: false,
+			},
+			mdastPlugins: [displayMathPlugin],
+			hastPlugins: [katexPlugin],
+		}),
+		// Mermaid fences stay plain <pre><code> so the browser can draw them (see Mermaid.astro).
+		syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
+	},
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),

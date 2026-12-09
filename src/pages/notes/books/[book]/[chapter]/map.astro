@@ -1,0 +1,74 @@
+---
+import { type CollectionEntry, getCollection, getEntry, render } from 'astro:content';
+import Mermaid from '../../../../../components/Mermaid.astro';
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import { chapterHref, chapterParams, getMapOf } from '../../../../../links';
+
+// One page per big-picture map. It sits under its chapter: `<book>/<chapter>/map/`.
+export async function getStaticPaths() {
+	const chapters = await getCollection('chapters');
+	const pages = await Promise.all(
+		chapters.map(async (chapter) => ({
+			params: chapterParams(chapter),
+			props: { chapter, map: await getMapOf(chapter) },
+		})),
+	);
+	const withMap = pages.filter((page) => page.props.map);
+
+	// A map file whose name matches no chapter would silently never be published.
+	const maps = await getCollection('maps');
+	if (withMap.length !== maps.length) {
+		const used = new Set(withMap.map((page) => page.props.map!.id));
+		const orphans = maps.filter((map) => !used.has(map.id)).map((map) => map.id);
+		throw new Error(`Maps without a chapter of the same file name: ${orphans.join(', ')}`);
+	}
+	return withMap;
+}
+interface Props {
+	chapter: CollectionEntry<'chapters'>;
+	map: CollectionEntry<'maps'>;
+}
+
+const { chapter, map } = Astro.props;
+const book = (await getEntry('books', chapterParams(chapter).book))!;
+const { Content } = await render(map);
+---
+
+<BaseLayout
+	title={`Map: ${chapter.data.title} · ${book.data.title}`}
+	description={`Big-picture map of chapter ${chapter.data.chapter} of ${book.data.title} by ${book.data.author}.`}
+>
+	<article class="prose map" lang="vi">
+		<header class="page-head">
+			<p>
+				<a href={chapterHref(chapter)}>
+					← Chapter {chapter.data.chapter}: {chapter.data.title}
+				</a>
+			</p>
+			<p class="meta">{book.data.title} · Chapter {chapter.data.chapter} · Map</p>
+			<h1>Big-picture map</h1>
+		</header>
+
+		<Content />
+		<Mermaid />
+
+		<p class="link-row">
+			<a href={chapterHref(chapter)}>← Back to the chapter summary</a>
+		</p>
+	</article>
+</BaseLayout>
+<style>
+	/* The text stays in a centred reading column; the diagram uses the full window width. */
+	.map {
+		margin-inline: auto;
+	}
+	.map :global(.diagram-large) {
+		position: relative;
+		left: 50%;
+		width: min(100vw - 2.5rem, 110rem);
+		translate: -50%;
+	}
+	.map :global(.diagram-large:fullscreen) {
+		translate: none;
+	}
+</style>

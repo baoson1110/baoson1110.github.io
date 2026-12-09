@@ -2,7 +2,7 @@
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import FormattedDate from '../../../../components/FormattedDate.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { chapterHref, getChaptersOf, isHtmlChapter } from '../../../../links';
+import { chapterHref, getChaptersOf, getMapOf, isHtmlChapter, mapHref } from '../../../../links';
 import { url } from '../../../../url';
 
 export async function getStaticPaths() {
@@ -16,7 +16,12 @@ type Props = CollectionEntry<'books'>;
 
 const book = Astro.props;
 const { title, author, description, status, started, url: sourceUrl } = book.data;
-const chapters = await getChaptersOf(book.id);
+const chapters = await Promise.all(
+	(await getChaptersOf(book.id)).map(async (chapter) => ({
+		chapter,
+		hasMap: Boolean(await getMapOf(chapter)),
+	})),
+);
 const { Content } = await render(book);
 ---
 
@@ -27,7 +32,11 @@ const { Content } = await render(book);
 			<p class="meta">
 				<span class="badge">{status}</span>
 				<span>by {author}</span>
-				<span>Started <FormattedDate date={started} /></span>
+				{started && (
+					<span>
+						Started <FormattedDate date={started} />
+					</span>
+				)}
 				{sourceUrl && <a href={sourceUrl}>About the book</a>}
 			</p>
 			<h1>{title}</h1>
@@ -42,11 +51,16 @@ const { Content } = await render(book);
 				<p>No chapter summaries yet.</p>
 			) : (
 				<ol class="chapters">
-					{chapters.map((chapter) => (
+					{chapters.map(({ chapter, hasMap }) => (
 						<li>
 							<span class="number">{chapter.data.chapter}</span>
 							<a href={chapterHref(chapter)}>{chapter.data.title}</a>
 							{isHtmlChapter(chapter) && <span class="badge">Interactive</span>}
+							{hasMap && (
+								<a class="map" href={mapHref(chapter)}>
+									Map
+								</a>
+							)}
 						</li>
 					))}
 				</ol>
@@ -68,6 +82,10 @@ const { Content } = await render(book);
 		margin: 0;
 		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--border);
+	}
+	.map {
+		margin-left: auto;
+		font-size: 0.9rem;
 	}
 	.number {
 		min-width: 1.75rem;

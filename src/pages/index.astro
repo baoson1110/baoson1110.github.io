@@ -6,6 +6,7 @@ import NoteItem from '../components/NoteItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { PROFILE } from '../data/profile';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { byStartedDesc } from '../links';
 import { url } from '../url';
 
 const projects = (await getCollection('projects'))
@@ -13,7 +14,7 @@ const projects = (await getCollection('projects'))
 	.sort((a, b) => b.data.year - a.data.year)
 	.slice(0, 3);
 const books = (await getCollection('books'))
-	.sort((a, b) => b.data.started.valueOf() - a.data.started.valueOf())
+	.sort(byStartedDesc)
 	.slice(0, 3);
 const achievements = (await getCollection('achievements'))
 	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())

@@ -3,12 +3,11 @@ import { getCollection } from 'astro:content';
 import BookCard from '../../components/BookCard.astro';
 import NoteItem from '../../components/NoteItem.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byStartedDesc } from '../../links';
 
 const description =
 	'Chapter-by-chapter summaries of the books I read, summaries of single articles, and my own posts.';
-const books = (await getCollection('books')).sort(
-	(a, b) => b.data.started.valueOf() - a.data.started.valueOf(),
-);
+const books = (await getCollection('books')).sort(byStartedDesc);
 const posts = (await getCollection('notes')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );

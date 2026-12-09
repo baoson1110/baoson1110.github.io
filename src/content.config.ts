@@ -43,8 +43,8 @@ const books = defineCollection({
 		author: z.string(),
 		description: z.string(),
 		status: z.enum(['reading', 'finished']),
-		// Used for ordering (newest first).
-		started: z.coerce.date(),
+		// Used for ordering (newest first). Books without a date come last, by title.
+		started: z.coerce.date().optional(),
 		url: z.string().url().optional(),
 	}),
 });
@@ -62,6 +62,15 @@ const chapters = defineCollection({
 		// File name of a standalone HTML chapter in `public/notes/books/<book>/`.
 		// When set, the chapter links to that file and the Markdown body is not used.
 		html: z.string().optional(),
+	}),
+});
+
+// Big-picture maps: the diagram section of a chapter summary, in `<book>/maps/<file>.md`
+// with the same file name as its chapter. Each one gets its own wide page.
+const maps = defineCollection({
+	loader: glob({ base: './src/content/books', pattern: '*/maps/*.md' }),
+	schema: z.object({
+		chapter: z.number(),
 	}),
 });
 
@@ -87,4 +96,4 @@ const notes = defineCollection({
 	}),
 });
 
-export const collections = { projects, achievements, books, chapters, notes };
+export const collections = { projects, achievements, books, chapters, maps, notes };

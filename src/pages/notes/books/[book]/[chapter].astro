@@ -1,7 +1,15 @@
 ---
 import { type CollectionEntry, getCollection, getEntry, render } from 'astro:content';
+import Mermaid from '../../../../components/Mermaid.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { chapterHref, chapterParams, getChaptersOf, isHtmlChapter } from '../../../../links';
+import {
+	chapterHref,
+	chapterParams,
+	getChaptersOf,
+	getMapOf,
+	isHtmlChapter,
+	mapHref,
+} from '../../../../links';
 import { url } from '../../../../url';
 
 // Only Markdown chapters get a page; HTML chapters are standalone files in `public/`.
@@ -27,45 +35,173 @@ const position = siblings.findIndex((c) => c.id === chapter.id);
 const previous = siblings[position - 1];
 const next = siblings[position + 1];
 
-const { Content } = await render(chapter);
+const map = await getMapOf(chapter);
+const { Content, headings } = await render(chapter);
+// "On this page" lists the two top heading levels of the summary.
+const sections = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 <BaseLayout
 	title={`${chapter.data.title} · ${book.data.title}`}
 	description={`Summary of chapter ${chapter.data.chapter} of ${book.data.title} by ${book.data.author}.`}
 >
-	<article class="prose">
-		<header class="page-head">
-			<p><a href={url(`/notes/books/${bookId}/`)}>← {book.data.title}</a></p>
-			<p class="meta">Chapter {chapter.data.chapter}</p>
-			<h1>{chapter.data.title}</h1>
-		</header>
+	<header class="page-head">
+		<p><a href={url(`/notes/books/${bookId}/`)}>← {book.data.title}</a></p>
+		<p class="meta">Chapter {chapter.data.chapter} · Summary</p>
+		<h1>{chapter.data.title}</h1>
+		{
+			map && (
+				<p class="link-row">
+					<a href={mapHref(chapter)}>Big-picture map →</a>
+				</p>
+			)
+		}
+	</header>
 
-		<Content />
+	<div class:list={['reading', { 'with-toc': sections.length > 1 }]}>
+		{
+			sections.length > 1 && (
+				<>
+					<details class="toc" open>
+						<summary>On this page</summary>
+						<ol>
+							{sections.map((section) => (
+								<li class={`depth-${section.depth}`}>
+									<a href={`#${section.slug}`}>{section.text}</a>
+								</li>
+							))}
+						</ol>
+					</details>
+					<script is:inline>
+						// The list sits above the text on narrow screens: start it collapsed there.
+						if (!matchMedia('(min-width: 64rem)').matches) {
+							document.currentScript.previousElementSibling.open = false;
+						}
+					</script>
+				</>
+			)
+		}
 
-		<nav class="pager" aria-label="Chapters">
+		<article class="prose" lang="vi">
+			<Content />
+			<Mermaid />
+
 			{
-				previous ? (
-					<a href={chapterHref(previous)}>
-						<span class="meta">← Chapter {previous.data.chapter}</span>
-						{previous.data.title}
+				map && (
+					<a class="card map-link" href={mapHref(chapter)}>
+						<span class="meta">Chapter {chapter.data.chapter} · Map</span>
+						<strong>Big-picture map →</strong>
+						<span>How the ideas of this chapter connect, in one diagram.</span>
 					</a>
-				) : (
-					<span />
 				)
 			}
-			{
-				next && (
-					<a class="next" href={chapterHref(next)}>
-						<span class="meta">Chapter {next.data.chapter} →</span>
-						{next.data.title}
-					</a>
-				)
-			}
-		</nav>
-	</article>
+
+			<nav class="pager" aria-label="Chapters">
+				{
+					previous ? (
+						<a href={chapterHref(previous)}>
+							<span class="meta">← Chapter {previous.data.chapter}</span>
+							{previous.data.title}
+						</a>
+					) : (
+						<span />
+					)
+				}
+				{
+					next && (
+						<a class="next" href={chapterHref(next)}>
+							<span class="meta">Chapter {next.data.chapter} →</span>
+							{next.data.title}
+						</a>
+					)
+				}
+			</nav>
+		</article>
+	</div>
 </BaseLayout>
 <style>
+	.toc {
+		margin-bottom: 2rem;
+		padding: 0.75rem 1rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		font-size: 0.9rem;
+	}
+	.toc summary {
+		color: var(--muted);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.toc ol {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.toc li {
+		margin: 0.3rem 0;
+		line-height: 1.35;
+	}
+	.toc .depth-3 {
+		padding-left: 1rem;
+	}
+	.toc a {
+		color: var(--text);
+		text-decoration: none;
+	}
+	.toc a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+	/* Wide screens: text on the left, the list pinned on the right. */
+	@media (min-width: 64rem) {
+		.with-toc {
+			display: grid;
+			grid-template-columns: minmax(0, var(--narrow)) minmax(0, 1fr);
+			gap: 3rem;
+			align-items: start;
+		}
+		.with-toc .toc {
+			position: sticky;
+			top: 1.5rem;
+			grid-column: 2;
+			grid-row: 1;
+			max-height: calc(100vh - 3rem);
+			margin: 0;
+			overflow-y: auto;
+		}
+		.with-toc .prose {
+			grid-column: 1;
+			grid-row: 1;
+		}
+		.toc summary {
+			list-style: none;
+			cursor: default;
+			pointer-events: none;
+		}
+		.toc summary::-webkit-details-marker {
+			display: none;
+		}
+	}
+	/* Wider still: the list may run past the page column, so long section names fit. */
+	@media (min-width: 80rem) {
+		.with-toc {
+			margin-right: -7rem;
+		}
+	}
+
+	.map-link {
+		margin-top: 2.5rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.map-link strong {
+		color: var(--accent);
+	}
+	.map-link:hover strong {
+		text-decoration: underline;
+	}
+
 	.pager {
 		display: grid;
 		grid-template-columns: 1fr 1fr;

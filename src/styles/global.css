@@ -209,8 +209,16 @@ hr {
 .prose table {
 	margin: 0 0 1.25rem;
 }
+.prose h4 {
+	margin-top: 1.5rem;
+	font-size: 1.05rem;
+}
 .prose li {
 	margin-bottom: 0.35rem;
+}
+.prose li > ul,
+.prose li > ol {
+	margin: 0.35rem 0 0;
 }
 .prose blockquote {
 	padding: 0.25rem 0 0.25rem 1.25rem;
@@ -238,15 +246,60 @@ hr {
 	all: unset;
 }
 .prose table {
-	width: 100%;
+	/* A table wider than the text column scrolls sideways instead of stretching the page. */
+	display: block;
+	max-width: 100%;
 	border-collapse: collapse;
 	font-size: 0.95rem;
+	overflow-x: auto;
 }
 .prose th,
 .prose td {
 	padding: 0.5rem 0.75rem;
 	border-bottom: 1px solid var(--border);
 	text-align: left;
+}
+.prose th,
+.prose td {
+	vertical-align: top;
+}
+
+/* A figure: an image alone in its paragraph. The card stays light in both themes,
+   because the figures are drawn with dark ink on a light ground. */
+.prose p:has(> img:only-child) {
+	margin-bottom: 0.6rem;
+	padding: 0.75rem;
+	background: #ffffff;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	color-scheme: light;
+	text-align: center;
+}
+.prose p:has(> img:only-child) img {
+	border-radius: 0;
+	vertical-align: middle;
+}
+/* The caption of a figure or a diagram: the paragraph in italics right after it. */
+.prose :is(p:has(> img:only-child), .diagram) + p:has(> em:only-child) {
+	color: var(--muted);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+.prose :is(p:has(> img:only-child), .diagram) + p > em:only-child {
+	font-style: normal;
+}
+.prose .diagram:has(+ p > em:only-child) {
+	margin-bottom: 0.6rem;
+}
+
+/* Formulas (KaTeX). A long display formula scrolls sideways on its own. */
+.prose .katex {
+	font-size: 1.08em;
+}
+.prose .katex-display {
+	padding: 0.25rem 0;
+	overflow-x: auto;
+	overflow-y: hidden;
 }
 
 @media (max-width: 720px) {

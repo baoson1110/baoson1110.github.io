@@ -1,0 +1,222 @@
+---
+// Draws every ```mermaid fence on the page in the browser. Include it once on a page whose
+// Markdown may contain a diagram. Mermaid is only downloaded when the page has a fence.
+//
+// A diagram that fits the text column is shown as is. A wider one opens as an overview in a
+// scrollable canvas: zoom with the buttons, a double-click or a pinch, drag to pan,
+// or go full screen.
+---
+
+<script>
+	// A large diagram opens fitted to the canvas, but never smaller than this.
+	const MIN_INITIAL_ZOOM = 0.25;
+	const ZOOM_STEP = 1.25;
+
+	function button(label: string, title: string, onClick: () => void): HTMLButtonElement {
+		const element = document.createElement('button');
+		element.type = 'button';
+		element.textContent = label;
+		element.title = title;
+		element.setAttribute('aria-label', title);
+		element.addEventListener('click', onClick);
+		return element;
+	}
+
+	/** Zoom, pan and full-screen controls for a diagram wider than its column. */
+	function addViewer(figure: HTMLElement, canvas: HTMLElement, svg: SVGSVGElement, width: number) {
+		figure.classList.add('diagram-large');
+		const fit = () => Math.min(1, (canvas.clientWidth - 32) / width);
+		const level = document.createElement('span');
+		let zoom = 0;
+
+		// Zooms around a point of the canvas (its centre by default), so that point stays put.
+		const apply = (next: number, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) => {
+			const before = zoom || 1;
+			zoom = Math.min(2, Math.max(fit(), next));
+			const ratio = zoom / before;
+			const left = (canvas.scrollLeft + x) * ratio - x;
+			const top = (canvas.scrollTop + y) * ratio - y;
+			svg.style.width = `${Math.round(width * zoom)}px`;
+			level.textContent = `${Math.round(zoom * 100)}%`;
+			canvas.scrollTo(left, top);
+		};
+		const pointOf = (event: MouseEvent): [number, number] => {
+			const box = canvas.getBoundingClientRect();
+			return [event.clientX - box.left, event.clientY - box.top];
+		};
+
+		const tools = document.createElement('div');
+		tools.className = 'diagram-tools';
+		tools.append(
+			button('−', 'Zoom out', () => apply(zoom / ZOOM_STEP)),
+			level,
+			button('+', 'Zoom in', () => apply(zoom * ZOOM_STEP)),
+			button('Fit', 'Fit to width', () => apply(fit())),
+			button('100%', 'Actual size', () => apply(1)),
+		);
+		if (document.fullscreenEnabled) {
+			tools.append(
+				button('Full screen', 'Toggle full screen', () =>
+					document.fullscreenElement ? document.exitFullscreen() : figure.requestFullscreen(),
+				),
+			);
+		}
+		figure.prepend(tools);
+
+		// Drag to pan with a mouse. Touch and trackpads scroll the canvas natively.
+		let drag: { x: number; y: number; left: number; top: number } | undefined;
+		canvas.addEventListener('pointerdown', (event) => {
+			if (event.pointerType !== 'mouse' || event.button !== 0) return;
+			drag = { x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop };
+			canvas.setPointerCapture(event.pointerId);
+		});
+		canvas.addEventListener('pointermove', (event) => {
+			if (!drag) return;
+			canvas.scrollLeft = drag.left - (event.clientX - drag.x);
+			canvas.scrollTop = drag.top - (event.clientY - drag.y);
+		});
+		const stop = () => (drag = undefined);
+		canvas.addEventListener('pointerup', stop);
+		canvas.addEventListener('pointercancel', stop);
+
+		// Double-click: read that spot at actual size, or go back to the overview.
+		canvas.addEventListener('dblclick', (event) => {
+			apply(zoom < 1 ? 1 : fit(), ...pointOf(event));
+		});
+		// Trackpad pinch (and ctrl/cmd + wheel) zooms around the pointer.
+		canvas.addEventListener(
+			'wheel',
+			(event) => {
+				if (!event.ctrlKey && !event.metaKey) return;
+				event.preventDefault();
+				apply(zoom * Math.exp(-event.deltaY / 200), ...pointOf(event));
+			},
+			{ passive: false },
+		);
+
+		apply(Math.max(fit(), MIN_INITIAL_ZOOM));
+		// On a narrow screen the overview does not fit: start at the top centre, where the flow begins.
+		canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+	}
+
+	const blocks = document.querySelectorAll<HTMLElement>('pre > code.language-mermaid');
+	if (blocks.length > 0) {
+		const { default: mermaid } = await import('mermaid');
+		// The diagrams colour their own nodes with pastel fills and black text,
+		// so they are always drawn with a light theme on a light canvas.
+		mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+
+		let count = 0;
+		for (const code of blocks) {
+			const pre = code.parentElement!;
+			try {
+				const { svg: markup } = await mermaid.render(`mermaid-${count++}`, code.textContent ?? '');
+				const figure = document.createElement('div');
+				figure.className = 'diagram';
+				const canvas = document.createElement('div');
+				canvas.className = 'diagram-canvas';
+				canvas.innerHTML = markup;
+				figure.append(canvas);
+				pre.replaceWith(figure);
+
+				const svg = canvas.querySelector('svg')!;
+				const width = svg.viewBox.baseVal.width;
+				svg.removeAttribute('height');
+				svg.style.maxWidth = 'none';
+				if (width > canvas.clientWidth - 32) {
+					addViewer(figure, canvas, svg, width);
+				} else {
+					svg.style.width = `${Math.round(width)}px`;
+				}
+			} catch (error) {
+				// Leave the diagram source readable and say why it was not drawn.
+				pre.classList.add('diagram-error');
+				pre.dataset.error = error instanceof Error ? error.message : String(error);
+			}
+		}
+	}
+</script>
+
+<style is:global>
+	.diagram {
+		margin: 0 0 1.25rem;
+		background: #ffffff;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		color-scheme: light;
+	}
+	.diagram-canvas {
+		padding: 1rem;
+		overflow: auto;
+	}
+	.diagram-canvas svg {
+		display: block;
+		height: auto;
+		margin: 0 auto;
+	}
+	.diagram-large .diagram-canvas {
+		max-height: 80vh;
+		cursor: grab;
+	}
+	.diagram-tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.5rem 0.75rem;
+		border-bottom: 1px solid #e6e2da;
+		color: #1d1c1a;
+		font-size: 0.85rem;
+	}
+	.diagram-tools span {
+		min-width: 3rem;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+	.diagram-tools button {
+		min-width: 2rem;
+		padding: 0.25rem 0.6rem;
+		background: #ffffff;
+		border: 1px solid #d5d0c6;
+		border-radius: 6px;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+	.diagram-tools button:hover {
+		border-color: #1f6f5c;
+		color: #1f6f5c;
+	}
+	.diagram:fullscreen {
+		display: flex;
+		flex-direction: column;
+		border: none;
+		border-radius: 0;
+	}
+	.diagram:fullscreen .diagram-canvas {
+		flex: 1;
+		max-height: none;
+	}
+	/* Until the diagram is drawn, show one line instead of its source. */
+	pre:has(> code.language-mermaid):not(.diagram-error) {
+		height: 3.5rem;
+		overflow: hidden;
+		background: none;
+		border: 1px dashed var(--border);
+		color: transparent;
+		user-select: none;
+	}
+	pre:has(> code.language-mermaid):not(.diagram-error)::before {
+		content: 'Drawing the diagram… (this needs JavaScript)';
+		display: block;
+		color: var(--muted);
+		font-family: var(--font-sans);
+	}
+	pre.diagram-error::before {
+		content: 'This diagram could not be drawn: ' attr(data-error);
+		display: block;
+		margin-bottom: 0.75rem;
+		color: #c0392b;
+		white-space: normal;
+	}
+</style>

@@ -50,7 +50,7 @@ flowchart TD
     F0 --> F1 --> F3 --> F2 --> F4 --> F5
   end
 
-  subgraph T6["⑥ No panacea (1.3.2–1.3.3)"]
+  subgraph T6["⑥ ML is no panacea (1.3.2–1.3.3)"]
     E3["Misused, ML confuses flukes with patterns;<br/>low signal-to-noise all but ensures careless<br/>users produce false discoveries faster"]
     E1["Belief the author rejects: the secret<br/>is one extremely complex ML algorithm"]
     E2["A successful strategy needs six components:<br/>data, software, hardware, math,<br/>meta-strategies, overfitting (Table 1.1)"]
@@ -69,14 +69,20 @@ flowchart TD
   Z(["A research manual for teams, not individuals:<br/>the factory plan and its stations (1.2.2).<br/>For investment professionals strong in ML (1.4)"])
 
   A3 -- "leads to the thesis" --> H
-  H -- "one critical mistake" ---> B1
-  H -- "what makes it distinct" ----> F0
-  B3 -- "book's answer" ---> C1
-  C2 -- "stations of the factory" ----> D2
-  F5 -- "despite advantages, no panacea" ---> E3
-  E4 -- "pitfall 10" ----> G1
+  H -- "one critical mistake" ---> T2
+  H -- "what makes it distinct" ----> T5
+  B3 -- "book's answer" ---> T3
+  C2 -- "stations of the factory" ----> T4
+  F5 -- "despite advantages, no panacea" ---> T6
+  E4 -- "pitfall 10" ----> T7
   D4 -- "the factory plan" --> Z
   G4 -- "what the book teaches" --> Z
+  H ~~~ B1
+  B3 ~~~ C1
+  C2 ~~~ D1
+  H ~~~ F0
+  F5 ~~~ E3
+  E4 ~~~ G1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -90,5 +96,5 @@ flowchart TD
 
 - Màu vàng (`key`) là thesis của chapter. Màu đỏ (`trap`) là điều đi sai hoặc cản đường: một cách tổ chức thất bại, một niềm tin mà tác giả bác bỏ, một lời phản đối, hoặc một vấn đề còn mở. Màu xanh (`win`) là điều tác giả đưa ra để trả lời.
 - Thesis là node nối nhiều topic nhất. Từ đó map chia hai nhánh. Nhánh ② → ③ → ④ nói về cách tổ chức research. Nhánh ⑤ → ⑥ → ⑦ nói về lý do dùng ML và điều đi sai khi dùng nó. Hai nhánh gặp lại ở node kết luận.
-- Mỗi cạnh nối hai topic dựa trên một câu của sách, còn cách chia hai nhánh là của tôi. Cạnh từ thesis tới ⑤ dựa trên câu trả lời "Why don't you discuss specific ML algorithms?". Cạnh ③ → ④ dựa trên câu của Section 1.2.2 nói sách dạy cách dựng research factory và các station trên dây chuyền của nó. Cạnh ⑤ → ⑥ dựa trên câu mở đầu Section 1.3.3.
-- Test: trang được build với KaTeX 0.16.9 và Mermaid 11.4.1. Trong in-app browser của Claude desktop, ở 1280×800 light, tôi đã xem từng hình (Hình 1–4) và đi hết chapter map theo từng subgraph. Ở dark mode tôi đã xem Hình 3, Hình 4 và phần cuối của map. Hình 1 và map được chỉnh sau lượt dark mode, nên bản cuối của chúng chỉ được xem ở light. Ở 375px cả bốn hình vừa chiều ngang, chữ trong Hình 3 và 4 nhỏ nhưng đọc được, còn Bảng 2 và chapter map phải cuộn ngang trong khung của chúng. Trên artifact đã publish, mở bằng Chrome, tôi đã xem công thức ở Section 1.3.1, Hình 3, Hình 4 và hai phần ba dưới của map. Điểm còn xấu: đường nối đi vào mỗi subgraph của map cắt qua tiêu đề subgraph, và nhãn "stations of the factory" nằm sát tiêu đề của ④.
+- Mỗi cạnh nối hai topic dựa trên một câu của sách, còn cách chia hai nhánh là của tôi. Cạnh từ thesis tới ⑤ dựa trên câu trả lời "Why don't you discuss specific ML algorithms?". Cạnh ③ → ④ dựa trên câu của Section 1.2.2 nói sách dạy cách dựng research factory và các station trên dây chuyền của nó. Cạnh ⑤ → ⑥ dựa trên câu mở đầu Section 1.3.3. Các liên kết `~~~` trong code chỉ để sắp layout, không được vẽ ra.
+- Test (lượt 2026-12-09, sau khi các cạnh giữa topic được đổi sang trỏ vào khung subgraph): trang được build với KaTeX 0.16.9 và Mermaid 11.4.1 và xem trong in-app browser của Claude desktop. Ở 1280×800 light, tôi đã xem từng hình (Hình 1–4) và đi hết chapter map theo từng subgraph. Một script đo trên map không thấy cạnh nào cắt qua tiêu đề subgraph và không thấy nhãn nào đè lên tiêu đề hay node, trong khi bản trước có 5 cạnh cắt tiêu đề và 1 nhãn đè. Ở dark mode (đổi rồi reload), tôi đã xem Hình 1, Hình 4 và toàn bộ map. Hình 2 và Hình 3 không được xem lại ở dark trong lượt này. Ở 375px, Hình 1 và Hình 3 được xem bằng mắt, còn Hình 2 và Hình 4 chỉ được đo là vừa chiều ngang. Chữ trong Hình 3 nhỏ nhưng đọc được. Bảng 2 và chapter map cuộn ngang trong khung của chúng. Trên artifact đã publish, mở bằng Chrome ở desktop light, tôi đã xem công thức ở Section 1.3.1, Hình 2, Hình 3 và phần lớn chapter map, gồm tiêu đề ①, ③, ⑤, ⑥ và node kết luận. Lượt sau đó cùng ngày thêm sáu liên kết `~~~`, vì website vẽ map bằng Mermaid 12.4.1 (`look: 'neo'`), và ở đó các subgraph trôi dần sang phải thành bậc thang rộng 1152px. Map được render lại trong in-app browser bằng cả Mermaid 11.4.1 (trang này) và Mermaid 12.4.1 (bản local của website), rồi đo bằng script. Ở 11.4.1, các subgraph lệch không quá 3px so với trước. Ở 12.4.1, map hẹp lại còn 823px và thành hai cột: nhánh ② → ③ → ④ bên trái, nhánh ⑤ → ⑥ → ⑦ bên phải. Không cạnh nào cắt qua tiêu đề subgraph ở cả hai bản. Bản 12.4.1 được xem bằng mắt từ trên xuống dưới. Hình và công thức không được xem lại trong lượt này.

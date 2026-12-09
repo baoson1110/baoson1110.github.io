@@ -63,6 +63,38 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Advance Financial Machine Learning/AFML/ch02-financial-data-structures/ch02-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "02-financial-data-structures",
+		"chapter": 2,
+		"title": "Financial Data Structures",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch03-labeling/ch03-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "03-labeling",
+		"chapter": 3,
+		"title": "Labeling",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch04-sample-weights/ch04-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "04-sample-weights",
+		"chapter": 4,
+		"title": "Sample Weights",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch05-fractional-differentiation/ch05-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "05-fractionally-differentiated-features",
+		"chapter": 5,
+		"title": "Fractionally Differentiated Features",
+		"figures": "figures"
+	},
+	{
 		"source": "Advance Financial Machine Learning/AFML/ch06-ensemble-methods/ch06-insights-map.md",
 		"book": "advances-in-financial-machine-learning",
 		"file": "06-ensemble-methods",

@@ -44,13 +44,13 @@ Ghi chú về phạm vi:
 - **Sách về đầu tư phần lớn (largely) rơi vào một trong hai loại.**
   - *Loại thứ nhất.* Tác giả của chúng chưa từng thực hành điều mình dạy. Toán trong sách rất đẹp nhưng mô tả một thế giới không tồn tại. López de Prado nhắc rằng một theorem đúng về logic chưa chắc đúng trong thực tế.
   - *Loại thứ hai.* Tác giả của chúng đưa ra giải thích mà không có lý thuyết học thuật chặt chẽ nào. Họ dùng sai công cụ toán để mô tả quan sát thực. Model của họ overfit và thất bại khi đem ra dùng.
-  - *Hệ quả theo López de Prado.* Nghiên cứu học thuật tách rời khỏi ứng dụng trên thị trường. Ngược lại, nhiều ứng dụng trong giới trading và đầu tư không dựa trên khoa học đúng nghĩa.
+  - *Nhận định chung của López de Prado.* Nghiên cứu học thuật tách rời khỏi ứng dụng trên thị trường. Đồng thời, nhiều ứng dụng trong giới trading và đầu tư không dựa trên khoa học đúng nghĩa.
 - **Motivation thứ nhất: nối academia với industry.** Tác giả nói ông đã ở cả hai phía. Ông hiểu vượt qua khoảng cách này khó thế nào, và người ta dễ cố thủ ở một phía ra sao. Sách sẽ không ủng hộ một theory chỉ vì toán của nó đẹp. Sách cũng không đề xuất một giải pháp chỉ vì nó có vẻ chạy được. Mục tiêu là truyền lại loại kiến thức chỉ có từ kinh nghiệm, nhưng trình bày một cách chặt chẽ.
 - **Motivation thứ hai: finance phải phục vụ một mục đích.** Tác giả không hài lòng với vai trò hiện nay của finance trong xã hội. Theo ông, nhà đầu tư bị dụ đem tài sản ra đánh bạc theo những phỏng đoán vô căn cứ, do những kẻ bịp bợm nghĩ ra và truyền thông đại chúng cổ vũ. Ông dự báo rằng trong tương lai gần ML sẽ thống trị finance, khoa học sẽ thu hẹp chỗ của phỏng đoán, và đầu tư sẽ không còn là đánh bạc. Ông muốn người đọc góp phần vào thay đổi đó.
 - **Motivation thứ ba: nhiều nhà đầu tư không thấy hết độ phức tạp của ML trong đầu tư.** Tác giả thấy điều này có vẻ (seems) đặc biệt đúng với các discretionary firm đang chuyển sang "quantamental". Quantamental là cách kết hợp discretionary PM với thuật toán ML, sách giải thích ở Section 1.6.
   - *Điều tác giả lo.* Ông e rằng kỳ vọng cao của các firm đó sẽ không thành. Lý do không phải là ML thất bại, mà là họ dùng ML sai cách.
   - *Dự báo của tác giả.* Trong những năm tới, nhiều firm sẽ đầu tư bằng thuật toán ML lấy nguyên từ academia hoặc Silicon Valley, không chỉnh sửa gì. Ông dự báo họ sẽ mất tiền vào tay những giải pháp ML tốt hơn.
-  - *Lý do tác giả nêu.* Thắng được "wisdom of the crowds" khó hơn nhận diện khuôn mặt hay lái xe. Ngoài sách: wisdom of the crowds ở đây là đánh giá chung của cả thị trường, đã phản ánh vào giá.
+  - *So sánh tác giả đặt ngay sau dự báo.* Thắng được "wisdom of the crowds" khó hơn nhận diện khuôn mặt hay lái xe. Ngoài sách: wisdom of the crowds ở đây là đánh giá chung của cả thị trường, đã phản ánh vào giá.
 - **Thesis của chapter: financial ML là một môn riêng.** Sách viết rằng financial ML có liên quan tới ML chuẩn nhưng tách biệt với ML chuẩn. Sách muốn giúp người đọc giải một số thách thức làm finance thành lĩnh vực đặc biệt khó cho ML. Ví dụ sách nêu ngay ở đây là backtest overfitting.
 
 ### 1.2 The main reason financial machine learning projects usually fail
@@ -123,7 +123,7 @@ flowchart TD
   - *Part 2.* Bàn cách làm research bằng thuật toán ML trên dữ liệu đó. Trọng tâm là tạo ra một discovery thật qua một quy trình khoa học, thay vì tìm kiếm vô định cho tới khi một kết quả tình cờ bật ra. Tác giả chú thích rằng kết quả tình cờ như vậy nhiều khả năng (likely) là false.
   - *Part 3.* Giải thích cách backtest discovery đó và đánh giá xác suất nó là false.
   - *Part 4.* Quay lại dữ liệu và giải thích những cách mới để rút ra informative feature.
-  - *Part 5.* Phần lớn các việc trên cần nhiều sức tính toán, nên part cuối đưa ra một số cách làm HPC hữu ích.
+  - *Part 5.* Một phần lớn (much) của công việc trên cần nhiều sức tính toán, nên part cuối đưa ra một số cách làm HPC hữu ích.
 - **Ba part đầu cho cái nhìn về toàn bộ quy trình.** Quy trình đi từ data analysis, tới model research, rồi tới discovery evaluation.
 - **Sách mô tả cấu trúc của mình theo ba cách.** Section 1.3.1 xếp các chapter theo production chain. Section 1.3.2 xếp theo strategy component. Section 1.3.3 xếp theo common pitfall.
 
@@ -187,7 +187,7 @@ flowchart TD
 - **Feature có thể (may) đến từ black box, còn strategy được phát triển trong white box.** Sách nói thẳng rằng dán nhiều feature trong catalogue lại với nhau không tạo thành một theory.
 - **Người làm là data scientist hiểu sâu về thị trường tài chính và nền kinh tế.** Đây là mô tả của sách về team member ở station này.
 - **Bước chuyển giao sang station sau.** Khi strategy hoàn tất, strategists viết code dùng toàn bộ algorithm. Họ nộp prototype đó cho backtesting team.
-- **Chapters 10 và 16 dành cho station này.** Sách nói trước rằng một cuốn sách không thể tiết lộ các investment strategy cụ thể.
+- **Chapters 10 và 16 dành cho station này.** Sách lưu ý rằng việc một cuốn sách tiết lộ các investment strategy cụ thể là không hợp lý (unreasonable).
 
 #### 1.3.1.4 Backtesters
 
@@ -345,7 +345,7 @@ flowchart TD
 - **Tác giả nhắc những lần người ta từng chắc chắn máy không thắng được người.** Ông kể chess, Jeopardy!, poker và Go.
 - **Lập luận của tác giả: bộ não người được tinh chỉnh cho một thế giới khác.** Hàng triệu năm tiến hóa đã chỉnh bộ não để sống sót trong một thế giới 3 chiều thù địch, nơi quy luật tự nhiên không đổi. Tác giả gọi tiến hóa là một genetic algorithm. Còn finance đòi nhận ra pattern tinh vi trong một thế giới nhiều chiều, nơi luật chơi đổi mỗi ngày. Ông cho rằng ở đó sự tinh chỉnh kia trở thành bất lợi.
 - **Số chiều không cản thuật toán ML theo cách đó.** Sách nói một thuật toán ML có thể (can) nhận ra pattern trong thế giới 100 chiều dễ như trong thế giới 3 chiều quen thuộc.
-- **Thuật toán còn mắc lỗi ngớ ngẩn, nhưng đang tốt lên.** Tác giả nhắc rằng thuật toán mới tồn tại trong một phần rất nhỏ so với hàng triệu năm của con người. Mỗi ngày chúng giỏi hơn ở việc này, còn con người thì không. Ông kết rằng con người học chậm, nên bất lợi trong một thế giới đổi nhanh như finance.
+- **Thuật toán còn mắc lỗi ngớ ngẩn, nhưng đang tốt lên.** Tác giả nhắc rằng thuật toán mới chỉ tồn tại trong một phần nhỏ (a fraction) của hàng triệu năm mà con người đã trải qua. Mỗi ngày chúng giỏi hơn ở việc này, còn con người thì không. Ông kết rằng con người học chậm, nên bất lợi trong một thế giới đổi nhanh như finance.
 
 #### Does that mean that there is no space left for human investors?
 

@@ -42,7 +42,7 @@ flowchart TD
   subgraph S5["⑤ Lesson 2: measure risk, with care (1.2)"]
     E1["Upside: intentional risk, isolate the edge<br/>e.g. keep net dollar or beta exposure tiny"]
     E2["Downside: false precision,<br/>measurement error, wrong assumptions"]
-    E3["All blowups named: over-reliance on flawed<br/>risk measurement; e.g. Russia default 1998<br/>credit debacle 2007–08 'likely avoidable'"]
+    E3["All blowups named: over-reliance on flawed<br/>risk measurement; e.g. LTCM, Russia 1998 (②)<br/>credit debacle 2007–08 'likely avoidable'"]
     E4["Blame the users, not the models (Katrina)<br/>measure, but don't be seduced into bad actions"]
     E1 --> E2 --> E3 --> E4
   end
@@ -58,14 +58,17 @@ flowchart TD
 
   A2 --->|"not all succeed"| S2
   B4 --->|"press not always negative"| S3
-  C4 -->|"so what to learn?"| HUB
-  HUB -->|"lesson 1"| S4
-  HUB -->|"lesson 2"| S5
-  HUB -->|"lesson 3"| S6
-  B2 -.->|"lesson in mismeasured risk"| E3
-  D2 -->|"thoroughness"| TAKE
-  E4 -->|"careful measurement"| TAKE
-  F3 -->|"discipline"| TAKE
+  C4 --->|"so what to learn?"| HUB
+  HUB --->|"lesson 1"| S4
+  D2 --->|"lesson 2"| S5
+  E4 --->|"lesson 3"| S6
+  F3 --> TAKE
+  %% invisible links keep the subgraphs in one column (Mermaid 11 and 12)
+  A2 ~~~ B1
+  B4 ~~~ C1
+  HUB ~~~ D1
+  D2 ~~~ E1
+  E4 ~~~ F1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -77,6 +80,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "học được gì từ quant" nối phần mở đầu với ba bài học, và node execution algorithm, lý do chính tác giả đưa ra để nói quant có ích cho thị trường. Đỏ (`trap`) là thất bại hoặc điểm yếu: LTCM, đợt quant liquidation 2007, mặt trái của việc đo rủi ro và disposition effect. Xanh (`win`) là cách tác giả trả lời hoặc kết luận. Mũi tên đứt là quan hệ yếu hơn.
-- Các node nối nhiều topic nhất là hub (nhận từ ③ và mở ra ④, ⑤, ⑥) và `LTCM 1998` ở ②, node mà Section 1.2 dùng lại làm ví dụ về việc đo sai rủi ro. Mũi tên từ ① sang ② và từ ② sang ③ đi theo các câu chuyển ý của sách ("Not all quants are successful, however" và "though most press coverage … this is not always the case"). Không có node hay mũi tên nào là ngoài sách.
-- Kiểm tra: chapter map (21 node, 6 subgraph) và sơ đồ nhỏ ở Hình 2 render không lỗi với Mermaid 11.4.1 trong browser tích hợp của Claude app (trang chạy qua một http server cục bộ). Ở khổ 1024px, light mode: xem bằng mắt Hình 1, Hình 2, toàn bộ chapter map (thu nhỏ vừa khung) và từng phần của nó. Một script xác nhận không có nhãn mũi tên nào đè lên tên subgraph hay lên node, và console không có lỗi. Nhãn "lesson 2" và "lesson 3" nằm trong khung của subgraph ⑤, vì mũi tên sang ⑥ đi ngang qua phía trên của ⑤. Dark mode (đã reload sau khi đổi): xem Hình 1 và nửa dưới của chapter map ở bản trước khi thêm nhãn cho các mũi tên từ hub và tới node kết luận; mũi tên và tên subgraph đều thấy rõ, mũi tên đứt mờ hơn nhưng vẫn thấy. Khổ điện thoại (375px): trang không cuộn ngang và mọi hình vừa chiều ngang; Hình 1, Bảng 2, Bảng 3 và Bảng 4 được xem bằng mắt và đọc được, các bảng có cột hẹp. Chapter map rộng hơn khung nên phải cuộn ngang trong hộp của nó. Trang artifact đã publish chưa được mở để kiểm tra: Claude in Chrome không kết nối, và browser tích hợp chưa đăng nhập claude.ai.
+- Vàng (`key`) là ý nền: hub "học được gì từ quant" nối phần mở đầu với ba bài học, và node execution algorithm, lý do chính tác giả đưa ra để nói quant có ích cho thị trường. Đỏ (`trap`) là thất bại hoặc điểm yếu: LTCM, đợt quant liquidation 2007, mặt trái của việc đo rủi ro và disposition effect. Xanh (`win`) là cách tác giả trả lời hoặc kết luận.
+- Node nối phần mở đầu với ba bài học là hub: nó nhận mũi tên từ ③ và mở ra bài học thứ nhất ở ④. Mũi tên từ ① sang ② và từ ② sang ③ đi theo các câu chuyển ý của sách ("Not all quants are successful, however" và "though most press coverage … this is not always the case").
+- Ba bài học xếp thành một cột theo thứ tự section của sách (1.1, 1.2, 1.3). Mũi tên "lesson 2" và "lesson 3" chỉ thứ tự đó, không có nghĩa bài học trước dẫn tới bài học sau. Cách xếp này là của tôi (ngoài sách): sách nêu ba bài học như ba câu trả lời song song cho câu hỏi ở hub.
+- LTCM xuất hiện ở hai topic. Node `LTCM 1998` ở ② kể vụ sụp đổ, và node ở ⑤ ghi "(②)" vì Section 1.2 dùng lại LTCM làm ví dụ về việc đo sai rủi ro. Ngoài cách xếp ba bài học, không có node hay mũi tên nào là ngoài sách.
+- Kiểm tra (sau khi xếp lại map thành một cột): chapter map (21 node, 6 subgraph) render không lỗi ở hai nơi, xem trong browser tích hợp của Claude app qua dev server cục bộ. Trên trang HTML build bằng `build_html.py` (Mermaid 11.4.1), tâm của sáu subgraph thẳng hàng tuyệt đối. Trên website (Mermaid 12.4.1, look `neo`), tâm các subgraph lệch dần khoảng 6px mỗi subgraph, tổng cộng khoảng 30px. Một script xác nhận không có mũi tên nào cắt tên subgraph ở cả hai bản. Ở khổ 1280px đã xem bằng mắt toàn bộ map ở light mode, và phần đầu và phần giữa của map ở dark mode (đã reload sau khi đổi); mũi tên và tên subgraph đều thấy rõ. Ở 375px trang không cuộn ngang, còn map rộng hơn khung một chút nên cuộn ngang trong hộp của nó. Phần còn lại của trang không đổi và không được kiểm tra lại lần này. Trang artifact đã publish chưa được mở để xem bằng mắt.

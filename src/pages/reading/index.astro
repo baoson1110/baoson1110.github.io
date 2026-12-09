@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import PostItem from '../../components/PostItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const description = 'Blog posts and summaries of the books and articles I read.';
+const posts = (await getCollection('reading')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title="Reading" description={description}>
+	<div class="narrow">
+		<header class="page-head">
+			<h1>Reading</h1>
+			<p class="lead">{description}</p>
+		</header>
+		{posts.map((post) => <PostItem post={post} />)}
+	</div>
+</BaseLayout>

@@ -1,0 +1,35 @@
+# Personal projects. Add one entry per project; `id` must be unique.
+# Fields: title, description, year, status (active | completed | archived),
+#         tech (list), repo (URL, optional), demo (URL, optional), featured (shown on the home page).
+
+- id: sample-project-one
+  title: Sample project one
+  description: >-
+    Placeholder: one or two sentences on what this project does, who it is for,
+    and why you built it.
+  year: 2026
+  status: active
+  tech: [Tech A, Tech B, Tech C]
+  repo: https://example.com/your-repo
+  demo: https://example.com/your-demo
+  featured: true
+
+- id: sample-project-two
+  title: Sample project two
+  description: >-
+    Placeholder: a finished side project. Mention the most interesting thing you
+    learned while building it.
+  year: 2025
+  status: completed
+  tech: [Tech D, Tech E]
+  repo: https://example.com/your-repo
+  featured: true
+
+- id: sample-project-three
+  title: Sample project three
+  description: >-
+    Placeholder: an older experiment that you no longer maintain but still want
+    to show.
+  year: 2023
+  status: archived
+  tech: [Tech F]

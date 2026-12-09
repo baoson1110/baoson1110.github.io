@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import WorkCard from '../../components/WorkCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const description = 'Selected work, written up as case studies: the problem, what I did, and the outcome.';
+const works = (await getCollection('portfolio')).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout title="Portfolio" description={description}>
+	<header class="page-head">
+		<h1>Portfolio</h1>
+		<p class="lead">{description}</p>
+	</header>
+	<div class="grid">
+		{works.map((work) => <WorkCard work={work} />)}
+	</div>
+</BaseLayout>

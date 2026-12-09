@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../url';
+
+interface Props {
+	work: CollectionEntry<'portfolio'>;
+}
+
+const { work } = Astro.props;
+const { title, summary, role, period, tags } = work.data;
+---
+
+<article class="card">
+	{
+		(role || period) && (
+			<p class="meta">
+				{role && <span>{role}</span>}
+				{period && <span>{period}</span>}
+			</p>
+		)
+	}
+	<h3><a href={url(`/portfolio/${work.id}/`)}>{title}</a></h3>
+	<p>{summary}</p>
+	{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+</article>

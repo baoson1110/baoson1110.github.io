@@ -1,0 +1,78 @@
+---
+import { PROFILE } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About" description={PROFILE.intro}>
+	<div class="narrow">
+		<header class="page-head">
+			<h1>About</h1>
+			<p class="lead">{PROFILE.name} · {PROFILE.role}</p>
+		</header>
+
+		{PROFILE.bio.map((paragraph) => <p>{paragraph}</p>)}
+
+		<div class="section-head"><h2>Experience</h2></div>
+		{
+			PROFILE.experience.map((job) => (
+				<div class="entry">
+					<h3>{job.role}</h3>
+					<p class="meta">
+						<span>{job.company}</span>
+						<span>{job.period}</span>
+					</p>
+					<p>{job.summary}</p>
+				</div>
+			))
+		}
+
+		<div class="section-head"><h2>Education</h2></div>
+		{
+			PROFILE.education.map((item) => (
+				<div class="entry">
+					<h3>{item.degree}</h3>
+					<p class="meta">
+						<span>{item.school}</span>
+						<span>{item.period}</span>
+					</p>
+				</div>
+			))
+		}
+
+		<div class="section-head"><h2>Skills</h2></div>
+		{
+			PROFILE.skills.map((skill) => (
+				<div class="entry">
+					<h3>{skill.group}</h3>
+					<ul class="tags">
+						{skill.items.map((item) => (
+							<li>{item}</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+
+		<div class="section-head"><h2>Contact</h2></div>
+		<ul class="link-row">
+			{
+				PROFILE.links.map((link) => (
+					<li>
+						<a href={link.href}>{link.label}</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>
+<style>
+	.entry {
+		margin-bottom: 1.5rem;
+	}
+	.entry h3 {
+		margin-bottom: 0.25rem;
+	}
+	.entry .meta {
+		margin-bottom: 0.5rem;
+	}
+</style>

@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	achievement: CollectionEntry<'achievements'>['data'];
+}
+
+const { achievement } = Astro.props;
+const { title, date, category, organization, description, link } = achievement;
+---
+
+<li>
+	<p class="meta">
+		<FormattedDate date={date} />
+		<span class="badge">{category}</span>
+		{organization && <span>{organization}</span>}
+	</p>
+	<h3>{title}</h3>
+	{description && <p>{description}</p>}
+	{
+		link && (
+			<p>
+				<a href={link}>View details</a>
+			</p>
+		)
+	}
+</li>
+<style>
+	/* Timeline entry: a dot on the vertical line drawn by the parent list. */
+	li {
+		position: relative;
+		padding: 0 0 1.75rem 1.5rem;
+	}
+	li::before {
+		content: '';
+		position: absolute;
+		top: 0.5rem;
+		left: -5px;
+		width: 9px;
+		height: 9px;
+		background: var(--accent);
+		border-radius: 50%;
+	}
+	h3 {
+		margin: 0.35rem 0;
+	}
+	p:not(.meta) {
+		margin: 0 0 0.35rem;
+		color: var(--muted);
+	}
+</style>

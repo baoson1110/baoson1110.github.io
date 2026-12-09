@@ -1,0 +1,57 @@
+---
+import { NAV_LINKS, SITE_TITLE } from '../consts';
+import { url } from '../url';
+import HeaderLink from './HeaderLink.astro';
+---
+
+<header>
+	<nav aria-label="Main">
+		<a class="brand" href={url('/')}>{SITE_TITLE}</a>
+		<div class="links">
+			{NAV_LINKS.map((link) => <HeaderLink href={link.href}>{link.label}</HeaderLink>)}
+		</div>
+	</nav>
+</header>
+<style>
+	header {
+		border-bottom: 1px solid var(--border);
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.25rem 1.5rem;
+		max-width: var(--wide);
+		margin: 0 auto;
+		padding: 0.9rem 1.25rem;
+	}
+	.brand {
+		color: var(--text);
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		font-size: 0.95rem;
+	}
+	.links :global(a) {
+		padding: 0.25rem 0;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.links :global(a:hover),
+	.links :global(a.active) {
+		color: var(--text);
+	}
+	.links :global(a.active) {
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.45em;
+	}
+</style>

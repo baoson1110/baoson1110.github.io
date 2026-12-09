@@ -1,0 +1,26 @@
+# Work achievements. Add one entry per achievement; `id` must be unique.
+# Fields: title, date (YYYY-MM-DD), category (award | milestone | certification | talk | other),
+#         organization (optional), description (optional), link (URL, optional).
+
+- id: sample-milestone
+  title: 'Sample milestone: shipped something that mattered'
+  date: 2026-03-01
+  category: milestone
+  organization: Company name
+  description: >-
+    Placeholder: what you delivered and the measurable result, in one or two
+    sentences.
+
+- id: sample-award
+  title: 'Sample award: recognition you received'
+  date: 2025-12-15
+  category: award
+  organization: Company name
+  description: 'Placeholder: what the award was for.'
+
+- id: sample-certification
+  title: 'Sample certification'
+  date: 2024-06-10
+  category: certification
+  organization: Issuing organization
+  link: https://example.com/your-certificate

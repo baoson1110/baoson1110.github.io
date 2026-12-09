@@ -1,0 +1,274 @@
+:root {
+	--bg: #faf9f6;
+	--surface: #ffffff;
+	--text: #1d1c1a;
+	--muted: #6a675f;
+	--border: #e6e2da;
+	--accent: #1f6f5c;
+	--accent-soft: #e3f0ec;
+	--radius: 10px;
+	--wide: 60rem;
+	--narrow: 42rem;
+	color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #131514;
+		--surface: #1b1e1c;
+		--text: #e9e7e2;
+		--muted: #a09d95;
+		--border: #2c302d;
+		--accent: #7fcbb3;
+		--accent-soft: #1f2e2a;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: 17px;
+	line-height: 1.65;
+	overflow-wrap: break-word;
+	-webkit-font-smoothing: antialiased;
+}
+main {
+	max-width: var(--wide);
+	margin: 0 auto;
+	padding: 3.5rem 1.25rem 5rem;
+}
+.narrow {
+	max-width: var(--narrow);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	margin: 0 0 0.5rem;
+	font-family: var(--font-serif);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+h1 {
+	font-size: 2.5rem;
+}
+h2 {
+	font-size: 1.6rem;
+}
+h3 {
+	font-size: 1.2rem;
+}
+p {
+	margin: 0 0 1rem;
+}
+a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+img {
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--radius);
+}
+hr {
+	border: none;
+	border-top: 1px solid var(--border);
+	margin: 2.5rem 0;
+}
+
+/* Page intro: the <h1> plus one lead paragraph at the top of every page. */
+.page-head {
+	margin-bottom: 2.5rem;
+}
+.lead {
+	max-width: var(--narrow);
+	color: var(--muted);
+	font-size: 1.15rem;
+}
+
+/* Section heading with an optional "see all" link on the right. */
+.section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 3.5rem 0 1.25rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--border);
+}
+.section-head h2 {
+	margin: 0;
+}
+.section-head a {
+	font-size: 0.95rem;
+	white-space: nowrap;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+	gap: 1.25rem;
+}
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 1.25rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.card > * {
+	margin: 0;
+}
+.card h3 a {
+	color: var(--text);
+	text-decoration: none;
+}
+.card h3 a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+}
+
+/* Small grey line of facts: date, role, period, organization. */
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.badge {
+	padding: 0.1rem 0.55rem;
+	background: var(--accent-soft);
+	color: var(--accent);
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-transform: capitalize;
+}
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tags li {
+	padding: 0.1rem 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+.link-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Vertical line for a list of <AchievementItem />. */
+.timeline {
+	margin: 0;
+	padding: 0;
+	border-left: 1px solid var(--border);
+	list-style: none;
+}
+
+/* Long-form Markdown content (reading posts and portfolio case studies). */
+.prose {
+	max-width: var(--narrow);
+}
+.prose h2 {
+	margin-top: 2.5rem;
+}
+.prose h3 {
+	margin-top: 2rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table {
+	margin: 0 0 1.25rem;
+}
+.prose li {
+	margin-bottom: 0.35rem;
+}
+.prose blockquote {
+	padding: 0.25rem 0 0.25rem 1.25rem;
+	border-left: 3px solid var(--accent);
+	font-family: var(--font-serif);
+	font-size: 1.15rem;
+	font-style: italic;
+}
+.prose blockquote p:last-child {
+	margin-bottom: 0;
+}
+.prose code {
+	padding: 0.1em 0.35em;
+	background: var(--accent-soft);
+	border-radius: 4px;
+	font-size: 0.9em;
+}
+.prose pre {
+	padding: 1rem 1.25rem;
+	border-radius: var(--radius);
+	font-size: 0.9rem;
+	overflow-x: auto;
+}
+.prose pre > code {
+	all: unset;
+}
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+}
+
+@media (max-width: 720px) {
+	body {
+		font-size: 16px;
+	}
+	main {
+		padding-top: 2.25rem;
+	}
+	h1 {
+		font-size: 2rem;
+	}
+}
+
+.sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

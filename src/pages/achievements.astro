@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import AchievementItem from '../components/AchievementItem.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const description = 'Awards, milestones, certifications and talks from my work, newest first.';
+const achievements = (await getCollection('achievements')).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Group by year, keeping the newest-first order.
+const byYear = new Map<number, typeof achievements>();
+for (const achievement of achievements) {
+	const year = achievement.data.date.getFullYear();
+	byYear.set(year, [...(byYear.get(year) ?? []), achievement]);
+}
+---
+
+<BaseLayout title="Achievements" description={description}>
+	<div class="narrow">
+		<header class="page-head">
+			<h1>Work achievements</h1>
+			<p class="lead">{description}</p>
+		</header>
+		{
+			[...byYear].map(([year, items]) => (
+				<section>
+					<h2>{year}</h2>
+					<ul class="timeline">
+						{items.map((a) => (
+							<AchievementItem achievement={a.data} />
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>
+<style>
+	h2 {
+		margin: 2rem 0 1rem;
+		color: var(--muted);
+	}
+</style>

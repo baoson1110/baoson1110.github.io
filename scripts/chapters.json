@@ -119,6 +119,94 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Advance Financial Machine Learning/AFML/ch09-hyperparameter-tuning/ch09-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "09-hyper-parameter-tuning-with-cross-validation",
+		"chapter": 9,
+		"title": "Hyper-Parameter Tuning with Cross-Validation",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch10-bet-sizing/ch10-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "10-bet-sizing",
+		"chapter": 10,
+		"title": "Bet Sizing",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch11-dangers-of-backtesting/ch11-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "11-the-dangers-of-backtesting",
+		"chapter": 11,
+		"title": "The Dangers of Backtesting",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch12-backtesting-cv/ch12-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "12-backtesting-through-cross-validation",
+		"chapter": 12,
+		"title": "Backtesting through Cross-Validation",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch13-synthetic-backtesting/ch13-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "13-backtesting-on-synthetic-data",
+		"chapter": 13,
+		"title": "Backtesting on Synthetic Data",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch14-backtest-statistics/ch14-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "14-backtest-statistics",
+		"chapter": 14,
+		"title": "Backtest Statistics",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch15-strategy-risk/ch15-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "15-understanding-strategy-risk",
+		"chapter": 15,
+		"title": "Understanding Strategy Risk",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch16-ml-asset-allocation/ch16-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "16-machine-learning-asset-allocation",
+		"chapter": 16,
+		"title": "Machine Learning Asset Allocation",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch17-structural-breaks/ch17-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "17-structural-breaks",
+		"chapter": 17,
+		"title": "Structural Breaks",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch18-entropy-features/ch18-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "18-entropy-features",
+		"chapter": 18,
+		"title": "Entropy Features",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch19-microstructural-features/ch19-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "19-microstructural-features",
+		"chapter": 19,
+		"title": "Microstructural Features",
+		"figures": "figures"
+	},
+	{
 		"source": "Recommender System/ch01/ch01_summary.md",
 		"book": "recommender-systems",
 		"file": "01-introduction",

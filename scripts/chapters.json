@@ -71,6 +71,62 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch10-summary/ch10_summary.md",
+		"book": "inside-the-black-box",
+		"file": "10-risks-inherent-to-quant-strategies",
+		"chapter": 10,
+		"title": "Risks Inherent to Quant Strategies",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch11-summary/ch11_summary.md",
+		"book": "inside-the-black-box",
+		"file": "11-criticisms-of-quant-trading",
+		"chapter": 11,
+		"title": "Criticisms of Quant Trading",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch12-summary/ch12_summary.md",
+		"book": "inside-the-black-box",
+		"file": "12-evaluating-quants-and-quant-strategies",
+		"chapter": 12,
+		"title": "Evaluating Quants and Quant Strategies",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch13-summary/ch13_summary.md",
+		"book": "inside-the-black-box",
+		"file": "13-an-introduction-to-high-speed-and-high-frequency-trading",
+		"chapter": 13,
+		"title": "An Introduction to High-Speed and High-Frequency Trading",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch14-summary/ch14_summary.md",
+		"book": "inside-the-black-box",
+		"file": "14-high-speed-trading",
+		"chapter": 14,
+		"title": "High-Speed Trading",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch15-summary/ch15_summary.md",
+		"book": "inside-the-black-box",
+		"file": "15-high-frequency-trading",
+		"chapter": 15,
+		"title": "High-Frequency Trading",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch16-summary/ch16_summary.md",
+		"book": "inside-the-black-box",
+		"file": "16-looking-to-the-future-of-quant-trading",
+		"chapter": 16,
+		"title": "Looking to the Future of Quant Trading",
+		"figures": "figures"
+	},
+	{
 		"source": "Advance Financial Machine Learning/AFML/ch01-financial-ml-distinct-subject/ch01-insights-map.md",
 		"book": "advances-in-financial-machine-learning",
 		"file": "01-financial-machine-learning-as-a-distinct-subject",

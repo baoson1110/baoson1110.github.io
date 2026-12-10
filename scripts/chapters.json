@@ -223,6 +223,30 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Advance Financial Machine Learning/AFML/ch20-multiprocessing/ch20-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "20-multiprocessing-and-vectorization",
+		"chapter": 20,
+		"title": "Multiprocessing and Vectorization",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch21-brute-force-quantum-computers/ch21-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "21-brute-force-and-quantum-computers",
+		"chapter": 21,
+		"title": "Brute Force and Quantum Computers",
+		"figures": "figures"
+	},
+	{
+		"source": "Advance Financial Machine Learning/AFML/ch22-hpc-intelligence-forecasting/ch22-insights-map.md",
+		"book": "advances-in-financial-machine-learning",
+		"file": "22-high-performance-computational-intelligence-and-forecasting-technologies",
+		"chapter": 22,
+		"title": "High-Performance Computational Intelligence and Forecasting Technologies",
+		"figures": "figures"
+	},
+	{
 		"source": "Recommender System/ch01/ch01_summary.md",
 		"book": "recommender-systems",
 		"file": "01-introduction",

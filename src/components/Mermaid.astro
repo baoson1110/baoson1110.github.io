@@ -2,12 +2,13 @@
 // Draws every ```mermaid fence on the page in the browser. Include it once on a page whose
 // Markdown may contain a diagram. Mermaid is only downloaded when the page has a fence.
 //
-// A diagram that fits the text column is shown as is. A wider one opens in a viewer that
-// works like the Mermaid Live Editor's: drag to move the diagram, turn the wheel or pinch
-// to zoom around the pointer, double-click for actual size, or go full screen.
+// Inside an article, a diagram that fits the text column is shown as is. A wider one opens
+// in a viewer that works like the Mermaid Live Editor's: drag to move the diagram, turn the
+// wheel or pinch to zoom around the pointer, double-click for actual size, or go full screen.
 //
 // Inside an article the wheel and a one-finger swipe keep scrolling the page. A page made
-// for its diagram hands them to the viewer by putting `data-diagram-capture` on a parent.
+// for its diagram puts `data-diagram-capture` on a parent: its diagram always opens in the
+// viewer, whatever its width, and the viewer takes the wheel and one-finger drags.
 ---
 
 <script>
@@ -35,9 +36,8 @@
 		svg: SVGSVGElement,
 		width: number,
 		height: number,
+		capture: boolean,
 	) {
-		// Whether the viewer takes the plain wheel and one-finger drags (see the top of this file).
-		const capture = figure.closest('[data-diagram-capture]') !== null;
 		figure.classList.add('diagram-large');
 		figure.classList.toggle('diagram-capture', capture);
 		const level = document.createElement('span');
@@ -181,8 +181,10 @@
 				const { width, height } = svg.viewBox.baseVal;
 				svg.removeAttribute('height');
 				svg.style.maxWidth = 'none';
-				if (width > canvas.clientWidth - 2 * MARGIN) {
-					addViewer(figure, canvas, svg, width, height);
+				// Whether the page is made for its diagram (see the top of this file).
+				const capture = figure.closest('[data-diagram-capture]') !== null;
+				if (capture || width > canvas.clientWidth - 2 * MARGIN) {
+					addViewer(figure, canvas, svg, width, height, capture);
 				} else {
 					svg.style.width = `${Math.round(width)}px`;
 				}

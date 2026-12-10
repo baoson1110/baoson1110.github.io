@@ -50,7 +50,7 @@ flowchart TD
   end
 
   subgraph T6["⑥ Limits (7.6)"]
-    L1["MNAR: users rate what they expect to like<br/>hold-out hides only observed ratings"]:::trap
+    L1["MNAR: users rate what they expect to like<br/>hold-out (③) hides only observed ratings"]:::trap
     L2["Fixes: model-based test choice; temporal split<br/>bias-corrected metrics, but can be gamed"]
     L3["Gaming: known test coordinates as<br/>implicit feedback (3.6.4.6); fix: spurious entries"]
     L1 --> L2 --> L3
@@ -60,11 +60,10 @@ flowchart TD
 
   H --->|"measured by"| T1
   P4 --->|"offline needs goals"| T2
-  G1 -->|"needs careful design"| T3
+  T2 -->|"accuracy needs careful design"| T3
   D3 --->|"score the test set"| T4
   A2 --->|"users see top-k"| T5
   K4 --->|"ground truth is biased"| T6
-  D3 -.->|"hidden entries not random"| L1
   L3 --> C
 
   P4 ~~~ G1
@@ -81,5 +80,5 @@ flowchart TD
 **Cách đọc:**
 
 - Vàng (`key`) là mục tiêu gốc: conversion rate trên item có lãi, thứ mà một tiêu chí đơn lẻ không nắm hết. Đỏ (`trap`) là những gì làm phép đo lệch: user study thiên lệch, long tail bị lấn át trong RMSE, và MNAR. Xanh (`win`) là thiết kế hay kết luận của sách: cách chia Netflix Prize, NDCG cho người dùng chỉ xem đầu danh sách, và kết luận ở §7.7. Long tail có cách sửa ghi ngay trong node. User study được giải bằng chính hai node kế tiếp (online và offline).
-- Các node nối nhiều topic nhất là G1 accuracy (từ ② sang thiết kế ③), D3 hold-out và cross-validation (sang ④ và, bằng đường chấm, sang MNAR ở ⑥) và K4 (từ ranking sang giới hạn). Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Các mũi tên trong cùng một subgraph chỉ thứ tự section, không phải quan hệ nhân quả. Cách gom node thành sáu topic là của tôi (ngoài sách).
-- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 233 công thức không có lỗi KaTeX, cả hai mermaid block đều có SVG, trang không cuộn ngang. Đã xem từng SVG ở desktop và sửa bốn chỗ chồng hoặc bị cắt chữ. Chapter map xem toàn cảnh và từng subgraph ở desktop: một cột, tiêu đề subgraph đọc đủ. Dark mode: đã xem chapter map, Hình 1, Hình 4 và Hình 8. Ở 375px mọi hình vừa chiều ngang nhưng chữ trong SVG nhỏ, và Bảng 1, 2, 5 không bị ép thành một từ một dòng. Trang publish đã mở trong Chrome (desktop, light theme): công thức ở §7.3.1 và §7.5.3 render đúng, SVG Hình 2 hiện đủ, chapter map xem hết từ hub qua sáu subgraph tới node kết luận, chữ và nhãn cạnh đọc được. Dark mode và 375px chưa xem trên trang publish.
+- Các node nối nhiều topic nhất là G1 accuracy (từ ② sang thiết kế ③), D3 hold-out và cross-validation (sang ④, và được nút MNAR ở ⑥ nhắc lại bằng "(③)") và K4 (từ ranking sang giới hạn). Cạnh "accuracy needs careful design" nói về G1 nhưng xuất phát từ cả subgraph ②, và MNAR ghi "(③)" thay cho một đường chấm từ D3. Hai chỗ này chỉ để map giữ một cột: cạnh đi ra từ đầu ② và đường chấm vượt qua ④, ⑤ làm các subgraph lệch zigzag. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Các mũi tên trong cùng một subgraph chỉ thứ tự section, không phải quan hệ nhân quả. Cách gom node thành sáu topic là của tôi (ngoài sách).
+- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 233 công thức không có lỗi KaTeX, cả hai mermaid block đều có SVG, trang không cuộn ngang. Đã xem từng SVG ở desktop và sửa bốn chỗ chồng hoặc bị cắt chữ. Chapter map xem toàn cảnh và từng subgraph ở desktop: một cột, tiêu đề subgraph đọc đủ. Sau khi sửa hai cạnh nói trên, tâm sáu subgraph lệch nhau không quá 43px ở Mermaid 11.4.1 (trước là khoảng 210px, map rộng khoảng 790px thành 687px) và 24px ở Mermaid 12.4.1, bản trên website (trước là 182px, 627px thành 557px). Dark mode: đã xem chapter map, Hình 1, Hình 4 và Hình 8. Ở 375px mọi hình vừa chiều ngang nhưng chữ trong SVG nhỏ, và Bảng 1, 2, 5 không bị ép thành một từ một dòng. Trang publish đã mở trong Chrome (desktop, light theme): công thức ở §7.3.1 và §7.5.3 render đúng, SVG Hình 2 hiện đủ, chapter map xem hết từ hub qua sáu subgraph tới node kết luận, chữ và nhãn cạnh đọc được. Dark mode và 375px chưa xem trên trang publish.

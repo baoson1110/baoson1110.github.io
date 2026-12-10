@@ -405,5 +405,13 @@
 		"chapter": 13,
 		"title": "Advanced Topics in Recommender Systems",
 		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch1-summary/ch1_summary.md",
+		"book": "reinforcement-learning",
+		"file": "01-introduction",
+		"chapter": 1,
+		"title": "Introduction",
+		"figures": "figures"
 	}
 ]

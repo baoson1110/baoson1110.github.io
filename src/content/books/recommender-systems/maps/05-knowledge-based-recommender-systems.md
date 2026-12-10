@@ -14,7 +14,7 @@ flowchart TD
     A2["Customized, rarely bought items<br/>(houses, cars, finance): few ratings,<br/>old ratings may no longer be relevant"]
     A1 --> A2
   end
-  HUB{{"User states requirements explicitly<br/>+ knowledge base of rules or similarity<br/>+ interactive loop to refine"}}
+  HUB{{"User states requirements explicitly<br/>+ knowledge base of rules (②) or similarity (④)<br/>+ interactive loop to refine"}}
   subgraph S2["② Constraint rules<br/>(5.2–5.2.1)"]
     B1["Filter conditions: requirement ⇒ product attr<br/>Compatibility: customer attr ⇒ requirement<br/>built by experts, public data, mining"]
     B2["Fire rules until none apply → CNF query<br/>→ filter the catalog<br/>same input → same result (session only)"]
@@ -66,8 +66,9 @@ flowchart TD
   D4 --->|"user critiques results"| E1
   E5 --->|"beyond one session?"| F1
   F2 --> T
-  HUB -.->|"similarity metrics"| S4
   B2 ~~~ C1
+  C4 ~~~ D1
+  C5 ~~~ D1
   D4 ~~~ E1
   E5 ~~~ F1
 
@@ -82,5 +83,5 @@ flowchart TD
 **Cách đọc:**
 
 - **Màu.** Vàng là ý trung tâm: user nêu yêu cầu, knowledge base khớp yêu cầu với item, và một vòng tương tác để tinh chỉnh. Đỏ là bẫy, và mỗi bẫy có cạnh "fix" tới cách khắc phục mà sách nêu. Xanh lá là cách khắc phục và kết luận.
-- **Nút nối nhiều topic nhất.** Nút HUB nối động lực ở ① với hai nhánh: rule ở ② và similarity metric ở ④. Bẫy "empty result" ở ③ nối sang case-based ở ④, vì với case-based, kết quả truy xuất rỗng không phải là vấn đề. Nút giải thích ở ⑤ dẫn sang câu hỏi persistent personalization ở ⑥. Các cạnh `~~~` chỉ để xếp layout thành một cột và không được vẽ ra. Các nhãn cạnh "results shown", "user critiques results" và "beyond one session?" là cách tôi nối các section theo thứ tự của sách (ngoài sách).
-- **Kiểm tra hiển thị.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1 (hai phiên bản ghim trong build script), trong in-app browser (Chromium) ở 1280×800 với nền sáng và nền tối, và ở 375px. Kết quả: 0 lỗi KaTeX, cả bốn sơ đồ mermaid đều render, và ở 375px trang không có scroll ngang. Ba SVG được xem riêng ở kích thước gốc. Chapter map được xem toàn cảnh (thu nhỏ) và từng phần ở kích thước thường. Ở 375px mọi hình vừa khung, nhưng chữ trong Hình 1, Hình 4 và Hình 6 nhỏ, cần phóng to mới đọc thoải mái, và Bảng 4 bị ép còn một đến hai từ mỗi dòng. Chapter map rộng khoảng 1,360px và lệch dần sang phải từ ③ trở xuống. Trang đã publish được mở trong Chrome ở desktop, nền sáng: formula, Hình 4 và chapter map đều hiển thị. Ở đó chapter map nằm trong một khung cuộn ngang, phải cuộn sang trái mới thấy mép trái của ②. Equation 5.5 bị tràn khung nên đã được tách thành hai dòng.
+- **Nút nối nhiều topic nhất.** Nút HUB nối động lực ở ① với hai nhánh: rule ở ② (cạnh "rules") và similarity metric ở ④. Nhánh ④ được ghi là "(④)" ngay trong nút HUB thay cho một cạnh chấm, vì cạnh chấm đi vòng qua ② và ③ làm map lệch thành zigzag. Bẫy "empty result" ở ③ nối sang case-based ở ④, vì với case-based, kết quả truy xuất rỗng không phải là vấn đề. Nút giải thích ở ⑤ dẫn sang câu hỏi persistent personalization ở ⑥. Các cạnh `~~~` chỉ để xếp layout thành một cột và không được vẽ ra. Các nhãn cạnh "results shown", "user critiques results" và "beyond one session?" là cách tôi nối các section theo thứ tự của sách (ngoài sách).
+- **Kiểm tra hiển thị.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1 (hai phiên bản ghim trong build script), trong in-app browser (Chromium) ở 1280×800 với nền sáng và nền tối, và ở 375px. Kết quả: 0 lỗi KaTeX, cả bốn sơ đồ mermaid đều render, và ở 375px trang không có scroll ngang. Ba SVG được xem riêng ở kích thước gốc. Chapter map được xem toàn cảnh (thu nhỏ) và từng phần ở kích thước thường. Ở 375px mọi hình vừa khung, nhưng chữ trong Hình 1, Hình 4 và Hình 6 nhỏ, cần phóng to mới đọc thoải mái, và Bảng 4 bị ép còn một đến hai từ mỗi dòng. Bản đầu của chapter map rộng khoảng 1,360px và lệch dần sang phải từ ③ trở xuống. Sau khi thêm hai cạnh `~~~` từ ③ sang ④ và bỏ cạnh chấm từ HUB, map rộng khoảng 1,090px ở Mermaid 11.4.1 và 695px ở Mermaid 12.4.1 (bản trên website), và tâm sáu subgraph lệch nhau không quá 28px và 52px. Trang đã publish được mở trong Chrome ở desktop, nền sáng: formula, Hình 4 và chapter map đều hiển thị. Ở đó chapter map nằm trong một khung cuộn ngang, phải cuộn sang trái mới thấy mép trái của ②. Equation 5.5 bị tràn khung nên đã được tách thành hai dòng.

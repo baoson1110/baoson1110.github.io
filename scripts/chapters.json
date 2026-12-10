@@ -293,5 +293,13 @@
 		"chapter": 6,
 		"title": "Ensemble-Based and Hybrid Recommender Systems",
 		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch07/ch07_summary.md",
+		"book": "recommender-systems",
+		"file": "07-evaluating-recommender-systems",
+		"chapter": 7,
+		"title": "Evaluating Recommender Systems",
+		"figures": "figures"
 	}
 ]

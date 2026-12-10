@@ -253,5 +253,21 @@
 		"chapter": 4,
 		"title": "Content-Based Recommender Systems",
 		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch05/ch05_summary.md",
+		"book": "recommender-systems",
+		"file": "05-knowledge-based-recommender-systems",
+		"chapter": 5,
+		"title": "Knowledge-Based Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch06/ch06_summary.md",
+		"book": "recommender-systems",
+		"file": "06-ensemble-based-and-hybrid-recommender-systems",
+		"chapter": 6,
+		"title": "Ensemble-Based and Hybrid Recommender Systems",
+		"figures": "figures"
 	}
 ]

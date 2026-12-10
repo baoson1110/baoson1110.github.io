@@ -55,7 +55,9 @@ flowchart TD
   D3 -- "author's answer" --> Q
   D1 -. "run on digital computer" .-> S5
   Q --> W
+  A3 ~~~ B1
   B3 ~~~ H1
+  H1 ~~~ C1
   C2 ~~~ D1
   D3 ~~~ E1
 

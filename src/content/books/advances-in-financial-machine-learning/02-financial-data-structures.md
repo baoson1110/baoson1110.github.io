@@ -63,17 +63,17 @@ Ghi chú về phạm vi:
 
 - **Fundamental data là thông tin có trong hồ sơ nộp cho cơ quan quản lý (regulatory filings) và trong business analytics.** Phần lớn (mostly) là dữ liệu kế toán, công bố theo quý.
 - **Fundamental data được công bố trễ so với kỳ nó mô tả.** Vì vậy phải xác nhận chính xác ngày từng điểm dữ liệu được công bố, và chỉ dùng thông tin đó từ khi nó đã công khai. Tác giả gọi việc giả định dữ liệu được công bố vào cuối kỳ báo cáo là lỗi thường gặp của người mới, và nói điều đó không bao giờ (never) đúng.
-- **Ví dụ của sách: cách Bloomberg gán ngày.** Fundamental data do Bloomberg công bố được index theo ngày cuối cùng mà báo cáo bao gồm. Ngày đó đứng trước ngày công bố, thường (often) khoảng 1,5 tháng. Nói cách khác, Bloomberg gán các giá trị đó vào một ngày mà lúc ấy chưa ai biết chúng. Hình 1 vẽ khoảng cách này.
+- **Ví dụ của sách: cách Bloomberg gán ngày.** Fundamental data do Bloomberg công bố được index theo ngày cuối cùng mà báo cáo bao gồm. Ngày đó đứng trước ngày công bố, thường (often) 1,5 tháng. Nói cách khác, Bloomberg gán các giá trị đó vào một ngày mà lúc ấy chưa ai biết chúng. Hình 1 vẽ khoảng cách này.
 - **Tác giả cho rằng rất nhiều paper dùng fundamental data bị lệch ngày, nhất là trong literature về factor investing.** Ông viết rằng người đọc khó tin nổi mỗi năm có bao nhiêu paper như vậy. Khi căn ngày lại cho đúng, một số lượng đáng kể (substantial number) kết quả trong các paper đó không lặp lại được. Ngoài sách: factor investing là đầu tư theo các đặc tính chung của nhiều cổ phiếu, ví dụ value hay momentum.
 - **Fundamental data còn thường (often) bị backfill hoặc reinstate.**
   - *Backfilling.* Dữ liệu bị thiếu được gán một giá trị, kể cả khi lúc đó chưa ai biết giá trị ấy.
-  - *Reinstated value.* Đây là giá trị đã sửa, thay cho lần công bố đầu bị sai. Một công ty có thể sửa kết quả của một quý cũ nhiều lần, rất lâu sau lần công bố đầu. Data vendor có thể ghi đè giá trị ban đầu bằng bản sửa.
+  - *Reinstated value.* Đây là giá trị đã sửa, thay cho lần công bố đầu bị sai. Một công ty có thể sửa kết quả của một quý cũ nhiều lần, lâu sau lần công bố đầu. Data vendor có thể ghi đè giá trị ban đầu bằng bản sửa.
   - *Vấn đề.* Bản sửa chưa được biết vào ngày công bố đầu. Ngoài sách: dùng nó ở ngày đó là dùng thông tin của tương lai.
-- **Một số vendor lưu nhiều ngày công bố và nhiều giá trị cho mỗi biến.** Ví dụ của sách: mỗi lần công bố GDP quý thường (typically) có ba giá trị, gồm giá trị công bố ban đầu và hai bản sửa hằng tháng. Dù vậy, theo tác giả, rất phổ biến các nghiên cứu lấy giá trị cuối cùng gán vào thời điểm công bố đầu, hoặc thậm chí vào ngày cuối kỳ báo cáo. Sách bàn lại lỗi này và hệ quả của nó ở Chapter 11, phần lỗi backtest.
+- **Một số vendor tránh vấn đề này bằng cách lưu nhiều ngày công bố và nhiều giá trị cho mỗi biến.** Ví dụ của sách: mỗi lần công bố GDP quý thường (typically) có ba giá trị, gồm giá trị công bố ban đầu và hai bản sửa hằng tháng. Dù vậy, theo tác giả, rất phổ biến các nghiên cứu lấy giá trị cuối cùng gán vào thời điểm công bố đầu, hoặc thậm chí vào ngày cuối kỳ báo cáo. Sách bàn lại lỗi này và hệ quả của nó ở Chapter 11, phần lỗi backtest.
 
-![Timeline of a quarterly value: period end, first release after about 1.5 months, two monthly revisions](./figures/02-financial-data-structures/fig-fundamental-timeline.svg)
+![Timeline of a quarterly value: period end, first release often 1.5 months later, two monthly revisions](./figures/02-financial-data-structures/fig-fundamental-timeline.svg)
 
-*Hình 1. Một giá trị fundamental theo quý: ngày nó bị gán vào và ngày nó thực sự được biết. Schematic do tôi vẽ từ phần chữ của Section 2.2.1, sách không in hình nào cho đoạn này. Khoảng "thường khoảng 1,5 tháng" là ví dụ Bloomberg của sách, còn hai bản sửa hằng tháng là ví dụ GDP của sách. Việc ghép hai ví dụ trên một trục là của tôi (ngoài sách). Khoảng cách trên trục không theo tỷ lệ.*
+*Hình 1. Một giá trị fundamental theo quý: ngày nó bị gán vào và ngày nó thực sự được biết. Schematic do tôi vẽ từ phần chữ của Section 2.2.1, sách không in hình nào cho đoạn này. Khoảng "thường 1,5 tháng" là ví dụ Bloomberg của sách, còn hai bản sửa hằng tháng là ví dụ GDP của sách. Việc ghép hai ví dụ trên một trục là của tôi (ngoài sách). Khoảng cách trên trục không theo tỷ lệ.*
 
 - **Fundamental data cực kỳ đều đặn và có tần suất thấp.** Vì thị trường tiếp cận nó quá dễ, tác giả cho rằng khá khó (rather unlikely) còn nhiều giá trị để khai thác. Dù vậy nó có thể (may) hữu ích khi kết hợp với các loại dữ liệu khác.
 
@@ -116,9 +116,9 @@ Ghi chú về phạm vi:
 | Bar | Đóng bar khi | Sửa được gì |
 |---|---|---|
 | Time | hết một khoảng thời gian cố định, ví dụ mỗi phút | điểm xuất phát, tác giả nói nên tránh |
-| Tick | đủ một số giao dịch định trước, ví dụ 1.000 tick | lấy mẫu theo tốc độ thông tin đến |
+| Tick | đủ một số giao dịch định trước, ví dụ 1.000 tick | lấy mẫu theo một proxy của tốc độ thông tin đến |
 | Volume | đủ một lượng đơn vị chứng khoán, ví dụ 1.000 đơn vị | số tick bị order fragmentation làm méo |
-| Dollar | đủ một giá trị thị trường định trước | giá biến động mạnh, corporate actions |
+| Dollar | đủ một giá trị thị trường định trước | giá biến động mạnh, và có xu hướng vững trước corporate actions |
 | Imbalance (TIB, VIB, DIB) | imbalance có dấu vượt kỳ vọng | lấy mẫu dày hơn khi có informed trading, bar size tự điều chỉnh |
 | Runs (TRB, VRB, DRB) | phần của một phía (mua hoặc bán) vượt kỳ vọng | dấu vết của lệnh lớn bị chia nhỏ |
 
@@ -132,7 +132,7 @@ Ghi chú về phạm vi:
 
 - **Time bars lấy mẫu sau mỗi khoảng thời gian cố định, ví dụ mỗi phút.** Thông tin thu được thường (usually) gồm timestamp, VWAP, giá open (giá đầu tiên), giá close (giá cuối cùng), giá high, giá low và volume giao dịch. Ngoài sách: VWAP (volume-weighted average price) là giá trung bình của các giao dịch trong bar, có trọng số theo volume.
 - **Time bars có lẽ (perhaps) phổ biến nhất, nhưng tác giả nói nên tránh chúng vì hai lý do.**
-  - *Lý do 1: thị trường không xử lý thông tin theo những khoảng thời gian đều nhau.* Giờ đầu sau khi mở cửa sôi động hơn nhiều so với giờ quanh trưa, hoặc giờ quanh nửa đêm với futures. Con người tổ chức ngày theo chu kỳ ánh sáng là hợp lý. Nhưng thị trường ngày nay do thuật toán vận hành dưới sự giám sát lỏng lẻo của con người, và với thuật toán thì chu kỳ xử lý của CPU quan trọng hơn khoảng thời gian theo đồng hồ (Easley, López de Prado và O'Hara [2011]). Hệ quả là time bars lấy mẫu quá dày khi thị trường ít hoạt động và quá thưa khi thị trường sôi động. Hình 2 cho thấy điều này trên một ngày giao dịch giả lập.
+  - *Lý do 1: thị trường không xử lý thông tin theo những khoảng thời gian đều nhau.* Giờ đầu sau khi mở cửa sôi động hơn nhiều so với giờ quanh trưa, hoặc giờ quanh nửa đêm với futures. Con người tổ chức ngày theo chu kỳ ánh sáng là hợp lý. Nhưng thị trường ngày nay do thuật toán vận hành dưới sự giám sát lỏng lẻo của con người, và với thuật toán thì chu kỳ xử lý của CPU quan trọng hơn nhiều so với khoảng thời gian theo đồng hồ (Easley, López de Prado và O'Hara [2011]). Hệ quả là time bars lấy mẫu quá dày khi thị trường ít hoạt động và quá thưa khi thị trường sôi động. Hình 2 cho thấy điều này trên một ngày giao dịch giả lập.
   - *Lý do 2: chuỗi lấy mẫu theo thời gian thường (often) có tính chất thống kê kém.* Sách nêu serial correlation, heteroscedasticity và returns không normal (Easley, López de Prado và O'Hara [2012]).
 - **GARCH ra đời một phần (in part) để xử lý heteroscedasticity sinh ra từ việc lấy mẫu sai.** Theo sách, dựng bar như một subordinated process của hoạt động giao dịch thì tránh được vấn đề này ngay từ đầu. Ngoài sách: GARCH là họ model cho phép phương sai thay đổi theo thời gian. Subordinated process ở đây nghĩa là đồng hồ của chuỗi chạy theo hoạt động giao dịch thay vì theo thời gian.
 
@@ -152,7 +152,7 @@ Ghi chú về phạm vi:
 
 #### 2.3.1.3 Volume Bars
 
-- **Vấn đề của tick bars: order fragmentation làm số tick trở nên tùy tiện.** Sách minh họa bằng hai trường hợp dưới đây. Ngoài sách: order fragmentation là việc một lượng giao dịch bị chia thành nhiều mảnh.
+- **Vấn đề của tick bars: order fragmentation làm số tick có phần tùy tiện.** Sách minh họa bằng hai trường hợp dưới đây. Ngoài sách: order fragmentation là việc một lượng giao dịch bị chia thành nhiều mảnh.
   - *Ví dụ của sách.* Giả sử bên offer chỉ có một lệnh, kích thước 10. Nếu ta mua 10 lot, lệnh của ta được ghi là một tick. Nếu bên offer có 10 lệnh kích thước 1, cùng lệnh mua đó được ghi là 10 giao dịch riêng.
   - *Thêm vào đó.* Giao thức của matching engine có thể chia một lần khớp thành nhiều partial fill nhân tạo, chỉ vì tiện cho vận hành.
 - **Volume bars lấy mẫu mỗi khi đủ một lượng đơn vị chứng khoán định trước được trao đổi.** Đơn vị là cổ phiếu, hợp đồng futures, v.v. Ví dụ của sách: lấy mẫu giá mỗi khi một hợp đồng futures trao đổi 1.000 đơn vị, bất kể bao nhiêu tick.
@@ -200,7 +200,7 @@ $$
 T^* = \arg\min_T \Big\{ |\theta_T| \geq E_0[T]\,\big|2P[b_t = 1] - 1\big| \Big\}
 $$
 
-- **Imbalance lớn hơn kỳ vọng thì bar đóng sớm hơn.** Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện. Vì vậy TIB xuất hiện dày hơn khi có informed trading, tức là khi thông tin bất cân xứng khiến giao dịch dồn về một phía. Sách viết rằng ta có thể hiểu TIB là những "xô" giao dịch chứa lượng thông tin bằng nhau, bất kể volume, giá hay số tick được giao dịch.
+- **Imbalance lớn hơn kỳ vọng thì bar đóng sớm hơn.** Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện. Vì vậy TIB xuất hiện dày hơn khi có informed trading, tức là khi thông tin bất cân xứng khiến giao dịch dồn về một phía. Sách viết rằng ta có thể hiểu các TIB là những nhóm giao dịch (bucket) chứa lượng thông tin bằng nhau, bất kể volume, giá hay số tick được giao dịch.
 - **Ví dụ số (ngoài sách), vẽ ở Hình 4.** Giả sử lúc bar mở, $E_0[T] = 100$ tick và $P[b_t = 1] = 0{,}55$. Ngưỡng là $100 \times |2 \times 0.55 - 1| = 100 \times 0.1 = 10$ tick. Với dòng lệnh đúng như kỳ vọng, chuỗi giả lập cần 109 tick để $|\theta_T|$ chạm 10. Với dòng lệnh mua dồn một phía, $P[b_t = 1] = 0{,}8$, chuỗi giả lập chỉ cần 15 tick.
 
 ![Tick imbalance theta_T against a threshold of 10 for two synthetic tick streams](./figures/02-financial-data-structures/fig-tib.svg)
@@ -250,14 +250,14 @@ $$
 - **Vấn đề: chuỗi của nhiều instrument, hoặc chuỗi bị những sự kiện làm đổi bản chất.** Đôi khi ta muốn model một chuỗi thời gian của các instrument mà weights phải điều chỉnh theo thời gian. Lúc khác ta phải xử lý sản phẩm trả coupon hay cổ tức không đều, hoặc chịu corporate actions. Những sự kiện làm đổi bản chất của chuỗi phải được xử lý đúng. Nếu không, ta sẽ vô tình đưa vào một structural break làm lạc hướng nghiên cứu (Chapter 17). Ngoài sách: structural break là thời điểm mà quy luật của chuỗi thay đổi.
 - **Vấn đề này xuất hiện dưới nhiều dạng.** Sách kể: model spread với weights thay đổi, basket chứng khoán cần tái đầu tư cổ tức hoặc coupon, basket cần rebalance, index đổi thành phần, và thay một hợp đồng hay chứng khoán đã đáo hạn bằng cái khác.
 - **Futures là ví dụ điển hình.** Theo kinh nghiệm của tác giả, người ta vất vả không cần thiết khi xử lý futures, chủ yếu vì không biết xử lý roll cho tốt. Ông nói điều tương tự với strategy dựa trên spread của futures, hoặc trên basket cổ phiếu hay trái phiếu.
-- **ETF trick biến một basket thành một sản phẩm tiền mặt duy nhất.** Tác giả gọi nó là "ETF trick" vì mục tiêu là biến bất kỳ dataset nhiều sản phẩm phức tạp nào thành một dataset giống một total-return ETF. Lợi ích: code của bạn luôn có thể giả định rằng mình chỉ giao dịch sản phẩm giống tiền mặt (cashlike, tức là không đáo hạn), bất kể chuỗi gốc phức tạp ra sao. Ngoài sách: total-return ETF là quỹ mà giá đã gồm cả cổ tức được tái đầu tư.
+- **ETF trick là một cách model một basket như thể nó là một sản phẩm tiền mặt duy nhất.** Tác giả gọi nó là "ETF trick" vì mục tiêu là biến bất kỳ dataset nhiều sản phẩm phức tạp nào thành một dataset giống một total-return ETF. Lợi ích: code của bạn luôn có thể giả định rằng mình chỉ giao dịch sản phẩm giống tiền mặt (cashlike, tức là không đáo hạn), bất kể chuỗi gốc phức tạp ra sao. Ngoài sách: total-return ETF là quỹ mà giá đã gồm cả cổ tức được tái đầu tư.
 
 ### 2.4.1 The ETF Trick
 
 - **Ba phiền toái khi trade một spread của futures thay vì một instrument đơn.**
   - *Weights thay đổi.* Spread được đặc trưng bởi một vector weights thay đổi theo thời gian. Vì vậy spread có thể hội tụ ngay cả khi giá không đổi. Khi đó model trade chuỗi này bị đánh lừa, tưởng rằng PnL đến từ sự hội tụ do weights gây ra. Sách định nghĩa PnL là giá trị mark-to-market ròng của lời và lỗ.
   - *Giá trị âm.* Spread có thể âm vì nó không phải là một giá. Điều này thường (often) gây rắc rối, vì phần lớn (most) model giả định giá dương.
-  - *Thời điểm giao dịch lệch nhau.* Các thành phần không giao dịch đúng cùng lúc, nên spread không phải lúc nào cũng giao dịch được ở mức vừa công bố, hoặc không thể giao dịch mà không có latency risk. Ngoài ra còn phải tính chi phí thực thi, ví dụ chi phí vượt bid-ask spread.
+  - *Thời điểm giao dịch lệch nhau.* Các thành phần không giao dịch đúng cùng lúc, nên spread không phải lúc nào cũng giao dịch được ở mức vừa công bố, hoặc với latency risk bằng 0. Ngoài ra còn phải tính chi phí thực thi, ví dụ chi phí vượt bid-ask spread.
 - **Cách tránh: dựng chuỗi giá trị của 1 USD đầu tư vào spread.** Thay đổi của chuỗi này phản ánh thay đổi PnL. Chuỗi luôn dương, tệ nhất là rất nhỏ. Implementation shortfall được tính vào. Chuỗi này được dùng để model, sinh signal và giao dịch, như thể nó là một ETF. Ngoài sách: implementation shortfall là chênh lệch giữa giá lúc quyết định và giá thực thi, gồm cả chi phí giao dịch.
 - **Đầu vào là các bar dựng bằng một phương pháp bất kỳ của Section 2.3.** Với mỗi instrument $i = 1, \dots, I$ và bar $t = 1, \dots, T$, bar có các cột sau.
   - *Giá.* $o_{i,t}$ là giá open thô và $p_{i,t}$ là giá close thô.
@@ -302,7 +302,7 @@ $$
 
 ![Share of portfolio risk from each principal component, inverse-variance portfolio against PCA portfolio](./figures/02-financial-data-structures/fig-pca-risk.svg)
 
-*Hình 5. Phần rủi ro do từng principal component đóng góp, với inverse-variance portfolio và PCA portfolio. Cùng phép so sánh với Figure 2.2 của sách (trang 35), nhưng trên dữ liệu ngoài sách: covariance 10×10 giả lập từ một factor model bốn factor. Tôi chọn seed trong 12 seed thử để inverse-variance portfolio trải rủi ro ra nhiều component như hình của sách; seed khác cho hình dạng khác. PCA portfolio tính theo Snippet 2.1 với riskDist=None. Số trên cột là $R_n$ của inverse-variance portfolio, chỉ ghi khi từ 0,02 trở lên.*
+*Hình 5. Phần rủi ro do từng principal component đóng góp, với inverse-variance portfolio và PCA portfolio. Cùng phép so sánh với Figure 2.2 của sách (trang 35), nhưng trên dữ liệu ngoài sách: covariance 10×10 giả lập từ một factor model bốn factor. Tôi chọn seed trong 12 seed thử để inverse-variance portfolio trải rủi ro ra nhiều component như hình của sách. Seed khác cho hình dạng khác. PCA portfolio tính theo Snippet 2.1 với riskDist=None. Số trên cột là $R_n$ của inverse-variance portfolio, chỉ ghi khi từ 0,02 trở lên.*
 
 - **Snippet 2.1 cài phương pháp này.** Tham số `riskDist` là phân phối rủi ro $R$, có thể là None. Khi `riskDist` là None, code giả định toàn bộ rủi ro phải dồn vào principal component có eigenvalue nhỏ nhất. Weights khi đó là eigenvector cuối cùng, nhân lại cho khớp $\sigma$ (tham số `riskTarget`).
 
@@ -462,5 +462,5 @@ def getTEvents(gRaw, h):
 
 *Hình 7. Symmetric CUSUM filter trên một chuỗi giá giả lập (ngoài sách: random walk 200 bước, seed cố định, $h = 1$). Panel trên: 17 bar được lấy mẫu. Panel dưới: $S^+$ và $S^-$. Mỗi lần một bên vượt $\pm h$, bar đó được lấy mẫu và bên đó reset về 0. Cùng ý với Figure 2.3 của sách (trang 40), hình mà sách không cho dữ liệu. Code của hình dùng logic của Snippet 2.4.*
 
-- **$S_t$ có thể dựa trên bất kỳ feature nào sách bàn ở Chapter 17–19.** Ví dụ: thống kê structural break, entropy, hoặc các đo lường market microstructure. Sách gợi ý có thể khai báo một sự kiện mỗi khi SADF lệch đủ xa khỏi mức reset trước đó; SADF được định nghĩa ở Chapter 17.
+- **$S_t$ có thể dựa trên bất kỳ feature nào sách bàn ở Chapter 17–19.** Ví dụ: thống kê structural break, entropy, hoặc các đo lường market microstructure. Sách gợi ý có thể khai báo một sự kiện mỗi khi SADF lệch đủ xa khỏi mức reset trước đó. SADF được định nghĩa ở Chapter 17. Ngoài sách: SADF (supremum augmented Dickey-Fuller) là một thống kê structural break, dùng để phát hiện giai đoạn giá đi theo kiểu bùng nổ (explosive), ví dụ một bubble.
 - **Kết quả của section: một tập con các bar theo sự kiện.** Có tập con đó rồi, ta để thuật toán ML quyết định xem việc các sự kiện đó xảy ra có phải là thông tin hành động được (actionable intelligence) hay không.

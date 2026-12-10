@@ -39,6 +39,22 @@
 		"figures": "figures"
 	},
 	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch6-summary/ch6_summary.md",
+		"book": "inside-the-black-box",
+		"file": "06-portfolio-construction-models",
+		"chapter": 6,
+		"title": "Portfolio Construction Models",
+		"figures": "figures"
+	},
+	{
+		"source": "Inside The Black Box/v6/Claude outputs/ch7-summary/ch7_summary.md",
+		"book": "inside-the-black-box",
+		"file": "07-execution",
+		"chapter": 7,
+		"title": "Execution",
+		"figures": "figures"
+	},
+	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch8-v5.2/ch8_summary.md",
 		"book": "inside-the-black-box",
 		"file": "08-data",

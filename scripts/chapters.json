@@ -357,5 +357,53 @@
 		"chapter": 7,
 		"title": "Evaluating Recommender Systems",
 		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch08/ch08_summary.md",
+		"book": "recommender-systems",
+		"file": "08-context-sensitive-recommender-systems",
+		"chapter": 8,
+		"title": "Context-Sensitive Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch09/ch09_summary.md",
+		"book": "recommender-systems",
+		"file": "09-time-and-location-sensitive-recommender-systems",
+		"chapter": 9,
+		"title": "Time- and Location-Sensitive Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch10/ch10_summary.md",
+		"book": "recommender-systems",
+		"file": "10-structural-recommendations-in-networks",
+		"chapter": 10,
+		"title": "Structural Recommendations in Networks",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch11/ch11_summary.md",
+		"book": "recommender-systems",
+		"file": "11-social-and-trust-centric-recommender-systems",
+		"chapter": 11,
+		"title": "Social and Trust-Centric Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch12/ch12_summary.md",
+		"book": "recommender-systems",
+		"file": "12-attack-resistant-recommender-systems",
+		"chapter": 12,
+		"title": "Attack-Resistant Recommender Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "Recommender System/ch13/ch13_summary.md",
+		"book": "recommender-systems",
+		"file": "13-advanced-topics-in-recommender-systems",
+		"chapter": 13,
+		"title": "Advanced Topics in Recommender Systems",
+		"figures": "figures"
 	}
 ]

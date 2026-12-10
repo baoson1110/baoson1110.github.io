@@ -72,7 +72,7 @@ Ghi chú về phạm vi:
 - **Mỗi trade có một bên mua và một bên bán, nhưng chỉ một bên khởi xướng.** Trade xảy ra khi người mua khớp vào một offer, hoặc người bán khớp vào một bid. Bên khởi xướng là aggressor side.
 - **Tick rule đoán aggressor side chỉ từ chuỗi giá.** Trade buy-initiated được gán nhãn 1, trade sell-initiated được gán nhãn −1:
 
-$$b_t = \begin{cases} 1 & \text{if } \Delta p_t > 0 \\ -1 & \text{if } \Delta p_t < 0 \\ b_{t-1} & \text{if } \Delta p_t = 0 \end{cases}$$
+  $$b_t = \begin{cases} 1 & \text{if } \Delta p_t > 0 \\ -1 & \text{if } \Delta p_t < 0 \\ b_{t-1} & \text{if } \Delta p_t = 0 \end{cases}$$
 
   Ở đây $p_t$ là giá của trade $t = 1, \dots, T$, và $b_0$ được đặt tùy ý bằng 1. Giá tăng thì coi là bên mua chủ động. Giá giảm thì coi là bên bán chủ động. Giá đứng yên thì giữ nhãn của trade trước. Bảng 2 chạy rule này trên sáu giá giả định.
 - **Đơn giản nhưng chính xác cao, theo một số nghiên cứu.** Sách viết rằng một số nghiên cứu (a number of studies) đã xác định tick rule đạt độ chính xác phân loại cao dù khá đơn giản (Aitken và Frino [1996]). Các phương pháp phân loại cạnh tranh gồm Lee và Ready [1991] và Easley et al. [2016].
@@ -103,12 +103,12 @@ $$b_t = \begin{cases} 1 & \text{if } \Delta p_t > 0 \\ -1 & \text{if } \Delta p_
 - **Ba giả định về $b_t$.** Mua và bán có xác suất như nhau, $P[b_t = 1] = P[b_t = -1] = \tfrac12$. Chúng serially independent (không phụ thuộc lẫn nhau theo thời gian), $E[b_t b_{t-1}] = 0$. Và chúng độc lập với noise, $E[b_t u_t] = 0$.
 - **Từ các giả định đó, Roll suy ra variance và covariance của thay đổi giá:**
 
-$$\begin{gathered} \sigma^2[\Delta p_t] = E\left[(\Delta p_t)^2\right] - \left(E[\Delta p_t]\right)^2 = 2c^2 + \sigma_u^2 \\ \sigma[\Delta p_t, \Delta p_{t-1}] = -c^2 \end{gathered}$$
+  $$\begin{gathered} \sigma^2[\Delta p_t] = E\left[(\Delta p_t)^2\right] - \left(E[\Delta p_t]\right)^2 = 2c^2 + \sigma_u^2 \\ \sigma[\Delta p_t, \Delta p_{t-1}] = -c^2 \end{gathered}$$
 
   - *Vì sao covariance âm (ngoài sách).* Viết ra thì $\Delta p_t = u_t + c(b_t - b_{t-1})$. Hai thay đổi giá liên tiếp cùng chứa $b_{t-1}$, một lần với dấu trừ và một lần với dấu cộng. Vì thế chúng có covariance $-c^2 \operatorname{Var}[b_{t-1}] = -c^2$. Nói cách khác, khi giá nảy lên ask ở trade này, nó dễ nảy xuống ở trade sau.
 - **Giải ra spread và noise:**
 
-$$\begin{gathered} c = \sqrt{\max\{0, -\sigma[\Delta p_t, \Delta p_{t-1}]\}} \\ \sigma_u^2 = \sigma^2[\Delta p_t] + 2\sigma[\Delta p_t, \Delta p_{t-1}] \end{gathered}$$
+  $$\begin{gathered} c = \sqrt{\max\{0, -\sigma[\Delta p_t, \Delta p_{t-1}]\}} \\ \sigma_u^2 = \sigma^2[\Delta p_t] + 2\sigma[\Delta p_t, \Delta p_{t-1}] \end{gathered}$$
 
   Kết luận của sách: bid-ask spread là hàm của serial covariance của thay đổi giá, tức covariance giữa hai thay đổi giá liên tiếp. Noise của giá thật (không quan sát được), sau khi bỏ microstructural noise, là hàm của noise quan sát được và serial covariance đó. Ngoài sách: $\max\{0, \cdot\}$ giữ cho căn bậc hai xác định khi covariance mẫu ra dương.
 - **Hình 1 chạy Roll model trên dữ liệu giả lập (ngoài sách).** Tôi giả lập 20 nghìn trade với $c = 0.25$ và $\sigma_u^2 = 0.01$. Covariance mẫu giữa hai thay đổi giá liên tiếp là $-0.063$. Công thức của Roll cho $\hat c = \sqrt{0.063} = 0.251$ và $\hat\sigma_u^2 = 0.0093$, gần với giá trị thật.
@@ -124,7 +124,7 @@ $$\begin{gathered} c = \sqrt{\max\{0, -\sigma[\Delta p_t, \Delta p_{t-1}]\}} \\ 
 - **Volatility tính từ high và low chính xác hơn volatility tính từ giá đóng cửa.** Beckers [1983] cho thấy điều này.
 - **Parkinson [1980] nối range high-low với volatility.** Với giá được quan sát liên tục và đi theo geometric Brownian motion (mô hình mà log giá là một random walk liên tục):
 
-$$\begin{gathered} E\left[\frac1T \sum_{t=1}^{T} \left(\log\left[\frac{H_t}{L_t}\right]\right)^2\right] = k_1 \sigma_{HL}^2 \\ E\left[\frac1T \sum_{t=1}^{T} \log\left[\frac{H_t}{L_t}\right]\right] = k_2 \sigma_{HL} \end{gathered}$$
+  $$\begin{gathered} E\left[\frac1T \sum_{t=1}^{T} \left(\log\left[\frac{H_t}{L_t}\right]\right)^2\right] = k_1 \sigma_{HL}^2 \\ E\left[\frac1T \sum_{t=1}^{T} \log\left[\frac{H_t}{L_t}\right]\right] = k_2 \sigma_{HL} \end{gathered}$$
 
   Ở đây $k_1 = 4\log[2]$, $k_2 = \sqrt{8/\pi}$, còn $H_t$ và $L_t$ là giá cao nhất và thấp nhất của bar $t$. Bar là một nhóm trade được gom lại theo thời gian, số tick, volume hoặc giá trị giao dịch (Chapter 2). Ngoài sách: $k_1 \approx 2.773$ và $k_2 \approx 1.596$.
 - **Nhờ đó feature volatility $\sigma_{HL}$ có thể được ước lượng robust từ high và low quan sát được.** Ngoài sách: đảo đẳng thức thứ nhất cho $\hat\sigma_{HL} = \sqrt{\frac{1}{k_1 T}\sum_{t=1}^{T}\left(\log[H_t/L_t]\right)^2}$.
@@ -136,9 +136,9 @@ $$\begin{gathered} E\left[\frac1T \sum_{t=1}^{T} \left(\log\left[\frac{H_t}{L_t}
 - **Nguyên tắc thứ hai: phần của tỷ số high/low do volatility gây ra tăng tỷ lệ với thời gian giữa hai quan sát.** Theo tôi hiểu (ngoài sách), đây là chìa khóa của phương pháp. Range của hai bar gộp lại chứa gấp đôi phần volatility so với range của một bar, nhưng vẫn chỉ chứa một lần spread. So hai range này thì tách được hai phần. Hình 2 vẽ các đại lượng đó.
 - **Công thức spread, tính theo phần trăm giá:**
 
-$$S_t = \frac{2(e^{\alpha_t} - 1)}{1 + e^{\alpha_t}}, \qquad \alpha_t = \frac{\sqrt{2\beta_t} - \sqrt{\beta_t}}{3 - 2\sqrt2} - \sqrt{\frac{\gamma_t}{3 - 2\sqrt2}}$$
+  $$S_t = \frac{2(e^{\alpha_t} - 1)}{1 + e^{\alpha_t}}, \qquad \alpha_t = \frac{\sqrt{2\beta_t} - \sqrt{\beta_t}}{3 - 2\sqrt2} - \sqrt{\frac{\gamma_t}{3 - 2\sqrt2}}$$
 
-$$\beta_t = E\left[\sum_{j=0}^{1}\left[\log\left(\frac{H_{t-j}}{L_{t-j}}\right)\right]^2\right], \qquad \gamma_t = \left[\log\left(\frac{H_{t-1,t}}{L_{t-1,t}}\right)\right]^2$$
+  $$\beta_t = E\left[\sum_{j=0}^{1}\left[\log\left(\frac{H_{t-j}}{L_{t-j}}\right)\right]^2\right], \qquad \gamma_t = \left[\log\left(\frac{H_{t-1,t}}{L_{t-1,t}}\right)\right]^2$$
 
   Ở đây $H_{t-1,t}$ là giá cao nhất của hai bar $t-1$ và $t$ gộp lại, và $L_{t-1,t}$ là giá thấp nhất của hai bar đó. Như vậy $\beta_t$ cộng bình phương log range của từng bar, còn $\gamma_t$ là bình phương log range của hai bar gộp.
 
@@ -237,12 +237,12 @@ flowchart TD
 - **Ngược lại, market maker đoán demand của informed trader tuyến tính theo $v$: $x = \alpha + \beta v$.** Khớp với kết quả trên cho $\alpha = -\frac{\mu}{2\lambda}$ và $\beta = \frac{1}{2\lambda}$. Sách lưu ý rằng liquidity thấp hơn nghĩa là $\lambda$ cao hơn, và do đó demand của informed trader thấp hơn.
 - **Cân bằng duy nhất.** Kyle lập luận rằng market maker phải tìm cân bằng giữa tối đa hóa lợi nhuận và hiệu quả thị trường. Với các hàm tuyến tính trên, nghiệm duy nhất là:
 
-$$\begin{gathered} \mu = p_0, \qquad \lambda = \frac12\sqrt{\frac{\Sigma_0}{\sigma_u^2}} \\ \beta = \sqrt{\frac{\sigma_u^2}{\Sigma_0}}, \qquad \alpha = p_0\sqrt{\frac{\sigma_u^2}{\Sigma_0}} \;\text{(như sách in)} \end{gathered}$$
+  $$\begin{gathered} \mu = p_0, \qquad \lambda = \frac12\sqrt{\frac{\Sigma_0}{\sigma_u^2}} \\ \beta = \sqrt{\frac{\sigma_u^2}{\Sigma_0}}, \qquad \alpha = p_0\sqrt{\frac{\sigma_u^2}{\Sigma_0}} \;\text{(như sách in)} \end{gathered}$$
 
   - *Dấu của $\alpha$ (ngoài sách).* Sách in $\alpha$ không có dấu trừ. Thay $\mu = p_0$ và $\lambda$ ở trên vào công thức $\alpha = -\mu/(2\lambda)$ của chính sách thì được $\alpha = -p_0\sqrt{\sigma_u^2/\Sigma_0}$. Với dấu trừ đó, demand là $x = \beta(v - p_0)$: informed trader mua khi $v > p_0$ và bán khi $v < p_0$.
 - **Lợi nhuận kỳ vọng của informed trader viết lại được thành:**
 
-$$E[\pi] = \frac{(v - p_0)^2}{2}\sqrt{\frac{\sigma_u^2}{\Sigma_0}} = \frac{1}{4\lambda}(v - p_0)^2$$
+  $$E[\pi] = \frac{(v - p_0)^2}{2}\sqrt{\frac{\sigma_u^2}{\Sigma_0}} = \frac{1}{4\lambda}(v - p_0)^2$$
 
 - **Theo sách, informed trader có ba nguồn lợi nhuận.**
   - *Mispricing* của security, tức khoảng lệch $(v - p_0)$ giữa giá trị cuối và giá hiện tại.
@@ -251,7 +251,7 @@ $$E[\pi] = \frac{(v - p_0)^2}{2}\sqrt{\frac{\sigma_u^2}{\Sigma_0}} = \frac{1}{4\
 - **Trong model của Kyle, $\lambda$ đo price impact.** Theo sách, illiquidity tăng theo độ bất định về $v$ và giảm theo lượng noise. Ngoài sách: đó chính là điều công thức $\lambda = \frac12\sqrt{\Sigma_0/\sigma_u^2}$ nói.
 - **Kyle's λ được ước lượng làm feature bằng regression:**
 
-$$\Delta p_t = \lambda (b_t V_t) + \varepsilon_t$$
+  $$\Delta p_t = \lambda (b_t V_t) + \varepsilon_t$$
 
   Ở đây $\{p_t\}$ là chuỗi giá, $\{b_t\}$ là chuỗi aggressor flag, $\{V_t\}$ là chuỗi volume giao dịch. Vì vậy $\{b_t V_t\}$ là chuỗi signed volume, hay net order flow.
 - **Figure 19.1 của sách là histogram của Kyle's λ ước lượng trên E-mini S&P 500 futures.** E-mini S&P 500 là hợp đồng futures cỡ nhỏ trên chỉ số S&P 500. Sách không bình luận hình. Theo tôi đọc hình, trục x chạy từ 0 tới $2 \times 10^{-3}$, phân phối lệch phải, và đỉnh nằm quanh $0.4$ tới $0.5 \times 10^{-3}$.
@@ -261,7 +261,7 @@ $$\Delta p_t = \lambda (b_t V_t) + \varepsilon_t$$
 - **Amihud [2002] nghiên cứu quan hệ dương giữa absolute return và illiquidity.** Cụ thể, ông tính phản ứng giá hằng ngày ứng với mỗi một đô la volume giao dịch, và lập luận rằng giá trị đó là proxy của price impact.
 - **Một cách cài đặt ý này (one possible implementation):**
 
-$$\left|\Delta\log[\tilde p_\tau]\right| = \lambda \sum_{t \in B_\tau} (p_t V_t) + \varepsilon_\tau$$
+  $$\left|\Delta\log[\tilde p_\tau]\right| = \lambda \sum_{t \in B_\tau} (p_t V_t) + \varepsilon_\tau$$
 
   Ở đây $B_\tau$ là tập trade trong bar $\tau$, $\tilde p_\tau$ là giá đóng của bar $\tau$, và $p_t V_t$ là dollar volume của trade $t \in B_\tau$. Ngoài sách: khác với regression của Kyle, vế trái là trị tuyệt đối của log return của cả bar, và vế phải là dollar volume không mang dấu.
 - **Đơn giản nhưng khớp với effective spread, theo Hasbrouck [2009].** Dù có vẻ đơn giản, ước lượng Amihud's λ theo ngày có rank correlation cao với ước lượng effective spread trong ngày (intraday). Rank correlation là correlation tính trên thứ hạng của các giá trị thay vì chính các giá trị.
@@ -271,7 +271,7 @@ $$\left|\Delta\log[\tilde p_\tau]\right| = \lambda \sum_{t \in B_\tau} (p_t V_t)
 
 - **Hasbrouck [2009] nối tiếp ý của Kyle và Amihud, áp dụng cho TAQ data.** TAQ (trade-and-quote) là dữ liệu ghi mọi trade và mọi quote. Ông dùng Gibbs sampler để ước lượng Bayesian cho regression:
 
-$$\log[\tilde p_{i,\tau}] - \log[\tilde p_{i,\tau-1}] = \lambda_i \sum_{t \in B_{i,\tau}} \left(b_{i,t}\sqrt{p_{i,t} V_{i,t}}\right) + \varepsilon_{i,\tau}$$
+  $$\log[\tilde p_{i,\tau}] - \log[\tilde p_{i,\tau-1}] = \lambda_i \sum_{t \in B_{i,\tau}} \left(b_{i,t}\sqrt{p_{i,t} V_{i,t}}\right) + \varepsilon_{i,\tau}$$
 
   Gibbs sampler là thuật toán Monte Carlo rút mẫu lần lượt từng tham số theo phân phối có điều kiện của nó. Trong công thức, $B_{i,\tau}$ là tập trade trong bar $\tau$ của security $i$, với $i = 1, \dots, I$. $\tilde p_{i,\tau}$ là giá đóng của bar $\tau$ của security $i$. $b_{i,t} \in \{-1, 1\}$ cho biết trade $t$ là buy-initiated hay sell-initiated. $p_{i,t} V_{i,t}$ là dollar volume của trade $t$. Ngoài sách: vế phải là căn bậc hai của dollar volume, mang dấu của aggressor side.
 - **$\lambda_i$ của từng security là feature xấp xỉ effective cost of trading (market impact).**
@@ -296,23 +296,23 @@ $$\log[\tilde p_{i,\tau}] - \log[\tilde p_{i,\tau-1}] = \lambda_i \sum_{t \in B_
 - **Easley et al. [1996] dùng trade data để xác định PIN của từng security.** Model coi giao dịch là một trò chơi giữa market maker và position taker, lặp lại qua nhiều kỳ giao dịch (trading period).
 - **Giá có ba kịch bản.** Giá $S$ của security có present value $S_0$. Khi một lượng thông tin mới đã vào giá, $S$ sẽ là $S_B$ (tin xấu) hoặc $S_G$ (tin tốt). Xác suất có tin mới trong khung thời gian phân tích là $\alpha$. Xác suất tin đó xấu là $\delta$, tốt là $1 - \delta$. Các tác giả chứng minh rằng giá kỳ vọng ở thời điểm $t$ là:
 
-$$E[S_t] = (1 - \alpha_t)S_0 + \alpha_t\left[\delta_t S_B + (1 - \delta_t) S_G\right]$$
+  $$E[S_t] = (1 - \alpha_t)S_0 + \alpha_t\left[\delta_t S_B + (1 - \delta_t) S_G\right]$$
 
 - **Trader đến theo phân phối Poisson.** Informed trader đến với tốc độ $\mu$, uninformed trader đến với tốc độ $\varepsilon$. Ngoài sách: Poisson nghĩa là số lượt đến trong một khoảng thời gian là ngẫu nhiên, với trung bình bằng tốc độ nhân độ dài khoảng thời gian.
 - **Market maker đặt bid và ask ở mức hòa vốn (breakeven), để không lỗ vì informed trader:**
 
-$$E[B_t] = E[S_t] - \frac{\mu\alpha_t\delta_t}{\varepsilon + \mu\alpha_t\delta_t}\left(E[S_t] - S_B\right)$$
+  $$E[B_t] = E[S_t] - \frac{\mu\alpha_t\delta_t}{\varepsilon + \mu\alpha_t\delta_t}\left(E[S_t] - S_B\right)$$
 
-$$E[A_t] = E[S_t] + \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right)$$
+  $$E[A_t] = E[S_t] + \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right)$$
 
   - *Cách đọc (ngoài sách).* Phân số ở mỗi dòng là tỷ lệ informed trader trong số những người khớp ở phía đó. Ở bid, đó là tỷ lệ informed trader trong số người bán. Bid nằm dưới giá kỳ vọng một phần của khoảng cách tới $S_B$, đúng bằng tỷ lệ đó. Ask đối xứng như vậy với người mua và $S_G$.
 - **Breakeven spread là tổng hai khoảng trên:**
 
-$$\begin{aligned} E[A_t - B_t] &= \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right) \\ &\quad + \frac{\mu\alpha_t\delta_t}{\varepsilon + \mu\alpha_t\delta_t}\left(E[S_t] - S_B\right) \end{aligned}$$
+  $$\begin{aligned} E[A_t - B_t] &= \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right) \\ &\quad + \frac{\mu\alpha_t\delta_t}{\varepsilon + \mu\alpha_t\delta_t}\left(E[S_t] - S_B\right) \end{aligned}$$
 
 - **Trường hợp chuẩn $\delta_t = \tfrac12$ đưa ra PIN.** Khi đó:
 
-$$E[A_t - B_t] = \frac{\alpha_t\mu}{\alpha_t\mu + 2\varepsilon}(S_G - S_B), \qquad PIN_t = \frac{\alpha_t\mu}{\alpha_t\mu + 2\varepsilon}$$
+  $$E[A_t - B_t] = \frac{\alpha_t\mu}{\alpha_t\mu + 2\varepsilon}(S_G - S_B), \qquad PIN_t = \frac{\alpha_t\mu}{\alpha_t\mu + 2\varepsilon}$$
 
   Theo sách, phương trình này cho thấy yếu tố then chốt quyết định khoảng giá mà market maker cung cấp liquidity là $PIN_t$.
   - *Một cách đọc PIN (ngoài sách).* Trong một kỳ, số trade kỳ vọng là $2\varepsilon$ từ uninformed trader cộng $\alpha\mu$ từ informed trader. PIN là phần của informed trader trong tổng đó.
@@ -320,7 +320,7 @@ $$E[A_t - B_t] = \frac{\alpha_t\mu}{\alpha_t\mu + 2\varepsilon}(S_G - S_B), \qqu
 - **Chỉ số $t$ nghĩa là $\alpha$ và $\delta$ được ước lượng tại thời điểm đó.** Các tác giả dùng một quá trình Bayesian updating để đưa thông tin vào sau mỗi trade đến thị trường.
 - **Muốn tính PIN phải ước lượng bốn tham số không quan sát được, $\{\alpha, \delta, \mu, \varepsilon\}$.** Một cách maximum-likelihood (chọn tham số làm dữ liệu quan sát được có xác suất cao nhất) là fit một mixture của ba phân phối Poisson:
 
-$$\begin{aligned} P[V^B, V^S] &= (1-\alpha)P[V^B, \varepsilon]P[V^S, \varepsilon] \\ &\quad + \alpha\Big(\delta P[V^B, \varepsilon]P[V^S, \mu+\varepsilon] \\ &\qquad\quad + (1-\delta)P[V^B, \mu+\varepsilon]P[V^S, \varepsilon]\Big) \end{aligned}$$
+  $$\begin{aligned} P[V^B, V^S] &= (1-\alpha)P[V^B, \varepsilon]P[V^S, \varepsilon] \\ &\quad + \alpha\Big(\delta P[V^B, \varepsilon]P[V^S, \mu+\varepsilon] \\ &\qquad\quad + (1-\delta)P[V^B, \mu+\varepsilon]P[V^S, \varepsilon]\Big) \end{aligned}$$
 
   Ở đây $V^B$ là volume khớp vào ask (buy-initiated trade), và $V^S$ là volume khớp vào bid (sell-initiated trade). Theo tôi đọc, $P[V, r]$ là xác suất Poisson của volume $V$ khi tốc độ là $r$. Mỗi số hạng ứng với một nhánh của Hình 4.
 
@@ -344,22 +344,22 @@ flowchart TD
 
 - **Easley et al. [2008] chứng minh rằng imbalance kỳ vọng bằng $\alpha\mu(1 - 2\delta)$:**
 
-$$\begin{gathered} E\left[V^B - V^S\right] = \alpha\mu(1 - 2\delta) \\ E\left[\lvert V^B - V^S \rvert\right] \approx \alpha\mu \;\text{ khi } \mu \text{ đủ lớn} \end{gathered}$$
+  $$\begin{gathered} E\left[V^B - V^S\right] = \alpha\mu(1 - 2\delta) \\ E\left[\lvert V^B - V^S \rvert\right] \approx \alpha\mu \;\text{ khi } \mu \text{ đủ lớn} \end{gathered}$$
 
   - *Dòng khai triển của sách (ngoài sách: kiểm tra).* Trước kết quả, sách in một dòng khai triển gồm ba số hạng: $(1-\alpha)(\varepsilon - \varepsilon)$, cộng $\alpha(1-\delta)(\varepsilon - (\mu+\varepsilon))$, cộng $\alpha\delta(\mu + \varepsilon - \varepsilon)$. Cộng lại, dòng này ra $\alpha\mu(2\delta - 1)$, ngược dấu với kết quả $\alpha\mu(1 - 2\delta)$. Kết quả cuối khớp với mixture ở 19.5.1, nơi tin xấu ($\delta$) đẩy tốc độ bán lên $\mu + \varepsilon$. Tin tốt cho imbalance kỳ vọng $+\mu$ với xác suất $\alpha(1 - \delta)$, tin xấu cho $-\mu$ với xác suất $\alpha\delta$. Tôi đọc là dòng giữa bị đổi chỗ hai trọng số $\delta$ và $1 - \delta$.
 - **VPIN là ước lượng high-frequency của PIN, do Easley et al. [2011] đề xuất.** VPIN là volume-synchronized probability of informed trading. Nó dùng volume clock, tức là sample dữ liệu mỗi khi một lượng volume cố định được giao dịch. Như vậy việc sample đồng bộ với hoạt động thị trường, đo bằng volume (Chapter 2).
 - **Tử số: trung bình imbalance trên $n$ volume bar ước lượng $\alpha\mu$:**
 
-$$\frac1n\sum_{\tau=1}^{n}\left\lvert V_\tau^B - V_\tau^S\right\rvert \approx \alpha\mu$$
+  $$\frac1n\sum_{\tau=1}^{n}\left\lvert V_\tau^B - V_\tau^S\right\rvert \approx \alpha\mu$$
 
   Ở đây $V_\tau^B$ là tổng volume của các trade buy-initiated trong volume bar $\tau$, $V_\tau^S$ là tổng volume của các trade sell-initiated trong bar đó, và $n$ là số bar dùng cho ước lượng.
 - **Mẫu số có sẵn nhờ volume bar.** Vì mọi volume bar có cùng kích thước $V$, theo cách xây dựng:
 
-$$\frac1n\sum_{\tau=1}^n \left(V_\tau^B + V_\tau^S\right) = V = \alpha\mu + 2\varepsilon$$
+  $$\frac1n\sum_{\tau=1}^n \left(V_\tau^B + V_\tau^S\right) = V = \alpha\mu + 2\varepsilon$$
 
 - **Do đó PIN được ước lượng ở tần suất cao bằng VPIN:**
 
-$$VPIN_\tau = \frac{\sum_{\tau=1}^n \lvert V^B_\tau - V^S_\tau\rvert}{\sum_{\tau=1}^n \left(V^B_\tau + V^S_\tau\right)} = \frac{\sum_{\tau=1}^n \lvert V^B_\tau - V^S_\tau\rvert}{nV}$$
+  $$VPIN_\tau = \frac{\sum_{\tau=1}^n \lvert V^B_\tau - V^S_\tau\rvert}{\sum_{\tau=1}^n \left(V^B_\tau + V^S_\tau\right)} = \frac{\sum_{\tau=1}^n \lvert V^B_\tau - V^S_\tau\rvert}{nV}$$
 
   - *Ví dụ số (ngoài sách), vẽ ở Hình 5.* Lấy mười volume bar, mỗi bar $V = 1000$, với volume mua giả định. Tổng imbalance là 1840. Chia cho $nV = 10 \times 1000$ thì được VPIN bằng $0.184$.
 

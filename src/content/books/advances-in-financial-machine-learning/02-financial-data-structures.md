@@ -185,9 +185,9 @@ Ghi chú về phạm vi:
 
 - **Tick rule gán dấu cho mỗi tick.** Cho chuỗi tick $\{(p_t, v_t)\}_{t=1,\dots,T}$, với $p_t$ là giá và $v_t$ là volume của tick $t$. Tick rule định nghĩa chuỗi $\{b_t\}_{t=1,\dots,T}$ như sau, với $b_t \in \{-1, 1\}$.
 
-$$
-b_t = \begin{cases} b_{t-1} & \text{if } \Delta p_t = 0 \\[4pt] \dfrac{|\Delta p_t|}{\Delta p_t} & \text{if } \Delta p_t \neq 0 \end{cases}
-$$
+  $$
+  b_t = \begin{cases} b_{t-1} & \text{if } \Delta p_t = 0 \\[4pt] \dfrac{|\Delta p_t|}{\Delta p_t} & \text{if } \Delta p_t \neq 0 \end{cases}
+  $$
 
 - **Đọc tick rule.** Tick có giá tăng nhận $b_t = 1$, tick có giá giảm nhận $b_t = -1$, và tick không đổi giá giữ dấu của tick trước. Sách gọi tick có $b_t = 1$ là tick được xếp là lệnh mua, và $b_t = -1$ là lệnh bán. Điều kiện biên $b_0$ lấy bằng giá trị cuối $b_T$ của bar ngay trước.
 - **Ý tưởng của TIB (tick imbalance bar): lấy mẫu khi tick imbalance vượt kỳ vọng.** Ta cần tìm tick index $T$ mà tại đó tổng các tick có dấu vượt một ngưỡng. Sách xác định $T$ theo ba bước.
@@ -196,9 +196,9 @@ $$
   - *Ước lượng trong thực hành.* $E_0[T]$ được ước lượng bằng EWMA của các giá trị $T$ ở những bar trước. $2P[b_t = 1] - 1$ được ước lượng bằng EWMA của các giá trị $b_t$ ở những bar trước.
   - *Bước 3: điều kiện đóng bar.* TIB là một tập $T^*$ tick liên tiếp thỏa điều kiện dưới đây. Kích thước của imbalance kỳ vọng nằm ở thừa số $|2P[b_t = 1] - 1|$.
 
-$$
-T^* = \arg\min_T \Big\{ |\theta_T| \geq E_0[T]\,\big|2P[b_t = 1] - 1\big| \Big\}
-$$
+    $$
+    T^* = \arg\min_T \Big\{ |\theta_T| \geq E_0[T]\,\big|2P[b_t = 1] - 1\big| \Big\}
+    $$
 
 - **Imbalance lớn hơn kỳ vọng thì bar đóng sớm hơn.** Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện. Vì vậy TIB xuất hiện dày hơn khi có informed trading, tức là khi thông tin bất cân xứng khiến giao dịch dồn về một phía. Sách viết rằng ta có thể hiểu các TIB là những nhóm giao dịch (bucket) chứa lượng thông tin bằng nhau, bất kể volume, giá hay số tick được giao dịch.
 - **Ví dụ số (ngoài sách), vẽ ở Hình 4.** Giả sử lúc bar mở, $E_0[T] = 100$ tick và $P[b_t = 1] = 0{,}55$. Ngưỡng là $100 \times |2 \times 0.55 - 1| = 100 \times 0.1 = 10$ tick. Với dòng lệnh đúng như kỳ vọng, chuỗi giả lập cần 109 tick để $|\theta_T|$ chạm 10. Với dòng lệnh mua dồn một phía, $P[b_t = 1] = 0{,}8$, chuỗi giả lập chỉ cần 15 tick.
@@ -267,17 +267,17 @@ $$
   - *Điều kiện.* Mọi instrument đều giao dịch được ở mỗi bar $t$. Nếu một instrument không giao dịch được suốt khoảng $[t-1, t]$, ít nhất nó giao dịch được tại hai thời điểm $t-1$ và $t$.
 - **Ba công thức của ETF trick.** Xét một basket futures với vector allocation $\omega_t$, được rebalance (hoặc roll) ở các bar $B \subseteq \{1, \dots, T\}$. Giá trị $\{K_t\}$ của khoản đầu tư 1 USD được tính như dưới đây, với $K_0 = 1$ là AUM ban đầu.
 
-$$
-h_{i,t} = \begin{cases} \dfrac{\omega_{i,t} K_t}{o_{i,t+1}\,\varphi_{i,t} \sum_{i=1}^{I} |\omega_{i,t}|} & \text{if } t \in B \\[8pt] h_{i,t-1} & \text{otherwise} \end{cases}
-$$
+  $$
+  h_{i,t} = \begin{cases} \dfrac{\omega_{i,t} K_t}{o_{i,t+1}\,\varphi_{i,t} \sum_{i=1}^{I} |\omega_{i,t}|} & \text{if } t \in B \\[8pt] h_{i,t-1} & \text{otherwise} \end{cases}
+  $$
 
-$$
-\delta_{i,t} = \begin{cases} p_{i,t} - o_{i,t} & \text{if } (t-1) \in B \\[4pt] \Delta p_{i,t} & \text{otherwise} \end{cases}
-$$
+  $$
+  \delta_{i,t} = \begin{cases} p_{i,t} - o_{i,t} & \text{if } (t-1) \in B \\[4pt] \Delta p_{i,t} & \text{otherwise} \end{cases}
+  $$
 
-$$
-K_t = K_{t-1} + \sum_{i=1}^{I} h_{i,t-1}\,\varphi_{i,t}\,\big(\delta_{i,t} + d_{i,t}\big)
-$$
+  $$
+  K_t = K_{t-1} + \sum_{i=1}^{I} h_{i,t-1}\,\varphi_{i,t}\,\big(\delta_{i,t} + d_{i,t}\big)
+  $$
 
 - **$h_{i,t}$ là holdings: số chứng khoán hoặc hợp đồng của instrument $i$ ở bar $t$.** Holdings chỉ đổi ở các bar rebalance, và giữ nguyên ở các bar khác. Thừa số $\omega_{i,t}\big(\sum_{i=1}^{I} |\omega_{i,t}|\big)^{-1}$ có nhiệm vụ de-lever allocations. Với futures, tại thời điểm roll $t$ ta có thể chưa biết $p_{i,t}$ của hợp đồng mới, nên sách dùng $o_{i,t+1}$ là giá gần nhất về thời gian. Ngoài sách: de-lever ở đây nghĩa là chia weights cho tổng giá trị tuyệt đối của chúng, để tổng giá trị tuyệt đối của vị thế bằng $K_t$.
 - **$\delta_{i,t}$ là thay đổi giá trị thị trường của instrument $i$ giữa $t-1$ và $t$.** Ngay sau một bar rebalance, thay đổi được đo từ giá open thay vì từ giá close trước đó. Ngoài sách: lý do là holdings mới được tính theo giá open, như công thức của $h_{i,t}$ cho thấy.
@@ -409,27 +409,27 @@ def dollarSeries(raw, dictio={'Instrument': 'Symbol',
 
 - **CUSUM filter là một phương pháp quality control.** Nó được thiết kế để phát hiện khi giá trị trung bình của một đại lượng đo được dịch chuyển khỏi một giá trị mục tiêu. Xét các quan sát IID $\{y_t\}_{t=1,\dots,T}$ sinh ra từ một locally stationary process, và định nghĩa tổng tích lũy như dưới đây. Ngoài sách: locally stationary nghĩa là tính chất thống kê gần như không đổi trong từng đoạn ngắn.
 
-$$
-S_t = \max\big\{0,\ S_{t-1} + y_t - E_{t-1}[y_t]\big\}, \qquad S_0 = 0
-$$
+  $$
+  S_t = \max\big\{0,\ S_{t-1} + y_t - E_{t-1}[y_t]\big\}, \qquad S_0 = 0
+  $$
 
 - **Quy tắc: hành động ở $t$ đầu tiên mà $S_t \geq h$.** Ngưỡng $h$ được gọi là filter size.
 - **Sàn bằng 0 khiến filter bỏ qua một số độ lệch đi xuống.** $S_t = 0$ mỗi khi $y_t \leq E_{t-1}[y_t] - S_{t-1}$. Lý do: filter được dựng để nhận ra một chuỗi các độ lệch đi lên, tính từ bất kỳ mức reset 0 nào. Cụ thể, ngưỡng được kích hoạt khi và chỉ khi có một đoạn kết thúc ở $t$ mà tổng các độ lệch trong đoạn đạt $h$.
 
-$$
-S_t \geq h \iff \exists\, \tau \in [1, t] : \sum_{i=\tau}^{t} \big(y_i - E_{i-1}[y_i]\big) \geq h
-$$
+  $$
+  S_t \geq h \iff \exists\, \tau \in [1, t] : \sum_{i=\tau}^{t} \big(y_i - E_{i-1}[y_i]\big) \geq h
+  $$
 
 - **Lỗi in trong công thức trên.** Sách in $E_{i-1}[y_t]$ bên trong tổng. Summary viết $E_{i-1}[y_i]$, vì tổng chạy theo $i$ và mỗi số hạng là độ lệch của quan sát $y_i$ so với kỳ vọng ngay trước nó.
 - **Symmetric CUSUM filter mở rộng khái niệm run-up để gồm cả run-down.** Ngoài sách: run-up là chuỗi độ lệch đi lên, run-down là chuỗi độ lệch đi xuống.
 
-$$
-\begin{aligned}
-S_t^+ &= \max\big\{0,\ S_{t-1}^+ + y_t - E_{t-1}[y_t]\big\}, & S_0^+ &= 0 \\
-S_t^- &= \min\big\{0,\ S_{t-1}^- + y_t - E_{t-1}[y_t]\big\}, & S_0^- &= 0 \\
-S_t &= \max\big\{S_t^+,\ -S_t^-\big\}
-\end{aligned}
-$$
+  $$
+  \begin{aligned}
+  S_t^+ &= \max\big\{0,\ S_{t-1}^+ + y_t - E_{t-1}[y_t]\big\}, & S_0^+ &= 0 \\
+  S_t^- &= \min\big\{0,\ S_{t-1}^- + y_t - E_{t-1}[y_t]\big\}, & S_0^- &= 0 \\
+  S_t &= \max\big\{S_t^+,\ -S_t^-\big\}
+  \end{aligned}
+  $$
 
 - **Sách dùng CUSUM khác Lam và Yam [1997].** Lam và Yam đề xuất một strategy sinh tín hiệu mua và bán xen kẽ khi quan sát được một absolute return $h$ so với đỉnh hoặc đáy trước đó. Họ chứng minh strategy đó tương đương "filter trading strategy" mà Fama và Blume [1966] nghiên cứu. Sách dùng CUSUM để lấy mẫu: lấy bar $t$ khi và chỉ khi $S_t \geq h$, và reset $S_t$ ngay lúc đó.
 - **Snippet 2.4 cài symmetric CUSUM filter với $E_{t-1}[y_t] = y_{t-1}$.** Hàm `getTEvents` nhận hai đối số: chuỗi thô cần lọc (`gRaw`) và ngưỡng `h`. Ngoài sách: với kỳ vọng đó, $y_t - E_{t-1}[y_t]$ chính là thay đổi một bước của chuỗi, nên code cộng dồn `gRaw.diff()`.

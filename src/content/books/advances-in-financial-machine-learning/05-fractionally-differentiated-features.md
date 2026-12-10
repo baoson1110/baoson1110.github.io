@@ -74,26 +74,26 @@ Ghi chú về phạm vi:
 - **Binomial series cho phép số mũ thực.** Với n nguyên dương, $(x+y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}$. Với d là số thực, $(1+x)^d = \sum_{k=0}^{\infty} \binom{d}{k} x^k$, gọi là binomial series.
 - **Trong fractional model, d được phép là số thực.** Sách khai triển hình thức như sau:
 
-$$
-\begin{aligned}
-(1-B)^d &= \sum_{k=0}^{\infty}\binom{d}{k}(-B)^k \\
-&= \sum_{k=0}^{\infty}\frac{\prod_{i=0}^{k-1}(d-i)}{k!}(-B)^k \\
-&= \sum_{k=0}^{\infty}(-B)^k\prod_{i=0}^{k-1}\frac{d-i}{k-i} \\
-&= 1 - dB + \frac{d(d-1)}{2!}B^2 - \frac{d(d-1)(d-2)}{3!}B^3 + \cdots
-\end{aligned}
-$$
+  $$
+  \begin{aligned}
+  (1-B)^d &= \sum_{k=0}^{\infty}\binom{d}{k}(-B)^k \\
+  &= \sum_{k=0}^{\infty}\frac{\prod_{i=0}^{k-1}(d-i)}{k!}(-B)^k \\
+  &= \sum_{k=0}^{\infty}(-B)^k\prod_{i=0}^{k-1}\frac{d-i}{k-i} \\
+  &= 1 - dB + \frac{d(d-1)}{2!}B^2 - \frac{d(d-1)(d-2)}{3!}B^3 + \cdots
+  \end{aligned}
+  $$
 
 #### 5.4.1 Long memory
 
 - **Series fracdiff là một tích vô hướng (dot product).** Mỗi giá trị đã fracdiff là tổng có trọng số của giá trị hiện tại và toàn bộ quá khứ:
 
-$$
-\begin{aligned}
-\tilde X_t &= \sum_{k=0}^{\infty}\omega_k X_{t-k} \\
-\omega &= \left\{1,\; -d,\; \frac{d(d-1)}{2!},\; -\frac{d(d-1)(d-2)}{3!},\; \dots,\; \omega_k,\; \dots\right\} \\
-\omega_k &= (-1)^k\frac{\prod_{i=0}^{k-1}(d-i)}{k!}
-\end{aligned}
-$$
+  $$
+  \begin{aligned}
+  \tilde X_t &= \sum_{k=0}^{\infty}\omega_k X_{t-k} \\
+  \omega &= \left\{1,\; -d,\; \frac{d(d-1)}{2!},\; -\frac{d(d-1)(d-2)}{3!},\; \dots,\; \omega_k,\; \dots\right\} \\
+  \omega_k &= (-1)^k\frac{\prod_{i=0}^{k-1}(d-i)}{k!}
+  \end{aligned}
+  $$
 
   với $X = \{X_t, X_{t-1}, X_{t-2}, \dots, X_{t-k}, \dots\}$.
 - **d nguyên dương thì memory bị cắt.** Khi d là số nguyên dương, $\prod_{i=0}^{k-1}(d-i)/k! = 0$ với mọi k > d, nên memory xa hơn điểm đó bị huỷ. Ví dụ của sách: d = 1 dùng để tính returns, với $\omega = \{1, -1, 0, 0, \dots\}$. Bản PDF in k! bên trong dấu tích. Tôi viết k! bên ngoài cho khớp khai triển ở Section 5.4. Kết luận không đổi, vì thừa số $(d-d)$ bằng 0 trong cả hai cách viết. Ngoài sách: khi d không nguyên, không thừa số $(d-i)$ nào bằng 0, nên mọi trọng số khác 0 và mọi giá trị quá khứ đều góp một phần. Đó là lý do một d thực dương giữ được memory.
@@ -102,9 +102,9 @@ $$
 
 - **Trọng số tính được bằng một công thức lặp.** Với $\omega_0 = 1$ và $k = 1, 2, \dots$:
 
-$$
-\omega_k = -\omega_{k-1}\,\frac{d-k+1}{k}
-$$
+  $$
+  \omega_k = -\omega_{k-1}\,\frac{d-k+1}{k}
+  $$
 
   Ngoài sách: kiểm tra với d = 0.5, ta có $\omega_1 = -0.5$ và $\omega_2 = -(-0.5)\cdot\frac{0.5-2+1}{2} = -0.125$, khớp với số hạng thứ ba của khai triển, $\frac{0.5\cdot(-0.5)}{2!} = -0.125$.
 - **Figure 5.1: d từ 0 tới 1.** Hình vẽ dãy trọng số $\omega_k$ theo k, mỗi đường một giá trị d. Với d = 0, mọi trọng số bằng 0 trừ $\omega_0 = 1$, nên series sau differentiation trùng với series gốc. Với d = 1, mọi trọng số bằng 0 trừ $\omega_0 = 1$ và $\omega_1 = -1$: đó là integer differentiation bậc 1 chuẩn, dùng để tính log-price returns. Ở mọi d nằm giữa hai trường hợp đó, các trọng số sau $\omega_0$ đều âm và lớn hơn −1. Vẽ lại ở Hình 1 (panel trên).
@@ -148,9 +148,9 @@ def getWeights(d, size):
 - **Series hữu hạn không dùng được chuỗi trọng số vô hạn.** Giả sử có T quan sát thực $\{X_t\}$, t = 1, …, T. Điểm cuối $\tilde X_T$ dùng các trọng số $\omega_k$ với k = 0, …, T − 1. Điểm $\tilde X_{T-l}$ chỉ dùng k = 0, …, T − l − 1. Vì vậy theo sách, các điểm đầu có lượng memory khác với các điểm cuối. Hình 2 (panel trên) vẽ cấu trúc này.
 - **Relative weight-loss đo mỗi điểm thiếu bao nhiêu trọng số.** Với mỗi l, sách định nghĩa
 
-$$
-\lambda_l = \frac{\sum_{j=T-l}^{T}\lvert\omega_j\rvert}{\sum_{i=0}^{T-1}\lvert\omega_i\rvert}
-$$
+  $$
+  \lambda_l = \frac{\sum_{j=T-l}^{T}\lvert\omega_j\rvert}{\sum_{i=0}^{T-1}\lvert\omega_i\rvert}
+  $$
 
   Ngoài sách: tử số là phần trọng số mà điểm $\tilde X_{T-l}$ không có so với điểm cuối. Theo câu ngay trước ($\tilde X_T$ chỉ dùng tới $\omega_{T-1}$), cận trên của tổng ở tử số có lẽ là T − 1 chứ không phải T như sách in.
 - **Ngưỡng τ quyết định bỏ bao nhiêu điểm đầu.** Cho một mức chấp nhận τ ∈ [0, 1], ta tìm l\* sao cho $\lambda_{l^*} \le \tau$ và $\lambda_{l^*+1} > \tau$. Theo sách, l\* ứng với các kết quả đầu tiên $\{\tilde X_t\}_{t=1,\dots,l^*}$, nơi weight-loss vượt ngưỡng chấp nhận được, $\lambda_t > \tau$ (ví dụ τ = 0.01). Các điểm đó bị bỏ.
@@ -195,17 +195,17 @@ def fracDiff(series, d, thres=0.01):
 
 - **FFD bỏ các trọng số có độ lớn dưới ngưỡng.** Fractional differentiation có thể tính bằng một cửa sổ có độ rộng cố định: bỏ các trọng số sau khi độ lớn $\lvert\omega_k\rvert$ rơi xuống dưới một ngưỡng τ. Điều này tương đương với tìm l\* đầu tiên sao cho $\lvert\omega_{l^*}\rvert \ge \tau$ và $\lvert\omega_{l^*+1}\rvert \le \tau$, rồi đặt
 
-$$
-\tilde\omega_k =
-\begin{cases}
-\omega_k & \text{nếu } k \le l^* \\
-0 & \text{nếu } k > l^*
-\end{cases}
-$$
+  $$
+  \tilde\omega_k =
+  \begin{cases}
+  \omega_k & \text{nếu } k \le l^* \\
+  0 & \text{nếu } k > l^*
+  \end{cases}
+  $$
 
-$$
-\tilde X_t = \sum_{k=0}^{l^*}\tilde\omega_k X_{t-k}
-$$
+  $$
+  \tilde X_t = \sum_{k=0}^{l^*}\tilde\omega_k X_{t-k}
+  $$
 
   Sách in phạm vi của công thức thứ hai là t = T − l\* + 1, …, T. Câu kế tiếp của sách và Section 5.6 lại viết $\{\tilde X_t\}_{t=l^*,\dots,T}$, và vòng lặp của Snippet 5.3 bắt đầu từ vị trí thứ l\* (đếm từ 0). Tôi đọc là series FFD có giá trị từ quan sát thứ l\* + 1 tới T, tức chỉ l\* điểm đầu bị mất (ngoài sách).
 - **Ưu điểm: một vector trọng số cho mọi điểm.** Theo sách, cùng một vector trọng số được dùng cho mọi ước lượng $\{\tilde X_t\}_{t=l^*,\dots,T}$, nên tránh được negative drift do các trọng số thêm vào của expanding window. Hình 2 (panel dưới) vẽ cấu trúc này.

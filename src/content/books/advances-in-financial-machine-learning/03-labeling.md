@@ -64,13 +64,13 @@ Ghi chú về phạm vi:
 - **Gần như mọi (virtually all) paper ML trong finance dùng fixed-time horizon method.** Sách lấy Dixon et al. [2016] làm một ví dụ gần đây. Phần bibliography của chapter liệt kê nhiều nghiên cứu ML khác.
 - **Cách gán label: so return sau $h$ bar với một ngưỡng cố định.** Mỗi quan sát $X_i$ nhận một label $y_i \in \{-1, 0, 1\}$. Label dựa trên return của giá trong $h$ bar, tính từ bar ngay sau $X_i$. Return lớn hơn $\tau$ cho label 1. Return nhỏ hơn $-\tau$ cho label −1. Return nằm trong khoảng $\pm\tau$ cho label 0. Công thức của sách:
 
-$$
-y_i = \begin{cases} -1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} < -\tau \\ \phantom{-}0 & \text{if } \lvert r_{t_{i,0},\,t_{i,0}+h} \rvert \le \tau \\ \phantom{-}1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} > \tau \end{cases}
-$$
+  $$
+  y_i = \begin{cases} -1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} < -\tau \\ \phantom{-}0 & \text{if } \lvert r_{t_{i,0},\,t_{i,0}+h} \rvert \le \tau \\ \phantom{-}1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} > \tau \end{cases}
+  $$
 
-$$
-r_{t_{i,0},\,t_{i,0}+h} = \frac{p_{t_{i,0}+h}}{p_{t_{i,0}}} - 1
-$$
+  $$
+  r_{t_{i,0},\,t_{i,0}+h} = \frac{p_{t_{i,0}+h}}{p_{t_{i,0}}} - 1
+  $$
 
 - **Tên "fixed-time" đến từ time bar.** Theo sách, literature gần như luôn (almost always) dùng time bar. Khi mỗi bar là một khoảng thời gian cố định, horizon $h$ bar cũng là một khoảng thời gian cố định.
 - **Tác giả khuyên tránh phương pháp này trong hầu hết trường hợp (in most cases), dù nó phổ biến.** Sách nêu hai lý do đầu tiên.
@@ -280,13 +280,13 @@ flowchart TD
 
 - **Precision, recall và accuracy là tỷ lệ diện tích.** Precision là diện tích TP chia diện tích ellipse. Recall là diện tích TP chia diện tích hình chữ nhật bên trái. Recall còn gọi là true positive rate. Theo sách, trong bài toán phân loại nó tương tự "power" trong kiểm định giả thuyết. Accuracy là tổng diện tích TP và TN chia diện tích cả hình vuông. Ngoài sách: viết bằng số quan sát, ba định nghĩa đó là
 
-$$
-\begin{gathered}
-\text{Precision} = \frac{TP}{TP + FP} \\[6pt]
-\text{Recall} = \frac{TP}{TP + FN} \\[6pt]
-\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
-\end{gathered}
-$$
+  $$
+  \begin{gathered}
+  \text{Precision} = \frac{TP}{TP + FP} \\[6pt]
+  \text{Recall} = \frac{TP}{TP + FN} \\[6pt]
+  \text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+  \end{gathered}
+  $$
 
 - **Precision cao hơn thường đi kèm recall thấp hơn.** Theo sách, nhìn chung (in general) giảm vùng FP phải trả giá bằng việc tăng vùng FN. Lý do là precision cao hơn thường (typically) nghĩa là ít lần gọi positive hơn, nên recall thấp hơn.
 - **F1-score đo hiệu quả tổng thể bằng trung bình điều hoà của precision và recall.** Theo sách, vẫn có một tổ hợp precision và recall nào đó tối đa hoá hiệu quả tổng thể của classifier. F1-score đo hiệu quả đó bằng trung bình điều hoà (harmonic average) của precision và recall. Chapter 14 bàn thêm. Ngoài sách: công thức là $F_1 = \dfrac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$.
@@ -295,12 +295,12 @@ $$
   - *Bước 2.* Sửa precision thấp bằng cách áp meta-labeling lên các positive mà primary model dự đoán.
 - **Meta-labeling tăng F1 bằng cách lọc bỏ false positive.** Theo sách, meta-labeling sẽ tăng F1 bằng cách lọc bỏ false positive, trong bối cảnh phần lớn positive đã được primary model tìm ra. Nói cách khác, vai trò của secondary model là xác định một positive của primary model là thật hay giả. Mục đích của nó không phải tìm ra cơ hội bet. Mục đích của nó là quyết định nên hành động hay bỏ qua cơ hội đã được đưa tới. Sách không đưa ví dụ số. Bảng 3 là một ví dụ số ngoài sách. Ngoài sách: trong Bảng 3, primary model gọi 300 positive và trúng 90 trong 100 positive thật. Secondary model giữ lại 120 lần gọi, trong đó 80 lần trúng. Precision tăng từ 0,30 lên khoảng 0,67, recall giảm từ 0,90 xuống 0,80, và F1 tăng từ 0,45 lên khoảng 0,73:
 
-$$
-\begin{gathered}
-F_1^{\text{primary}} = \frac{2 \times 0.30 \times 0.90}{0.30 + 0.90} = 0.45 \\[6pt]
-F_1^{\text{meta}} = \frac{2 \times 0.667 \times 0.80}{0.667 + 0.80} \approx 0.73
-\end{gathered}
-$$
+  $$
+  \begin{gathered}
+  F_1^{\text{primary}} = \frac{2 \times 0.30 \times 0.90}{0.30 + 0.90} = 0.45 \\[6pt]
+  F_1^{\text{meta}} = \frac{2 \times 0.667 \times 0.80}{0.667 + 0.80} \approx 0.73
+  \end{gathered}
+  $$
 
 | | Primary model | Sau meta-labeling |
 |---|---|---|

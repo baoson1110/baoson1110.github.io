@@ -152,7 +152,7 @@ flowchart TD
 - **Bước 2: chia $M$ theo dòng thành $S$ khối.** $S$ là một số chẵn. Các ma trận con $M_s$, với $s = 1, \dots, S$, không giao nhau và cùng kích thước $\frac{T}{S} \times N$. Mỗi khối là một đoạn thời gian liền nhau.
 - **Bước 3: lập mọi tổ hợp gồm $S/2$ khối.** Gọi tập các tổ hợp là $C_S$. Số tổ hợp là:
 
-$$\binom{S}{S/2} = \binom{S-1}{S/2-1}\frac{S}{S/2} = \dots = \prod_{i=0}^{S/2-1}\frac{S-i}{S/2-i}$$
+  $$\binom{S}{S/2} = \binom{S-1}{S/2-1}\frac{S}{S/2} = \dots = \prod_{i=0}^{S/2-1}\frac{S-i}{S/2-i}$$
 
 - **Ví dụ của sách: $S = 16$.** Sách viết rằng khi đó ta lập 12,780 tổ hợp, mỗi tổ hợp $c \in C_S$ gồm $S/2 = 8$ khối. Tính lại thì $\binom{16}{8} = 12{,}870$ (phép tính ngoài sách). Con số in trong sách, cả trên trang PDF, có lẽ bị đảo hai chữ số.
 - **Bước 4: với mỗi tổ hợp $c$, chọn ở in-sample rồi chấm ở out-of-sample.** Sách liệt kê bảy việc. Ở đây chúng được gộp thành năm ý.
@@ -169,7 +169,7 @@ $$\binom{S}{S/2} = \binom{S-1}{S/2-1}\frac{S}{S/2} = \dots = \prod_{i=0}^{S/2-1}
 
 - **Bước 5: PBO là tỷ lệ tổ hợp có $\lambda_c \le 0$.** Gom mọi $\lambda_c$, với $c \in C_S$, thành phân phối thứ hạng OOS. Hàm mật độ $f(\lambda)$ được ước lượng bằng tần suất tương đối của $\lambda$ trên toàn bộ $C_S$, với $\int_{-\infty}^{\infty} f(\lambda)\,d\lambda = 1$. Khi đó PBO được ước lượng là:
 
-$$\text{PBO} = \int_{-\infty}^{0} f(\lambda)\,d\lambda$$
+  $$\text{PBO} = \int_{-\infty}^{0} f(\lambda)\,d\lambda$$
 
 - **Vì sao vùng $\lambda \le 0$ là overfitting.** Theo sách, đó là xác suất mà các strategy tối ưu ở IS lại chạy kém ở OOS. Theo định nghĩa logit ở bước 4, $\lambda_c \le 0$ nghĩa là $\bar R_{n^*}$ không cao hơn median của $\bar R$. Hình 4 vẽ quan hệ này.
 

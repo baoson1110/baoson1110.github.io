@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+
+// Every quote is in the page; the script below shows one at random on each load.
+// Without JavaScript the first quote stays visible.
+const quotes = await getCollection('quotes');
+---
+
+<div class="quotes">
+	{
+		quotes.map(({ data }, i) => (
+			<figure hidden={i !== 0}>
+				<blockquote>
+					{data.original && (
+						<p class="original" lang={data.lang}>
+							{data.original}
+						</p>
+					)}
+					<p>{data.text}</p>
+				</blockquote>
+				<figcaption>
+					— {data.author}{data.author && data.source && ', '}{data.source && <cite>{data.source}</cite>}
+				</figcaption>
+			</figure>
+		))
+	}
+</div>
+<script is:inline>
+	// Runs right after the quotes are parsed, so the page never shows the wrong one first.
+	{
+		const figures = document.currentScript.previousElementSibling.children;
+		figures[0].hidden = true;
+		figures[Math.floor(Math.random() * figures.length)].hidden = false;
+	}
+</script>
+<style>
+	.quotes {
+		max-width: var(--narrow);
+		margin-top: 2.5rem;
+	}
+	figure {
+		margin: 0;
+		padding: 0.25rem 0 0.25rem 1.25rem;
+		border-left: 3px solid var(--accent);
+	}
+	blockquote {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
+		font-style: italic;
+	}
+	blockquote p {
+		margin: 0;
+	}
+	/* The original comes first; the English under it is a little quieter. */
+	.original {
+		font-style: normal;
+	}
+	.original + p {
+		color: var(--muted);
+	}
+	figcaption {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+</style>

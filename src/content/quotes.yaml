@@ -1,0 +1,80 @@
+# Favourite quotes. The home page shows one at random on each visit. `id` must be unique.
+# Fields: text (English), original (optional: the quote in its own language, shown first),
+#         lang (language code of `original`, e.g. ja, fr, la), author (optional), source (optional: the work).
+
+- id: frieren-imagination
+  text: 'Magic is a world of visual imagination.'
+  source: "Frieren: Beyond Journey's End"
+
+- id: frieren-apple
+  original: '赤リンゴを青リンゴに変える魔法'
+  lang: ja
+  text: 'A spell to turn a red apple into a green apple.'
+  source: "Frieren: Beyond Journey's End"
+
+- id: frieren-searching
+  original: '魔法は探し求めている時が一番楽しいんだよ'
+  lang: ja
+  text: "Magic is most fun while you're still searching for it."
+  author: Frieren
+  source: "Frieren: Beyond Journey's End"
+
+- id: market-irrational
+  text: 'The market can remain irrational longer than you can remain solvent.'
+  author: Attributed to John Maynard Keynes
+
+- id: as-simple-as-possible
+  text: 'Everything should be made as simple as possible, but not simpler.'
+  author: Attributed to Albert Einstein
+
+- id: heresy-and-misconduct
+  text: 'All evolution in thought and conduct must at first appear as heresy and misconduct.'
+  author: George Bernard Shaw
+  source: Preface to Saint Joan
+
+- id: hope-is-a-good-thing
+  text: 'Hope is a good thing, maybe the best of things, and no good thing ever dies.'
+  author: Andy Dufresne
+  source: The Shawshank Redemption
+
+- id: get-busy-living
+  text: 'Get busy living, or get busy dying.'
+  author: Andy Dufresne
+  source: The Shawshank Redemption
+
+- id: cogito
+  original: 'Je pense, donc je suis.'
+  lang: fr
+  text: 'I think, therefore I am.'
+  author: René Descartes
+  source: Discours de la méthode
+
+- id: all-models-are-wrong
+  text: 'All models are wrong, but some are useful.'
+  author: George E. P. Box
+
+- id: decision-to-act
+  text: 'The most difficult thing is the decision to act, the rest is merely tenacity.'
+  author: Attributed to Amelia Earhart
+
+- id: fire-tests-gold
+  original: 'Ignis aurum probat, miseria fortes viros.'
+  lang: la
+  text: 'Fire tests gold; adversity tests strong men.'
+  author: Seneca
+  source: De Providentia
+
+- id: not-made-for-defeat
+  text: 'But man is not made for defeat. A man can be destroyed but not defeated.'
+  author: Ernest Hemingway
+  source: The Old Man and the Sea
+
+- id: last-of-the-freedoms
+  text: "Everything can be taken from a man but one thing: the last of the human freedoms—to choose one's attitude in any given set of circumstances, to choose one's own way."
+  author: Viktor E. Frankl
+  source: "Man's Search for Meaning"
+
+- id: overcoming-of-suffering
+  text: 'Although the world is full of suffering, it is full also of the overcoming of it.'
+  author: Helen Keller
+  source: Optimism

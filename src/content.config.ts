@@ -112,4 +112,19 @@ const notes = defineCollection({
 	}),
 });
 
-export const collections = { projects, achievements, books, chapters, maps, topics, notes };
+// Favourite quotes: one YAML file, one entry each. The home page shows one at random.
+const quotes = defineCollection({
+	loader: file('./src/content/quotes.yaml'),
+	schema: z.object({
+		// The quote in English.
+		text: z.string(),
+		// The quote in its own language, shown above the English, and that language's code.
+		original: z.string().optional(),
+		lang: z.string().optional(),
+		author: z.string().optional(),
+		// The work the quote comes from.
+		source: z.string().optional(),
+	}),
+});
+
+export const collections = { projects, achievements, books, chapters, maps, topics, notes, quotes };

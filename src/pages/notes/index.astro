@@ -11,12 +11,11 @@ import {
 	topicHref,
 } from '../../links';
 
-const description = 'Summaries of the articles and papers I read, and my own posts, by topic.';
-// Notes in a topic are listed under it, the others below. Both newest first.
+const description = 'Summaries of the articles and papers I read, and my own posts.';
+// One list, newest first: a topic that grows never pushes the others out of sight.
+// The topics are reached through the links at the top and the topic named on each note.
+const posts = (await getNotes()).sort(byDateDesc);
 const topics = (await getTopicsWithNotes()).filter(({ notes }) => notes.length > 0);
-const others = (await getNotes())
-	.filter((post) => !post.data.topic)
-	.sort(byDateDesc);
 // Tags of a single note or project would lead to a page with that one entry: left out here.
 const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 ---
@@ -28,9 +27,26 @@ const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 	</header>
 
 	{
+		topics.length > 0 && (
+			<nav class="browse" aria-label="Topics">
+				<p class="meta">Topics</p>
+				<ul class="tags">
+					{topics.map(({ topic, notes }) => (
+						<li>
+							<a href={topicHref(topic)}>
+								{topic.data.title} <span class="count">{notes.length}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		)
+	}
+
+	{
 		tags.length > 0 && (
-			<nav class="tag-nav" aria-label="Tags">
-				<p class="meta">Articles, posts and projects by tag</p>
+			<nav class="browse" aria-label="Tags">
+				<p class="meta">Tags</p>
 				<ul class="tags">
 					{tags.map((tag) => (
 						<li>
@@ -44,48 +60,24 @@ const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 		)
 	}
 
-	{
-		topics.map(({ topic, notes }) => (
-			<section id={topic.id}>
-				<div class="section-head">
-					<h2>{topic.data.title}</h2>
-					<a href={topicHref(topic)}>Topic page →</a>
-				</div>
-				<div class="narrow">
-					<p class="topic-lead">{topic.data.description}</p>
-					{notes.map((post) => (
-						<NoteItem post={post} showTopic={false} />
-					))}
-				</div>
-			</section>
-		))
-	}
-
-	{
-		others.length > 0 && (
-			<section id="articles-and-posts">
-				<div class="section-head">
-					<h2>{topics.length > 0 ? 'Other articles & posts' : 'Articles & posts'}</h2>
-				</div>
-				<div class="narrow">
-					{others.map((post) => (
-						<NoteItem post={post} />
-					))}
-				</div>
-			</section>
-		)
-	}
+	<section>
+		<div class="section-head">
+			<h2>All posts</h2>
+		</div>
+		<div class="narrow">
+			{posts.map((post) => <NoteItem post={post} />)}
+		</div>
+	</section>
 </BaseLayout>
 <style>
-	.tag-nav .meta {
+	.browse + .browse {
+		margin-top: 1.25rem;
+	}
+	.browse .meta {
 		margin: 0 0 0.5rem;
 	}
 	.count {
 		opacity: 0.7;
 		font-variant-numeric: tabular-nums;
-	}
-	.topic-lead {
-		margin: 0;
-		color: var(--muted);
 	}
 </style>

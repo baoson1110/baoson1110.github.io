@@ -164,9 +164,10 @@ Your notes in Markdown.
 ```
 
 - `topic` puts the note in a topic (see below). The note then links to the topic page and
-  lists the topic's other notes, and `/notes` lists it under its topic. The notes of a topic
-  have no reading order: they are listed newest first. Notes without a topic are listed after
-  the topics.
+  lists the topic's other notes. The notes of a topic have no reading order: they are listed
+  newest first.
+- `/notes` lists every note in one list, newest first, each with its topic. Links to the topics
+  and to the tags used more than once sit above the list.
 - `tags` name the concepts and methods the note is about (see "Tags" below).
 - `related` links notes that are worth reading together, for example the note that is the
   "home" of a concept. The link is shown on both notes, so one side is enough.
@@ -188,7 +189,7 @@ connect and where to start. A mermaid diagram works here.
 ```
 
 Then set `topic: my-topic` in the notes that belong to it. A note belongs to one topic at most.
-On `/notes`, topics with the most notes come first.
+In the topic links on `/notes`, topics with the most notes come first.
 
 ### Tags
 

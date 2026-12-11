@@ -9,7 +9,7 @@ and HTML files.
 | Command           | Action                                               |
 | :---------------- | :--------------------------------------------------- |
 | `npm install`     | Install dependencies                                 |
-| `npm run dev`     | Start the dev server at `localhost:4321/my_website/` |
+| `npm run dev`     | Start the dev server at `localhost:4321/`            |
 | `npm run build`   | Build the production site to `./dist/`               |
 | `npm run preview` | Preview the production build locally                 |
 
@@ -172,7 +172,7 @@ Your notes in Markdown.
 - `related` links notes that are worth reading together, for example the note that is the
   "home" of a concept. The link is shown on both notes, so one side is enough.
 - A wrong name in `topic` or `related` stops the build and names the file to fix.
-- To link to another note inside the text, write `[text](/my_website/notes/<file name>/)`.
+- To link to another note inside the text, write `[text](/notes/<file name>/)`.
 
 ### Add a topic
 
@@ -212,13 +212,16 @@ pages.
 ## Deployment (GitHub Pages)
 
 Every push to `main` builds and deploys the site through `.github/workflows/deploy.yml` to
-<https://baoson1110.github.io/my_website/>. One-time setup on GitHub: in the repository's
+<https://baoson1110.github.io/>. One-time setup on GitHub: in the repository's
 **Settings → Pages**, set **Source** to **GitHub Actions**.
 
-The site is served from the `/my_website/` sub-path (`base` in `astro.config.mjs`), so:
+The repository is named `baoson1110.github.io`, so GitHub Pages serves it as a user site at the
+domain root:
 
-- the dev server runs at `localhost:4321/my_website/`;
-- in components and pages, wrap internal links with `url()` from `src/url.ts`;
-- in Markdown, write internal links with the prefix: `[About](/my_website/about)`.
+- the dev server runs at `localhost:4321/`;
+- in components and pages, wrap internal links with `url()` from `src/url.ts`, so a later move
+  to a sub-path (`base` in `astro.config.mjs`) needs no link changes;
+- in Markdown, write internal links from the root: `[About](/about)`.
 
-With a custom domain, set `site` to it and remove `base`.
+Until 2026-12, the site lived at `https://baoson1110.github.io/my_website/`. `src/pages/404.astro`
+sends those old links to the same page at the root.

@@ -9,10 +9,9 @@ import { displayMathPlugin, katexPlugin } from './src/markdown-math.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-	// GitHub Pages serves this repository at https://baoson1110.github.io/my_website/.
-	// With a custom domain (or a repo named `<user>.github.io`), set `site` to it and remove `base`.
+	// GitHub Pages serves this repository (`baoson1110.github.io`, a user site) at the domain root.
+	// A project repo would be served from a sub-path: add `base: '/<repo>'` for that.
 	site: 'https://baoson1110.github.io',
-	base: '/my_website',
 	integrations: [mdx(), sitemap()],
 	markdown: {
 		processor: satteri({

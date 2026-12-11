@@ -33,7 +33,7 @@ export const PROFILE = {
 	],
 	education: [
 		{
-			degree: "Bachelor's degree, External Economics",
+			degree: "Bachelor's degree, International Business Economics",
 			school: 'Foreign Trade University',
 			period: '2016 — 2020',
 			note: 'Ranked 5th in Round 2 (Supply Chain Data Analytics) of the CEL Future Supply Chain Talent 2019 competition.',

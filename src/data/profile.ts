@@ -7,11 +7,12 @@ export const PROFILE = {
 	// A few sentences shown on the home page.
 	// Draft: review before publishing.
 	intro:
-		'Data scientist with more than five years of experience, focused on applying data science to business problems so that it creates real impact. I like owning work end to end, from the data pipeline to the model in production. I love learning and catch up quickly with new methods and tools.',
+		'Data scientist with more than five years of experience, focused on applying data science to business problems so that it creates real impact. I like owning work end to end, from the data pipeline to the model in production. I am a lifelong learner: I enjoy exploring new fields, pick up new methods and tools quickly, and do not shy away from complex problems.',
 	// Paragraphs shown at the top of the About page.
 	// Draft: review before publishing.
 	bio: [
 		'My work includes an experimentation platform, a predicted lifetime value (pLTV) model for marketing mobile game apps, and troubleshooting tools based on anomaly detection. I care about statistical rigor: sound A/B tests, and honest uncertainty around predictions, for example with conformal prediction.',
+		"I came to data science from economics. After internships in import and export and in supply chain, I taught myself programming, probability, statistics and machine learning through online university courses, from MIT's courses on Python and probability to deep learning and generative AI. Complex problems still draw me in: I read the papers, work through the math and build a small version until I understand it.",
 		'I learn by reading and writing things down. This site holds my notes on books about quant finance, machine learning and recommender systems. At the moment I am exploring how large language models (LLMs) can help me learn faster, and whether they can help trade Vietnamese stocks.',
 	],
 	experience: [
@@ -26,7 +27,8 @@ export const PROFILE = {
 			// No company: the internships were at several companies.
 			role: 'Internships',
 			period: '2019 — 2020',
-			summary: 'Internships at several companies, in different roles.',
+			summary:
+				'Tried several roles in import and export (documentation, sales and field operations) and as a supply chain analyst. None of them felt like the right fit, so I moved into data.',
 		},
 	],
 	education: [
@@ -34,12 +36,13 @@ export const PROFILE = {
 			degree: "Bachelor's degree, External Economics",
 			school: 'Foreign Trade University',
 			period: '2016 — 2020',
+			note: 'Ranked 5th in Round 2 (Supply Chain Data Analytics) of the CEL Future Supply Chain Talent 2019 competition.',
 		},
 		{
 			degree: 'Mathematics (specialized class)',
 			school: 'Thoai Ngoc Hau High School for the Gifted',
 			period: '2013 — 2016',
-			note: 'Bronze medal in mathematics at the April 30 Olympiad (Olympic 30/4).',
+			note: 'Bronze medal in mathematics at the Traditional 30/4 Olympic Competition.',
 		},
 	],
 	// Each item comes from a certificate, a project or a note.

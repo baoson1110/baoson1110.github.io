@@ -16,23 +16,30 @@ export const PROFILE = {
 	],
 	experience: [
 		{
-			role: 'Placeholder: job title',
-			company: 'Company name',
-			period: '20XX — Present',
-			summary: 'Placeholder: one or two sentences on what you own and the impact of your work.',
+			role: 'Senior Data Scientist',
+			company: 'Amanotes',
+			period: 'May 2021 — Present',
+			summary:
+				'Build data science products for mobile games: an experimentation (A/B testing) platform, a predicted lifetime value (pLTV) model for marketing, and troubleshooting tools based on anomaly detection.',
 		},
 		{
-			role: 'Placeholder: previous job title',
-			company: 'Company name',
-			period: '20XX — 20XX',
-			summary: 'Placeholder: one or two sentences on what you owned and the impact of your work.',
+			// No company: the internships were at several companies.
+			role: 'Internships',
+			period: '2019 — 2020',
+			summary: 'Internships at several companies, in different roles.',
 		},
 	],
 	education: [
 		{
-			degree: 'Placeholder: degree or programme',
-			school: 'School name',
-			period: '20XX — 20XX',
+			degree: "Bachelor's degree, External Economics",
+			school: 'Foreign Trade University',
+			period: '2016 — 2020',
+		},
+		{
+			degree: 'Mathematics (specialized class)',
+			school: 'Thoai Ngoc Hau High School for the Gifted',
+			period: '2013 — 2016',
+			note: 'Bronze medal in mathematics at the April 30 Olympiad (Olympic 30/4).',
 		},
 	],
 	// Each item comes from a certificate, a project or a note.

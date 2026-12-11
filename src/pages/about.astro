@@ -26,7 +26,7 @@ const highlights = (await getCollection('achievements'))
 				<div class="entry">
 					<h3>{job.role}</h3>
 					<p class="meta">
-						<span>{job.company}</span>
+						{job.company && <span>{job.company}</span>}
 						<span>{job.period}</span>
 					</p>
 					<p>{job.summary}</p>
@@ -51,6 +51,7 @@ const highlights = (await getCollection('achievements'))
 						<span>{item.school}</span>
 						<span>{item.period}</span>
 					</p>
+					{item.note && <p>{item.note}</p>}
 				</div>
 			))
 		}

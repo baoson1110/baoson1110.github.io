@@ -251,7 +251,7 @@ export const PROFILE = {
 	// Shown on the home page, the About page and in the footer.
 	links: [
 		{ label: 'GitHub', href: 'https://github.com/baoson1110' },
-		{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/your-handle' },
+		{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/son-tran-bao/' },
 		{ label: 'Email', href: 'mailto:you@example.com' },
 	],
 };

@@ -8,6 +8,9 @@ source:
   author: 'Mattias Frånberg, Mårten Schultzberg (Spotify Engineering)'
   url: https://engineering.atspotify.com/2026/9/why-spotify-is-not-using-bayesian-a-b-testing
 tags: ['Experimentation', 'A/B Testing', 'Bayesian', 'Sequential Testing']
+topic: experimentation
+order: 50
+related: ['spotify-fixed-power-designs', 'ab-testing-intuition-busters']
 ---
 
 <!--

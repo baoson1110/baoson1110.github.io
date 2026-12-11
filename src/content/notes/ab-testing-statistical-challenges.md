@@ -8,6 +8,9 @@ source:
   author: 'Larsen, Stallrich, Sengupta, Deng, Kohavi, Stevens (The American Statistician, 2024)'
   url: https://arxiv.org/abs/2212.11366
 tags: ['Experimentation', 'A/B Testing', 'CUPED', 'Sequential Testing', 'Interference']
+topic: experimentation
+order: 10
+related: ['spotify-fixed-power-designs', 'delta-method-metric-analytics']
 ---
 
 <!--

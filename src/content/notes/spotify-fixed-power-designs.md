@@ -8,6 +8,9 @@ source:
   author: 'Mårten Schultzberg (Spotify Engineering)'
   url: https://engineering.atspotify.com/2024/5/fixed-power-designs-its-not-if-you-peek-its-what-you-peek-at
 tags: ['Experimentation', 'A/B Testing', 'Sequential Testing', 'Power Analysis']
+topic: experimentation
+order: 40
+related: ['ab-testing-statistical-challenges']
 ---
 
 <!--

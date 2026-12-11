@@ -186,6 +186,28 @@ hr {
 	color: var(--muted);
 	font-size: 0.8rem;
 }
+/* Previous / next links at the end of a chapter, or of a note in a topic. */
+.pager {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--border);
+}
+.pager a {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	text-decoration: none;
+}
+.pager a:hover {
+	text-decoration: underline;
+}
+.pager .next {
+	align-items: flex-end;
+	text-align: right;
+}
 .link-row {
 	display: flex;
 	flex-wrap: wrap;

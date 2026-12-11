@@ -21,6 +21,7 @@ and HTML files.
 | Projects     | `/projects`     | `src/content/projects/*.md` (one file per project)   |
 | Notes: books | `/notes`        | `src/content/books/<book>/` (one folder per book)    |
 | Notes: other | `/notes`        | `src/content/notes/*.md` (one file per article/post) |
+| Topics       | `/notes`        | `src/content/topics/*.md` (one file per topic)       |
 | Achievements | `/achievements` | `src/content/achievements.yaml` (one entry each)     |
 
 Outside the books, the files still hold sample entries marked "Placeholder" or "Sample".
@@ -154,10 +155,41 @@ source: # optional, for article summaries
   author: 'Author name'
   url: https://example.com/the-article
 tags: ['sample']
+topic: experimentation # optional: the file name of a topic in src/content/topics/
+order: 30 # optional: reading order inside the topic, lowest first
+related: ['delta-method-metric-analytics'] # optional: other notes, by file name
 ---
 
 Your notes in Markdown.
 ```
+
+- `topic` puts the note in a series (see below). The note then shows "Part 3 of 8 in …", the
+  list of the topic's notes and previous / next links, and `/notes` lists it under its topic.
+  Notes without a topic are listed after the topics, newest first.
+- `order` sets the reading order. Leave gaps (10, 20, 30, …) so that a new note can go between
+  two others without renumbering. Notes without `order` come last.
+- `related` links notes that are worth reading together, for example the note that is the
+  "home" of a concept. The link is shown on both notes, so one side is enough.
+- A wrong name in `topic` or `related` stops the build and names the file to fix.
+- To link to another note inside the text, write `[text](/my_website/notes/<file name>/)`.
+
+### Add a topic
+
+A topic groups notes on one subject into a series with its own page,
+`/notes/topics/<file name>/`. Create `src/content/topics/my-topic.md`:
+
+```md
+---
+title: 'Topic title'
+description: 'One sentence shown on the topic page and on /notes.'
+---
+
+Optional introduction shown above the reading list: what the series covers, how the notes
+connect and where to start. A mermaid diagram works here.
+```
+
+Then set `topic: my-topic` in the notes that belong to it. A note belongs to one topic at most.
+On `/notes`, topics with the most notes come first.
 
 ### Add an achievement
 

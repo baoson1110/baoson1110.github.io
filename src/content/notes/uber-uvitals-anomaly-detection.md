@@ -8,6 +8,8 @@ source:
   author: 'Venki Appiah, Komal Raulkar (Uber Engineering)'
   url: https://www.uber.com/us/en/blog/uvitals-an-anomaly-detection-alerting-system/
 tags: ['Anomaly Detection', 'Time Series', 'Monitoring', 'Alerting']
+topic: anomaly-detection
+order: 10
 ---
 
 <!--

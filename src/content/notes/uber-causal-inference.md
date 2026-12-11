@@ -8,6 +8,9 @@ source:
   author: 'Totte Harinen, Bonnie Li (Uber Engineering)'
   url: https://www.uber.com/us/en/blog/causal-inference-at-uber/
 tags: ['Causal Inference', 'Experimentation', 'CUPED', 'Uplift Modeling']
+topic: experimentation
+order: 60
+related: ['spotify-did-significance', 'ab-testing-statistical-challenges']
 ---
 
 <!--

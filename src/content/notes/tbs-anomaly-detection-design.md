@@ -4,6 +4,8 @@ description: 'Ý tưởng và thiết kế của bản MVP một hệ thống ph
 pubDate: 2026-12-11
 type: post
 tags: ['Anomaly detection', 'Alerting', 'Root cause analysis', 'System design']
+topic: anomaly-detection
+order: 20
 ---
 
 TBS là bản MVP của một hệ thống anomaly detection (phát hiện bất thường) cho các business metric của game mobile: revenue, ARPDAU (doanh thu trên mỗi người dùng hoạt động trong ngày), eCPM (doanh thu quảng cáo trên 1.000 lượt hiển thị), DAU, người dùng mới. Mỗi sáng TBS đọc dữ liệu từ warehouse, chấm từng chuỗi số theo ngày, gom những gì bất thường thành **incident** và báo vào kênh Slack của team sở hữu game.

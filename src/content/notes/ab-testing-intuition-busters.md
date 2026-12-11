@@ -8,6 +8,9 @@ source:
   author: 'Ron Kohavi, Alex Deng, Lukas Vermeer (KDD 2022)'
   url: https://doi.org/10.1145/3534678.3539160
 tags: ['Experimentation', 'A/B Testing', 'Statistical Power', 'False Positive Risk']
+topic: experimentation
+order: 20
+related: ['spotify-fixed-power-designs']
 ---
 
 <!--

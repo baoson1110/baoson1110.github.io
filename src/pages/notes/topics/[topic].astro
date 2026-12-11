@@ -1,0 +1,52 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Mermaid from '../../../components/Mermaid.astro';
+import NoteItem from '../../../components/NoteItem.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getNotesOf } from '../../../links';
+import { url } from '../../../url';
+
+export async function getStaticPaths() {
+	const topics = await getCollection('topics');
+	return topics.map((topic) => ({
+		params: { topic: topic.id },
+		props: topic,
+	}));
+}
+type Props = CollectionEntry<'topics'>;
+
+const topic = Astro.props;
+const { title, description } = topic.data;
+const notes = await getNotesOf(topic.id);
+const { Content } = await render(topic);
+---
+
+<BaseLayout title={title} description={description}>
+	<article class="prose">
+		<header class="page-head">
+			<p><a href={url('/notes')}>← Notes</a></p>
+			<p class="meta">
+				<span class="badge">Topic</span>
+				<span>{`${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`}</span>
+			</p>
+			<h1>{title}</h1>
+			<p class="lead">{description}</p>
+		</header>
+
+		<Content />
+		<Mermaid />
+	</article>
+
+	<section class="narrow">
+		<div class="section-head">
+			<h2>Reading order</h2>
+		</div>
+		{
+			notes.length === 0 ? (
+				<p>No notes in this topic yet.</p>
+			) : (
+				notes.map((post, index) => <NoteItem post={post} part={index + 1} />)
+			)
+		}
+	</section>
+</BaseLayout>

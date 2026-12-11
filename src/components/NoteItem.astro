@@ -1,23 +1,29 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { type CollectionEntry, getEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
-import { url } from '../url';
+import { noteHref, topicHref } from '../links';
 
 interface Props {
 	post: CollectionEntry<'notes'>;
+	// Position in its topic's reading order, when the list is that topic's notes.
+	part?: number;
 }
 
-const { post } = Astro.props;
+const { post, part } = Astro.props;
 const { title, description, pubDate, type, source } = post.data;
+// In a list of one topic the part number says enough; elsewhere the topic is named.
+const topic = part === undefined && post.data.topic ? await getEntry('topics', post.data.topic) : undefined;
 ---
 
 <article>
 	<p class="meta">
+		{part !== undefined && <span class="part">Part {part}</span>}
 		<FormattedDate date={pubDate} />
 		<span class="badge">{type}</span>
 		{source && <span>{[source.title, source.author].filter(Boolean).join(' · ')}</span>}
+		{topic && <a href={topicHref(topic)}>{topic.data.title}</a>}
 	</p>
-	<h3><a href={url(`/notes/${post.id}/`)}>{title}</a></h3>
+	<h3><a href={noteHref(post)}>{title}</a></h3>
 	<p>{description}</p>
 </article>
 <style>
@@ -35,6 +41,10 @@ const { title, description, pubDate, type, source } = post.data;
 	h3 a:hover {
 		color: var(--accent);
 		text-decoration: underline;
+	}
+	.part {
+		color: var(--text);
+		font-weight: 600;
 	}
 	p:last-child {
 		margin: 0;

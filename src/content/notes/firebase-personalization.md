@@ -4,6 +4,8 @@ description: 'TODO: một câu nói người đọc sẽ nhận được gì, v�
 pubDate: 2026-12-11
 type: post
 tags: ['Firebase', 'Remote Config', 'Personalization', 'CMAB', 'Experimentation']
+topic: experimentation
+order: 80
 ---
 
 <!--

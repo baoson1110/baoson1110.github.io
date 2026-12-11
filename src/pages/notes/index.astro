@@ -3,14 +3,16 @@ import { getCollection } from 'astro:content';
 import BookCard from '../../components/BookCard.astro';
 import NoteItem from '../../components/NoteItem.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { byStartedDesc } from '../../links';
+import { byStartedDesc, getNotes, getTopicsWithNotes, topicHref } from '../../links';
 
 const description =
 	'Chapter-by-chapter summaries of the books I read, summaries of single articles, and my own posts.';
 const books = (await getCollection('books')).sort(byStartedDesc);
-const posts = (await getCollection('notes')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+// Notes in a topic are listed under it, in reading order; the others below, newest first.
+const topics = (await getTopicsWithNotes()).filter(({ notes }) => notes.length > 0);
+const others = (await getNotes())
+	.filter((post) => !post.data.topic)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
 <BaseLayout title="Notes" description={description}>
@@ -28,17 +30,44 @@ const posts = (await getCollection('notes')).sort(
 		</div>
 	</section>
 
-	<section id="articles-and-posts">
-		<div class="section-head">
-			<h2>Articles &amp; posts</h2>
-		</div>
-		<div class="narrow">
-			{posts.map((post) => <NoteItem post={post} />)}
-		</div>
-	</section>
+	{
+		topics.map(({ topic, notes }) => (
+			<section id={topic.id}>
+				<div class="section-head">
+					<h2>{topic.data.title}</h2>
+					<a href={topicHref(topic)}>Topic page →</a>
+				</div>
+				<div class="narrow">
+					<p class="topic-lead">{topic.data.description}</p>
+					{notes.map((post, index) => (
+						<NoteItem post={post} part={index + 1} />
+					))}
+				</div>
+			</section>
+		))
+	}
+
+	{
+		others.length > 0 && (
+			<section id="articles-and-posts">
+				<div class="section-head">
+					<h2>{topics.length > 0 ? 'Other articles & posts' : 'Articles & posts'}</h2>
+				</div>
+				<div class="narrow">
+					{others.map((post) => (
+						<NoteItem post={post} />
+					))}
+				</div>
+			</section>
+		)
+	}
 </BaseLayout>
 <style>
 	.section-head.first {
 		margin-top: 0;
+	}
+	.topic-lead {
+		margin: 0;
+		color: var(--muted);
 	}
 </style>

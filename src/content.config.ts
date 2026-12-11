@@ -76,6 +76,16 @@ const maps = defineCollection({
 	}),
 });
 
+// Topics: a series of notes on one subject, with its own hub page. One Markdown file per
+// topic; its id is the file name. The body is the hub's introduction.
+const topics = defineCollection({
+	loader: glob({ base: './src/content/topics', pattern: '*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+	}),
+});
+
 // Notes outside of books: summaries of single articles, and your own posts.
 const notes = defineCollection({
 	loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
@@ -95,7 +105,13 @@ const notes = defineCollection({
 			})
 			.optional(),
 		tags: z.array(z.string()).default([]),
+		// The topic this note belongs to: the file name of a topic in `src/content/topics/`.
+		topic: z.string().optional(),
+		// Reading order inside the topic, lowest first. Gaps (10, 20, …) leave room for new notes.
+		order: z.number().optional(),
+		// Other notes to read with this one, by file name. The link is shown on both notes.
+		related: z.array(z.string()).default([]),
 	}),
 });
 
-export const collections = { projects, achievements, books, chapters, maps, notes };
+export const collections = { projects, achievements, books, chapters, maps, topics, notes };

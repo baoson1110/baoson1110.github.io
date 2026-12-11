@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
+import Mermaid from '../../components/Mermaid.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { url } from '../../url';
 
@@ -49,5 +50,6 @@ const { Content } = await render(post);
 			{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
 		</header>
 		<Content />
+		<Mermaid />
 	</article>
 </BaseLayout>

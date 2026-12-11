@@ -54,7 +54,7 @@ const posts = (await getCollection('notes'))
 	<section>
 		<div class="section-head">
 			<h2>Book notes</h2>
-			<a href={url('/notes')}>All notes →</a>
+			<a href={url('/notes/books')}>All books →</a>
 		</div>
 		<div class="grid">
 			{books.map((book) => <BookCard book={book} />)}
@@ -74,7 +74,7 @@ const posts = (await getCollection('notes'))
 	<section>
 		<div class="section-head">
 			<h2>Recent articles &amp; posts</h2>
-			<a href={url('/notes')}>All notes →</a>
+			<a href={url('/notes')}>All posts →</a>
 		</div>
 		<div class="narrow">
 			{posts.map((post) => <NoteItem post={post} />)}

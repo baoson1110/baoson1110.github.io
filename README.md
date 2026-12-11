@@ -19,8 +19,8 @@ and HTML files.
 | :----------- | :-------------- | :--------------------------------------------------- |
 | Profile      | `/`, `/about`   | `src/data/profile.ts`                                |
 | Projects     | `/projects`     | `src/content/projects/*.md` (one file per project)   |
-| Notes: books | `/notes`        | `src/content/books/<book>/` (one folder per book)    |
-| Notes: other | `/notes`        | `src/content/notes/*.md` (one file per article/post) |
+| Books        | `/notes/books`  | `src/content/books/<book>/` (one folder per book)    |
+| Blog         | `/notes`        | `src/content/notes/*.md` (one file per article/post) |
 | Topics       | `/notes`        | `src/content/topics/*.md` (one file per topic)       |
 | Tags         | `/notes`        | `tags` in the notes and projects                     |
 | Achievements | `/achievements` | `src/content/achievements.yaml` (one entry each)     |

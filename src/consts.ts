@@ -8,7 +8,8 @@ export const SITE_DESCRIPTION = `Personal website of ${PROFILE.name}: profile, p
 
 export const NAV_LINKS = [
 	{ href: '/projects', label: 'Projects' },
-	{ href: '/notes', label: 'Notes' },
+	{ href: '/notes', label: 'Blog' },
+	{ href: '/notes/books', label: 'Books' },
 	{ href: '/achievements', label: 'Achievements' },
 	{ href: '/about', label: 'About' },
 ];

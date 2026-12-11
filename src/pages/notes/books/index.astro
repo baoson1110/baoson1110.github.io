@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BookCard from '../../../components/BookCard.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { byStartedDesc } from '../../../links';
+
+const description = 'Chapter-by-chapter summaries of the books I read.';
+const books = (await getCollection('books')).sort(byStartedDesc);
+---
+
+<BaseLayout title="Books" description={description}>
+	<header class="page-head">
+		<h1>Books</h1>
+		<p class="lead">{description}</p>
+	</header>
+	<div class="grid">
+		{books.map((book) => <BookCard book={book} />)}
+	</div>
+</BaseLayout>

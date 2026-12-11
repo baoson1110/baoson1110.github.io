@@ -1,11 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
-import BookCard from '../../components/BookCard.astro';
 import NoteItem from '../../components/NoteItem.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
 	byDateDesc,
-	byStartedDesc,
 	getNotes,
 	getTags,
 	getTopicsWithNotes,
@@ -14,9 +11,7 @@ import {
 	topicHref,
 } from '../../links';
 
-const description =
-	'Chapter-by-chapter summaries of the books I read, summaries of single articles, and my own posts.';
-const books = (await getCollection('books')).sort(byStartedDesc);
+const description = 'Summaries of the articles and papers I read, and my own posts, by topic.';
 // Notes in a topic are listed under it, the others below. Both newest first.
 const topics = (await getTopicsWithNotes()).filter(({ notes }) => notes.length > 0);
 const others = (await getNotes())
@@ -26,20 +21,11 @@ const others = (await getNotes())
 const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 ---
 
-<BaseLayout title="Notes" description={description}>
+<BaseLayout title="Blog" description={description}>
 	<header class="page-head">
-		<h1>Notes</h1>
+		<h1>Blog</h1>
 		<p class="lead">{description}</p>
 	</header>
-
-	<section id="books">
-		<div class="section-head first">
-			<h2>Books</h2>
-		</div>
-		<div class="grid">
-			{books.map((book) => <BookCard book={book} />)}
-		</div>
-	</section>
 
 	{
 		tags.length > 0 && (
@@ -91,12 +77,6 @@ const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 	}
 </BaseLayout>
 <style>
-	.section-head.first {
-		margin-top: 0;
-	}
-	.tag-nav {
-		margin-top: 3.5rem;
-	}
 	.tag-nav .meta {
 		margin: 0 0 0.5rem;
 	}

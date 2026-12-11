@@ -2,13 +2,29 @@
 import { NAV_LINKS, SITE_TITLE } from '../consts';
 import { url } from '../url';
 import HeaderLink from './HeaderLink.astro';
+
+// The current page belongs to the most specific menu link that contains it: a book page
+// (/notes/books/…) lights up Books, not Blog (/notes). Paths are compared segment by segment,
+// whether or not the base path ends in a slash.
+const segments = (path: string) => path.match(/[^/]+/g) ?? [];
+const current = segments(Astro.url.pathname.replace(import.meta.env.BASE_URL, ''));
+const contains = (href: string) => segments(href).every((part, i) => current[i] === part);
+const active = NAV_LINKS.map((link) => link.href)
+	.filter(contains)
+	.sort((a, b) => segments(b).length - segments(a).length)[0];
 ---
 
 <header>
 	<nav aria-label="Main">
 		<a class="brand" href={url('/')}>{SITE_TITLE}</a>
 		<div class="links">
-			{NAV_LINKS.map((link) => <HeaderLink href={link.href}>{link.label}</HeaderLink>)}
+			{
+				NAV_LINKS.map((link) => (
+					<HeaderLink href={link.href} active={link.href === active}>
+						{link.label}
+					</HeaderLink>
+				))
+			}
 		</div>
 	</nav>
 </header>
@@ -71,6 +87,14 @@ import HeaderLink from './HeaderLink.astro';
 		flex-wrap: wrap;
 		gap: 0.25rem 1.25rem;
 		font-size: 0.95rem;
+	}
+	/* On a phone the menu fills its own row, so all five links fit on one line at 360px. */
+	@media (max-width: 47.99rem) {
+		.links {
+			width: 100%;
+			justify-content: space-between;
+			column-gap: 0.5rem;
+		}
 	}
 	.links :global(a) {
 		padding: 0.25rem 0;

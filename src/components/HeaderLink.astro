@@ -3,12 +3,10 @@ import type { HTMLAttributes } from 'astro/types';
 import { url } from '../url';
 
 // `href` is site-relative (e.g. `/notes`); the base path is added when rendering.
-type Props = HTMLAttributes<'a'> & { href: string };
+// `active` marks the link of the section the current page is in (decided in Header.astro).
+type Props = HTMLAttributes<'a'> & { href: string; active?: boolean };
 
-const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+const { href, active: isActive = false, class: className, ...props } = Astro.props;
 ---
 
 <a

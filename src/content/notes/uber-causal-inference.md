@@ -7,9 +7,8 @@ source:
   title: 'Using Causal Inference to Improve the Uber User Experience'
   author: 'Totte Harinen, Bonnie Li (Uber Engineering)'
   url: https://www.uber.com/us/en/blog/causal-inference-at-uber/
-tags: ['Causal Inference', 'Experimentation', 'CUPED', 'Uplift Modeling']
+tags: ['Causal Inference', 'CUPED']
 topic: experimentation
-order: 60
 related: ['spotify-did-significance', 'ab-testing-statistical-challenges']
 ---
 

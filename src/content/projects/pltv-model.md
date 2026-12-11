@@ -2,7 +2,7 @@
 title: 'pLTV model for mobile game marketing'
 description: 'An end-to-end predicted lifetime value (pLTV) model for marketing mobile game apps.'
 kind: work
-tags: ['pLTV', 'Marketing', 'Mobile games']
+tags: ['pLTV', 'Marketing', 'Mobile Games']
 ---
 
 ## Context

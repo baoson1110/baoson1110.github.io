@@ -2,7 +2,7 @@
 title: 'Experimentation Platform'
 description: 'Built the pipeline and the algorithms behind an experimentation (A/B testing) platform.'
 kind: work
-tags: ['Experimentation', 'A/B testing']
+tags: ['A/B Testing']
 ---
 
 ## Context

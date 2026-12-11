@@ -107,8 +107,6 @@ const notes = defineCollection({
 		tags: z.array(z.string()).default([]),
 		// The topic this note belongs to: the file name of a topic in `src/content/topics/`.
 		topic: z.string().optional(),
-		// Reading order inside the topic, lowest first. Gaps (10, 20, …) leave room for new notes.
-		order: z.number().optional(),
 		// Other notes to read with this one, by file name. The link is shown on both notes.
 		related: z.array(z.string()).default([]),
 	}),

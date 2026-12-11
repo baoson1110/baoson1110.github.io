@@ -4,7 +4,7 @@ description: 'Finished in the top 32 of 91 teams. The task was to predict an int
 kind: personal
 year: 2024
 status: completed
-tags: ['Conformal prediction', 'Uncertainty quantification', 'Kaggle']
+tags: ['Conformal Prediction', 'Uncertainty Quantification', 'Kaggle']
 links:
   - label: 'Leaderboard'
     href: https://www.kaggle.com/competitions/prediction-interval-competition-i-birth-weight/leaderboard

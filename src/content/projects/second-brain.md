@@ -4,6 +4,6 @@ description: 'A personal system for storing my documents and notes in one place,
 kind: personal
 year: 2026
 status: active
-tags: ['Knowledge management']
+tags: ['Knowledge Management']
 featured: true
 ---

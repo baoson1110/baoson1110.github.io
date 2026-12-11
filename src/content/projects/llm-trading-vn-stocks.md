@@ -4,5 +4,5 @@ description: 'An experiment in using large language models (LLMs) to trade stock
 kind: personal
 year: 2026
 status: active
-tags: ['LLM', 'Trading', 'VN stocks']
+tags: ['LLM', 'Trading', 'VN Stocks']
 ---

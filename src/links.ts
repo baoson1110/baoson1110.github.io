@@ -96,18 +96,16 @@ export async function getNotes(): Promise<Note[]> {
 	return notes;
 }
 
-/** Reading order inside a topic: by `order` (notes without one come last), then date, then title. */
-function byReadingOrder(a: Note, b: Note): number {
-	const [x, y] = [a.data.order ?? Infinity, b.data.order ?? Infinity];
-	if (x !== y) return x - y;
+/** Newest first by `pubDate`, then by title. */
+export function byDateDesc(a: Note, b: Note): number {
 	return (
-		a.data.pubDate.valueOf() - b.data.pubDate.valueOf() || a.data.title.localeCompare(b.data.title)
+		b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.data.title.localeCompare(b.data.title)
 	);
 }
 
-/** The notes of one topic, in reading order. */
+/** The notes of one topic, newest first. */
 export async function getNotesOf(topicId: string): Promise<Note[]> {
-	return (await getNotes()).filter((note) => note.data.topic === topicId).sort(byReadingOrder);
+	return (await getNotes()).filter((note) => note.data.topic === topicId).sort(byDateDesc);
 }
 
 /** Every topic with its notes: topics with the most notes first, then by title. */
@@ -137,4 +135,63 @@ export async function getRelatedOf(note: Note): Promise<Note[]> {
 			!note.data.related.includes(other.id),
 	);
 	return [...listed, ...listing];
+}
+
+/** A tag in a URL: lower case, words joined by hyphens ("A/B Testing" → "a-b-testing"). */
+export function tagSlug(tag: string): string {
+	return tag
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
+export function tagHref(tag: string): string {
+	return url(`/notes/tags/${tagSlug(tag)}/`);
+}
+
+export interface Tag {
+	label: string;
+	slug: string;
+	notes: Note[];
+	projects: Project[];
+}
+
+export function tagSize(tag: Tag): number {
+	return tag.notes.length + tag.projects.length;
+}
+
+/**
+ * Every tag of the notes and projects, the most used first. Notes are listed newest first.
+ * Two spellings of one tag ("A/B testing", "A/B Testing") stop the build and name both files.
+ */
+export async function getTags(): Promise<Tag[]> {
+	const tags = new Map<string, Tag & { file: string }>();
+	const tagFor = (label: string, file: string) => {
+		const slug = tagSlug(label);
+		const tag = tags.get(slug) ?? { label, slug, notes: [], projects: [], file };
+		if (tag.label !== label) {
+			throw new Error(
+				`Tag "${label}" in ${file} is written "${tag.label}" in ${tag.file}: use one spelling`,
+			);
+		}
+		tags.set(slug, tag);
+		return tag;
+	};
+	for (const note of (await getNotes()).sort(byDateDesc)) {
+		for (const label of note.data.tags) tagFor(label, note.filePath ?? note.id).notes.push(note);
+	}
+	// Projects in the order of the projects page: newest year first.
+	const projects = (await getCollection('projects')).sort(
+		(a, b) => (b.data.year ?? 0) - (a.data.year ?? 0),
+	);
+	for (const project of projects) {
+		for (const label of project.data.tags) {
+			tagFor(label, project.filePath ?? project.id).projects.push(project);
+		}
+	}
+	return [...tags.values()]
+		.map(({ file, ...tag }) => tag)
+		.sort((a, b) => tagSize(b) - tagSize(a) || a.label.localeCompare(b.label));
 }

@@ -7,9 +7,8 @@ source:
   title: 'How to Accurately Test Significance with Difference in Difference Models'
   author: 'Bradley Doll, Jeffrey Li, Tolga Oztan (Spotify Engineering)'
   url: https://engineering.atspotify.com/2023/9/how-to-accurately-test-significance-with-difference-in-difference-models
-tags: ['Causal Inference', 'Difference-in-Differences', 'Time Series', 'Experimentation']
+tags: ['Causal Inference', 'Time Series']
 topic: experimentation
-order: 70
 ---
 
 <!--

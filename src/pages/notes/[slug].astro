@@ -2,6 +2,7 @@
 import { type CollectionEntry, getEntry, render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Mermaid from '../../components/Mermaid.astro';
+import Tags from '../../components/Tags.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getNotes, getNotesOf, getRelatedOf, noteHref, topicHref } from '../../links';
 import { url } from '../../url';
@@ -19,12 +20,9 @@ const post = Astro.props;
 const { title, description, pubDate, updatedDate, type, source, tags } = post.data;
 const { Content } = await render(post);
 
-// A note in a topic shows where it sits in the topic's reading order, with previous / next.
+// A note in a topic links to the topic page and to the topic's other notes.
 const topic = post.data.topic ? await getEntry('topics', post.data.topic) : undefined;
-const siblings = topic ? await getNotesOf(topic.id) : [];
-const position = siblings.findIndex((note) => note.id === post.id);
-const previous = siblings[position - 1];
-const next = siblings[position + 1];
+const others = topic ? (await getNotesOf(topic.id)).filter((note) => note.id !== post.id) : [];
 const related = await getRelatedOf(post);
 ---
 
@@ -36,8 +34,7 @@ const related = await getRelatedOf(post);
 				topic && (
 					<p class="meta">
 						<span>
-							Part {position + 1} of {siblings.length} in{' '}
-							<a href={topicHref(topic)}>{topic.data.title}</a>
+							Topic: <a href={topicHref(topic)}>{topic.data.title}</a>
 						</span>
 					</p>
 				)
@@ -66,7 +63,7 @@ const related = await getRelatedOf(post);
 					</p>
 				)
 			}
-			{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+			<Tags tags={tags} />
 		</header>
 		<Content />
 		<Mermaid />
@@ -87,44 +84,19 @@ const related = await getRelatedOf(post);
 		}
 
 		{
-			topic && (
-				<nav class="card topic-nav" aria-label={`Notes in ${topic.data.title}`}>
-					<p class="meta">
-						Part {position + 1} of {siblings.length} in
-					</p>
+			topic && others.length > 0 && (
+				<nav class="card topic-nav" aria-label={`More in ${topic.data.title}`}>
+					<p class="meta">More in</p>
 					<a class="topic-title" href={topicHref(topic)}>
 						{topic.data.title}
 					</a>
-					<ol>
-						{siblings.map((note) => (
+					<ul>
+						{others.map((note) => (
 							<li>
-								<a href={noteHref(note)} aria-current={note.id === post.id ? 'page' : undefined}>
-									{note.data.title}
-								</a>
+								<a href={noteHref(note)}>{note.data.title}</a>
 							</li>
 						))}
-					</ol>
-				</nav>
-			)
-		}
-
-		{
-			topic && (previous || next) && (
-				<nav class="pager" aria-label={`Previous and next in ${topic.data.title}`}>
-					{previous ? (
-						<a href={noteHref(previous)}>
-							<span class="meta">← Part {position}</span>
-							{previous.data.title}
-						</a>
-					) : (
-						<span />
-					)}
-					{next && (
-						<a class="next" href={noteHref(next)}>
-							<span class="meta">Part {position + 2} →</span>
-							{next.data.title}
-						</a>
-					)}
+					</ul>
 				</nav>
 			)
 		}
@@ -138,12 +110,13 @@ const related = await getRelatedOf(post);
 		gap: 0.25rem;
 		margin-top: 2.5rem;
 	}
-	/* The card sets its own spacing; the prose margins of p and ol do not apply in it. */
+	/* The card sets its own spacing; the prose margins of p and ul do not apply in it. */
 	.topic-nav > * {
 		margin: 0;
 	}
-	.topic-nav ol {
+	.topic-nav ul {
 		margin-top: 0.5rem;
+		padding-left: 1.25rem;
 	}
 	.topic-title {
 		font-family: var(--font-serif);
@@ -154,15 +127,7 @@ const related = await getRelatedOf(post);
 	.topic-title:hover {
 		text-decoration: underline;
 	}
-	.topic-nav ol {
-		padding-left: 1.5rem;
-	}
 	.topic-nav li {
 		margin: 0.3rem 0;
-	}
-	.topic-nav a[aria-current='page'] {
-		color: var(--text);
-		font-weight: 600;
-		text-decoration: none;
 	}
 </style>

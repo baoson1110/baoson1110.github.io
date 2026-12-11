@@ -3,16 +3,27 @@ import { getCollection } from 'astro:content';
 import BookCard from '../../components/BookCard.astro';
 import NoteItem from '../../components/NoteItem.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { byStartedDesc, getNotes, getTopicsWithNotes, topicHref } from '../../links';
+import {
+	byDateDesc,
+	byStartedDesc,
+	getNotes,
+	getTags,
+	getTopicsWithNotes,
+	tagHref,
+	tagSize,
+	topicHref,
+} from '../../links';
 
 const description =
 	'Chapter-by-chapter summaries of the books I read, summaries of single articles, and my own posts.';
 const books = (await getCollection('books')).sort(byStartedDesc);
-// Notes in a topic are listed under it, in reading order; the others below, newest first.
+// Notes in a topic are listed under it, the others below. Both newest first.
 const topics = (await getTopicsWithNotes()).filter(({ notes }) => notes.length > 0);
 const others = (await getNotes())
 	.filter((post) => !post.data.topic)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	.sort(byDateDesc);
+// Tags of a single note or project would lead to a page with that one entry: left out here.
+const tags = (await getTags()).filter((tag) => tagSize(tag) > 1);
 ---
 
 <BaseLayout title="Notes" description={description}>
@@ -31,6 +42,23 @@ const others = (await getNotes())
 	</section>
 
 	{
+		tags.length > 0 && (
+			<nav class="tag-nav" aria-label="Tags">
+				<p class="meta">Articles, posts and projects by tag</p>
+				<ul class="tags">
+					{tags.map((tag) => (
+						<li>
+							<a href={tagHref(tag.label)}>
+								{tag.label} <span class="count">{tagSize(tag)}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		)
+	}
+
+	{
 		topics.map(({ topic, notes }) => (
 			<section id={topic.id}>
 				<div class="section-head">
@@ -39,8 +67,8 @@ const others = (await getNotes())
 				</div>
 				<div class="narrow">
 					<p class="topic-lead">{topic.data.description}</p>
-					{notes.map((post, index) => (
-						<NoteItem post={post} part={index + 1} />
+					{notes.map((post) => (
+						<NoteItem post={post} showTopic={false} />
 					))}
 				</div>
 			</section>
@@ -65,6 +93,16 @@ const others = (await getNotes())
 <style>
 	.section-head.first {
 		margin-top: 0;
+	}
+	.tag-nav {
+		margin-top: 3.5rem;
+	}
+	.tag-nav .meta {
+		margin: 0 0 0.5rem;
+	}
+	.count {
+		opacity: 0.7;
+		font-variant-numeric: tabular-nums;
 	}
 	.topic-lead {
 		margin: 0;

@@ -3,9 +3,8 @@ title: 'Thiết kế TBS: anomaly detection lấy incident làm đơn vị báo 
 description: 'Ý tưởng và thiết kế của bản MVP một hệ thống phát hiện bất thường cho business metric của game: vấn đề của cách báo từng điểm dữ liệu, năm tầng lọc noise, severity theo tác động, và bộ công cụ điều tra nguyên nhân.'
 pubDate: 2026-12-11
 type: post
-tags: ['Anomaly detection', 'Alerting', 'Root cause analysis', 'System design']
+tags: ['Anomaly Detection', 'Alerting']
 topic: anomaly-detection
-order: 20
 ---
 
 TBS là bản MVP của một hệ thống anomaly detection (phát hiện bất thường) cho các business metric của game mobile: revenue, ARPDAU (doanh thu trên mỗi người dùng hoạt động trong ngày), eCPM (doanh thu quảng cáo trên 1.000 lượt hiển thị), DAU, người dùng mới. Mỗi sáng TBS đọc dữ liệu từ warehouse, chấm từng chuỗi số theo ngày, gom những gì bất thường thành **incident** và báo vào kênh Slack của team sở hữu game.

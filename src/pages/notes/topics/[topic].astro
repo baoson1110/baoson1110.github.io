@@ -39,13 +39,13 @@ const { Content } = await render(topic);
 
 	<section class="narrow">
 		<div class="section-head">
-			<h2>Reading order</h2>
+			<h2>Notes</h2>
 		</div>
 		{
 			notes.length === 0 ? (
 				<p>No notes in this topic yet.</p>
 			) : (
-				notes.map((post, index) => <NoteItem post={post} part={index + 1} />)
+				notes.map((post) => <NoteItem post={post} showTopic={false} />)
 			)
 		}
 	</section>

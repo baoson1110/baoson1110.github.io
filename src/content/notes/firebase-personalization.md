@@ -3,9 +3,8 @@ title: 'Firebase Personalization: set-up, CMAB và cách đọc data trả về'
 description: 'TODO: một câu nói người đọc sẽ nhận được gì, ví dụ cách chạy Remote Config personalization từ set-up đến phân tích kết quả trong BigQuery.'
 pubDate: 2026-12-11
 type: post
-tags: ['Firebase', 'Remote Config', 'Personalization', 'CMAB', 'Experimentation']
+tags: ['Personalization']
 topic: experimentation
-order: 80
 ---
 
 <!--

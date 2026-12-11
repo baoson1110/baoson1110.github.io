@@ -7,9 +7,8 @@ source:
   title: 'Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas'
   author: 'Alex Deng, Ulf Knoblich, Jiannan Lu (KDD 2018)'
   url: https://arxiv.org/abs/1803.06336
-tags: ['Experimentation', 'A/B Testing', 'Delta Method', 'Variance Estimation']
+tags: ['A/B Testing', 'Delta Method', 'Variance Estimation']
 topic: experimentation
-order: 30
 ---
 
 <!--

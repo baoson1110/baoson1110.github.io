@@ -7,9 +7,8 @@ source:
   title: 'A/B Testing Intuition Busters: Common Misunderstandings in Online Controlled Experiments'
   author: 'Ron Kohavi, Alex Deng, Lukas Vermeer (KDD 2022)'
   url: https://doi.org/10.1145/3534678.3539160
-tags: ['Experimentation', 'A/B Testing', 'Statistical Power', 'False Positive Risk']
+tags: ['A/B Testing', 'Statistical Power']
 topic: experimentation
-order: 20
 related: ['spotify-fixed-power-designs']
 ---
 

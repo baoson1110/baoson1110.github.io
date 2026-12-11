@@ -2,7 +2,7 @@
 title: 'Troubleshooting tools'
 description: 'Built troubleshooting tools based on anomaly detection.'
 kind: work
-tags: ['Anomaly detection']
+tags: ['Anomaly Detection']
 ---
 
 ## Context

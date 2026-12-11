@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Tags from '../../components/Tags.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { hasCaseStudy } from '../../links';
 import { url } from '../../url';
@@ -33,7 +34,7 @@ const { Content } = await render(project);
 			</p>
 			<h1>{title}</h1>
 			<p class="lead">{description}</p>
-			{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+			<Tags tags={tags} />
 		</header>
 		<Content />
 	</article>

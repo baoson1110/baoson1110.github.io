@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { projectHref } from '../links';
+import Tags from './Tags.astro';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -20,7 +21,7 @@ const href = projectHref(project);
 	</p>
 	<h3>{href ? <a href={href}>{title}</a> : title}</h3>
 	<p>{description}</p>
-	{tags.length > 0 && <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>}
+	<Tags tags={tags} />
 	{
 		(href || repo || demo || links.length > 0) && (
 			<ul class="link-row links">

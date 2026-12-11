@@ -1,0 +1,67 @@
+---
+import NoteItem from '../../../components/NoteItem.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getTags, type Tag } from '../../../links';
+import { url } from '../../../url';
+
+export async function getStaticPaths() {
+	const tags = await getTags();
+	return tags.map((tag) => ({
+		params: { tag: tag.slug },
+		props: tag,
+	}));
+}
+type Props = Tag;
+
+const { label, notes, projects } = Astro.props;
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const counts = [
+	notes.length > 0 && count(notes.length, 'note'),
+	projects.length > 0 && count(projects.length, 'project'),
+].filter(Boolean);
+---
+
+<BaseLayout title={`Tag: ${label}`} description={`Notes and projects tagged ${label}.`}>
+	<header class="page-head">
+		<p><a href={url('/notes')}>← Notes</a></p>
+		<p class="meta">
+			<span class="badge">Tag</span>
+			<span>{counts.join(' · ')}</span>
+		</p>
+		<h1>{label}</h1>
+	</header>
+
+	{
+		notes.length > 0 && (
+			<section class="narrow">
+				<div class="section-head first">
+					<h2>Notes</h2>
+				</div>
+				{notes.map((post) => (
+					<NoteItem post={post} />
+				))}
+			</section>
+		)
+	}
+
+	{
+		projects.length > 0 && (
+			<section>
+				<div class:list={['section-head', { first: notes.length === 0 }]}>
+					<h2>Projects</h2>
+				</div>
+				<div class="grid">
+					{projects.map((project) => (
+						<ProjectCard project={project} />
+					))}
+				</div>
+			</section>
+		)
+	}
+</BaseLayout>
+<style>
+	.section-head.first {
+		margin-top: 0;
+	}
+</style>

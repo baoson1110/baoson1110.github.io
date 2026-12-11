@@ -69,6 +69,27 @@ const highlights = (await getCollection('achievements'))
 			))
 		}
 
+		<div class="section-head"><h2>Certifications</h2></div>
+		{
+			PROFILE.certifications.map((group) => (
+				<div class="entry">
+					<h3>{group.group}</h3>
+					<ul class="certs">
+						{group.items.map((cert) => (
+							<li>
+								{cert.link ? <a href={cert.link}>{cert.title}</a> : cert.title}
+								<p class="meta">
+									<span>{cert.issuer}</span>
+									<span>{cert.date}</span>
+									{cert.note && <span>{cert.note}</span>}
+								</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+
 		<div class="section-head"><h2>Contact</h2></div>
 		<ul class="link-row">
 			{
@@ -90,5 +111,16 @@ const highlights = (await getCollection('achievements'))
 	}
 	.entry .meta {
 		margin-bottom: 0.5rem;
+	}
+	.certs {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.certs li {
+		margin-bottom: 0.75rem;
+	}
+	.certs .meta {
+		margin: 0.15rem 0 0;
 	}
 </style>

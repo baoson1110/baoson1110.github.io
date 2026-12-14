@@ -38,9 +38,7 @@ Placeholder: why you chose Astro and a static site over a blogging platform.
 
 ## How I built it
 
-- Every commit in the repository so far was made with Claude Code, an AI coding assistant. The git history marks each one as co-authored with Claude.
-
-Placeholder: how you split the work with the AI, and what you checked yourself.
+Placeholder: how you built the site, and what you checked yourself.
 
 ## What I learned
 

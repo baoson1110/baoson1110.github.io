@@ -3,7 +3,9 @@
 #         lang (language code of `original`, e.g. ja, fr, la), author (optional), source (optional: the work).
 
 - id: frieren-imagination
-  text: 'Magic is a world of visual imagination.'
+  original: '魔法はイメージの世界だ。自分がイメージできないものは実現できない。'
+  lang: ja
+  text: 'Magic is a world of visualization. You cannot materialize what you cannot visualize.'
   source: "Frieren: Beyond Journey's End"
 
 - id: frieren-apple

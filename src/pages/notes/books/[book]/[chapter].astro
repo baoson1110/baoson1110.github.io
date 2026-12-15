@@ -95,7 +95,7 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 							// The list sits above the text on narrow screens: start it collapsed there.
 							if (!matchMedia('(min-width: 64rem)').matches) wrap.querySelector('details').open = false;
 
-							// On wide screens the reader can hide the list. A tab stays at the left edge of the
+							// On wide screens the reader can hide the list. A tab stays at the right edge of the
 							// window: the list slides in while the pointer is over it, and a click puts the
 							// list back beside the text. The choice is kept for the next chapter.
 							const tab = wrap.querySelector('.toc-tab');
@@ -128,7 +128,7 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			)
 		}
 
-		{/* The book's chapters, in the right margin. Shown only where the page is wide enough. */}
+		{/* The book's chapters, in the left margin. Shown only where the page is wide enough. */}
 		<nav class="book-nav" aria-label="All chapters">
 			<p class="book-nav-title">Chapters</p>
 			<ol>
@@ -216,23 +216,23 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 		color: var(--accent);
 		text-decoration: underline;
 	}
-	/* Only for the list pinned on the left (wide screens, below). */
+	/* Only for the list pinned on the right (wide screens, below). */
 	.toc-tab,
 	.toc-pin {
 		display: none;
 	}
-	/* Wide screens: the list pinned on the left, title and text on the right. */
+	/* Wide screens: title and text on the left, the list pinned on the right. */
 	@media (min-width: 64rem) {
 		.with-toc {
 			display: grid;
-			grid-template-columns: minmax(0, 15rem) minmax(0, var(--narrow));
+			grid-template-columns: minmax(0, var(--narrow)) minmax(0, 15rem);
 			column-gap: 2.5rem;
 			align-items: start;
 		}
 		.with-toc .toc-wrap {
 			position: sticky;
 			top: calc(var(--header-h) + 1.5rem);
-			grid-column: 1;
+			grid-column: 2;
 			grid-row: 1 / span 2;
 		}
 		.with-toc .toc {
@@ -241,11 +241,11 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			overflow-y: auto;
 		}
 		.with-toc .page-head {
-			grid-column: 2;
+			grid-column: 1;
 			grid-row: 1;
 		}
 		.with-toc .prose {
-			grid-column: 2;
+			grid-column: 1;
 			grid-row: 2;
 		}
 		.toc summary {
@@ -274,21 +274,21 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			pointer-events: auto;
 		}
 
-		/* Hidden by the reader: a tab at the left edge of the window, and the list as a panel
+		/* Hidden by the reader: a tab at the right edge of the window, and the list as a panel
 		   that slides in over the margin, never over the text. */
 		.toc-hidden .toc-tab {
 			position: fixed;
 			top: 4.75rem;
-			left: 0;
+			right: 0;
 			z-index: 10;
 			display: flex;
 			align-items: center;
 			gap: 0.4rem;
-			padding: 0.4rem 0.75rem 0.4rem 0.6rem;
+			padding: 0.4rem 0.6rem 0.4rem 0.75rem;
 			background: var(--surface);
 			border: 1px solid var(--border);
-			border-left: 0;
-			border-radius: 0 var(--radius) var(--radius) 0;
+			border-right: 0;
+			border-radius: var(--radius) 0 0 var(--radius);
 			color: var(--muted);
 			font: inherit;
 			font-size: 0.85rem;
@@ -300,26 +300,26 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			color: var(--accent);
 			border-color: var(--accent);
 		}
-		/* The left edge of the window opens the panel as well. */
+		/* The right edge of the window opens the panel as well. */
 		.toc-hidden::before {
 			position: fixed;
-			inset: 0 auto 0 0;
+			inset: 0 0 0 auto;
 			width: 0.5rem;
 			content: '';
 		}
 		.toc-hidden .toc {
 			position: fixed;
 			top: 4.75rem;
-			left: 0;
+			right: 0;
 			z-index: 11;
 			width: 16rem;
 			max-height: calc(100vh - 5.75rem);
-			border-left: 0;
-			border-radius: 0 var(--radius) var(--radius) 0;
+			border-right: 0;
+			border-radius: var(--radius) 0 0 var(--radius);
 			box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.14);
 			/* Off the page, and out of the tab order. It leaves half a second after the pointer. */
 			visibility: hidden;
-			transform: translateX(-100%);
+			transform: translateX(100%);
 			transition:
 				transform 0.2s ease 0.5s,
 				visibility 0s linear 0.7s;
@@ -339,13 +339,13 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			}
 		}
 	}
-	/* The book's chapters: only in the right margin of the widest layout (below). Narrower
+	/* The book's chapters: only in the left margin of the widest layout (below). Narrower
 	   screens reach them through the book link at the top and the previous / next links. */
 	.book-nav {
 		display: none;
 	}
-	/* Wider still: the text sits on the centre line of the page, the list of this page in the
-	   left margin and the book's chapters in the right one. */
+	/* Wider still: the text sits on the centre line of the page, the book's chapters in the
+	   left margin and the list of this page in the right one. */
 	@media (min-width: 80rem) {
 		.reading {
 			--side: 15rem;
@@ -367,11 +367,14 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 			grid-column: 2;
 			grid-row: 2;
 		}
+		.reading .toc-wrap {
+			grid-column: 3;
+		}
 		.book-nav {
 			position: sticky;
 			top: calc(var(--header-h) + 1.5rem);
 			display: block;
-			grid-column: 3;
+			grid-column: 1;
 			grid-row: 1 / span 2;
 			max-height: calc(100vh - var(--header-h) - 3rem);
 			padding: 0.75rem 1rem;

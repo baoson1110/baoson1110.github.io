@@ -413,5 +413,29 @@
 		"chapter": 1,
 		"title": "Introduction",
 		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch2-summary/ch2_summary.md",
+		"book": "reinforcement-learning",
+		"file": "02-multi-armed-bandits",
+		"chapter": 2,
+		"title": "Multi-armed Bandits",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch3-summary/ch3_summary.md",
+		"book": "reinforcement-learning",
+		"file": "03-finite-markov-decision-processes",
+		"chapter": 3,
+		"title": "Finite Markov Decision Processes",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch4-summary/ch4_summary.md",
+		"book": "reinforcement-learning",
+		"file": "04-dynamic-programming",
+		"chapter": 4,
+		"title": "Dynamic Programming",
+		"figures": "figures"
 	}
 ]

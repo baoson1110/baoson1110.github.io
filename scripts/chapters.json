@@ -437,5 +437,53 @@
 		"chapter": 4,
 		"title": "Dynamic Programming",
 		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch5-summary/ch5_summary.md",
+		"book": "reinforcement-learning",
+		"file": "05-monte-carlo-methods",
+		"chapter": 5,
+		"title": "Monte Carlo Methods",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch6-summary/ch6_summary.md",
+		"book": "reinforcement-learning",
+		"file": "06-temporal-difference-learning",
+		"chapter": 6,
+		"title": "Temporal-Difference Learning",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch7-summary/ch7_summary.md",
+		"book": "reinforcement-learning",
+		"file": "07-n-step-bootstrapping",
+		"chapter": 7,
+		"title": "n-step Bootstrapping",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch8-summary/ch8_summary.md",
+		"book": "reinforcement-learning",
+		"file": "08-planning-and-learning-with-tabular-methods",
+		"chapter": 8,
+		"title": "Planning and Learning with Tabular Methods",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch9-summary/ch9_summary.md",
+		"book": "reinforcement-learning",
+		"file": "09-on-policy-prediction-with-approximation",
+		"chapter": 9,
+		"title": "On-policy Prediction with Approximation",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch10-summary/ch10_summary.md",
+		"book": "reinforcement-learning",
+		"file": "10-on-policy-control-with-approximation",
+		"chapter": 10,
+		"title": "On-policy Control with Approximation",
+		"figures": "figures"
 	}
 ]

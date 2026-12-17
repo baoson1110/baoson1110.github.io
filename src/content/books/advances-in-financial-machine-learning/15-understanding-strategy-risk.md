@@ -14,7 +14,7 @@ Ghi chú về phạm vi:
 - Chapter có năm snippet Python 2 (Snippet 15.1–15.5). Summary chép những dòng mà lập luận của chương dựa vào, kèm số snippet, và nói dòng nào bị lược. Chỗ bản in có lỗi được sửa trong code, và bullet đi kèm nói bản in viết gì.
 - Sách in ba figure. Figure 15.1 là đồ thị đường, Figure 15.2 và 15.3 là heat-map. Mọi hình ở đây đều được vẽ lại bằng code từ công thức của sách, không chép hình của sách. Hình 1 vẽ lại Figure 15.1. Hình 4 và 5 vẽ lại Figure 15.2 và 15.3 dưới dạng đường thay cho heat-map, với $\pi_+ = 0.01$ thay cho giá trị $0.1$ mà sách ghi (lý do ở Section 15.3). Hình 2 và 3 được tính từ công thức và ví dụ của sách. Hình 6 chạy thuật toán của Section 15.4.1 trên dữ liệu tổng hợp. Caption của mỗi hình nói nội dung lấy từ đâu.
 - Phần ngoài sách được đánh dấu theo ba cách, giống summary Chapter 12. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "tôi tính lại". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "thường (typically)".
-- Sách không định nghĩa các thuật ngữ sau trong chương này: profit-taking, stop-loss, margin call, unrealized loss, binomial process, odds, payout, IID, precision, accuracy, binary classifier, true positive, false positive, Sharpe ratio, annualized, t-value, high-frequency trading, SymPy, extraneous solution, portfolio manager, chief risk officer, chief investment officer, mixture of Gaussians, EF3M, bootstrap, PDF, KDE, volatility, PSR, OTR. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
+- Sách không định nghĩa các thuật ngữ sau trong chương này: profit-taking, stop-loss, margin call, unrealized loss, binomial process, odds, payout, IID, precision, accuracy, binary classifier, true positive, false positive, Sharpe ratio, annualized, t-value, high-frequency trading, SymPy, extraneous solution, portfolio manager, chief risk officer, chief investment officer, mixture of Gaussians, EF3M, bootstrap, PDF, KDE, volatility, PSR, OTR, label, triple-barrier method, standard error, central limit theorem, fat tail, half-life. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
 - "Chapter N" là một chapter khác của cùng sách.
 - Số thập phân viết bằng dấu chấm như sách, vì phần lớn con số nằm trong công thức. Sách hay bỏ số 0 đứng đầu (.55, .7). File này viết 0.55, 0.7, trừ khi trích nguyên văn con số đã làm tròn của sách.
 
@@ -23,20 +23,21 @@ Ghi chú về phạm vi:
 - **$p$ là precision**, tức xác suất một bet thắng (Section 15.2). Từ Section 15.4, $p$ được coi là một biến ngẫu nhiên với kỳ vọng $\mathrm{E}[p] = \bar p$.
 - **$n$ là betting frequency**, tức số bet IID mỗi năm (Section 15.2).
 - **$X_i$ là outcome của bet thứ $i$**, với $i \in [1, n]$ (Section 15.2).
-- **$\pi$ là payout, không phải số 3.14.** Ở Section 15.2, $\pi > 0$ là số tiền thắng, và cũng là số tiền thua, của mỗi bet. Ở Section 15.3, $\pi_+$ là outcome khi thắng và $\pi_-$ là outcome còn lại, với $\pi_- < \pi_+$. Trong các ví dụ của sách $\pi_- < 0$ là mức stop-loss và $\pi_+ > 0$ là mức profit-taking.
+- **$\pi$ là payout, không phải số 3.14.** Ở Section 15.2, $\pi > 0$ là khoản thắng, và cũng là khoản thua, của mỗi bet. Ngoài sách: trong các ví dụ, payout được viết như return theo tỷ lệ của vị thế, ví dụ $0.005$ là lãi 0.5%. Ở Section 15.3, $\pi_+$ là outcome khi thắng và $\pi_-$ là outcome còn lại, với $\pi_- < \pi_+$. Trong các ví dụ của sách $\pi_- < 0$ là mức stop-loss và $\pi_+ > 0$ là mức profit-taking.
 - **$\theta$ là annualized Sharpe ratio.** $\theta[p, n]$ là bản cho payout đối xứng (Section 15.2), $\theta[p, n, \pi_-, \pi_+]$ là bản cho payout bất đối xứng (Section 15.3). **$\theta^*$** là Sharpe ratio mục tiêu (Section 15.3).
 - **$p_{\theta^*}$ là mức precision mà dưới nó strategy không đạt $\theta^*$** (Section 15.4). **$f[p]$** là PDF của $p$ (Section 15.4.1).
-- **Bốn con số đếm khác nhau ở Section 15.4.1.** $T$ là số bet trong chuỗi lịch sử $\{\pi_t\}_{t=1,\dots,T}$. $y$ là số năm mà chuỗi đó trải qua. $k$ là số năm investor dùng để đánh giá một strategy. $I$ là số vòng bootstrap. Mỗi vòng rút $\lfloor nk \rfloor$ bet, tức $nk$ làm tròn xuống. $\lVert \cdot \rVert$ là số phần tử của một tập.
+- **Bốn con số đếm khác nhau ở Section 15.4.1.** $T$ là số bet trong chuỗi lịch sử $\{\pi_t\}_{t=1,\dots,T}$. Ở đây $\pi_t$ là outcome thực tế của bet thứ $t$ trong lịch sử, không phải tham số payout. $y$ là số năm mà chuỗi đó trải qua. $k$ là số năm investor dùng để đánh giá một strategy. $I$ là số vòng bootstrap, và ở Section 15.4.1 chỉ số $i$ đánh số vòng bootstrap chứ không còn đánh số bet. Mỗi vòng rút $\lfloor nk \rfloor$ bet, tức $nk$ làm tròn xuống. $\lVert \cdot \rVert$ là số phần tử của một tập.
 - **Tên biến trong code.** `sl` là $\pi_-$ (stop loss), `pt` là $\pi_+$ (profit taking), `freq` là $n$, `tSR` là $\theta^*$ (target Sharpe ratio). Ở Snippet 15.5, `rPos` và `rNeg` là ước lượng của $\pi_+$ và $\pi_-$, còn `thresP` là $p_{\theta^*}$.
 
 ## Insights theo từng section
 
 ### 15.1 Motivation
 
-- **Investment strategy thường (often) được thực hiện bằng vị thế giữ cho tới khi gặp một trong hai điều kiện thoát.** Điều kiện thứ nhất là profit-taking, tức thoát lệnh khi đã lãi tới một mức định trước. Điều kiện thứ hai là stop-loss, tức thoát lệnh khi đã lỗ tới một mức định trước. Sách nhắc rằng Chapter 3 và Chapter 13 đã gặp cách làm này. Ngoài sách: Chapter 3 dùng nó để gắn label bằng các barrier, còn Chapter 13 dùng nó để tìm trading rule tối ưu trên dữ liệu tổng hợp.
+- **Investment strategy thường (often) được thực hiện bằng vị thế giữ cho tới khi gặp một trong hai điều kiện thoát.** Điều kiện thứ nhất là profit-taking, tức thoát lệnh khi đã lãi tới một mức định trước. Điều kiện thứ hai là stop-loss, tức thoát lệnh khi đã lỗ tới một mức định trước. Sách nhắc rằng Chapter 3 và Chapter 13 đã gặp cách làm này.
+  - *Hai chapter đó (ngoài sách).* Chapter 3 dùng nó trong triple-barrier method để gắn label, tức kết quả mà model phải dự đoán cho mỗi observation. Method đó đặt ba barrier: một mức profit-taking, một mức stop-loss và một giới hạn thời gian, rồi ghi barrier nào bị chạm trước. Còn Chapter 13 dùng nó để tìm trading rule tối ưu trên dữ liệu tổng hợp.
 - **Theo tác giả, luôn (always) có một stop-loss ngầm, kể cả khi strategy không khai báo nó.** Đó là mức mà investor không còn tài trợ được vị thế, ví dụ khi nhận margin call (broker đòi nộp thêm tiền ký quỹ). Nó cũng có thể là mức mà investor không chịu nổi nỗi đau của một khoản unrealized loss (lỗ chưa chốt) đang lớn dần.
 - **Vì phần lớn (most) strategy có hai điều kiện thoát này, tác giả cho rằng mô hình hoá outcome bằng một binomial process là hợp lý (makes sense).** Binomial process ở đây là một chuỗi bet, mỗi bet chỉ có hai kết quả: thắng một khoản cố định hoặc thua một khoản cố định.
-- **Mô hình đó giúp thấy tổ hợp nào của betting frequency, odds và payout là không kinh tế (uneconomic).** Betting frequency là số bet mỗi năm. Odds là khả năng thắng của mỗi bet. Payout là số tiền thắng hoặc thua của mỗi bet.
+- **Mô hình đó giúp thấy tổ hợp nào của betting frequency, odds và payout là không kinh tế (uneconomic).** Betting frequency là số bet mỗi năm. Odds là khả năng thắng của mỗi bet. Theo cách tôi đọc, odds ở chương này chính là xác suất thắng $p$ mà Section 15.2 gọi là precision, không phải tỷ số $p/(1-p)$ như trong thống kê. Payout là khoản thắng hoặc thua của mỗi bet.
 - **Mục tiêu của chương: đánh giá khi nào một strategy dễ tổn thương (vulnerable) trước những thay đổi nhỏ của bất kỳ biến nào trong số đó.**
 
 ### 15.2 Symmetric payouts
@@ -45,7 +46,7 @@ Ghi chú về phạm vi:
 - **$p$ có thể hiểu là precision của một binary classifier.** Binary classifier là model chỉ đưa ra một trong hai câu trả lời.
   - *Cách sách gán nghĩa.* Positive nghĩa là bet vào một cơ hội, negative nghĩa là bỏ qua cơ hội đó. True positive (bet và thắng) được thưởng. False positive (bet và thua) bị phạt. Negative, dù đúng hay sai, không có payout.
   - *Precision là gì.* Precision là tỷ lệ đúng trong những lần classifier nói positive, tức $\text{TP}/(\text{TP} + \text{FP})$ (công thức ngoài sách). Theo cách gán nghĩa ở trên, đó chính là tỷ lệ bet thắng.
-- **Moments của một bet.** Vì các outcome độc lập, sách tính moment cho từng bet:
+- **Moments của một bet.** Sách viết rằng vì các outcome độc lập nên sẽ tính moment cho từng bet:
 
   $$\mathrm{E}[X_i] = \pi p + (-\pi)(1-p) = \pi(2p - 1)$$
 
@@ -57,9 +58,10 @@ Ghi chú về phạm vi:
 
   $$\theta[p, n] = \frac{n\,\mathrm{E}[X_i]}{\sqrt{n\,\mathrm{V}[X_i]}} = \underbrace{\frac{2p - 1}{2\sqrt{p(1-p)}}}_{\text{t-value của } p \text{ dưới } H_0:\ p = \frac{1}{2}} \sqrt{n}$$
 
-  - *Cách đọc (ngoài sách).* Lợi nhuận kỳ vọng của một năm là $n$ lần của một bet, còn variance của một năm cũng là $n$ lần, nên độ lệch chuẩn tăng theo $\sqrt{n}$. Tỷ số của hai thứ đó vì vậy tăng theo $\sqrt{n}$.
+  - *Cách đọc (ngoài sách).* Lợi nhuận kỳ vọng của một năm là $n$ lần của một bet. Vì các bet độc lập, variance của một năm cũng là $n$ lần variance của một bet, nên độ lệch chuẩn tăng theo $\sqrt{n}$. Tỷ số của hai thứ đó vì vậy tăng theo $\sqrt{n}$.
 - **$\pi$ triệt tiêu khỏi công thức, vì payout đối xứng.** Do đó $\theta$ chỉ phụ thuộc vào $p$ và $n$.
-- **Như trong trường hợp Gaussian, $\theta[p, n]$ có thể (can) hiểu là một t-value được scale lại.** t-value là thống kê dùng để kiểm định một giả thuyết, ở đây là giả thuyết $H_0$ rằng $p = 1/2$, tức bet không có lợi thế. Sách chú thích phân số đầu tiên của công thức là t-value của $p$ dưới $H_0$.
+- **Như trong trường hợp Gaussian, $\theta[p, n]$ có thể (can) hiểu là một t-value được scale lại.** t-value là thống kê dùng để kiểm định một giả thuyết, ở đây là giả thuyết $H_0$ rằng $p = 1/2$, tức bet không có lợi thế. Sách chú thích phân số đầu tiên của công thức là t-value của $p$ dưới $H_0$. Sách không giải thích vì sao, và không nói "trường hợp Gaussian" là gì.
+  - *Cách đọc (ngoài sách).* t-value của một mean là mean chia cho standard error, và standard error của mean của $n$ quan sát là độ lệch chuẩn chia cho $\sqrt{n}$. Phân số đầu tiên là mean chia độ lệch chuẩn của một bet, tức t-value khi chỉ có một bet. Nhân với $\sqrt{n}$ thì ra t-value của lợi nhuận trung bình trên $n$ bet, kiểm định giả thuyết lợi nhuận kỳ vọng bằng 0, tương đương $p = 1/2$. Với return Gaussian, Sharpe ratio cũng nhân với căn của số quan sát để ra t-value theo cùng cách.
 - **Hệ quả: kể cả với $p$ chỉ hơi lớn hơn $1/2$, Sharpe ratio vẫn có thể (can) cao nếu $n$ đủ lớn.** Sách gọi đây là cơ sở kinh tế của high-frequency trading, tức giao dịch với số lệnh rất lớn trong thời gian rất ngắn. Ở đó $p$ có thể (can) chỉ nhỉnh hơn 0.5 một chút, và chìa khoá của một business thành công là tăng $n$.
 - **Sharpe ratio là hàm của precision, không phải của accuracy.** Accuracy là tỷ lệ đúng trên mọi dự báo, gồm cả positive lẫn negative.
   - *Lý do sách đưa ra.* Bỏ qua một cơ hội (một negative) không được thưởng hay bị phạt trực tiếp. Ngoài sách: vì vậy negative không có mặt trong công thức của $p$.
@@ -71,6 +73,7 @@ Ghi chú về phạm vi:
   Sách cho kết quả 396 bet. Phép giải là của tôi (ngoài sách): cần $0.1005\sqrt{n} = 2$, tức $n = (2/0.1005)^2 = 396$.
 - **Snippet 15.1 kiểm tra kết quả đó bằng thực nghiệm.** Code rút 1 triệu bet với $p = 0.55$, mỗi bet là +1 hoặc −1, rồi in mean, độ lệch chuẩn và tỷ số của chúng. Sách không in output. Ngoài sách: tỷ số đó là Sharpe ratio của một bet, khoảng 0.1005, và nhân với $\sqrt{396}$ thì ra 2. Code dùng `xrange` và lệnh `print` của Python 2.
 - **Figure 15.1 vẽ Sharpe ratio theo precision cho năm mức betting frequency.** Đó là $n = 0, 25, 50, 75, 100$, với $p$ từ 0.4 tới 0.6. Hình 1 vẽ lại hình này. Mọi đường cắt nhau tại $p = 0.5$, nơi $\theta = 0$. Ngoài sách: $n$ càng lớn thì đường càng dốc, theo hệ số $\sqrt{n}$. Ở $p = 0.6$ và $n = 100$, $\theta$ khoảng 2.04.
+  - *Đường $n = 0$ (ngoài sách).* Sách không nói vì sao đưa mức này vào. Theo dạng rút gọn của công thức, $\sqrt{n} = 0$ nên $\theta = 0$ ở mọi $p$, và đường này nằm ngang trên trục 0. Ở dạng gốc $n\,\mathrm{E}[X_i]/\sqrt{n\,\mathrm{V}[X_i]}$ thì $n = 0$ cho $0/0$, tức không có bet nào thì Sharpe ratio không xác định.
 
 ![Annualized Sharpe ratio against precision for n = 0, 25, 50, 75 and 100, symmetric payouts](./figures/15-understanding-strategy-risk/fig-sr-precision.svg)
 
@@ -81,6 +84,7 @@ Ghi chú về phạm vi:
   $$-4p^2 + 4p - \frac{n}{\theta^2 + n} = 0, \qquad p = \frac{1}{2}\left(1 + \sqrt{1 - \frac{n}{\theta^2 + n}}\right)$$
 
   Theo sách, phương trình này làm rõ trade-off giữa precision $p$ và frequency $n$ với một Sharpe ratio $\theta$ cho trước.
+  - *Phương trình đến từ đâu (ngoài sách).* Bình phương hai vế công thức $\theta[p, n]$ cho $4\theta^2 p(1-p) = n(2p-1)^2$. Chuyển vế rồi chia cho $\theta^2 + n$ thì được phương trình bậc hai ở trên. Nó có hai nghiệm $\frac{1}{2}\left(1 \pm \sqrt{1 - \frac{n}{\theta^2+n}}\right)$. Nghiệm dấu + cho $p \ge 0.5$, tức Sharpe ratio dương, còn nghiệm dấu − ứng với Sharpe ratio $-\theta$ mà bước bình phương đã gộp vào.
 - **Ví dụ của sách: một strategy chỉ có bet hằng tuần ($n = 52$) cần precision khá cao (fairly high), $p = 0.6336$, để đạt annualized Sharpe ratio 2.** Phép tính là của tôi (ngoài sách): $n/(\theta^2 + n) = 52/56 = 0.9286$, căn bậc hai của $1 - 0.9286$ là $0.2673$, và $p = (1 + 0.2673)/2 = 0.6336$. Hình 2 vẽ đường $p$ theo $n$ với $\theta = 2$, đi qua cả ví dụ này và ví dụ 396 bet ở trên.
 
 ![Precision needed for an annualized Sharpe ratio of 2, against bets per year, with the points n = 52 and n = 396](./figures/15-understanding-strategy-risk/fig-precision-frequency.svg)
@@ -89,7 +93,7 @@ Ghi chú về phạm vi:
 
 ### 15.3 Asymmetric payouts
 
-- **Thiết lập: $n$ bet IID mỗi năm, thắng $\pi_+$ với xác suất $p$, và ra $\pi_-$ với xác suất $1 - p$, với $\pi_- < \pi_+$.** Payout bất đối xứng nghĩa là số tiền thắng và số tiền thua của một bet khác nhau.
+- **Thiết lập: $n$ bet IID mỗi năm, thắng $\pi_+$ với xác suất $p$, và ra $\pi_-$ với xác suất $1 - p$, với $\pi_- < \pi_+$.** Payout bất đối xứng nghĩa là khoản thắng và khoản thua của một bet khác nhau.
 - **Moments của một bet.**
 
   $$\mathrm{E}[X_i] = p\pi_+ + (1-p)\pi_- = (\pi_+ - \pi_-)p + \pi_-$$
@@ -112,7 +116,9 @@ Ghi chú về phạm vi:
 
   $$p = \frac{-b + \sqrt{b^2 - 4ac}}{2a}, \quad a = (n + \theta^2)(\pi_+ - \pi_-)^2, \quad b = \left[2n\pi_- - \theta^2(\pi_+ - \pi_-)\right](\pi_+ - \pi_-), \quad c = n\pi_-^2$$
 
-- **Snippet 15.2 kiểm tra các phép biến đổi symbolic bằng SymPy.** SymPy là thư viện Python cho tính toán ký hiệu. Sách gợi ý chạy nó trên SymPy Live (http://live.sympy.org/). Code đặt `u` cho $\pi_+$ và `d` cho $\pi_-$, tính `v = m2 - m1**2` (variance của một bet) rồi gọi `factor(v)`. Sách không in output. Ngoài sách: tôi chạy và được `-p*(-d + u)**2*(p - 1)`, tức $(\pi_+ - \pi_-)^2 p(1-p)$, khớp với $\mathrm{V}[X_i]$ ở trên.
+  Ở đây $\theta$ là Sharpe ratio mục tiêu, mà sách gọi là $\theta^*$ ngay sau đó.
+  - *Phương trình đến từ đâu (ngoài sách).* Bình phương hai vế công thức $\theta[p, n, \pi_-, \pi_+]$ cho $\theta^2(\pi_+ - \pi_-)^2 p(1-p) = n\left[(\pi_+ - \pi_-)p + \pi_-\right]^2$. Gom theo luỹ thừa của $p$ thì được phương trình bậc hai $ap^2 + bp + c = 0$ với đúng $a$, $b$, $c$ ở trên, và công thức của sách là nghiệm dấu + của nó. Tôi kiểm tra trên ví dụ $n = 260$, $\pi_- = -0.01$, $\pi_+ = 0.005$, $\theta = 2$: nghiệm dấu + là $0.7222$ và cho $\theta = 2$, còn nghiệm dấu − là $0.6061$ và cho $\theta = -2$.
+- **Snippet 15.2 kiểm tra các phép biến đổi symbolic bằng SymPy.** SymPy là thư viện Python cho tính toán ký hiệu. Sách gợi ý chạy nó trên SymPy Live (http://live.sympy.org/). Code đặt `u` cho $\pi_+$ và `d` cho $\pi_-$, đặt `m1` là $\mathrm{E}[X_i]$ và `m2` là $\mathrm{E}[X_i^2]$, tính `v = m2 - m1**2` (variance của một bet) rồi gọi `factor(v)`. Sách không in output. Ngoài sách: tôi chạy và được `-p*(-d + u)**2*(p - 1)`, tức $(\pi_+ - \pi_-)^2 p(1-p)$, khớp với $\mathrm{V}[X_i]$ ở trên.
 - **Phương trình nghiệm trả lời câu hỏi: với một trading rule cho bởi $\{\pi_-, \pi_+, n\}$, cần precision $p$ bao nhiêu để đạt Sharpe ratio $\theta^*$?**
 - **Ví dụ của sách: cùng trading rule đó cần $p = 0.72$ để đạt $\theta = 2$.** Giá trị chính xác là $0.7222$ (tính lại ngoài sách). Hình 3 vẽ $\theta$ theo $p$ cho trading rule này.
   - *Mặt tốt.* Nhờ số bet lớn, một thay đổi rất nhỏ của $p$, từ 0.7 lên 0.72, đẩy Sharpe ratio từ 1.173 lên 2.
@@ -134,10 +140,10 @@ def binHR(sl,pt,freq,tSR):
     return p
 ```
 
-- **Figure 15.2 vẽ implied precision theo $n$ và $\pi_-$, với $\pi_+ = 0.1$ và $\theta^* = 1.5$.** Hình in là một heat-map. Trục ngang là $n$ từ 10 tới 98, trục dọc là $\pi_-$ từ −0.001 tới −0.01, và màu là $p$. Sách đọc hình theo hai chiều:
+- **Figure 15.2 vẽ implied precision theo $n$ và $\pi_-$, với $\pi_+ = 0.1$ và $\theta^* = 1.5$.** Đó là giá trị sách ghi, và sub-bullet cuối bàn về nó. Hình in là một heat-map. Trục ngang là $n$ từ 10 tới 98, trục dọc là $\pi_-$ từ −0.001 tới −0.01, và màu là $p$. Sách đọc hình theo hai chiều:
   - *Theo $\pi_-$.* Khi $\pi_-$ âm hơn với một $n$ cho trước, cần $p$ cao hơn để đạt $\theta^*$ với một $\pi_+$ cho trước.
   - *Theo $n$.* Khi $n$ nhỏ hơn với một $\pi_-$ cho trước, cần $p$ cao hơn để đạt $\theta^*$ với một $\pi_+$ cho trước.
-  - *Giá trị $\pi_+$ của heat-map (ngoài sách).* Tôi tính lại lưới của hình bằng `binHR`. Với $\pi_+ = 0.1$ như sách ghi, $p$ chỉ chạy từ 0.04 tới 0.31. Thang màu in trong sách có vạch từ 0.15 tới 0.60, và góc sáng nhất còn cao hơn 0.60. Với $\pi_+ = 0.01$, $p$ chạy từ 0.14 tới 0.71, khớp với thang màu đó. Vì vậy có vẻ heat-map được vẽ với $\pi_+ = 0.01$, nhưng tôi không chắc. Hai chiều mà sách mô tả đúng với cả hai giá trị. Hình 4 vẽ lại với $\pi_+ = 0.01$.
+  - *Giá trị $\pi_+$ của heat-map (ngoài sách).* Sách ghi $\pi_+ = 0.1$, nhưng giá trị đó không khớp với hình in. Tôi tính lại lưới của hình bằng `binHR`. Với $\pi_+ = 0.1$, $p$ chỉ chạy từ 0.04 tới 0.31. Thang màu in cạnh heat-map, tức thang cho biết mỗi màu ứng với $p$ bao nhiêu, lại có vạch từ 0.15 tới 0.60, và góc sáng nhất của hình còn cao hơn 0.60. Với $\pi_+ = 0.01$, $p$ chạy từ 0.14 tới 0.71, khớp với thang màu đó. Vì vậy có vẻ heat-map được vẽ với $\pi_+ = 0.01$, nhưng tôi không chắc. Hai chiều mà sách mô tả đúng với cả hai giá trị. Hình 4 vẽ lại với $\pi_+ = 0.01$.
 
 ![Implied precision against bets per year for three stop-loss levels, with a profit-taking of 0.01 and a target Sharpe ratio of 1.5](./figures/15-understanding-strategy-risk/fig-implied-precision.svg)
 
@@ -180,35 +186,41 @@ def binFreq(sl,pt,p,tSR):
 
 *Bảng 1. Ai đặt mỗi tham số của một strategy nhị phân. Tổng hợp từ phần chữ đầu Section 15.4. Cách xếp thành bảng là của tôi, nội dung mỗi ô là của sách.*
 
-- **Vì $p$ chưa biết, sách đề xuất (can) mô hình hoá $p$ như một biến ngẫu nhiên với kỳ vọng $\mathrm{E}[p]$.**
+- **Vì $p$ chưa biết, sách đề xuất (can) mô hình hoá $p$ như một biến ngẫu nhiên với kỳ vọng $\mathrm{E}[p]$.** Sách chỉ nói $p$ do thị trường quyết định, không giải thích vì sao.
+  - *Cách đọc (ngoài sách).* PM chọn khi nào đặt bet và thoát ở mức nào. Nhưng bet thắng hay thua tuỳ vào việc giá chạm mức profit-taking hay mức stop-loss trước, và tỷ lệ đó có thể đổi khi điều kiện thị trường đổi.
 - **$p_{\theta^*}$ là mức $p$ mà dưới nó strategy sẽ (will) không đạt Sharpe ratio mục tiêu $\theta^*$.** Sách định nghĩa nó là
 
   $$p_{\theta^*} = \max\{p \mid \theta \le \theta^*\}$$
 
+  Theo cách tôi đọc, ở đây $\theta$ là $\theta[p, n, \pi_-, \pi_+]$ với $n$, $\pi_-$, $\pi_+$ giữ cố định theo trading rule.
+  - *Vì sao max của tập này là ngưỡng (ngoài sách).* Tôi kiểm tra bằng SymPy rằng với $\pi_- < 0 < \pi_+$ cố định, $\theta$ tăng theo $p$ trên cả khoảng $0 < p < 1$. Vì vậy tập các $p$ cho $\theta \le \theta^*$ là một khoảng từ 0 tới một giá trị nào đó. Giá trị lớn nhất của khoảng đó là $p_{\theta^*}$, và mọi $p$ thấp hơn nó đều cho $\theta \le \theta^*$.
 - **Ví dụ của sách: với trading rule trên, $p_{\theta^*=0} = 2/3$.** Dùng các phương trình trên, hoặc hàm `binHR`, sách kết luận rằng $p < p_{\theta^*=0}$ kéo theo $\theta \le 0$. Theo tác giả, một mức giảm tương đối nhỏ của $p$, từ 0.7 xuống 0.67, sẽ (will) xoá sạch toàn bộ lợi nhuận. Trên Hình 3, đó là đoạn đường cong đi từ điểm $\theta = 1.173$ xuống điểm $\theta = 0$.
-- **Strategy này rủi ro tự thân (intrinsically risky), kể cả khi các tài sản nó nắm giữ không rủi ro.** Tác giả viết rằng đây là khác biệt then chốt mà chương muốn xác lập: không nên nhầm strategy risk với portfolio risk.
+- **Strategy này rủi ro tự thân (intrinsically risky), kể cả khi các tài sản nó nắm giữ không rủi ro.** Tác giả viết rằng đây là khác biệt then chốt mà chương muốn xác lập: không nên nhầm strategy risk với portfolio risk (hai khái niệm được định nghĩa ở bullet kế tiếp).
+  - *Lý do sách đưa ra.* Đó là mức giảm nhỏ của $p$ từ 0.7 xuống 0.67 ở bullet ngay trên. Ở đây sách không nói rõ vế "tài sản nắm giữ không rủi ro" nghĩa là gì. Ở Section 15.4.2, sách viết rằng strategy đầu tư vào instrument có volatility thấp, tức giá dao động ít, có thể không mất nhiều tiền, nhưng xác suất không đạt mục tiêu vẫn quá cao. Theo cách tôi đọc, đó là cùng ý: rủi ro nằm ở việc $p$ thấp hơn ngưỡng, không ở dao động của tài sản.
 - **Theo tác giả, phần lớn (most) firm và investor tính, theo dõi và báo cáo portfolio risk mà không nhận ra rằng nó không cho biết gì (nothing) về rủi ro của chính strategy.**
-  - *Portfolio risk.* Là rủi ro của danh mục bên dưới, do chief risk officer (CRO, người phụ trách rủi ro của công ty) tính.
+  - *Portfolio risk.* Là rủi ro của danh mục bên dưới, do chief risk officer (CRO, người phụ trách rủi ro của công ty) tính. Sách không nói nó được đo bằng gì. Ngoài sách: thường là mức dao động của giá trị danh mục, hoặc mức lỗ có thể xảy ra trong một khoảng thời gian.
   - *Strategy risk.* Là rủi ro mà investment strategy thất bại theo thời gian. Theo tác giả, câu hỏi này liên quan tới chief investment officer (CIO, người phụ trách quyết định đầu tư) nhiều hơn rất nhiều.
 - **Câu hỏi "xác suất strategy này thất bại là bao nhiêu?" tương đương với việc tính $\mathrm{P}[p < p_{\theta^*}]$.** Section 15.4.1 đưa ra thuật toán để tính nó.
 
 #### 15.4.1 Algorithm
 
 - **Thuật toán tính $\mathrm{P}[p < p_{\theta^*}]$ từ một chuỗi outcome của các bet $\{\pi_t\}_{t=1,\dots,T}$, qua năm bước.**
-  - *Bước 1: ước lượng $\pi_-$ và $\pi_+$.* $\pi_-$ là trung bình của các outcome không dương, $\pi_- = \mathrm{E}[\{\pi_t \mid \pi_t \le 0\}_{t=1,\dots,T}]$. $\pi_+$ là trung bình của các outcome dương, $\pi_+ = \mathrm{E}[\{\pi_t \mid \pi_t > 0\}_{t=1,\dots,T}]$. Theo sách, cũng có thể (could) suy ra $\{\pi_-, \pi_+\}$ bằng cách fit một mixture of two Gaussians, tức xem return là được rút từ một trong hai phân phối normal với một xác suất nào đó, bằng thuật toán EF3M (López de Prado và Foreman [2014]).
+  - *Bước 1: ước lượng $\pi_-$ và $\pi_+$.* $\pi_-$ là trung bình của các outcome không dương, $\pi_- = \mathrm{E}[\{\pi_t \mid \pi_t \le 0\}_{t=1,\dots,T}]$. $\pi_+$ là trung bình của các outcome dương, $\pi_+ = \mathrm{E}[\{\pi_t \mid \pi_t > 0\}_{t=1,\dots,T}]$. Theo sách, cũng có thể (could) suy ra $\{\pi_-, \pi_+\}$ bằng cách fit một mixture of two Gaussians, tức xem return là được rút từ một trong hai phân phối normal với một xác suất nào đó, bằng thuật toán EF3M (López de Prado và Foreman [2014]). Sách không nói lấy $\pi_-$ và $\pi_+$ từ mixture đã fit bằng cách nào.
   - *Bước 2: tính annual frequency.* $n = T/y$, với $y$ là số năm trôi qua giữa $t = 1$ và $t = T$.
   - *Bước 3: bootstrap phân phối của $p$.* Bootstrap là rút lại mẫu có hoàn lại từ chính dữ liệu để xem một thống kê dao động ra sao. Với mỗi vòng $i = 1, \dots, I$, rút $\lfloor nk \rfloor$ bet có hoàn lại từ $\{\pi_t\}$, với $k$ là số năm investor dùng để đánh giá một strategy (sách lấy ví dụ 2 năm). Precision quan sát được của vòng $i$ là tỷ lệ bet dương trong lần rút đó, $p_i = \frac{1}{\lfloor nk \rfloor}\lVert\{\pi_j^{(i)} \mid \pi_j^{(i)} > 0\}_{j=1,\dots,\lfloor nk \rfloor}\rVert$. Sau đó fit PDF (hàm mật độ xác suất) của $p$, ký hiệu $f[p]$, bằng Kernel Density Estimator (KDE) trên $\{p_i\}_{i=1,\dots,I}$. KDE ước lượng một đường mật độ trơn bằng cách đặt một "chuông" nhỏ lên mỗi giá trị rồi cộng lại.
   - *Bước 4: tính ngưỡng.* Cho trước ngưỡng $\theta^*$, tức Sharpe ratio phân chia thất bại và thành công, tính $p_{\theta^*}$ như ở Section 15.4.
   - *Bước 5: tính strategy risk.* $\mathrm{P}[p < p_{\theta^*}] = \int_{-\infty}^{p_{\theta^*}} f[p]\,dp$, tức phần diện tích dưới $f[p]$ nằm bên trái $p_{\theta^*}$.
 - **Theo sách, với $k$ đủ lớn, có thể (can) xấp xỉ bước 3 bằng một phân phối normal.** Sách viết $f[p] \sim N[\bar p, \bar p(1 - \bar p)]$, với $\bar p = \mathrm{E}[p] = \frac{1}{T}\lVert\{\pi_t \mid \pi_t > 0\}_{t=1,\dots,T}\rVert$ là tỷ lệ bet dương trong toàn chuỗi.
+  - *Hai chỗ sách không nói.* Sách không nói tham số thứ hai là variance hay độ lệch chuẩn. Bullet "Ngoài sách: độ rộng của xấp xỉ normal" bên dưới bàn chỗ này. Sách cũng không giải thích vì sao $k$ lớn thì xấp xỉ được.
+  - *Vì sao gần normal (ngoài sách).* Mỗi $p_i$ là tỷ lệ trên $\lfloor nk \rfloor$ lần rút độc lập, nên theo central limit theorem (trung bình của nhiều lần rút độc lập có phân phối gần normal), phân phối của nó gần normal khi $\lfloor nk \rfloor$ lớn.
 - **Hình 6 chạy thuật toán trên dữ liệu tổng hợp, dùng trading rule trong ví dụ của sách (ngoài sách).** Tôi tạo 2600 bet, tức 10 năm với $n = 260$, trong đó đúng 70% bằng 0.005 và 30% bằng −0.01. Với $k = 2$, mỗi vòng rút 520 bet, và tôi chạy 10 nghìn vòng. Kết quả là $\mathrm{P}[p < 2/3] \approx 0.055$ với $\theta^* = 0$, và $\mathrm{P}[p < 0.7222] \approx 0.87$ với $\theta^* = 2$.
 
 ![Bootstrapped distribution of the observed precision, its KDE, and the area below the threshold for a target Sharpe ratio of 0](./figures/15-understanding-strategy-risk/fig-strategy-risk.svg)
 
 *Hình 6. Thuật toán của Section 15.4.1 chạy trên dữ liệu tổng hợp. Histogram và đường KDE là phân phối của precision $p_i$ qua 10 nghìn vòng bootstrap, mỗi vòng rút 520 bet ($n = 260$, $k = 2$) từ 2600 bet giả lập theo ví dụ của sách (70% lãi 0.005, 30% lỗ 0.01, seed 15). Phần tô đỏ là strategy risk với $\theta^* = 0$. Ngưỡng $2/3$ là của sách, ngưỡng $0.7222$ là giá trị chính xác của con số $0.72$ trong sách. Dữ liệu, số vòng và hai xác suất là ngoài sách, và hình dùng bootstrap thật, không dùng xấp xỉ normal của sách.*
 
-- **Ngoài sách: độ rộng của xấp xỉ normal.** Tôi thấy chỗ này đáng ghi lại, vì nó đổi kết luận theo ngưỡng 0.05 của Section 15.4.2.
-  - *Điều tôi thấy.* Mỗi $p_i$ là tỷ lệ bet dương trong $\lfloor nk \rfloor$ lần rút có hoàn lại, nên variance của nó là $\bar p(1-\bar p)/\lfloor nk \rfloor$ và hẹp lại khi $k$ tăng. Công thức in trong sách là $N[\bar p, \bar p(1-\bar p)]$, không có $\lfloor nk \rfloor$. Snippet 15.5 còn truyền `p*(1-p)` vào chỗ của độ lệch chuẩn trong `ss.norm.cdf`.
+- **Ngoài sách: độ rộng của xấp xỉ normal.** Tôi thấy chỗ này đáng ghi lại, vì nó đổi kết luận theo ngưỡng 0.05 của Section 15.4.2, nơi sách viết rằng thường (typically) ta sẽ loại strategy có xác suất thất bại trên 0.05.
+  - *Điều tôi thấy.* Mỗi $p_i$ là tỷ lệ bet dương trong $\lfloor nk \rfloor$ lần rút có hoàn lại, nên variance của nó là $\bar p(1-\bar p)/\lfloor nk \rfloor$ và hẹp lại khi $k$ tăng. Công thức in trong sách là $N[\bar p, \bar p(1-\bar p)]$, không có $\lfloor nk \rfloor$. Snippet 15.5 (code ở Section 15.4.2 bên dưới) còn truyền `p*(1-p)` vào chỗ của độ lệch chuẩn trong `ss.norm.cdf`. Snippet import `scipy.stats` dưới tên `ss`, và tham số thứ ba của `norm.cdf` là độ lệch chuẩn.
   - *Chênh lệch trên ví dụ của sách.* Với $\bar p = 0.7$, ngưỡng $2/3$ và $k = 2$, cách tính của Snippet 15.5 cho khoảng 0.44. Đọc $\bar p(1-\bar p)$ là variance thì được khoảng 0.47. Bootstrap ở Hình 6 cho khoảng 0.055.
   - *Chênh lệch trên ví dụ của Snippet 15.5.* Tôi chạy snippet với 5 seed. Cách tính của snippet cho 0.45 tới 0.48 ở mọi seed. Bootstrap thật với $k = 2$ trên cùng dữ liệu cho 0.09 tới 0.32, khớp với normal có variance $\bar p(1-\bar p)/\lfloor nk \rfloor$.
   - *Hệ quả.* Theo tôi, nếu dùng snippet thì nên chạy bootstrap thật, hoặc đặt độ lệch chuẩn là $\sqrt{\bar p(1-\bar p)/\lfloor nk \rfloor}$.
@@ -230,20 +242,20 @@ def probFailure(ret,freq,tSR):
     return risk
 ```
 
-- **Theo sách, thường (typically) ta sẽ loại những strategy có $\mathrm{P}[p < p_{\theta^*}] > 0.05$ vì quá rủi ro, kể cả khi chúng đầu tư vào instrument có volatility thấp.** Volatility là mức dao động của giá. Lý do sách đưa ra là dù những strategy đó không mất nhiều tiền, xác suất chúng không đạt mục tiêu vẫn quá cao.
+- **Theo sách, thường (typically) ta sẽ loại những strategy có $\mathrm{P}[p < p_{\theta^*}] > 0.05$ vì quá rủi ro, kể cả khi chúng đầu tư vào instrument có volatility thấp.** Lý do sách đưa ra là dù những strategy đó không mất nhiều tiền, xác suất chúng không đạt mục tiêu vẫn quá cao.
 - **Để được đưa vào chạy thật, người phát triển strategy phải (must) tìm cách giảm $p_{\theta^*}$.** Ngoài sách: theo hai chiều mà sách mô tả ở Figure 15.2, $p_{\theta^*}$ giảm khi tăng $n$ hoặc khi $\pi_-$ bớt âm (Hình 4).
-- **Cách này có vài điểm giống (shares some similarities) với PSR của Chapter 14.** PSR (probabilistic Sharpe ratio) là xác suất Sharpe ratio thật vượt một ngưỡng cho trước, tính với return không Gaussian (Bailey và López de Prado [2012, 2014]).
+- **Cách này có vài điểm giống (shares some similarities) với PSR của Chapter 14.** PSR (probabilistic Sharpe ratio) là xác suất Sharpe ratio thật vượt một ngưỡng cho trước, tính với return không Gaussian (Bailey và López de Prado [2012, 2014]). Ngoài sách: Sharpe ratio thật là Sharpe ratio mà strategy thực sự có, còn con số tính từ một số hữu hạn return chỉ là ước lượng của nó và có sai số. Theo Chapter 14, PSR loại bỏ phần Sharpe ratio bị thổi phồng do chuỗi return ngắn, lệch và/hoặc có fat tail (đuôi dày).
   - *Điểm giống.* PSR suy ra xác suất Sharpe ratio thật vượt ngưỡng khi return không Gaussian. Tương tự, cách của chương này suy ra xác suất strategy thất bại dựa trên outcome nhị phân bất đối xứng.
   - *Khác biệt chính.* PSR không phân biệt tham số nằm trong hay ngoài tầm kiểm soát của portfolio manager. Cách của chương này cho phép portfolio manager nghiên cứu khả năng tồn tại (viability) của strategy theo những tham số họ kiểm soát, $\{\pi_-, \pi_+, n\}$.
   - *Công dụng.* Theo sách, điều đó hữu ích khi thiết kế, hoặc đánh giá viability của, một trading strategy.
 
 ### Exercises
 
-Phần này không có trong chapter map. Sách chỉ đặt câu hỏi và không đưa đáp án.
+Phần này không có trong chapter map, tức mermaid diagram ở cuối file. Sách chỉ đặt câu hỏi và không đưa đáp án.
 
-- **Exercise 15.1 hỏi một strategy có khả thi không, và đổi tham số nào thì đạt mục tiêu.** Strategy nhắm annualized Sharpe ratio 2, có precision 60%, bet hằng tuần, profit-taking 2% và stop-loss −2%. Sách hỏi: (a) strategy có viable không, (b) giữ nguyên các thứ khác thì cần precision bao nhiêu, (c) với betting frequency nào thì đạt mục tiêu, (d) với mức profit-taking nào, và (e) một mức stop-loss thay thế là bao nhiêu.
+- **Exercise 15.1 hỏi một strategy có khả thi không, và đổi tham số nào thì đạt mục tiêu.** Strategy nhắm annualized Sharpe ratio 2, có precision 60%, bet hằng tuần, profit-taking 2% và stop-loss −2%. Sách hỏi: (a) strategy có viable không, (b) giữ nguyên các thứ khác thì cần precision bao nhiêu để strategy "profitable", (c) với betting frequency nào thì đạt mục tiêu, (d) với mức profit-taking nào, và (e) một mức stop-loss thay thế là bao nhiêu.
   - *Lời giải ngắn (ngoài sách).* Payout đối xứng, nên $\theta = \frac{0.2}{2\sqrt{0.24}}\sqrt{52} = 1.47 < 2$, và strategy không đạt mục tiêu. (b) $p = 0.6336$, đúng con số của ví dụ weekly ở Section 15.2. Câu hỏi viết "profitable", nhưng với payout đối xứng mọi $p > 0.5$ đều đã có lãi kỳ vọng, nên tôi hiểu là đạt mục tiêu. (c) $n = 96$ bet mỗi năm. (d) $\pi_+ \approx 2.31\%$ với $\pi_- = -2\%$. (e) $\pi_- \approx -1.73\%$ với $\pi_+ = 2\%$.
 - **Exercise 15.2 hỏi về độ nhạy của Sharpe ratio.** Tiếp Exercise 15.1, sách hỏi Sharpe ratio đổi bao nhiêu khi mỗi tham số đổi 1%. Nếu mọi tham số khó cải thiện như nhau, tham số nào cho lợi ích lớn nhất với ít công nhất. Và đổi một tham số có làm đổi các tham số khác không, ví dụ đổi betting frequency có làm đổi precision không.
-- **Exercise 15.3 hỏi về một strategy có return theo mixture of two Gaussians.** Strategy bet hằng tháng trong hai năm. Phân phối thứ nhất có mean −0.1 và độ lệch chuẩn 0.12, phân phối thứ hai có mean 0.06 và độ lệch chuẩn 0.03, và xác suất một lần rút rơi vào phân phối thứ nhất là 0.15. Sách hỏi bốn moment đầu của return (theo López de Prado và Peijan [2004], López de Prado và Foreman [2014]), annualized Sharpe ratio, và PSR[1] (Chapter 14). Câu cuối hỏi có loại strategy này ở mức tin cậy 95% không.
+- **Exercise 15.3 hỏi về một strategy có return theo mixture of two Gaussians.** Strategy bet hằng tháng trong hai năm. Phân phối thứ nhất có mean −0.1 và độ lệch chuẩn 0.12, phân phối thứ hai có mean 0.06 và độ lệch chuẩn 0.03, và xác suất một lần rút rơi vào phân phối thứ nhất là 0.15. Sách hỏi bốn moment đầu của return (theo López de Prado và Peijan [2004], López de Prado và Foreman [2014]), annualized Sharpe ratio, và PSR[1] (Chapter 14), với số 1 trong ngoặc là ngưỡng Sharpe ratio. Câu cuối hỏi có loại strategy này ở mức tin cậy 95% không.
 - **Exercise 15.4 và 15.5 so sánh hai cách đánh giá.** Exercise 15.4 yêu cầu dùng Snippet 15.5 tính $\mathrm{P}[p < p_{\theta^*=1}]$ cho strategy của Exercise 15.3, hỏi có loại nó ở mức ý nghĩa 0.05 không, và kết quả có nhất quán với PSR không. Exercise 15.5 hỏi nói chung kết quả nào chính xác hơn, $\mathrm{PSR}[\theta^*]$ hay $\mathrm{P}[p < p_{\theta^*=1}]$, và hai cách bổ sung cho nhau thế nào.
-- **Exercise 15.6 xem lại Chapter 13 với kiến thức của chương này.** Sách hỏi sự bất đối xứng giữa ngưỡng profit-taking và stop-loss trong các OTR (optimal trading rule, trading rule tối ưu của Chapter 13) có hợp lý không. Sách cũng hỏi khoảng $p$ mà Figure 13.1 hàm ý với betting frequency hằng ngày, và Figure 13.5 hàm ý với betting frequency hằng tuần.
+- **Exercise 15.6 xem lại Chapter 13 với kiến thức của chương này.** Sách hỏi sự bất đối xứng giữa ngưỡng profit-taking và stop-loss trong các OTR (optimal trading rule, trading rule tối ưu của Chapter 13) có hợp lý không. Sách cũng hỏi khoảng $p$ mà Figure 13.1 hàm ý với betting frequency hằng ngày, và Figure 13.5 hàm ý với betting frequency hằng tuần. Theo Chapter 13, hai hình này là heat-map Sharpe ratio trên lưới mức profit-taking và mức stop-loss, cho giá mô phỏng có forecast 0 (mức giá mà lúc vào lệnh người ta dự báo giá sẽ hướng tới) và half-life lần lượt là 5 và 100. Half-life là số bước để khoảng cách kỳ vọng tới forecast giảm còn một nửa.

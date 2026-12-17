@@ -32,10 +32,10 @@ Ghi chú về phạm vi:
 - **Futures, roll, contango.** Futures là hợp đồng mua bán một tài sản vào một ngày đáo hạn trong tương lai. Roll là đóng hợp đồng sắp đáo hạn và mở hợp đồng kỳ hạn sau. Contango là khi hợp đồng kỳ hạn xa có giá cao hơn hợp đồng gần.
 - **Spread và basket.** Spread là vị thế gồm nhiều instrument với weights dương và âm, ví dụ mua một hợp đồng và bán một hợp đồng khác. Basket là một rổ instrument nắm giữ cùng nhau.
 - **$t$ và $T$: hai chỗ dùng.** Ở Section 2.3.2, $t$ đánh số tick trong một bar và $T$ là số tick tính từ đầu bar. Ở Section 2.4.1, $t$ đánh số bar và $T$ là số bar của cả chuỗi.
-- **$b_t$, $\theta_T$, $E_0$, $T^*$ (Section 2.3.2).** Theo sách, $b_t \in \{-1, 1\}$ là dấu của tick $t$ theo tick rule. $\theta_T$ là một đại lượng tích lũy từ đầu bar tới tick $T$, và sách định nghĩa nó bốn lần cho bốn loại bar. $E_0[\cdot]$ là kỳ vọng tính tại lúc bar bắt đầu. $T^*$ là tick mà bar đóng.
+- **$b_t$, $\theta_T$, $E_0$, $T^*$ (Section 2.3.2).** Theo sách, $b_t \in \{-1, 1\}$ là dấu của tick $t$ theo tick rule: $+1$ khi giá tăng so với tick trước, $-1$ khi giá giảm (định nghĩa đầy đủ ở Section 2.3.2.1). $\theta_T$ là một đại lượng tích lũy từ đầu bar tới tick $T$, và sách định nghĩa nó bốn lần cho bốn loại bar. $E_0[\cdot]$ là kỳ vọng tính tại lúc bar bắt đầu. $T^*$ là tick mà bar đóng.
 - **$v$: hai chỗ dùng.** Ở Section 2.3.2, $v_t$ là volume (hoặc số tiền) của tick $t$. Ở Section 2.4.1, $v_{i,t}$ là volume của instrument $i$ trong bar $t$, còn $v_t$ là số đơn vị basket giao dịch được.
 - **$h$: hai chỗ dùng.** Ở Section 2.4.1, $h_{i,t}$ là holdings (số chứng khoán hoặc hợp đồng). Ở Section 2.5.2.1, $h$ là ngưỡng của CUSUM filter.
-- **$\tau$: hai chỗ dùng.** Ở Section 2.4.1, $\tau_i$ là chi phí giao dịch 1 USD của instrument $i$. Ở Section 2.5.2.1, $\tau$ là một chỉ số thời gian trong tổng.
+- **$\tau$: hai chỗ dùng.** Ở Section 2.4.1, $\tau_i$ là chi phí giao dịch tính trên mỗi 1 USD giao dịch của instrument $i$, tức là một tỷ lệ. Ở Section 2.5.2.1, $\tau$ là một chỉ số thời gian trong tổng.
 - **$\omega$.** Vector allocation, tức là weights của các instrument trong basket.
 
 ## Insights theo từng section
@@ -48,7 +48,7 @@ Ghi chú về phạm vi:
 
 ### 2.2 Essential Types of Financial Data
 
-- **Bốn loại dữ liệu tài chính cốt lõi.** Sách xếp chúng trong Table 2.1 từ trái sang phải theo độ đa dạng (diversity) tăng dần: fundamental data, market data, analytics và alternative data. Bảng 1 chép lại các ví dụ của Table 2.1 và thêm nét chính mà bốn subsection sau nêu cho từng loại.
+- **Bốn loại dữ liệu tài chính cốt lõi.** Sách xếp chúng trong Table 2.1 từ trái sang phải theo độ đa dạng (diversity) tăng dần: fundamental data, market data, analytics và alternative data. Sách không giải thích "độ đa dạng" của một loại dữ liệu nghĩa là gì. Bảng 1 chép lại các ví dụ của Table 2.1 và thêm nét chính mà bốn subsection sau nêu cho từng loại.
 
 | Loại | Ví dụ (Table 2.1) | Nét chính theo sách |
 |---|---|---|
@@ -57,12 +57,12 @@ Ghi chú về phạm vi:
 | Analytics | analyst recommendations, credit ratings, earnings expectations, news sentiment | signal đã trích sẵn, có thể đắt và thiên lệch |
 | Alternative | satellite/CCTV images, Google searches, Twitter/chats, metadata | primary information, đắt, vướng privacy |
 
-*Bảng 1. Bốn loại dữ liệu tài chính. Cột "Ví dụ" là Table 2.1 của sách ("The Four Essential Types of Financial Data"), bỏ các dòng "…". Cột cuối do tôi tóm từ phần chữ của Section 2.2.1–2.2.4: cách tóm là của tôi, nội dung là của sách. Các bullet bên dưới nói đầy đủ điểm cộng và điểm trừ của từng loại.*
+*Bảng 1. Bốn loại dữ liệu tài chính. Cột "Ví dụ" là Table 2.1 của sách ("The Four Essential Types of Financial Data"), bỏ các dòng "…". Cột cuối do tôi tóm từ phần chữ của Section 2.2.1–2.2.4: cách tóm là của tôi, nội dung là của sách. Các bullet bên dưới nói đầy đủ điểm cộng và điểm trừ của từng loại. Ngoài sách: coupon là tiền lãi mà trái phiếu trả định kỳ.*
 
 ### 2.2.1 Fundamental Data
 
 - **Fundamental data là thông tin có trong hồ sơ nộp cho cơ quan quản lý (regulatory filings) và trong business analytics.** Phần lớn (mostly) là dữ liệu kế toán, công bố theo quý.
-- **Fundamental data được công bố trễ so với kỳ nó mô tả.** Vì vậy phải xác nhận chính xác ngày từng điểm dữ liệu được công bố, và chỉ dùng thông tin đó từ khi nó đã công khai. Tác giả gọi việc giả định dữ liệu được công bố vào cuối kỳ báo cáo là lỗi thường gặp của người mới, và nói điều đó không bao giờ (never) đúng.
+- **Fundamental data được công bố trễ (with a lapse) so với kỳ nó mô tả.** Vì vậy phải xác nhận chính xác ngày từng điểm dữ liệu được công bố, và chỉ dùng thông tin đó từ khi nó đã công khai. Tác giả gọi việc giả định dữ liệu được công bố vào cuối kỳ báo cáo là lỗi thường gặp của người mới, và nói điều đó không bao giờ (never) đúng.
 - **Ví dụ của sách: cách Bloomberg gán ngày.** Fundamental data do Bloomberg công bố được index theo ngày cuối cùng mà báo cáo bao gồm. Ngày đó đứng trước ngày công bố, thường (often) 1,5 tháng. Nói cách khác, Bloomberg gán các giá trị đó vào một ngày mà lúc ấy chưa ai biết chúng. Hình 1 vẽ khoảng cách này.
 - **Tác giả cho rằng rất nhiều paper dùng fundamental data bị lệch ngày, nhất là trong literature về factor investing.** Ông viết rằng người đọc khó tin nổi mỗi năm có bao nhiêu paper như vậy. Khi căn ngày lại cho đúng, một số lượng đáng kể (substantial number) kết quả trong các paper đó không lặp lại được. Ngoài sách: factor investing là đầu tư theo các đặc tính chung của nhiều cổ phiếu, ví dụ value hay momentum.
 - **Fundamental data còn thường (often) bị backfill hoặc reinstate.**
@@ -79,12 +79,12 @@ Ghi chú về phạm vi:
 
 ### 2.2.2 Market Data
 
-- **Market data gồm mọi hoạt động giao dịch diễn ra trên một sàn hoặc một trading venue.** Ví dụ sàn của sách là CME, ví dụ trading venue là MarketAxess.
+- **Market data gồm mọi hoạt động giao dịch diễn ra trên một sàn hoặc một trading venue.** Ví dụ sàn của sách là CME, ví dụ trading venue là MarketAxess. Ngoài sách: CME (Chicago Mercantile Exchange) là một sàn futures lớn của Mỹ, còn MarketAxess là một nền tảng điện tử để giao dịch trái phiếu. Trading venue là chữ rộng hơn sàn, chỉ mọi nơi khớp giao dịch.
 - **Lý tưởng là data provider đưa cho bạn một raw feed.** Raw feed chứa đủ loại thông tin chưa cấu trúc. Ví dụ của sách là FIX messages, đủ để dựng lại toàn bộ trading book, hoặc toàn bộ các phản hồi BWIC (bids wanted in competition). Ngoài sách: FIX (Financial Information eXchange) là giao thức message chuẩn giữa các bên giao dịch. Trading book ở đây tôi hiểu là order book. BWIC là hình thức một bên đưa ra danh sách trái phiếu để các dealer cạnh tranh trả giá.
 - **Mỗi người tham gia thị trường để lại một dấu vết đặc trưng trong dữ liệu giao dịch.** Theo tác giả, với đủ kiên nhẫn bạn sẽ tìm ra cách đoán trước bước đi tiếp theo của đối thủ. Sách đưa hai ví dụ.
-  - *TWAP.* Thuật toán TWAP để lại một dấu vết rất riêng. Các predatory algorithm dùng dấu vết đó để front-run hoạt động giao dịch cuối ngày của người dùng TWAP, thường (usually) là hedging (Easley, López de Prado và O'Hara [2011]). Ngoài sách: TWAP (time-weighted average price) chia một lệnh lớn thành các lệnh nhỏ đều nhau theo thời gian. Front-run là giao dịch trước một lệnh mà mình đoán sắp tới để hưởng lợi từ biến động giá nó gây ra.
-  - *GUI trader.* Trader là người, giao dịch qua giao diện (GUI), thường (often) giao dịch theo round lot. Có thể dùng điều này để ước lượng bao nhiêu phần trăm volume đến từ họ tại một thời điểm, rồi gắn tỷ lệ đó với một hành vi thị trường cụ thể. Ngoài sách: round lot là lô chẵn, ví dụ bội số của 100 cổ phiếu.
-- **FIX data hấp dẫn vì nó không dễ xử lý.** Fundamental data thì ngược lại. FIX data cũng rất nhiều, hơn 10 TB được sinh ra mỗi ngày. Theo tác giả, hai điều đó làm nó thành dataset thú vị hơn cho strategy research.
+  - *TWAP.* Thuật toán TWAP để lại một dấu vết rất riêng. Các predatory algorithm dùng dấu vết đó để front-run hoạt động giao dịch cuối ngày của người dùng TWAP, thường (usually) là hedging (Easley, López de Prado và O'Hara [2011]). Ngoài sách: TWAP (time-weighted average price) chia một lệnh lớn thành các lệnh nhỏ đều nhau theo thời gian. Front-run là giao dịch trước một lệnh mà mình đoán sắp tới để hưởng lợi từ biến động giá nó gây ra, nên người bị front-run phải mua đắt hơn hoặc bán rẻ hơn. Predatory algorithm là thuật toán săn dấu vết lệnh của người khác để kiếm lời trên họ. Hedging là giao dịch để giảm rủi ro của một vị thế khác.
+  - *GUI trader.* Trader là người, giao dịch qua giao diện (GUI), thường (often) giao dịch theo round lot. Có thể dùng điều này để ước lượng bao nhiêu phần trăm volume đến từ họ tại một thời điểm, rồi gắn tỷ lệ đó với một hành vi thị trường cụ thể. Sách không nói hành vi nào. Ngoài sách: round lot là lô chẵn, ví dụ bội số của 100 cổ phiếu.
+- **FIX data hấp dẫn vì nó không dễ xử lý.** Fundamental data thì ngược lại. FIX data cũng rất nhiều, hơn 10 TB được sinh ra mỗi ngày. Theo tác giả, hai điều đó làm nó thành dataset thú vị hơn cho strategy research. Vì sao khó xử lý lại là điểm cộng thì sách giải thích ở Section 2.2.4, cho dữ liệu khó xử lý nói chung chứ không riêng FIX data: có lẽ (perhaps) đối thủ chưa thử dùng nó vì lý do hậu cần, đã bỏ giữa chừng, hoặc đã xử lý nó sai.
 
 ### 2.2.3 Analytics
 
@@ -122,7 +122,7 @@ Ghi chú về phạm vi:
 | Imbalance (TIB, VIB, DIB) | imbalance có dấu vượt kỳ vọng | lấy mẫu dày hơn khi có informed trading, bar size tự điều chỉnh |
 | Runs (TRB, VRB, DRB) | phần của một phía (mua hoặc bán) vượt kỳ vọng | dấu vết của lệnh lớn bị chia nhỏ |
 
-*Bảng 2. Các loại bar của Section 2.3: lúc nào bar đóng, và loại đó sửa vấn đề gì của loại trước. Bảng do tôi gom từ phần chữ của Section 2.3.1–2.3.2, sách không in bảng này.*
+*Bảng 2. Các loại bar của Section 2.3: lúc nào bar đóng, và loại đó sửa vấn đề gì của loại trước. Bảng do tôi gom từ phần chữ của Section 2.3.1–2.3.2, sách không in bảng này. Imbalance có dấu, informed trading và các tên TIB, VIB, DIB, TRB, VRB, DRB được định nghĩa ở Section 2.3.2 bên dưới. Ngoài sách: bar size là ngưỡng làm bar đóng, ví dụ 1.000 tick với tick bars. Corporate actions là sự kiện của công ty làm đổi giá hay số cổ phiếu, như chia cổ tức, tách cổ phiếu hay mua lại cổ phiếu.*
 
 ### 2.3.1 Standard Bars
 
@@ -132,9 +132,10 @@ Ghi chú về phạm vi:
 
 - **Time bars lấy mẫu sau mỗi khoảng thời gian cố định, ví dụ mỗi phút.** Thông tin thu được thường (usually) gồm timestamp, VWAP, giá open (giá đầu tiên), giá close (giá cuối cùng), giá high, giá low và volume giao dịch. Ngoài sách: VWAP (volume-weighted average price) là giá trung bình của các giao dịch trong bar, có trọng số theo volume.
 - **Time bars có lẽ (perhaps) phổ biến nhất, nhưng tác giả nói nên tránh chúng vì hai lý do.**
-  - *Lý do 1: thị trường không xử lý thông tin theo những khoảng thời gian đều nhau.* Giờ đầu sau khi mở cửa sôi động hơn nhiều so với giờ quanh trưa, hoặc giờ quanh nửa đêm với futures. Con người tổ chức ngày theo chu kỳ ánh sáng là hợp lý. Nhưng thị trường ngày nay do thuật toán vận hành dưới sự giám sát lỏng lẻo của con người, và với thuật toán thì chu kỳ xử lý của CPU quan trọng hơn nhiều so với khoảng thời gian theo đồng hồ (Easley, López de Prado và O'Hara [2011]). Hệ quả là time bars lấy mẫu quá dày khi thị trường ít hoạt động và quá thưa khi thị trường sôi động. Hình 2 cho thấy điều này trên một ngày giao dịch giả lập.
+  - *Lý do 1: thị trường không xử lý thông tin theo những khoảng thời gian đều nhau.* Giờ đầu sau khi mở cửa sôi động hơn nhiều so với giờ quanh trưa, hoặc giờ quanh nửa đêm với futures. Con người tổ chức ngày theo chu kỳ ánh sáng là hợp lý. Nhưng thị trường ngày nay do thuật toán vận hành dưới sự giám sát lỏng lẻo của con người, và với thuật toán thì chu kỳ xử lý của CPU quan trọng hơn nhiều so với khoảng thời gian theo đồng hồ (Easley, López de Prado và O'Hara [2011]). Hệ quả là time bars lấy mẫu quá dày khi thị trường ít hoạt động và quá thưa khi thị trường sôi động. Hình 2 cho thấy điều này trên một ngày giao dịch giả lập. Theo cách tôi đọc (ngoài sách), câu về chu kỳ CPU nghĩa là thuật toán hành động mỗi khi có sự kiện mới chứ không theo giờ đồng hồ, nên lượng hoạt động trong mỗi phút khác nhau.
   - *Lý do 2: chuỗi lấy mẫu theo thời gian thường (often) có tính chất thống kê kém.* Sách nêu serial correlation, heteroscedasticity và returns không normal (Easley, López de Prado và O'Hara [2012]).
-- **GARCH ra đời một phần (in part) để xử lý heteroscedasticity sinh ra từ việc lấy mẫu sai.** Theo sách, dựng bar như một subordinated process của hoạt động giao dịch thì tránh được vấn đề này ngay từ đầu. Ngoài sách: GARCH là họ model cho phép phương sai thay đổi theo thời gian. Subordinated process ở đây nghĩa là đồng hồ của chuỗi chạy theo hoạt động giao dịch thay vì theo thời gian.
+- **GARCH ra đời một phần (in part) để xử lý heteroscedasticity sinh ra từ việc lấy mẫu sai.** Theo sách, dựng bar như một subordinated process của hoạt động giao dịch thì tránh được vấn đề này ngay từ đầu. Sách không giải thích vì sao lấy mẫu theo thời gian sinh ra heteroscedasticity. Ngoài sách: GARCH là họ model cho phép phương sai thay đổi theo thời gian. Subordinated process ở đây nghĩa là đồng hồ của chuỗi chạy theo hoạt động giao dịch thay vì theo thời gian.
+  - *Vì sao lấy mẫu theo thời gian sinh ra heteroscedasticity (ngoài sách).* Mỗi time bar chứa một số giao dịch khác nhau, nhiều ở giờ sôi động và ít ở giờ vắng. Bar chứa nhiều giao dịch thường có thay đổi giá lớn hơn, nên phương sai của return đổi theo giờ trong ngày. Khi mỗi bar chứa cùng một lượng hoạt động, nguồn thay đổi phương sai này mất đi.
 
 ![Synthetic trading day: ticks per minute, and where 13 time bars and 13 tick bars close](./figures/02-financial-data-structures/fig-time-vs-tick.svg)
 
@@ -146,35 +147,38 @@ Ghi chú về phạm vi:
 - **Mandelbrot và Taylor [1967] là một trong những người đầu tiên thấy lấy mẫu theo số giao dịch cho tính chất thống kê tốt.** Sách trích lời họ, tôi diễn lại như sau.
   - *Theo số giao dịch.* Thay đổi giá qua một số giao dịch cố định có thể (may) có phân phối Gaussian.
   - *Theo thời gian.* Thay đổi giá qua một khoảng thời gian cố định có thể (may) theo một stable Paretian distribution, là phân phối có phương sai vô hạn.
-  - *Vì sao không mâu thuẫn.* Số giao dịch trong một khoảng thời gian là ngẫu nhiên, nên hai nhận định trên không nhất thiết (not necessarily) mâu thuẫn nhau. Các chữ "may" ở đây là của Mandelbrot và Taylor.
-- **Nhiều nghiên cứu sau đó xác nhận rằng lấy mẫu theo hoạt động giao dịch cho returns gần IID Normal hơn.** Sách dẫn Ané và Geman [2000]. Điều này quan trọng vì nhiều phương pháp thống kê dựa trên giả định rằng các quan sát được rút từ một IID Gaussian process. Theo trực giác sách đưa ra, ta chỉ suy luận được từ một biến ngẫu nhiên invariant, và tick bars cho phép suy luận tốt hơn time bars. Ngoài sách: invariant ở đây nghĩa là phân phối của biến không đổi theo thời gian.
-- **Khi dựng tick bars, cần cẩn thận với outlier từ các phiên đấu giá.** Nhiều sàn tổ chức một phiên đấu giá lúc mở cửa và một phiên lúc đóng cửa. Trong một khoảng thời gian, order book tích lũy lệnh mua và lệnh bán mà không khớp chúng. Khi phiên đấu giá kết thúc, một giao dịch lớn được công bố ở giá clearing, với khối lượng rất lớn. Giao dịch đó có thể (could) tương đương hàng nghìn tick, dù chỉ được ghi là một tick.
+  - *Vì sao không mâu thuẫn.* Số giao dịch trong một khoảng thời gian là ngẫu nhiên, nên hai nhận định trên không nhất thiết (not necessarily) mâu thuẫn nhau. Các chữ "may" ở đây là của Mandelbrot và Taylor. Ngoài sách: thay đổi giá trong một khoảng thời gian là tổng của một số ngẫu nhiên các thay đổi nhỏ, mỗi giao dịch một thay đổi. Trộn khoảng nhiều giao dịch với khoảng ít giao dịch cho phân phối đuôi dày hơn Gaussian.
+- **Nhiều nghiên cứu sau đó xác nhận rằng lấy mẫu theo hoạt động giao dịch cho returns gần IID Normal hơn.** Sách dẫn Ané và Geman [2000]. Điều này quan trọng vì nhiều phương pháp thống kê dựa trên giả định rằng các quan sát được rút từ một IID Gaussian process. Theo trực giác sách đưa ra, ta chỉ suy luận được từ một biến ngẫu nhiên invariant, và tick bars cho phép suy luận tốt hơn time bars. Sách không nói thêm vì sao. Ngoài sách: invariant ở đây nghĩa là phân phối của biến không đổi theo thời gian.
+  - *Vì sao tick bars gần invariant hơn (theo cách tôi đọc).* Đây là cùng cơ chế đã nói ở sub-bullet ngoài sách về heteroscedasticity trong Section 2.3.1.1: mỗi tick bar chứa cùng một số giao dịch, nên phân phối của return ít đổi theo giờ trong ngày hơn time bars.
+- **Khi dựng tick bars, cần cẩn thận với outlier từ các phiên đấu giá.** Nhiều sàn tổ chức một phiên đấu giá lúc mở cửa và một phiên lúc đóng cửa. Trong một khoảng thời gian, order book tích lũy lệnh mua và lệnh bán mà không khớp chúng. Khi phiên đấu giá kết thúc, một giao dịch lớn được công bố ở giá clearing, với khối lượng rất lớn. Giao dịch đó có thể (could) tương đương hàng nghìn tick, dù chỉ được ghi là một tick. Ngoài sách: giá clearing là giá duy nhất mà phiên đấu giá chọn để khớp cùng lúc mọi lệnh khớp được.
 
 #### 2.3.1.3 Volume Bars
 
 - **Vấn đề của tick bars: order fragmentation làm số tick có phần tùy tiện.** Sách minh họa bằng hai trường hợp dưới đây. Ngoài sách: order fragmentation là việc một lượng giao dịch bị chia thành nhiều mảnh.
   - *Ví dụ của sách.* Giả sử bên offer chỉ có một lệnh, kích thước 10. Nếu ta mua 10 lot, lệnh của ta được ghi là một tick. Nếu bên offer có 10 lệnh kích thước 1, cùng lệnh mua đó được ghi là 10 giao dịch riêng.
-  - *Thêm vào đó.* Giao thức của matching engine có thể chia một lần khớp thành nhiều partial fill nhân tạo, chỉ vì tiện cho vận hành.
+  - *Thêm vào đó.* Giao thức của matching engine có thể chia một lần khớp thành nhiều partial fill nhân tạo, chỉ vì tiện cho vận hành. Ngoài sách: matching engine là hệ thống của sàn ghép lệnh mua với lệnh bán. Partial fill là một phần khớp của một lệnh.
 - **Volume bars lấy mẫu mỗi khi đủ một lượng đơn vị chứng khoán định trước được trao đổi.** Đơn vị là cổ phiếu, hợp đồng futures, v.v. Ví dụ của sách: lấy mẫu giá mỗi khi một hợp đồng futures trao đổi 1.000 đơn vị, bất kể bao nhiêu tick.
 - **Clark [1973] thấy lấy mẫu theo volume cho tính chất thống kê còn tốt hơn tick bars.** Thập niên 1960, vendor hiếm khi công bố volume, vì khách hàng chủ yếu quan tâm tới giá tick. Khi volume bắt đầu được công bố, Clark nhận ra returns lấy mẫu theo volume gần phân phối IID Gaussian hơn so với lấy mẫu theo tick bars.
-- **Lý do khác để chọn volume bars: market microstructure.** Một số lý thuyết market microstructure nghiên cứu tương tác giữa giá và volume. Lấy mẫu theo một trong hai biến đó là công cụ tiện cho các phân tích này, như sách sẽ cho thấy ở Chapter 19.
+- **Lý do khác để chọn volume bars: market microstructure.** Một số lý thuyết market microstructure nghiên cứu tương tác giữa giá và volume. Lấy mẫu theo một trong hai biến đó là công cụ tiện cho các phân tích này, như sách sẽ cho thấy ở Chapter 19. Ngoài sách: market microstructure là ngành nghiên cứu cách giao dịch diễn ra ở mức từng lệnh và cách quy trình đó tạo ra giá.
 
 #### 2.3.1.4 Dollar Bars
 
 - **Dollar bars lấy mẫu mỗi khi đủ một giá trị thị trường định trước được trao đổi.** "Dollar" ở đây chỉ đồng tiền định giá chứng khoán, nhưng sách nói không ai gọi là euro bars hay yen bars.
 - **Lập luận thứ nhất: số cổ phiếu giao dịch phụ thuộc vào giá trị được trao đổi.** Ví dụ của sách: một cổ phiếu tăng 100% trong một giai đoạn. Bán 1.000 USD cổ phiếu đó vào cuối giai đoạn cần một nửa số cổ phiếu so với mua 1.000 USD vào đầu giai đoạn. Vì vậy lấy mẫu theo giá trị dollar trao đổi hợp lý hơn theo tick hay volume, nhất là khi giá biến động mạnh. Ngoài sách: với giá 10 USD lúc đầu và 20 USD lúc cuối, số cổ phiếu là $1000/10 = 100$ lúc đầu và $1000/20 = 50$ lúc cuối.
-- **Ví dụ thực nghiệm của sách: số bar mỗi ngày trên E-mini S&P 500 futures.** Với một bar size cố định, số tick bars và volume bars mỗi ngày dao động rất mạnh qua các năm. Biên độ và tốc độ dao động giảm đi khi đếm số dollar bars mỗi ngày với bar size cố định. Figure 2.1 của sách vẽ exponentially weighted average của số bar mỗi ngày cho ba cách lấy mẫu, và Hình 3 vẽ lại thô hình đó. Ngoài sách, theo số tôi đọc bằng mắt: tick bars đi từ khoảng 20 lên khoảng 100 bar mỗi ngày ở cuối 2011, rồi xuống khoảng 45 năm 2017. Dollar bars nằm trong khoảng 12 đến 40 bar mỗi ngày.
+- **Ví dụ thực nghiệm của sách: số bar mỗi ngày trên E-mini S&P 500 futures.** Với một bar size cố định, số tick bars và volume bars mỗi ngày dao động rất mạnh qua các năm. Biên độ và tốc độ dao động giảm đi khi đếm số dollar bars mỗi ngày với bar size cố định. Sách đưa ví dụ này để kiểm chứng lập luận thứ nhất bằng dữ liệu. Figure 2.1 của sách vẽ exponentially weighted average của số bar mỗi ngày cho ba cách lấy mẫu, và Hình 3 vẽ lại thô hình đó. Ngoài sách, theo số tôi đọc bằng mắt: tick bars đi từ khoảng 20 lên khoảng 100 bar mỗi ngày ở cuối 2011, rồi xuống khoảng 45 năm 2017. Dollar bars nằm trong khoảng 12 đến 40 bar mỗi ngày.
+  - *Điều ví dụ cho thấy (theo cách tôi đọc).* Khi giá tăng, cùng một số tiền giao dịch chỉ cần ít cổ phiếu hơn, nên số volume bars mỗi ngày đổi theo mức giá dù lượng tiền giao dịch không đổi. Dollar bars đếm theo tiền nên không bị nguồn dao động này, dù vẫn dao động theo lượng tiền giao dịch mỗi ngày, như Hình 3 cho thấy.
 
 ![Average number of tick, volume and dollar bars per day on E-mini S&P 500 futures, 2005 to 2017](./figures/02-financial-data-structures/fig-bars-per-day.svg)
 
 *Hình 3. Số bar trung bình mỗi ngày (exponentially weighted average) của tick bars, volume bars và dollar bars trên E-mini S&P 500 futures, với một bar size cố định. Vẽ lại thô theo Figure 2.1 của sách (trang 28): tôi đọc bằng mắt các giá trị, khoảng nửa năm một điểm, nên mọi con số trên hình là xấp xỉ (ngoài sách). Sách không in bar size đã dùng.*
 
-- **Lập luận thứ hai: corporate actions.** Số cổ phiếu đang lưu hành thường (often) thay đổi nhiều lần trong đời một chứng khoán, do corporate actions. Ngay cả sau khi điều chỉnh split và reverse split, vẫn còn các action khác ảnh hưởng tới số tick và volume, như phát hành cổ phiếu mới hay mua lại cổ phiếu. Sách ghi mua lại cổ phiếu là việc rất phổ biến từ Great Recession năm 2008. Dollar bars có xu hướng (tend to) vững trước các action đó.
+- **Lập luận thứ hai: corporate actions.** Số cổ phiếu đang lưu hành thường (often) thay đổi nhiều lần trong đời một chứng khoán, do corporate actions. Ngay cả sau khi điều chỉnh split và reverse split, vẫn còn các action khác ảnh hưởng tới số tick và volume, như phát hành cổ phiếu mới hay mua lại cổ phiếu. Sách ghi mua lại cổ phiếu là việc rất phổ biến từ Great Recession năm 2008. Dollar bars có xu hướng (tend to) vững trước các action đó. Sách không giải thích cơ chế.
+  - *Theo cách tôi đọc (ngoài sách).* Volume được đếm bằng số cổ phiếu, còn dollar bars đếm số tiền, tức là số cổ phiếu nhân với giá. Khi một action làm đổi số cổ phiếu và giá mỗi cổ phiếu đổi ngược chiều để bù lại, như ở một lần tách cổ phiếu, số tiền giao dịch gần như không đổi dù volume đổi. Với phát hành mới hay mua lại cổ phiếu, giá không nhất thiết bù lại như vậy, nên cơ chế này chỉ giải thích được một phần, khớp với chữ "tend to" của sách.
 - **Bar size cũng có thể (may) không giữ cố định.** Bar size có thể điều chỉnh động theo free-floating market capitalization của công ty, với cổ phiếu. Với chứng khoán nợ (fixed income), nó có thể điều chỉnh theo lượng nợ đã phát hành còn lưu hành. Ngoài sách: free-float market capitalization là giá trị thị trường của phần cổ phiếu được giao dịch tự do.
 
 ### 2.3.2 Information-Driven Bars
 
-- **Mục đích của information-driven bars là lấy mẫu dày hơn khi thông tin mới đến thị trường.** Chữ "thông tin" ở đây dùng theo nghĩa market microstructure.
+- **Mục đích của information-driven bars là lấy mẫu dày hơn khi thông tin mới đến thị trường.** Chữ "thông tin" ở đây dùng theo nghĩa market microstructure. Theo cách tôi đọc bullet dưới, đó là thông tin riêng của informed traders, thứ lộ ra qua dòng lệnh mất cân bằng.
 - **Imbalance kéo dài gắn với sự có mặt của informed traders.** Các lý thuyết market microstructure (Chapter 19) coi trọng sự dai dẳng của signed volume mất cân bằng, vì hiện tượng đó gắn với informed traders. Đồng bộ việc lấy mẫu với lúc informed traders đến, ta có thể (may be able to) ra quyết định trước khi giá đạt một mức cân bằng mới. Ngoài sách: informed trader là người giao dịch dựa trên thông tin mà thị trường chưa có. Signed volume là volume mang dấu + khi là lệnh mua và − khi là lệnh bán.
 - **Sách dựng cả bốn loại information-driven bar theo cùng ba bước.**
   - *Bước 1.* Định nghĩa một đại lượng tích lũy $\theta_T$, tính từ đầu bar tới tick $T$.
@@ -200,7 +204,7 @@ Ghi chú về phạm vi:
     T^* = \arg\min_T \Big\{ |\theta_T| \geq E_0[T]\,\big|2P[b_t = 1] - 1\big| \Big\}
     $$
 
-- **Imbalance lớn hơn kỳ vọng thì bar đóng sớm hơn.** Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện. Vì vậy TIB xuất hiện dày hơn khi có informed trading, tức là khi thông tin bất cân xứng khiến giao dịch dồn về một phía. Sách viết rằng ta có thể hiểu các TIB là những nhóm giao dịch (bucket) chứa lượng thông tin bằng nhau, bất kể volume, giá hay số tick được giao dịch.
+- **Imbalance lớn hơn kỳ vọng thì bar đóng sớm hơn.** Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện. Vì vậy TIB xuất hiện dày hơn khi có informed trading, tức là khi thông tin bất cân xứng khiến giao dịch dồn về một phía. Sách viết rằng ta có thể hiểu các TIB là những nhóm giao dịch (bucket) chứa lượng thông tin bằng nhau, bất kể volume, giá hay số tick được giao dịch. Sách không giải thích câu này.
 - **Ví dụ số (ngoài sách), vẽ ở Hình 4.** Giả sử lúc bar mở, $E_0[T] = 100$ tick và $P[b_t = 1] = 0{,}55$. Ngưỡng là $100 \times |2 \times 0.55 - 1| = 100 \times 0.1 = 10$ tick. Với dòng lệnh đúng như kỳ vọng, chuỗi giả lập cần 109 tick để $|\theta_T|$ chạm 10. Với dòng lệnh mua dồn một phía, $P[b_t = 1] = 0{,}8$, chuỗi giả lập chỉ cần 15 tick.
 
 ![Tick imbalance theta_T against a threshold of 10 for two synthetic tick streams](./figures/02-financial-data-structures/fig-tib.svg)
@@ -211,7 +215,7 @@ Ghi chú về phạm vi:
 
 - **VIB và DIB mở rộng TIB: mỗi tick được cân theo volume hoặc theo số tiền.** VIB là volume imbalance bar, DIB là dollar imbalance bar. Ta muốn lấy mẫu khi volume imbalance hoặc dollar imbalance lệch khỏi kỳ vọng. Tick rule và điều kiện biên $b_0$ giữ như ở TIB.
   - *Bước 1: imbalance.* $\theta_T = \sum_{t=1}^{T} b_t v_t$. Nếu $v_t$ là số chứng khoán giao dịch thì đây là VIB, nếu $v_t$ là số tiền trao đổi thì đây là DIB.
-  - *Bước 2: kỳ vọng.* Kỳ vọng của $\theta_T$ lúc bar bắt đầu được viết như dưới đây.
+  - *Bước 2: kỳ vọng.* Kỳ vọng của $\theta_T$ lúc bar bắt đầu được viết như dưới đây. Ngoài sách: ký hiệu $\sum_{t \mid b_t = 1}^{T}$ nghĩa là chỉ cộng các tick có $b_t = 1$ trong số tick từ 1 tới $T$. Ký hiệu này dùng lại ở các runs bars.
 
 $$
 \begin{aligned}
@@ -220,20 +224,21 @@ E_0[\theta_T] &= E_0\Big[\sum_{t \mid b_t = 1}^{T} v_t\Big] - E_0\Big[\sum_{t \m
 \end{aligned}
 $$
 
-- **Tách kỳ vọng của $v_t$ thành phần mua và phần bán.** Sách đặt $v^+ = P[b_t = 1]\,E_0[v_t \mid b_t = 1]$ và $v^- = P[b_t = -1]\,E_0[v_t \mid b_t = -1]$. Khi đó $E_0[T]^{-1} E_0[\sum_t v_t] = E_0[v_t] = v^+ + v^-$. Có thể hiểu $v^+$ là phần của kỳ vọng $v_t$ do lệnh mua đóng góp và $v^-$ là phần do lệnh bán đóng góp. Từ đó $E_0[\theta_T] = E_0[T]\,(v^+ - v^-) = E_0[T]\,(2v^+ - E_0[v_t])$.
+- **Tách kỳ vọng của $v_t$ thành phần mua và phần bán.** Sách đặt $v^+ = P[b_t = 1]\,E_0[v_t \mid b_t = 1]$ và $v^- = P[b_t = -1]\,E_0[v_t \mid b_t = -1]$. Khi đó volume kỳ vọng của cả bar chia cho số tick kỳ vọng là $E_0[v_t]$, tức là $E_0[T]^{-1} E_0[\sum_t v_t] = E_0[v_t]$. Kỳ vọng đó tách được thành $E_0[v_t] = v^+ + v^-$. Có thể hiểu $v^+$ là phần của kỳ vọng $v_t$ do lệnh mua đóng góp và $v^-$ là phần do lệnh bán đóng góp. Từ đó $E_0[\theta_T] = E_0[T]\,(v^+ - v^-) = E_0[T]\,(2v^+ - E_0[v_t])$. Ngoài sách: $v^+$ bằng volume trung bình của một tick mua, $E_0[v_t \mid b_t = 1]$, nhân với xác suất $P[b_t = 1]$, nên nó nhỏ hơn volume trung bình đó khi có tick bán. Ví dụ, nếu một nửa số tick là mua và mỗi tick mua trung bình 10 đơn vị thì $v^+ = 0.5 \times 10 = 5$.
   - *Ước lượng trong thực hành.* $E_0[T]$ bằng EWMA của các giá trị $T$ ở những bar trước. $2v^+ - E_0[v_t]$ bằng EWMA của các giá trị $b_t v_t$ ở những bar trước.
   - *Bước 3: điều kiện đóng bar.* $T^* = \arg\min_T \{ |\theta_T| \geq E_0[T]\,|2v^+ - E_0[v_t]| \}$. Kích thước imbalance kỳ vọng nằm ở thừa số $|2v^+ - E_0[v_t]|$. Khi $\theta_T$ mất cân bằng hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện.
-- **VIB và DIB là bản dựa trên thông tin của volume bars và dollar bars.** Giống hai loại đó, chúng xử lý các mối lo về tick fragmentation và outlier. Thêm vào đó, chúng xử lý cả corporate actions, vì quy trình không dựa vào một bar size cố định: bar size được điều chỉnh động.
+- **VIB và DIB là bản dựa trên thông tin của volume bars và dollar bars.** Giống hai loại đó, chúng xử lý các mối lo về tick fragmentation và outlier. Thêm vào đó, chúng xử lý cả corporate actions, vì quy trình không dựa vào một bar size cố định: bar size được điều chỉnh động. Sách không giải thích thêm. Theo cách tôi đọc, tick fragmentation ở đây là order fragmentation của Section 2.3.1.3, dưới một tên khác. Ngưỡng được ước lượng lại bằng EWMA trên các bar gần nhất, nên nó tự thích nghi khi một corporate action làm đổi volume.
 
 #### 2.3.2.3 Tick Runs Bars
 
-- **Runs bars nhắm vào dấu vết của trader lớn.** TIB, VIB và DIB theo dõi order flow imbalance, đo bằng tick, volume hoặc số tiền. Theo tác giả, trader lớn sẽ sweep order book, dùng iceberg order, hoặc chia một parent order thành nhiều child order. Mọi cách đó để lại dấu vết là các runs trong chuỗi $\{b_t\}$. Vì vậy có thể (can) hữu ích khi theo dõi chuỗi các lệnh mua trong tổng volume, và lấy mẫu khi chuỗi đó lệch khỏi kỳ vọng. Ngoài sách: sweep là một lệnh lớn ăn qua nhiều mức giá của order book cùng lúc. Iceberg order là lệnh chỉ hiện ra một phần nhỏ kích thước thật. Parent order là lệnh gốc, child order là các mảnh nhỏ được gửi lên sàn.
+- **Runs bars nhắm vào dấu vết của trader lớn.** TIB, VIB và DIB theo dõi order flow imbalance, đo bằng tick, volume hoặc số tiền. Theo tác giả, trader lớn sẽ sweep order book, dùng iceberg order, hoặc chia một parent order thành nhiều child order. Mọi cách đó để lại dấu vết là các runs trong chuỗi $\{b_t\}$. Vì vậy có thể (can) hữu ích khi theo dõi các lệnh mua trong tổng volume (sách viết "the sequence of buys in the overall volume"), và lấy mẫu khi đại lượng đó lệch khỏi kỳ vọng. Ngoài sách: sweep là một lệnh lớn ăn qua nhiều mức giá của order book cùng lúc. Iceberg order là lệnh chỉ hiện ra một phần nhỏ kích thước thật. Parent order là lệnh gốc, child order là các mảnh nhỏ được gửi lên sàn.
+  - *Run và đại lượng được theo dõi (ngoài sách).* Run theo nghĩa thường là một chuỗi tick liên tiếp cùng dấu. Sách dùng một nghĩa rộng hơn, nói ở bullet "Runs ở đây cho phép chuỗi bị ngắt quãng" bên dưới. Theo cách tôi đọc, đại lượng được theo dõi là $\theta_T$ ở bước 1 bên dưới: số tick của phía đang chiếm ưu thế.
 - **TRB (tick runs bar) theo ba bước.**
-  - *Bước 1: độ dài run hiện tại.* $\theta_T = \max\{\sum_{t \mid b_t = 1}^{T} b_t,\ -\sum_{t \mid b_t = -1}^{T} b_t\}$, tức là số tick mua hoặc số tick bán kể từ đầu bar, lấy bên lớn hơn.
+  - *Bước 1: "độ dài run hiện tại", theo tên của sách.* $\theta_T = \max\{\sum_{t \mid b_t = 1}^{T} b_t,\ -\sum_{t \mid b_t = -1}^{T} b_t\}$, tức là số tick mua hoặc số tick bán kể từ đầu bar, lấy bên lớn hơn.
   - *Bước 2: kỳ vọng.* $E_0[\theta_T] = E_0[T] \max\{P[b_t = 1],\ 1 - P[b_t = 1]\}$. Trong thực hành, $E_0[T]$ bằng EWMA của $T$ ở những bar trước, và $P[b_t = 1]$ bằng EWMA của tỷ lệ tick mua ở những bar trước.
   - *Bước 3: điều kiện đóng bar.* $T^* = \arg\min_T \{ \theta_T \geq E_0[T] \max\{P[b_t = 1],\ 1 - P[b_t = 1]\} \}$. Khi $\theta_T$ có nhiều runs hơn kỳ vọng, một $T$ nhỏ đã thỏa điều kiện.
   - *Lỗi in.* Câu giải thích ngay sau công thức bước 3 trong sách ghi số lượng tick kỳ vọng từ runs là $\max\{P[b_t = 1], 1 - P[b_t = -1]\}$. Hai công thức của sách đều ghi $1 - P[b_t = 1]$, và summary theo hai công thức. Biểu thức trong câu đó bằng $\max\{P[b_t=1], P[b_t=1]\}$ nên không thể là ý của sách.
-- **Runs ở đây cho phép chuỗi bị ngắt quãng.** Thay vì đo độ dài của chuỗi liên tiếp dài nhất, ta đếm số tick của mỗi phía mà không bù trừ chúng cho nhau, nên không có imbalance. Sách nói trong việc dựng bar, định nghĩa này hóa ra hữu ích hơn đo độ dài chuỗi.
+- **Runs ở đây cho phép chuỗi bị ngắt quãng.** Thay vì đo độ dài của chuỗi liên tiếp dài nhất, ta đếm số tick của mỗi phía mà không bù trừ chúng cho nhau. Vì không bù trừ hai phía, đại lượng này không phải là một imbalance. Sách nói trong việc dựng bar, định nghĩa này hóa ra hữu ích hơn đo độ dài chuỗi, nhưng không giải thích vì sao.
 - **Ví dụ số (ngoài sách): imbalance và runs trên cùng bảy tick.** Lấy $b = (+1, +1, -1, +1, +1, -1, +1)$, gồm 5 tick mua và 2 tick bán. Tick imbalance là $\theta_7 = 5 - 2 = 3$. Tick runs là $\theta_7 = \max\{5, 2\} = 5$. Runs không trừ hai tick bán khỏi phía mua, nên nó lớn lên đều đặn khi một phía chiếm ưu thế dù bị ngắt quãng.
 
 #### 2.3.2.4 Volume/Dollar Runs Bars
@@ -248,24 +253,25 @@ $$
 ### 2.4 Dealing with Multi-Product Series
 
 - **Vấn đề: chuỗi của nhiều instrument, hoặc chuỗi bị những sự kiện làm đổi bản chất.** Đôi khi ta muốn model một chuỗi thời gian của các instrument mà weights phải điều chỉnh theo thời gian. Lúc khác ta phải xử lý sản phẩm trả coupon hay cổ tức không đều, hoặc chịu corporate actions. Những sự kiện làm đổi bản chất của chuỗi phải được xử lý đúng. Nếu không, ta sẽ vô tình đưa vào một structural break làm lạc hướng nghiên cứu (Chapter 17). Ngoài sách: structural break là thời điểm mà quy luật của chuỗi thay đổi.
-- **Vấn đề này xuất hiện dưới nhiều dạng.** Sách kể: model spread với weights thay đổi, basket chứng khoán cần tái đầu tư cổ tức hoặc coupon, basket cần rebalance, index đổi thành phần, và thay một hợp đồng hay chứng khoán đã đáo hạn bằng cái khác.
+- **Vấn đề này xuất hiện dưới nhiều dạng.** Sách kể: model spread với weights thay đổi, basket chứng khoán cần tái đầu tư cổ tức hoặc coupon, basket cần rebalance, index đổi thành phần, và thay một hợp đồng hay chứng khoán đã đáo hạn bằng cái khác. Ngoài sách: rebalance là mua bán lại để đưa weights của basket về mức mong muốn.
 - **Futures là ví dụ điển hình.** Theo kinh nghiệm của tác giả, người ta vất vả không cần thiết khi xử lý futures, chủ yếu vì không biết xử lý roll cho tốt. Ông nói điều tương tự với strategy dựa trên spread của futures, hoặc trên basket cổ phiếu hay trái phiếu.
-- **ETF trick là một cách model một basket như thể nó là một sản phẩm tiền mặt duy nhất.** Tác giả gọi nó là "ETF trick" vì mục tiêu là biến bất kỳ dataset nhiều sản phẩm phức tạp nào thành một dataset giống một total-return ETF. Lợi ích: code của bạn luôn có thể giả định rằng mình chỉ giao dịch sản phẩm giống tiền mặt (cashlike, tức là không đáo hạn), bất kể chuỗi gốc phức tạp ra sao. Ngoài sách: total-return ETF là quỹ mà giá đã gồm cả cổ tức được tái đầu tư.
+- **ETF trick là một cách model một basket như thể nó là một cash product duy nhất.** Tác giả gọi nó là "ETF trick" vì mục tiêu là biến bất kỳ dataset nhiều sản phẩm phức tạp nào thành một dataset giống một total-return ETF. Lợi ích: code của bạn luôn có thể giả định rằng mình chỉ giao dịch cashlike products, tức là cash instrument không đáo hạn, bất kể chuỗi gốc phức tạp ra sao. Ngoài sách: total-return ETF là quỹ mà giá đã gồm cả cổ tức được tái đầu tư. Cash product ở đây không phải tiền mặt, mà là instrument giao ngay như cổ phiếu, đối lập với hợp đồng phái sinh có ngày đáo hạn như futures.
 
 ### 2.4.1 The ETF Trick
 
 - **Ba phiền toái khi trade một spread của futures thay vì một instrument đơn.**
-  - *Weights thay đổi.* Spread được đặc trưng bởi một vector weights thay đổi theo thời gian. Vì vậy spread có thể hội tụ ngay cả khi giá không đổi. Khi đó model trade chuỗi này bị đánh lừa, tưởng rằng PnL đến từ sự hội tụ do weights gây ra. Sách định nghĩa PnL là giá trị mark-to-market ròng của lời và lỗ.
+  - *Weights thay đổi.* Spread được đặc trưng bởi một vector weights thay đổi theo thời gian. Theo sách, vì vậy bản thân spread có thể (may) hội tụ ngay cả khi giá không đổi. Khi đó model trade chuỗi này bị đánh lừa: nó tin rằng sự hội tụ do weights gây ra đã tạo ra PnL. Sách định nghĩa PnL là giá trị mark-to-market ròng của lời và lỗ.
+    - *Giải nghĩa (ngoài sách).* Giá trị của spread là tổng của từng weight nhân với giá của futures tương ứng. "Hội tụ" là giá trị đó tiến dần về một mức nào đó. Sách không nói mức nào. Khi weights đổi, tổng này đổi theo, dù không giá nào thay đổi. Một model chỉ nhìn chuỗi giá trị của spread sẽ thấy chuỗi dịch chuyển và ghi nhận đó là lời hoặc lỗ. Trên thực tế không có giá nào đổi, nên không có khoản lời hay lỗ nào. Mark-to-market là định giá một vị thế theo giá thị trường hiện tại.
   - *Giá trị âm.* Spread có thể âm vì nó không phải là một giá. Điều này thường (often) gây rắc rối, vì phần lớn (most) model giả định giá dương.
-  - *Thời điểm giao dịch lệch nhau.* Các thành phần không giao dịch đúng cùng lúc, nên spread không phải lúc nào cũng giao dịch được ở mức vừa công bố, hoặc với latency risk bằng 0. Ngoài ra còn phải tính chi phí thực thi, ví dụ chi phí vượt bid-ask spread.
+  - *Thời điểm giao dịch lệch nhau.* Các thành phần không giao dịch đúng cùng lúc, nên spread không phải lúc nào cũng giao dịch được ở mức vừa công bố, hoặc với latency risk bằng 0. Ngoài ra còn phải tính chi phí thực thi, ví dụ chi phí vượt bid-ask spread. Ngoài sách: latency risk là rủi ro giá đổi trong khoảng trễ giữa lúc quyết định và lúc lệnh được khớp.
 - **Cách tránh: dựng chuỗi giá trị của 1 USD đầu tư vào spread.** Thay đổi của chuỗi này phản ánh thay đổi PnL. Chuỗi luôn dương, tệ nhất là rất nhỏ. Implementation shortfall được tính vào. Chuỗi này được dùng để model, sinh signal và giao dịch, như thể nó là một ETF. Ngoài sách: implementation shortfall là chênh lệch giữa giá lúc quyết định và giá thực thi, gồm cả chi phí giao dịch.
 - **Đầu vào là các bar dựng bằng một phương pháp bất kỳ của Section 2.3.** Với mỗi instrument $i = 1, \dots, I$ và bar $t = 1, \dots, T$, bar có các cột sau.
   - *Giá.* $o_{i,t}$ là giá open thô và $p_{i,t}$ là giá close thô.
-  - *Giá trị một point.* $\varphi_{i,t}$ là giá trị USD của một point của instrument, đã gồm tỷ giá.
+  - *Giá trị một point.* $\varphi_{i,t}$ là giá trị USD của một point của instrument, đã gồm tỷ giá. Ngoài sách: point là một đơn vị của giá niêm yết. Mỗi point ứng với một số tiền cố định tính bằng đồng tiền của hợp đồng, ví dụ 50 USD với E-mini S&P 500 futures. Vì $\varphi_{i,t}$ đã gồm tỷ giá, nó đổi theo $t$ với hợp đồng không tính bằng USD, và nó chuyển thay đổi giá thành lời lỗ bằng USD.
   - *Volume.* $v_{i,t}$ là volume của instrument.
-  - *Thu nhập và chi phí mang.* $d_{i,t}$ là carry, cổ tức hoặc coupon trả ở bar $t$. Cột này cũng dùng được để tính margin cost hay chi phí vốn.
+  - *Thu nhập và chi phí mang.* $d_{i,t}$ là carry, cổ tức hoặc coupon trả ở bar $t$. Cột này cũng dùng được để tính margin cost hay chi phí vốn. Ngoài sách: carry là thu nhập hoặc chi phí phát sinh do nắm giữ vị thế theo thời gian. Margin cost là chi phí của khoản ký quỹ phải nộp khi giữ vị thế futures.
   - *Điều kiện.* Mọi instrument đều giao dịch được ở mỗi bar $t$. Nếu một instrument không giao dịch được suốt khoảng $[t-1, t]$, ít nhất nó giao dịch được tại hai thời điểm $t-1$ và $t$.
-- **Ba công thức của ETF trick.** Xét một basket futures với vector allocation $\omega_t$, được rebalance (hoặc roll) ở các bar $B \subseteq \{1, \dots, T\}$. Giá trị $\{K_t\}$ của khoản đầu tư 1 USD được tính như dưới đây, với $K_0 = 1$ là AUM ban đầu.
+- **Ba công thức của ETF trick.** Xét một basket futures với vector allocation $\omega_t$, được rebalance (hoặc roll) ở các bar $B \subseteq \{1, \dots, T\}$. Giá trị $\{K_t\}$ của khoản đầu tư 1 USD được tính như dưới đây, với $K_0 = 1$ là AUM ban đầu. Ngoài sách: AUM (assets under management) là tổng vốn đang quản lý.
 
   $$
   h_{i,t} = \begin{cases} \dfrac{\omega_{i,t} K_t}{o_{i,t+1}\,\varphi_{i,t} \sum_{i=1}^{I} |\omega_{i,t}|} & \text{if } t \in B \\[8pt] h_{i,t-1} & \text{otherwise} \end{cases}
@@ -281,30 +287,32 @@ $$
 
 - **$h_{i,t}$ là holdings: số chứng khoán hoặc hợp đồng của instrument $i$ ở bar $t$.** Holdings chỉ đổi ở các bar rebalance, và giữ nguyên ở các bar khác. Thừa số $\omega_{i,t}\big(\sum_{i=1}^{I} |\omega_{i,t}|\big)^{-1}$ có nhiệm vụ de-lever allocations. Với futures, tại thời điểm roll $t$ ta có thể chưa biết $p_{i,t}$ của hợp đồng mới, nên sách dùng $o_{i,t+1}$ là giá gần nhất về thời gian. Ngoài sách: de-lever ở đây nghĩa là chia weights cho tổng giá trị tuyệt đối của chúng, để tổng giá trị tuyệt đối của vị thế bằng $K_t$.
 - **$\delta_{i,t}$ là thay đổi giá trị thị trường của instrument $i$ giữa $t-1$ và $t$.** Ngay sau một bar rebalance, thay đổi được đo từ giá open thay vì từ giá close trước đó. Ngoài sách: lý do là holdings mới được tính theo giá open, như công thức của $h_{i,t}$ cho thấy.
-- **$K_t$ tái đầu tư lời lỗ và đã chứa cổ tức.** Lời hoặc lỗ được tái đầu tư mỗi khi $t \in B$, nhờ đó chuỗi không bị âm. Cổ tức $d_{i,t}$ đã nằm sẵn trong $K_t$, nên strategy không cần biết về chúng.
-- **Strategy cần biết thêm ba biến ở mỗi bar.** Gọi $\tau_i$ là chi phí giao dịch 1 USD của instrument $i$, ví dụ $\tau_i = 10^{-4}$, tức là một basis point.
-  - *Rebalance costs.* Chi phí biến đổi của mỗi lần rebalance là $c_t = \sum_{i=1}^{I} (|h_{i,t-1}|\,p_{i,t} + |h_{i,t}|\,o_{i,t+1})\,\varphi_{i,t}\,\tau_i$, với mọi $t \in B$. Sách không đưa $c_t$ vào $K_t$, vì nếu đưa vào thì short spread sẽ sinh lợi nhuận ảo mỗi lần rebalance. Trong code, có thể coi $\{c_t\}$ như một cổ tức âm. Ngoài sách: lợi nhuận ảo đến từ việc chi phí làm $K_t$ giảm, và một vị thế short trên $K_t$ ghi nhận mọi cú giảm của $K_t$ là lời.
+- **$K_t$ tái đầu tư lời lỗ và đã chứa cổ tức.** Lời hoặc lỗ được tái đầu tư mỗi khi $t \in B$, nhờ đó chuỗi không bị âm. Cổ tức $d_{i,t}$ đã nằm sẵn trong $K_t$, nên strategy không cần biết về chúng. Sách không giải thích vì sao tái đầu tư giữ chuỗi không âm.
+  - *Vì sao (ngoài sách).* Ở mỗi bar rebalance, holdings được tính lại tỷ lệ với $K_t$ hiện tại. Sau khi lỗ, vị thế nhỏ lại, nên các khoản lỗ sau cũng co lại theo, và $K_t$ tiến dần về 0 thay vì vượt xuống dưới 0. Điều này cần giả định rằng giữa hai lần rebalance không có khoản lỗ nào lớn hơn toàn bộ $K_t$.
+- **Strategy cần biết thêm ba biến ở mỗi bar.** Gọi $\tau_i$ là chi phí giao dịch tính trên mỗi 1 USD giao dịch của instrument $i$, ví dụ $\tau_i = 10^{-4}$, tức là một basis point.
+  - *Rebalance costs.* Chi phí biến đổi của mỗi lần rebalance là $c_t = \sum_{i=1}^{I} (|h_{i,t-1}|\,p_{i,t} + |h_{i,t}|\,o_{i,t+1})\,\varphi_{i,t}\,\tau_i$, với mọi $t \in B$. Sách không đưa $c_t$ vào $K_t$, vì nếu đưa vào thì short spread sẽ sinh lợi nhuận ảo mỗi lần rebalance. Trong code, có thể coi $\{c_t\}$ như một cổ tức âm. Theo cách tôi đọc, đó là cổ tức âm mà strategy tự trừ vào PnL của mình, bên ngoài $K_t$, vì câu trước đã loại $c_t$ khỏi $K_t$. Ngoài sách: lợi nhuận ảo đến từ việc chi phí làm $K_t$ giảm, và một vị thế short trên $K_t$ ghi nhận mọi cú giảm của $K_t$ là lời.
   - *Bid-ask spread.* Chi phí mua hoặc bán một đơn vị của ETF ảo này là $\tilde{c}_t = \sum_{i=1}^{I} |h_{i,t-1}|\,p_{i,t}\,\varphi_{i,t}\,\tau_i$. Mỗi lần mua hoặc bán một đơn vị, strategy phải trừ chi phí này. Nó tương đương việc vượt bid-ask spread của ETF ảo.
   - *Volume.* Volume giao dịch được do thành viên ít sôi động nhất trong basket quyết định. Số đơn vị basket giao dịch được là $v_t = \min_i \{ v_{i,t} / |h_{i,t-1}| \}$.
-- **Chi phí giao dịch không nhất thiết (not necessarily) tuyến tính.** Strategy có thể mô phỏng chi phí phi tuyến dựa trên các thông tin trên. Nhờ ETF trick, ta model một basket futures, hoặc một futures đơn, như một sản phẩm tiền mặt không đáo hạn.
+- **Chi phí giao dịch không nhất thiết (not necessarily) tuyến tính.** Strategy có thể mô phỏng chi phí phi tuyến dựa trên các thông tin trên. Nhờ ETF trick, ta model một basket futures, hoặc một futures đơn, như một cash product không đáo hạn.
 
 ### 2.4.2 PCA Weights
 
 - **Section này trình bày một cách tính vector allocation $\omega_t$ dùng ở Section 2.4.1.** Tác giả dẫn López de Prado và Leinweber [2012] và Bailey và López de Prado [2012] cho nhiều cách thực tế khác để tính hedging weights. Ông trình bày cách này để cho đầy đủ.
 - **Bối cảnh: một IID multivariate Gaussian process.** Process có vector trung bình $\mu$ kích thước $N \times 1$ và covariance matrix $V$ kích thước $N \times N$. Nó mô tả một biến ngẫu nhiên invariant, ví dụ returns của cổ phiếu, thay đổi yield của trái phiếu, hoặc thay đổi volatility của option, cho một portfolio $N$ instrument. Mục tiêu là tìm vector allocation $\omega$ sao cho rủi ro chia cho các principal component của $V$ theo một phân phối định trước. Ngoài sách: principal component là các hướng trực giao của $V$. Phương sai theo mỗi hướng là một eigenvalue của $V$.
 - **Năm bước của phương pháp.**
-  - *Bước 1: spectral decomposition.* $VW = W\Lambda$, với các cột của $W$ được sắp lại sao cho đường chéo của $\Lambda$ giảm dần.
+  - *Bước 1: spectral decomposition.* $VW = W\Lambda$, với các cột của $W$ được sắp lại sao cho đường chéo của $\Lambda$ giảm dần. Ngoài sách: các cột của $W$ là eigenvector của $V$, và $\Lambda$ là ma trận chéo chứa các eigenvalue tương ứng.
   - *Bước 2: rủi ro của portfolio.* Với một vector allocation $\omega$, $\sigma^2 = \omega' V \omega = \omega' W \Lambda W' \omega = \beta' \Lambda \beta = (\Lambda^{1/2}\beta)'(\Lambda^{1/2}\beta)$. Ở đây $\beta$ là hình chiếu của $\omega$ lên cơ sở trực giao. Ngoài sách: tức là $\beta = W'\omega$.
   - *Bước 3: rủi ro của từng component.* Vì $\Lambda$ là ma trận chéo, $\sigma^2 = \sum_{n=1}^{N} \beta_n^2 \Lambda_{n,n}$. Phần rủi ro do component thứ $n$ đóng góp là $R_n = \beta_n^2 \Lambda_{n,n} \sigma^{-2} = [W'\omega]_n^2 \Lambda_{n,n} \sigma^{-2}$, với $R' 1_N = 1$ và $1_N$ là vector $N$ số 1. Có thể hiểu $\{R_n\}_{n=1,\dots,N}$ là phân phối rủi ro trên các component trực giao.
   - *Bước 4: đi ngược từ rủi ro mong muốn.* Muốn có phân phối rủi ro $R$ do người dùng chọn thì $\beta = \{\sigma \sqrt{R_n / \Lambda_{n,n}}\}_{n=1,\dots,N}$. Đây là allocation trong cơ sở mới, cơ sở trực giao.
   - *Bước 5: về cơ sở cũ.* $\omega = W\beta$. Nhân $\omega$ với một hằng số chỉ nhân $\sigma$ theo, nên phân phối rủi ro giữ nguyên.
 - **Figure 2.2 so sánh inverse variance allocation với PCA portfolio.** Với inverse variance portfolio, gần như (almost) mọi principal component đều đóng góp rủi ro, kể cả hai component có phương sai lớn nhất (component 1 và 2). Với PCA portfolio, chỉ component có phương sai nhỏ nhất đóng góp rủi ro. Hình 5 dựng lại phép so sánh này trên covariance giả lập. Ngoài sách: inverse variance allocation đặt weight của mỗi instrument tỷ lệ với nghịch đảo phương sai của nó. Trong Hình 5, component 1, 5 và 2 gánh khoảng 0,39, 0,19 và 0,16 rủi ro của inverse-variance portfolio.
+  - *Điều phép so sánh cho thấy (theo cách tôi đọc).* PCA weights đặt rủi ro đúng vào component đã chọn, điều mà inverse variance allocation không làm.
 
 ![Share of portfolio risk from each principal component, inverse-variance portfolio against PCA portfolio](./figures/02-financial-data-structures/fig-pca-risk.svg)
 
 *Hình 5. Phần rủi ro do từng principal component đóng góp, với inverse-variance portfolio và PCA portfolio. Cùng phép so sánh với Figure 2.2 của sách (trang 35), nhưng trên dữ liệu ngoài sách: covariance 10×10 giả lập từ một factor model bốn factor. Tôi chọn seed trong 12 seed thử để inverse-variance portfolio trải rủi ro ra nhiều component như hình của sách. Seed khác cho hình dạng khác. PCA portfolio tính theo Snippet 2.1 với riskDist=None. Số trên cột là $R_n$ của inverse-variance portfolio, chỉ ghi khi từ 0,02 trở lên.*
 
-- **Snippet 2.1 cài phương pháp này.** Tham số `riskDist` là phân phối rủi ro $R$, có thể là None. Khi `riskDist` là None, code giả định toàn bộ rủi ro phải dồn vào principal component có eigenvalue nhỏ nhất. Weights khi đó là eigenvector cuối cùng, nhân lại cho khớp $\sigma$ (tham số `riskTarget`).
+- **Snippet 2.1 cài phương pháp này.** Tham số `riskDist` là phân phối rủi ro $R$, có thể là None. Khi `riskDist` là None, code giả định toàn bộ rủi ro phải dồn vào principal component có eigenvalue nhỏ nhất. Weights khi đó là eigenvector cuối cùng, nhân lại cho khớp $\sigma$ (tham số `riskTarget`). Sách không nói vì sao chọn mặc định này.
 
 ```python
 import numpy as np
@@ -329,7 +337,7 @@ def pcaWeights(cov, riskDist=None, riskTarget=1.0):
 
 ### 2.4.3 Single Future Roll
 
-- **Với một hợp đồng futures đơn, có cách trực tiếp hơn ETF trick.** ETF trick xử lý được roll của một futures đơn, như một trường hợp riêng của spread một chân. Nhưng với một hợp đồng đơn, có cách tương đương và trực tiếp hơn: tạo một chuỗi thời gian các roll gap tích lũy, rồi trừ chuỗi đó khỏi chuỗi giá.
+- **Với một hợp đồng futures đơn, có cách trực tiếp hơn ETF trick.** ETF trick xử lý được roll của một futures đơn, như một trường hợp riêng của spread một chân. Nhưng với một hợp đồng đơn, có cách tương đương và trực tiếp hơn: tạo một chuỗi thời gian các roll gap tích lũy (roll gap được định nghĩa ở bullet "Roll gap là…" bên dưới), rồi trừ chuỗi đó khỏi chuỗi giá.
 - **Snippet 2.2 dùng tick bars tải từ Bloomberg, lưu trong một bảng HDF5.** Các trường Bloomberg có nghĩa như sau.
   - *FUT_CUR_GEN_TICKER.* Xác định hợp đồng ứng với giá đó. Giá trị của nó đổi ở mỗi lần roll.
   - *PX_OPEN và PX_LAST.* Giá open và giá close của bar.
@@ -361,12 +369,13 @@ def rollGaps(series,
 
 *Snippet 2.2, bản viết lại của hàm rollGaps. Hàm getRolledSeries bị cắt: nó chỉ đọc file HDF5, đặt cột thời gian làm index và trừ gaps khỏi hai cột giá, như bullet trên đã tả. Bản viết lại tìm vị trí các bar roll bằng get_indexer thay cho vòng tìm của sách, nên cần index không trùng lặp. Đã chạy thử: cùng kết quả với bản của sách cho cả hai hướng roll.*
 
-- **Rolled prices dùng để mô phỏng PnL, raw prices dùng để tính vị thế.** Rolled prices dùng để mô phỏng PnL và giá trị mark-to-market của portfolio. Raw prices vẫn phải dùng để quyết định kích thước vị thế và lượng vốn sử dụng.
+- **Rolled prices dùng để mô phỏng PnL, raw prices dùng để tính vị thế.** Rolled prices dùng để mô phỏng PnL và giá trị mark-to-market của portfolio. Raw prices vẫn phải dùng để quyết định kích thước vị thế và lượng vốn sử dụng. Sách không giải thích vì sao.
+  - *Lý do (ngoài sách).* Rolled prices đã bị trừ đi tổng các roll gap, nên nói chung mức giá của chúng không phải giá mà lệnh thật được khớp. Với backward roll, chỉ hợp đồng cuối cùng có rolled price trùng với giá thô. Số hợp đồng mua được với một lượng vốn, và tiền ký quỹ phải nộp, phụ thuộc vào giá thật của hợp đồng đang giao dịch.
 - **Rolled prices có thể âm.** Sách nói điều này xảy ra nhất là (particularly) với hợp đồng bị bán tháo trong lúc contango. Sách đề nghị chạy Snippet 2.2 trên Cotton #2 futures hoặc Natural Gas futures để thấy.
   - *Ngoài sách: hướng roll nào thì âm.* Trong contango, hợp đồng mới mở cửa cao hơn giá close của hợp đồng cũ, nên mọi roll gap đều dương. Forward roll trừ tổng các gap trước đó khỏi giá về sau, nên khi tổng gap vượt giá thô, ví dụ sau một đợt bán tháo, chuỗi xuống dưới 0. Backward roll cộng tổng các gap về sau vào giá quá khứ, nên khi mọi gap đều dương thì nó không âm. Đây là suy luận của tôi từ code của `rollGaps`, và Hình 6 cho thấy nó trên dữ liệu giả lập. Sách không nói hướng roll trong câu này.
 - **Nhìn chung (in general) ta muốn một rolled series không âm: giá của khoản đầu tư 1 USD.** Snippet 2.3 làm việc đó theo ba bước.
   - *Bước 1.* Tính chuỗi giá futures đã roll.
-  - *Bước 2.* Tính return $r$ bằng thay đổi của giá đã roll chia cho giá thô ở bar trước.
+  - *Bước 2.* Tính return $r$ bằng thay đổi của giá đã roll chia cho giá thô ở bar trước. Sách không giải thích vì sao chia cho giá thô. Ngoài sách: trong cùng một hợp đồng, thay đổi của giá đã roll bằng thay đổi của giá thô, vì gap đã bị trừ. Chia cho giá thô ở bar trước cho đúng return của vị thế thật, nên ở các bar không có roll, khi giá thô dương thì $r > -1$ và $1 + r$ dương. Ở bar roll, $r$ là thay đổi trong bar của hợp đồng mới chia cho giá close của hợp đồng cũ, nên điều này không được bảo đảm. Giá đã roll có thể gần 0 hoặc âm, và chia cho nó sẽ cho return vô nghĩa.
   - *Bước 3.* Dựng chuỗi giá từ các return đó, tức là `(1+r).cumprod()`.
 
 ```python
@@ -379,7 +388,7 @@ def dollarSeries(raw, dictio={'Instrument': 'Symbol',
     return (1 + ret).cumprod()
 ```
 
-*Snippet 2.3, bản viết lại. Sách viết đoạn này thành các dòng lệnh rời, đọc dữ liệu từ một file CSV và cũng trừ gaps khỏi cột Open. Tôi gói nó thành một hàm (tên dollarSeries là của tôi) và bỏ phần đọc file. Đã chạy thử: cùng chuỗi rPrices với bản của sách.*
+*Snippet 2.3, bản viết lại. Sách viết đoạn này thành các dòng lệnh rời, đọc dữ liệu từ một file CSV và cũng trừ gaps khỏi cột Open. Tôi gói nó thành một hàm (tên dollarSeries là của tôi) và bỏ phần đọc file. Đã chạy thử: cùng chuỗi giá trị của 1 USD với cột rPrices trong code của sách.*
 
 ![Raw, backward-rolled and forward-rolled synthetic futures prices, and the value of 1 USD invested](./figures/02-financial-data-structures/fig-roll.svg)
 
@@ -390,7 +399,7 @@ def dollarSeries(raw, dictio={'Instrument': 'Symbol',
 - **Đến đây ta đã có một dataset liên tục, đồng nhất và có cấu trúc.** Có thể áp ML ngay trên dataset đó, nhưng nhìn chung (in general) tác giả cho là không nên, vì hai lý do.
   - *Lý do 1.* Một số (several) thuật toán ML không scale tốt theo kích thước mẫu, ví dụ SVM. Ngoài sách: SVM (support vector machine) là một họ classifier mà chi phí huấn luyện tăng nhanh theo số mẫu.
   - *Lý do 2.* Thuật toán ML đạt accuracy cao nhất khi học từ các ví dụ liên quan.
-- **Ví dụ của sách: dự báo dấu của absolute return 5% kế tiếp.** Tức là đoán lần di chuyển 5% tiếp theo sẽ là tăng 5% (rally) hay giảm 5% (sell-off). Tại một thời điểm ngẫu nhiên, accuracy của dự báo đó sẽ thấp. Nhưng nếu yêu cầu classifier dự báo dấu đó sau một số điều kiện xúc tác (catalytic conditions), ta có nhiều khả năng hơn (more likely) tìm được feature có thông tin giúp dự báo chính xác hơn.
+- **Ví dụ của sách: dự báo dấu của absolute return 5% kế tiếp.** Tức là đoán lần di chuyển 5% tiếp theo sẽ là tăng 5% (rally) hay giảm 5% (sell-off). Tại một thời điểm ngẫu nhiên, accuracy của dự báo đó sẽ thấp. Nhưng nếu yêu cầu classifier dự báo dấu đó sau một số điều kiện xúc tác (catalytic conditions), ta có nhiều khả năng hơn (more likely) tìm được feature có thông tin giúp dự báo chính xác hơn. Sách không cho ví dụ về điều kiện xúc tác ở đây. Theo cách tôi đọc, các sự kiện ở Section 2.5.2 là ví dụ, như công bố số liệu vĩ mô.
 - **Section này bàn cách lấy mẫu bar để dựng một features matrix gồm các training example liên quan.** Ngoài sách: features matrix là bảng mà mỗi hàng là một ví dụ huấn luyện và mỗi cột là một feature.
 
 ### 2.5.1 Sampling for Reduction
@@ -407,7 +416,7 @@ def dollarSeries(raw, dictio={'Instrument': 'Symbol',
 
 #### 2.5.2.1 The CUSUM Filter
 
-- **CUSUM filter là một phương pháp quality control.** Nó được thiết kế để phát hiện khi giá trị trung bình của một đại lượng đo được dịch chuyển khỏi một giá trị mục tiêu. Xét các quan sát IID $\{y_t\}_{t=1,\dots,T}$ sinh ra từ một locally stationary process, và định nghĩa tổng tích lũy như dưới đây. Ngoài sách: locally stationary nghĩa là tính chất thống kê gần như không đổi trong từng đoạn ngắn.
+- **CUSUM filter là một phương pháp quality control.** Nó được thiết kế để phát hiện khi giá trị trung bình của một đại lượng đo được dịch chuyển khỏi một giá trị mục tiêu. Xét các quan sát IID $\{y_t\}_{t=1,\dots,T}$ sinh ra từ một locally stationary process, và định nghĩa tổng tích lũy như dưới đây. Ở đây sách không nói $y_t$ là đại lượng gì. Snippet 2.4 bên dưới nhận một chuỗi thô bất kỳ, còn Figure 2.3 chạy filter trên một chuỗi giá. Ngoài sách: locally stationary nghĩa là tính chất thống kê gần như không đổi trong từng đoạn ngắn.
 
   $$
   S_t = \max\big\{0,\ S_{t-1} + y_t - E_{t-1}[y_t]\big\}, \qquad S_0 = 0

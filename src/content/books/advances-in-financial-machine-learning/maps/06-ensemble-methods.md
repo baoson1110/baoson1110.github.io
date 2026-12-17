@@ -38,7 +38,7 @@ flowchart TD
 
   subgraph S4["④ Random forest shares the trap (6.4)"]
     D1["RF = bagging + random feature subset<br/>at each node split: decorrelate trees"]
-    D2["Redundant samples: many near-identical<br/>trees (ρ̄ ≈ 1), each one overfit<br/>RF fixes bootstrap size = training size"]
+    D2["Redundant samples: many near-identical<br/>trees (ρ̄ ≈ 1), each one overfit<br/>RF keeps bootstrap size = training size"]
     D3["Fixes: lower max_features; early stop<br/>(min_weight_fraction_leaf, e.g. 5%);<br/>max_samples = avgU; sequential bootstrap"]
     D4["Gains feature importance (Ch 8), but<br/>OOB likely inflated in finance, and bias<br/>not necessarily lower than one tree"]
     D1 --> D2 --> D3 --> D4

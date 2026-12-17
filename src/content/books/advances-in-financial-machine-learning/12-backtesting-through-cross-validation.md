@@ -13,22 +13,22 @@ Ghi chú về phạm vi:
 - Exercises 12.1–12.5 (dòng 314–347) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi, giống summary Chapter 7. Sách không cho đáp án. Riêng Exercise 12.4 là một phép tính, nên có thêm lời giải ngắn ngoài sách. References (dòng 350–363) không được tóm tắt. Chapter không có footnote và không có code listing. Section 12.4.2 chỉ nhắc tới class `PurgedKFold` của Chapter 7.
 - Sách in hai figure, Figure 12.1 và 12.2. Cả hai là cùng một lưới 6 group × 15 split, với dấu x ở hình đầu và số path ở hình sau. Hình 3 vẽ lại hai hình này thành một lưới và xoay lưới cho split nằm theo hàng. Hình 4 sắp lại cùng dữ liệu theo từng path. Hình 2 được vẽ từ phần chữ của Section 12.2 và 12.3. Hình 1, 5 và 6 được tính từ công thức của sách, với giá trị tham số do tôi chọn. Caption của mỗi hình nói nội dung lấy từ đâu.
 - Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "thường (often)".
-- Sách không định nghĩa các thuật ngữ sau trong chương này: backtest, out-of-sample, investment strategy, overfitting, paper trading, GIPS, filtration, trailing data, leakage, purging, embargo, warm-up period, walk-backward backtest, market microstructure, multiple testing, experimental mathematics, in-sample, futures contract, impact factor, market neutral, classifier, Sharpe ratio, IID, CDF, martingale, Euler-Mascheroni constant, false discovery, selection bias, FWER, FDR, PBO, AR(1), momentum, mean-reverting. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
+- Sách không định nghĩa các thuật ngữ sau trong chương này: backtest, out-of-sample, investment strategy, overfitting, paper trading, GIPS, filtration, trailing data, leakage, label, backtest path, purging, embargo, warm-up period, walk-backward backtest, market microstructure, multiple testing, experimental mathematics, in-sample, futures contract, impact factor, market neutral, classifier, Sharpe ratio, IID, CDF, martingale, Euler-Mascheroni constant, false discovery, selection bias, FWER, FDR, PBO, AR(1), momentum, mean-reverting. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
 - "Chapter N" là một chapter khác của cùng sách.
 - Số thập phân viết bằng dấu chấm như sách (Sharpe ratio 1.5, $\gamma \approx 0.5772$), vì phần lớn con số nằm trong công thức. Số lớn được viết bằng chữ "nghìn" để khỏi lẫn với dấu chấm thập phân.
 
 **Ký hiệu dùng xuyên suốt.** Các ký hiệu là của sách. Section ghi trong ngoặc là nơi sách dùng chúng lần đầu.
 
 - **WF, CV, CPCV** là walk-forward, cross-validation và combinatorial purged cross-validation, ba cách backtest mà chương này so sánh (Section 12.2, 12.3, 12.4).
-- **$T$** là tổng số observation của backtest (Section 12.2.1). **$t_0$** là số observation của warm-up period trong WF (Section 12.2.1).
+- **$T$** là tổng số observation của backtest (Section 12.2.1). **$t_0$** là số observation của warm-up period trong WF, tức đoạn dữ liệu đầu chỉ dùng để train, chưa ra quyết định (Section 12.2.1).
 - **$N$** là số group mà CPCV chia $T$ observation ra, theo đúng thứ tự thời gian (Section 12.4.1).
 - **$k$ mang hai nghĩa.** Ở Section 12.3, $k$ là số fold của CV, tức số scenario mà CV test. Từ Section 12.4 trở đi, $k$ là số group nằm trong testing set của mỗi split, còn vai trò "số phần dữ liệu" chuyển sang $N$. Theo nghĩa thứ hai, CV của Section 12.3 chính là CPCV với $k = 1$ và $N$ group (Section 12.4.3).
-- **$\varphi$ và $\varphi[N, k]$** là số backtest path. $\varphi$ là số path researcher muốn có (Section 12.4), $\varphi[N, k]$ là số path mà $N$ group và $k$ group test tạo ra (Section 12.4.1).
+- **$\varphi$ và $\varphi[N, k]$** là số backtest path. Một backtest path là một chuỗi forecast phủ toàn bộ thời gian của backtest, mỗi observation một forecast. $\varphi$ là số path researcher muốn có (Section 12.4), $\varphi[N, k]$ là số path mà $N$ group và $k$ group test tạo ra (Section 12.4.1).
 - **$\theta = 1 - k/N$** là tỷ lệ dữ liệu nằm trong training set của mỗi split (Section 12.4.1).
 - **$G_1, \dots, G_6$ và $S_1, \dots, S_{15}$** là các group và các split trong ví dụ $N = 6$, $k = 2$ của Figure 12.1 và 12.2.
-- **$y$ mang hai nghĩa.** Ở Section 12.4.2, $y_i$ và $y_j$ là label của một observation trong training set và một observation trong testing set. Ở Section 12.5, $y_i$ là Sharpe ratio của strategy $i$, và $y_{i,j}$ là Sharpe ratio của strategy $i$ trên path $j$.
+- **$y$ mang hai nghĩa.** Ở Section 12.4.2, $y_i$ và $y_j$ là label của một observation trong training set và một observation trong testing set. Label là kết quả model phải dự đoán cho một observation, thường đo trên một khoảng thời gian sau thời điểm quan sát (Chapter 3), nên label của các observation gần nhau có thể chồng lên nhau. Ở Section 12.5, $y_i$ là Sharpe ratio (lợi nhuận trung bình chia cho độ lệch chuẩn của lợi nhuận, tính trên một path) của strategy $i$, và $y_{i,j}$ là Sharpe ratio của strategy $i$ trên path $j$.
 - **$I$** là số strategy mà researcher đã backtest, tức số trial (Section 12.5).
-- **$\mu_i$, $\sigma_i^2$ và $\bar\rho_i$** là mean, variance và average off-diagonal correlation của các Sharpe ratio $y_{i,j}$ qua $\varphi$ path của strategy $i$ (Section 12.5).
+- **$\mu_i$, $\sigma_i^2$ và $\bar\rho_i$** là mean, variance và average off-diagonal correlation (correlation trung bình giữa các cặp path khác nhau) của các Sharpe ratio $y_{i,j}$ qua $\varphi$ path của strategy $i$ (Section 12.5).
 
 ## Insights theo từng section
 
@@ -37,7 +37,7 @@ Ghi chú về phạm vi:
 - **Backtest đánh giá out-of-sample performance của một investment strategy bằng dữ liệu quá khứ.** Investment strategy là bộ rule quyết định mua bán gì, khi nào và bao nhiêu. Out-of-sample nghĩa là trên dữ liệu không được dùng để xây strategy.
 - **Dữ liệu quá khứ dùng được theo hai cách.**
   - *Nghĩa hẹp.* Mô phỏng performance lịch sử của strategy, như thể nó đã được chạy trong quá khứ. Cách này còn gọi là walk-forward. Sách nói nó phổ biến tới mức từ "backtest" gần như đã thành từ đồng nghĩa với "historical simulation".
-  - *Nghĩa rộng.* Mô phỏng những scenario đã không xảy ra trong quá khứ. Sách nói cách này ít được biết tới hơn nhiều, và chương này giới thiệu vài cách mới (novel) để làm nó.
+  - *Nghĩa rộng.* Mô phỏng những scenario đã không xảy ra trong quá khứ. Sách nói cách này ít được biết tới hơn nhiều, và chương này giới thiệu vài cách mới (novel) để làm nó. Section 12.3 cho thấy ý cơ bản: train trên các giai đoạn khác rồi test trên giai đoạn muốn xét, nên thứ tự thời gian của dữ liệu không còn được giữ.
 - **Mỗi cách có ưu và nhược riêng.** Tác giả viết rằng cả hai đều cần được cân nhắc kỹ.
 
 ### 12.2 The walk-forward method
@@ -49,21 +49,22 @@ Ghi chú về phạm vi:
 - **Ưu điểm thứ hai: dùng trailing data bảo đảm testing set là out-of-sample, miễn là purging được làm đúng.** Trailing data là dữ liệu nằm trước thời điểm quyết định. Sách lập luận rằng lịch sử là một filtration, tức là một chuỗi tập thông tin chỉ lớn dần theo thời gian. Theo tôi hiểu, ý là dữ liệu trước một thời điểm không chứa thông tin của sau thời điểm đó, nên testing set không bị leakage. Leakage là khi thông tin của testing set lọt vào training set. Điều kiện là purging, tức là bỏ khỏi training set các observation có label chồng thời gian với testing set, phải được làm đúng (Chapter 7, Section 7.4.1).
 - **Lỗi thường gặp: leakage trong WF qua label kéo dài sang testing set.** Sách mô tả lỗi này là trường hợp `t1.index` nằm trong training set nhưng `t1.values` nằm trong testing set (Chapter 3). Ngoài sách: `t1` là Series của Chapter 3, với index là thời điểm một observation bắt đầu và value là thời điểm label của nó kết thúc. Lỗi này nghĩa là một training observation có label chỉ được biết khi testing set đã bắt đầu. Đó chính là loại observation mà purging bỏ đi.
 - **WF không cần embargo.** Embargo là bỏ thêm các training observation nằm ngay sau testing set (Chapter 7, Section 7.4.2). Lý do sách nêu là trong WF, training set luôn đứng trước testing set.
+  - *Embargo xử lý rủi ro gì (Chapter 7).* Chapter 7 nêu lý do là financial features thường chứa các chuỗi có serial correlation. Ngoài sách: serial correlation là việc giá trị kỳ này tương quan với các kỳ trước. Theo tôi hiểu, vì vậy thông tin của giai đoạn test còn lan sang các observation ngay sau nó, kể cả khi label không chồng thời gian. Trong WF không có training observation nào nằm sau testing set, nên không có gì để embargo.
 
 #### 12.2.1 Pitfalls of the walk-forward method
 
 - **WF có ba nhược điểm lớn (three major disadvantages).** Các bullet dưới đây đi lần lượt từng nhược điểm, kèm ví dụ của sách.
 - **Nhược điểm thứ nhất: chỉ một scenario được test, là đường đi lịch sử, và nó có thể bị overfit dễ dàng.** Overfitting ở đây là chọn được một strategy khớp với nhiễu của đúng một chuỗi dữ liệu, nên kết quả đẹp không lặp lại trên dữ liệu khác. Sách dẫn Bailey et al. [2014] cho nhận định này.
 - **Nhược điểm thứ hai: WF không nhất thiết (not necessarily) đại diện cho performance tương lai.** Kết quả có thể bị lệch bởi thứ tự cụ thể của các datapoint.
-  - *Lập luận của phe ủng hộ WF.* Họ thường (typically) cho rằng "dự đoán quá khứ", tức là train trên dữ liệu sau rồi test trên dữ liệu trước, sẽ cho ước lượng performance lạc quan quá mức.
-  - *Quan sát của tác giả.* Walk-backward backtest là chạy WF trên chuỗi observation đã đảo ngược thứ tự thời gian. Tác giả viết rằng rất thường (very often), việc fit một model outperform trên chuỗi đảo ngược ("fitting an outperforming model on the reversed sequence") sẽ dẫn tới một WF backtest underperform. Câu này đọc được theo hơn một cách. Theo cách tôi đọc, ý là model chạy tốt theo một chiều thời gian lại chạy kém theo chiều kia.
+  - *Lập luận của phe ủng hộ WF.* Họ thường (typically) cho rằng "dự đoán quá khứ", tức là train trên dữ liệu sau rồi test trên dữ liệu trước, sẽ cho ước lượng performance lạc quan quá mức. Sách không nêu cơ chế. Theo tôi hiểu, lo ngại là model đã thấy dữ liệu nằm sau giai đoạn test, thứ không có khi giao dịch thật.
+  - *Quan sát của tác giả.* Walk-backward backtest là chạy WF trên chuỗi observation đã đảo ngược thứ tự thời gian. Tác giả viết rằng rất thường (very often), fit được một model outperform trên chuỗi đảo ngược thì lại dẫn tới một WF backtest underperform. Nguyên văn là "fitting an outperforming model on the reversed sequence". Câu gốc đọc được theo hơn một cách. Theo cách tôi đọc, ý là model chạy tốt theo một chiều thời gian lại chạy kém theo chiều kia.
   - *Kết luận của tác giả.* Overfit một walk-forward backtest dễ ngang với overfit một walk-backward backtest. Việc đổi thứ tự observation mà kết quả không nhất quán chính là bằng chứng của overfitting đó.
   - *Phép thử của tác giả.* Nếu phe WF đúng, walk-backward backtest phải systematically tốt hơn walk-forward backtest tương ứng. Tác giả nói điều đó không xảy ra, nên lập luận chính ủng hộ WF "khá yếu" (rather weak).
 - **Ví dụ của sách: một equity strategy trên dữ liệu S&P 500, chạy WF từ 1/1/2007.**
-  - *Chạy xuôi.* Tới 15/3/2009, dataset là các đợt tăng (rallies) xen kẽ các đợt bán tháo (sell-offs). Sách nói chúng sẽ train strategy thành market neutral, tức là không nghiêng về long hay short, với độ tin cậy thấp ở mọi vị thế. Sau mốc đó, đợt tăng dài sẽ chiếm phần lớn dataset, và tới 1/1/2017 dự báo mua sẽ áp đảo dự báo bán.
-  - *Chạy ngược.* Nếu đưa thông tin vào theo chiều ngược, từ 1/1/2017 về 1/1/2007, strategy gặp một đợt tăng dài trước rồi một đợt bán tháo mạnh sau. Sách nói performance khi đó sẽ rất khác.
+  - *Chạy xuôi.* Tới 15/3/2009, dataset là các đợt tăng (rallies) xen kẽ các đợt bán tháo (sell-offs). Sách nói chúng sẽ train strategy thành market neutral, tức là không nghiêng về long hay short, với độ tin cậy thấp ở mọi vị thế. Sau mốc đó, đợt tăng dài sẽ chiếm phần lớn dataset, và tới 1/1/2017 dự báo mua sẽ áp đảo dự báo bán. Ngoài sách: 15/3/2009 nằm sát đáy của S&P 500 sau khủng hoảng 2008, và đợt tăng dài là giai đoạn thị trường đi lên sau đáy đó.
+  - *Chạy ngược.* Nếu đưa thông tin vào theo chiều ngược, từ 1/1/2017 về 1/1/2007, strategy gặp một đợt tăng dài trước rồi một đợt bán tháo mạnh sau. Sách nói performance khi đó sẽ rất khác, và không nói khác thế nào. Theo cách tôi đọc, strategy học từ đợt tăng dài sẽ nghiêng về dự báo mua đúng lúc gặp đợt bán tháo.
   - *Điều nó cho thấy.* Một strategy được chọn bằng WF có thể đang khai thác đúng một thứ tự cụ thể của dữ liệu. Tác giả viết rằng điều đó có thể (may) dẫn ta tới thảm bại (debacle).
-- **Nhược điểm thứ ba: các quyết định đầu tiên chỉ dựa trên một phần nhỏ của sample.** Warm-up period là đoạn dữ liệu đầu chỉ dùng để train, chưa ra quyết định. Sách nói kể cả khi có warm-up, phần lớn thông tin chỉ được một phần nhỏ các quyết định sử dụng.
+- **Nhược điểm thứ ba: các quyết định đầu tiên chỉ dựa trên một phần nhỏ của sample.** Sách nói kể cả khi có warm-up, chỉ một phần nhỏ các quyết định được dùng phần lớn thông tin. Theo tôi hiểu, đó là các quyết định cuối, vì chỉ chúng đứng sau gần hết dữ liệu.
 - **Ví dụ của sách: nửa đầu các quyết định dùng bao nhiêu dữ liệu.** Một strategy có warm-up dài $t_0$ observation trên tổng số $T$. Nó ra $T - t_0$ quyết định, và nửa đầu, gồm $(T - t_0)/2$ quyết định, dùng trung bình
 
   $$\left(\frac{T - t_0}{2}\right)^{-1}\left(t_0 + \frac{T + t_0}{2}\right)\frac{T - t_0}{4} = \frac{1}{4}T + \frac{3}{4}t_0$$
@@ -92,17 +93,17 @@ Ghi chú về phạm vi:
 *Hình 2. Cách WF và CV dùng cùng một dataset chia làm sáu group theo thời gian. Vẽ từ phần chữ của Section 12.2 và 12.3. Các lựa chọn sau là của tôi (ngoài sách): sáu group, cửa sổ train mở rộng dần của WF với $G_1$ làm warm-up, và độ rộng các dải purge, embargo (không theo tỷ lệ). Hàng "forecasts" cho thấy điều sách nói ở Section 12.3: cả hai cách chỉ cho một path, mỗi observation một forecast.*
 
 - **Ba ưu điểm của CV.**
-  - *Không là kết quả của một scenario lịch sử duy nhất.* CV test $k$ scenario khác nhau, trong đó chỉ một scenario khớp với thứ tự lịch sử. Ở đây $k$ là số fold của CV.
+  - *Không là kết quả của một scenario lịch sử duy nhất.* CV test $k$ scenario khác nhau, trong đó chỉ một scenario khớp với thứ tự lịch sử. Ở đây $k$ là số fold của CV. Sách không nói đó là scenario nào. Theo tôi hiểu, đó là fold cuối, nơi toàn bộ training set đứng trước testing set như trong WF.
   - *Mọi quyết định dựa trên training set cùng kích thước.* Nhờ vậy kết quả so sánh được giữa các giai đoạn, xét theo lượng thông tin dùng để ra quyết định.
   - *Mỗi observation thuộc đúng một testing set.* Không có warm-up, nên out-of-sample simulation dài nhất có thể.
 - **Ba nhược điểm của CV.**
-  - *Vẫn chỉ một backtest path, dù không phải path lịch sử.* Mỗi observation có đúng một forecast. Ngoài sách: path ở đây là chuỗi forecast phủ toàn bộ thời gian của backtest, và từ một path tính ra một Sharpe ratio. Sharpe ratio là lợi nhuận trung bình chia cho độ lệch chuẩn của lợi nhuận, tức là lợi nhuận trên mỗi đơn vị rủi ro.
+  - *Vẫn chỉ một backtest path, dù không phải path lịch sử.* Mỗi observation có đúng một forecast.
   - *Không có diễn giải lịch sử rõ ràng.* Output không mô phỏng strategy đã chạy ra sao trong quá khứ. Nó mô phỏng strategy có thể (may) chạy ra sao trong tương lai dưới nhiều stress scenario. Sách nói bản thân đây cũng là một kết quả hữu ích.
   - *Có thể bị leakage.* Lý do là training set không đứng trước testing set. Sách nói phải cực kỳ cẩn thận (extreme care) để thông tin của testing set không lọt vào training set, và chỉ sang Chapter 7, nơi bàn cách purging và embargo có thể (can) giúp ngăn leakage trong CV.
 
 ### 12.4 The combinatorial purged cross-validation method
 
-- **CPCV xử lý nhược điểm chính của cả WF lẫn CV: cả hai chỉ test một path.** Tác giả giới thiệu đây là một phương pháp mới và tự đặt tên cho nó. Researcher chọn trước số path $\varphi$ muốn có. CPCV tạo đúng số tổ hợp training/testing set cần để sinh ra $\varphi$ path đó, đồng thời purge các training observation chứa thông tin bị lọt.
+- **CPCV xử lý nhược điểm chính của cả WF lẫn CV: cả hai chỉ test một path.** Tác giả giới thiệu đây là một phương pháp mới và tự đặt tên cho nó. Researcher chọn trước số path $\varphi$ muốn có. CPCV tạo đúng số split training/testing cần để sinh ra $\varphi$ path đó, đồng thời purge các training observation chứa thông tin bị lọt.
 
 #### 12.4.1 Combinatorial splits
 
@@ -112,12 +113,13 @@ Ghi chú về phạm vi:
   $$\binom{N}{N-k} = \frac{\prod_{i=0}^{k-1}(N-i)}{k!}$$
 
 - **Mỗi group được test cùng một số lần, và số đó là số path.**
-  - *Lập luận của sách.* Mỗi tổ hợp test $k$ group, nên tổng số group được test, cộng qua mọi split, là $k\binom{N}{N-k}$. Vì đã lấy mọi tổ hợp có thể, các lần test chia đều cho $N$ group. Mỗi group vì thế nằm trong cùng một số training set và cùng một số testing set.
+  - *Lập luận của sách.* Mỗi split test $k$ group, nên tổng số group được test, cộng qua mọi split, là $k\binom{N}{N-k}$. Vì đã lấy mọi split có thể, các lần test chia đều cho $N$ group. Mỗi group vì thế nằm trong cùng một số training set và cùng một số testing set. Theo tôi hiểu, số lần đó bằng số path vì mỗi path cần đúng một forecast cho mỗi group, nên mỗi lần một group được test thì góp vào một path khác.
   - *Hệ quả.* Với testing set $k$ group trên $N$ group, số backtest path ta có được là
 
     $$\varphi[N, k] = \frac{k}{N}\binom{N}{N-k} = \frac{\prod_{i=1}^{k-1}(N-i)}{(k-1)!}$$
   - *Cách viết gọn hơn (ngoài sách).* $\varphi[N, k] = \binom{N-1}{k-1}$. Đó là số cách chọn $k-1$ group test còn lại khi một group cho trước đã nằm trong testing set.
 - **Ví dụ của sách: $N = 6$, $k = 2$ (Figure 12.1).** Có $\binom{6}{4} = 15$ split, đánh số $S_1, \dots, S_{15}$. Figure 12.1 đánh dấu x các group nằm trong testing set của mỗi split và để trống các group làm training set. Mỗi group nằm trong $\varphi[6, 2] = 5$ testing set, nên cách chia này cho 5 backtest path. Hình 3 vẽ lại hình này.
+  - *Split nào test group nào (đọc từ Figure 12.1).* Các split đi theo thứ tự từ điển của cặp group test. $S_1$ tới $S_5$ test $G_1$ cùng lần lượt $G_2$ tới $G_6$. $S_6$ tới $S_9$ test $G_2$ cùng lần lượt $G_3$ tới $G_6$. $S_{10}$ tới $S_{12}$ test $G_3$ cùng lần lượt $G_4$ tới $G_6$. $S_{13}$ và $S_{14}$ test $G_4$ cùng $G_5$ và $G_6$, còn $S_{15}$ test $G_5$ và $G_6$.
 - **Gán mỗi group được test vào một path (Figure 12.2).** Path 1 ghép các forecast từ $(G_1, S_1)$, $(G_2, S_1)$, $(G_3, S_2)$, $(G_4, S_3)$, $(G_5, S_4)$ và $(G_6, S_5)$. Path 2 ghép các forecast từ $(G_1, S_2)$, $(G_2, S_6)$, $(G_3, S_6)$, $(G_4, S_7)$, $(G_5, S_8)$ và $(G_6, S_9)$. Các path còn lại làm tương tự. Ngoài sách: quy tắc đằng sau Figure 12.2 là lần thứ $j$ một group được test, theo thứ tự split, thì forecast đó thuộc path $j$. Tôi đã kiểm tra quy tắc này khớp với cả 30 ô của Figure 12.2. Hình 4 sắp lại các ô theo từng path.
 
 ![CPCV with N = 6 groups and k = 2 test groups: 15 splits and the path number of each tested group](./figures/12-backtesting-through-cross-validation/fig-cpcv-grid.svg)
@@ -128,11 +130,11 @@ Ghi chú về phạm vi:
 
 *Hình 4. Cùng dữ liệu của Hình 3, đọc theo path: mỗi path lấy đúng một forecast cho mỗi group, từ những split khác nhau. Sắp lại từ Figure 12.2 của sách. Path 1 và path 2 khớp với hai path sách liệt kê trong phần chữ. Cột Sharpe ratio bên phải theo bước 5 của Section 12.4.2.*
 
-- **Mỗi split train trên một phần $\theta = 1 - k/N$ của dữ liệu.** Sách nói về lý thuyết có thể train trên $\theta < 1/2$, nhưng trong thực tế sách giả định $k \le N/2$.
+- **Mỗi split train trên một phần $\theta = 1 - k/N$ của dữ liệu.** Sách nói về lý thuyết có thể train trên $\theta < 1/2$, nhưng trong thực tế sách giả định $k \le N/2$. Sách không giải thích vì sao. Ngoài sách: $\theta < 1/2$ tương đương $k > N/2$, nên giả định này nghĩa là mỗi split train trên ít nhất một nửa dữ liệu.
 - **Đánh đổi giữa lượng dữ liệu train và số path.**
   - *Theo $N$.* Khi $N \to T$, cả $\theta$ lẫn $\varphi[N, k]$ đều tăng.
   - *Theo $k$.* Khi $k \to N/2$, $\varphi[N, k]$ tăng nhưng $\theta$ giảm.
-  - *Giới hạn.* Số path lớn nhất đạt được khi $N = T$ và $k = N/2 = T/2$. Cái giá là mỗi tổ hợp chỉ train classifier trên một nửa dữ liệu ($\theta = 1/2$).
+  - *Giới hạn.* Số path lớn nhất đạt được khi $N = T$ và $k = N/2 = T/2$. Cái giá là mỗi split chỉ train classifier trên một nửa dữ liệu ($\theta = 1/2$).
   - *Vài giá trị cụ thể (ngoài sách).* Bảng 1 tính số split, số path và $\theta$ cho vài cặp $(N, k)$.
 
 | $(N, k)$ | Số split | Số path $\varphi$ | $\theta$ |
@@ -170,7 +172,7 @@ Ghi chú về phạm vi:
 
 - **Với $k = 1$, CPCV chính là CV.** Khi đó $\varphi[N, 1] = 1$ path. Vì vậy sách nói có thể hiểu CPCV là dạng tổng quát của CV cho $k > 1$.
 - **Với $k = 2$, ta có $\varphi[N, 2] = N - 1$ path.** Sách gọi đây là trường hợp đặc biệt đáng chú ý. Lý do là classifier vẫn được train trên phần lớn dữ liệu, $\theta = 1 - 2/N$, mà số path gần bằng số group, $N - 1$.
-- **Rule of thumb của sách: chia dữ liệu thành $N = \varphi + 1$ group rồi tạo $\binom{N}{N-2}$ tổ hợp.** Ở đây $\varphi$ là số path muốn có. Ở giới hạn, mỗi observation là một group, $N = T$, và ta có $\varphi[T, 2] = T - 1$ path, với mỗi tổ hợp train trên phần $\theta = 1 - 2/T$ của dữ liệu. Ví dụ ngoài sách: muốn 9 path thì lấy $N = 10$, có 45 split và $\theta = 0.8$ (Bảng 1).
+- **Rule of thumb của sách: chia dữ liệu thành $N = \varphi + 1$ group rồi tạo $\binom{N}{N-2}$ split.** Ở đây $\varphi$ là số path muốn có. Ở giới hạn, mỗi observation là một group, $N = T$, và ta có $\varphi[T, 2] = T - 1$ path, với mỗi split train trên phần $\theta = 1 - 2/T$ của dữ liệu. Ví dụ ngoài sách: muốn 9 path thì lấy $N = 10$, có 45 split và $\theta = 0.8$ (Bảng 1).
 - **Cần nhiều path hơn nữa thì tăng $k$ về phía $N/2$, đổi lại train trên ít dữ liệu hơn.** Sách nói trong thực tế $k = 2$ thường (often) là đủ để có số path cần thiết, bằng cách đặt $N = \varphi + 1 \le T$.
 
 ### 12.5 How combinatorial purged cross-validation addresses backtest overfitting
@@ -182,6 +184,7 @@ Ghi chú về phạm vi:
   Trong đó $Z^{-1}[\cdot]$ là hàm ngược của CDF (cumulative distribution function, hàm phân phối tích lũy) của $Z$, $\gamma \approx 0.5772156649$ là hằng số Euler-Mascheroni, và $I \gg 1$. Sách dẫn Bailey et al. [2014] cho phần chứng minh.
 - **Thử nhiều strategy vô dụng vẫn kỳ vọng tìm được một strategy có Sharpe ratio cao.**
   - *Thiết lập.* Researcher backtest $I$ strategy trên một instrument hành xử như một martingale, tức là kỳ vọng giá tương lai bằng giá hiện tại, nên không strategy nào có lợi thế thật. Các Sharpe ratio $\{y_i\}$ có $\mathrm{E}[y_i] = 0$, $\sigma^2[y_i] > 0$ và $y_i/\sigma[y_i] \sim Z$.
+  - *$\sigma[y_i]$ là gì (ngoài sách).* $y_i$ là Sharpe ratio ước lượng từ một backtest, nên nó là một biến ngẫu nhiên: chạy trên một mẫu dữ liệu khác thì ra con số khác. $\sigma[y_i]$ là độ lệch chuẩn của ước lượng đó, không phải volatility của lợi nhuận.
   - *Kết quả.* Dù true Sharpe ratio bằng 0, ta kỳ vọng tìm thấy một strategy với Sharpe ratio $\mathrm{E}[\max\{y_i\}] = \mathrm{E}[\max\{x_i\}]\,\sigma[y_i]$.
   - *Ví dụ số (ngoài sách).* Theo công thức xấp xỉ, Sharpe ratio lớn nhất kỳ vọng là khoảng $1.57\,\sigma[y_i]$ sau 10 lần thử, $2.53\,\sigma[y_i]$ sau 100 lần và $3.26\,\sigma[y_i]$ sau 1000 lần. Hình 5 vẽ đường này. Con số tỷ lệ thuận với $\sigma[y_i]$, nên backtest có variance càng cao thì Sharpe ratio lớn nhất tìm được nhờ may rủi càng cao.
 
@@ -189,7 +192,7 @@ Ghi chú về phạm vi:
 
 *Hình 5. Sharpe ratio lớn nhất kỳ vọng trong $I$ strategy có true Sharpe ratio bằng 0, tính theo đơn vị $\sigma[y_i]$. Tính từ công thức xấp xỉ và cận trên $\sqrt{2\log[I]}$ của Section 12.5, với log là logarithm tự nhiên. Khoảng $I$ từ 10 tới 10 nghìn và ba điểm có ghi số là do tôi chọn (ngoài sách).*
 
-- **WF backtest có variance cao, $\sigma[y_i] \gg 0$, vì ít nhất (at least) một lý do.** Phần lớn quyết định dựa trên một phần nhỏ của dataset, nên một vài observation có trọng số lớn trên Sharpe ratio. Dùng warm-up period thì backtest ngắn lại, điều này có thể (may) góp phần làm variance còn cao hơn.
+- **WF backtest có variance cao, $\sigma[y_i] \gg 0$, vì ít nhất (at least) một lý do.** Phần lớn quyết định dựa trên một phần nhỏ của dataset, nên một vài observation có trọng số lớn trên Sharpe ratio. Sách không nói đó là những observation nào, và không giải thích vì sao điều này làm ước lượng Sharpe ratio biến động hơn. Dùng warm-up period thì backtest ngắn lại, điều này có thể (may) góp phần làm variance còn cao hơn.
 - **Variance cao của WF dẫn tới false discovery.** False discovery là kết luận một strategy có hiệu quả trong khi thật ra kết quả đẹp chỉ do may rủi. Lý do sách nêu là researcher sẽ chọn backtest có Sharpe ratio *ước lượng* lớn nhất, ngay cả khi Sharpe ratio *thật* bằng 0.
 - **Vì vậy với WF bắt buộc (imperative) phải kiểm soát số trial $I$.** Không có thông tin này thì không thể xác định FWER, FDR, PBO hay các thống kê đánh giá model tương tự. FWER (Family-Wise Error Rate) là xác suất có ít nhất một false discovery trong cả họ phép thử. FDR (False Discovery Rate) là tỷ lệ kỳ vọng của false discovery trong các phát hiện. PBO (Probability of Backtest Overfitting) thuộc Chapter 11. Theo Chapter 11, đó là xác suất strategy tốt nhất in-sample, tức là trên dữ liệu dùng để chọn nó, lại underperform out-of-sample.
 - **CV giảm được nguồn variance đó, nhưng vẫn chỉ ước lượng từ một path.** CV backtest train mỗi classifier trên những phần dữ liệu bằng nhau và lớn. Sách nói CV dẫn tới ít false discovery hơn WF. Tuy vậy cả hai vẫn ước lượng Sharpe ratio của strategy $i$ từ một path duy nhất, $y_i$, và ước lượng đó có thể (may) rất biến động (highly volatile).
@@ -197,12 +200,14 @@ Ghi chú về phạm vi:
 
   $$\sigma^2[\mu_i] = \varphi^{-2}\left(\varphi\sigma_i^2 + \varphi(\varphi-1)\sigma_i^2\bar\rho_i\right) = \varphi^{-1}\sigma_i^2\left(1 + (\varphi-1)\bar\rho_i\right)$$
 
-  Trong đó $\sigma_i^2$ là variance của Sharpe ratio qua các path của strategy $i$, và $\bar\rho_i$ là average off-diagonal correlation giữa các $\{y_{i,j}\}$, tức là correlation trung bình giữa các cặp path khác nhau. Cách đọc ngoài sách: $\varphi\sigma_i^2$ là tổng variance của $\varphi$ path, $\varphi(\varphi-1)\sigma_i^2\bar\rho_i$ là tổng covariance giữa các cặp path khác nhau, và chia cho $\varphi^2$ vì mean là tổng chia cho $\varphi$.
+  Trong đó $\sigma_i^2$ là variance của Sharpe ratio qua các path của strategy $i$, và $\bar\rho_i$ là average off-diagonal correlation giữa các $\{y_{i,j}\}$. Cách đọc ngoài sách: $\varphi\sigma_i^2$ là tổng variance của $\varphi$ path, $\varphi(\varphi-1)\sigma_i^2\bar\rho_i$ là tổng covariance giữa các cặp path khác nhau, và chia cho $\varphi^2$ vì mean là tổng chia cho $\varphi$.
 - **CPCV dẫn tới ít false discovery hơn CV và WF, vì $\bar\rho_i < 1$.** Khi $\bar\rho_i < 1$, variance của sample mean thấp hơn variance của sample:
 
   $$\varphi^{-1}\sigma_i^2 \le \sigma^2[\mu_i] < \sigma_i^2$$
 
   Ngoài sách: vế trái còn cần $\bar\rho_i \ge 0$, sách chỉ nêu điều kiện $\bar\rho_i < 1$.
+  - *Bất đẳng thức so sánh cái gì (ngoài sách).* Sách không nói rõ bước này. Theo cách tôi đọc, "sample" ở đây là Sharpe ratio của một path. WF và CV báo Sharpe ratio của một path duy nhất. Con số đó là một lần rút từ phân phối Sharpe ratio qua các path, nên variance của nó là $\sigma_i^2$, vế phải của bất đẳng thức. CPCV báo trung bình của $\varphi$ path, có variance $\sigma^2[\mu_i]$, vế giữa.
+  - *Vì sao variance thấp hơn thì ít false discovery hơn (ngoài sách).* Bullet "Variance cao của WF dẫn tới false discovery" ở trên đã nêu lý do của sách: researcher chọn backtest có Sharpe ratio ước lượng lớn nhất. Một ước lượng ít dao động hơn thì ít khi tình cờ ra cao trong lúc Sharpe ratio thật thấp, nên lần chọn đó ít nhầm hơn.
 - **Path càng ít tương quan, variance của CPCV càng thấp.** Sách viết rằng khi $\bar\rho_i \ll 1$ variance của CPCV thấp hơn, và ở giới hạn CPCV sẽ báo đúng true Sharpe ratio $\mathrm{E}[y_i]$ với variance bằng 0, $\lim_{\varphi \to \infty}\sigma^2[\mu_i] = 0$. Khi đó sẽ không còn selection bias, tức là sai lệch do chỉ chọn kết quả tốt nhất. Lý do sách nêu là strategy được chọn trong $i = 1, \dots, I$ sẽ là strategy có true Sharpe ratio cao nhất.
   - *Giới hạn bằng 0 còn cần $\bar\rho_i$ về gần 0 (ngoài sách).* Viết lại công thức của sách, $\sigma^2[\mu_i] = \sigma_i^2\left(\bar\rho_i + (1 - \bar\rho_i)/\varphi\right)$. Nếu $\bar\rho_i$ giữ nguyên ở một mức trên 0 khi $\varphi$ tăng, variance giảm về $\bar\rho_i\sigma_i^2$ chứ không về 0. Hình 6 vẽ điều này. Sách đặt giới hạn bằng 0 ngay sau câu "the more uncorrelated the paths are", nên theo tôi hiểu, câu đó ngầm giả định path gần như không tương quan.
 
@@ -214,12 +219,12 @@ Ghi chú về phạm vi:
 - **Ứng dụng tác giả đề xuất: journal yêu cầu CPCV.**
   - *Bối cảnh.* Sách viết rằng Chapter 11 đã lập luận backtest overfitting có thể (may be) là bài toán mở quan trọng nhất của toàn bộ mathematical finance. Ngoài sách: tôi không tìm thấy câu này nguyên văn trong Chapter 11. Câu gần nhất ở Section 11.4 nói cách xử lý backtest overfitting "arguably" là câu hỏi cơ bản nhất của quantitative finance.
   - *Kịch bản.* Một researcher nộp cho journal một strategy, dựa trên một WF backtest đã bị overfit và được chọn từ một số lượng lớn trial không công bố. Journal có thể yêu cầu làm lại thí nghiệm bằng CPCV với một cặp $N$ và $k$ cho trước.
-  - *Kết quả theo tác giả.* Researcher không biết trước số lượng và đặc điểm của các path sẽ được backtest. Vì vậy tác giả khẳng định nỗ lực overfit của họ sẽ bị đánh bại dễ dàng ("will be easily defeated"), và paper sẽ bị từ chối hoặc bị rút.
+  - *Kết quả theo tác giả.* Researcher không biết trước số lượng và đặc điểm của các path sẽ được backtest. Vì vậy tác giả khẳng định nỗ lực overfit của họ sẽ bị đánh bại dễ dàng ("will be easily defeated"), và paper sẽ bị từ chối hoặc bị rút. Sách không giải thích thêm. Theo tôi hiểu, chữ "trước" là then chốt: researcher đã chỉnh strategy cho khớp với một path WF, còn $N$ và $k$ do journal chọn sau đó, nên strategy không thể đã được chỉnh cho các path mới.
   - *Kỳ vọng của tác giả.* Ông hy vọng (Hopefully) CPCV sẽ được dùng để giảm số false discovery được công bố trên journal và ở những nơi khác.
 
 ### Exercises
 
-Phần này không có trong chapter map. Sách chỉ đặt câu hỏi và không đưa đáp án.
+Phần này không có trong mermaid diagram ở cuối file. Sách chỉ đặt câu hỏi và không đưa đáp án.
 
 - **Exercise 12.1 hỏi về backtest trên chuỗi đảo ngược.** Một momentum strategy, tức là strategy đặt cược xu hướng giá sẽ tiếp diễn, chạy trên một futures contract (hợp đồng tương lai) và có forecast dựa trên một AR(1) process. AR(1) là mô hình mà giá trị kỳ này phụ thuộc tuyến tính vào giá trị kỳ trước. WF backtest cho Sharpe ratio 1.5, còn backtest trên chuỗi đảo ngược cho −1.5. Sách hỏi có cơ sở toán học nào để bỏ qua kết quả thứ hai không, nếu có.
 - **Exercise 12.2 và 12.3 hỏi về việc chỉ trình bày kết quả đẹp hơn.** Ở Exercise 12.2, một mean-reverting strategy, tức là strategy đặt cược giá sẽ quay về mức trung bình, có WF Sharpe ratio 1.5. Khi tăng warm-up period, Sharpe ratio giảm còn 0.7, và người làm chỉ trình bày 1.5 với lý do warm-up ngắn thực tế hơn. Ở Exercise 12.3, strategy có Sharpe ratio 1.5 trên WF và 0.7 trên CV, và người làm chỉ trình bày 1.5 với lý do WF chính xác về lịch sử còn CV chỉ là mô phỏng scenario. Sách hỏi đó có phải selection bias không.

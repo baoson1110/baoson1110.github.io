@@ -50,7 +50,7 @@ flowchart TD
 
   subgraph T6["⑥ The quantamental way (3.8)"]
     F1["Any primary model: ML, econometric equation,<br/>technical rule, fundamental analysis,<br/>or a discretionary PM's call"]
-    F2["A meta-model may find PMs tend to call well<br/>at structural breaks (Ch 17), poorly under<br/>stress: possibilities, not results"]
+    F2["A secondary model may find PMs tend to call well<br/>at structural breaks (Ch 17), poorly under<br/>stress: possibilities, not results"]
     F3(["Author's forecast: every discretionary<br/>hedge fund will become quantamental;<br/>meta-labeling offers a clear path"])
     F1 --> F2 --> F3
   end

@@ -26,7 +26,7 @@ flowchart TD
   H1{{"Discretize, then search<br/>every combination"}}
 
   subgraph S3["③ Integer reformulation<br/>(21.5.1–21.5.2)"]
-    C1["K units into N assets: C(K+N−1, N−1)<br/>order matters: (1,2,3) ≠ (3,2,1)<br/>pigeonHole → p^K,N"]
+    C1["K units into N assets: binom(K+N−1, N−1)<br/>order matters: (1,2,3) ≠ (3,2,1)<br/>pigeonHole → p^K,N"]
     C2["|ω_i| = p_i / K, × 2^N sign patterns<br/>getAllWeights → Ω"]
     C1 --> C2
   end

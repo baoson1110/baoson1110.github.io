@@ -68,7 +68,7 @@ Loop forever (for each episode):
 ```
 
 - **Cả hai đều hội tụ về $v_\pi(s)$ khi số lần ghé tiến ra vô cùng.** Với first-visit MC thì dễ thấy. Mỗi return là một ước lượng independent, identically distributed (i.i.d., độc lập và cùng phân phối) của $v_\pi(s)$ với variance hữu hạn. Theo luật số lớn, dãy trung bình hội tụ về expected value. Mỗi trung bình tự nó là một unbiased estimate (ước lượng không chệch), và độ lệch chuẩn của sai số giảm theo $1/\sqrt{n}$, với $n$ là số return được lấy trung bình.
-- **Every-visit MC khó chứng minh hơn nhưng cũng hội tụ.** Sách viết rằng ước lượng của every-visit MC cũng "converge quadratically" về $v_\pi(s)$ (Singh và Sutton, 1996). Đây là nguyên văn của sách.
+- **Every-visit MC khó chứng minh hơn nhưng cũng hội tụ.** Sách viết rằng ước lượng của every-visit MC cũng "converge quadratically" về $v_\pi(s)$ (Singh và Sutton, 1996). Đây là nguyên văn của sách. Sách không giải thích cụm này và không nói nó đo tốc độ giảm của đại lượng nào, nên file này không diễn giải thêm. Điều cần nhớ từ câu của sách là ước lượng của every-visit MC cũng hội tụ về $v_\pi(s)$, dù chứng minh khó hơn first-visit MC.
 
 #### Example 5.1: Blackjack
 
@@ -165,7 +165,7 @@ Loop forever (for each episode):
 ```
 
 - **Monte Carlo ES không thể hội tụ về một policy kém tối ưu.** Trong Monte Carlo ES, mọi return của một cặp state–action được tích luỹ và lấy trung bình, bất kể policy nào đang chạy khi quan sát. Theo sách, dễ thấy nó không thể hội tụ về một policy suboptimal. Nếu nó hội tụ về đó, value function rồi sẽ hội tụ về value function của policy đó, và điều này lại làm policy đổi. Trạng thái ổn định chỉ đạt được khi cả policy lẫn value function đều tối ưu.
-- **Hội tụ về điểm tối ưu chưa được chứng minh.** Theo sách, hội tụ về fixed point tối ưu này có vẻ là tất yếu ("seems inevitable") khi các thay đổi của action-value function nhỏ dần theo thời gian, nhưng chưa được chứng minh chính thức. Theo ý kiến của tác giả, đây là một trong những câu hỏi lý thuyết mở cơ bản nhất của RL. Lời giải một phần có ở Tsitsiklis (2002).
+- **Hội tụ về điểm tối ưu chưa được chứng minh.** Theo sách, hội tụ về fixed point tối ưu này có vẻ là tất yếu ("seems inevitable") khi các thay đổi của action-value function nhỏ dần theo thời gian, nhưng chưa được chứng minh chính thức. Điều này không mâu thuẫn với bullet trên (ngoài sách). Lập luận ở bullet trên chỉ cho thấy rằng nếu thuật toán dừng lại ở một trạng thái ổn định thì trạng thái đó phải tối ưu. Nó không chứng minh rằng thuật toán chắc chắn đi tới một trạng thái ổn định, vì policy và value function vẫn có thể thay đổi mãi. Theo ý kiến của tác giả, đây là một trong những câu hỏi lý thuyết mở cơ bản nhất của RL. Lời giải một phần có ở Tsitsiklis (2002).
 
 #### Example 5.3: Solving Blackjack
 
@@ -211,17 +211,21 @@ Repeat forever (for each episode):
                            ε/|A(S_t)|           if a ≠ A*
 ```
 
-- **Vì sao ε-greedy cải thiện được mọi ε-soft policy.** Gọi $\pi'$ là ε-greedy policy theo $q_\pi$. Với mọi $s$:
+- **Vì sao ε-greedy cải thiện được mọi ε-soft policy.** Gọi $\pi'$ là ε-greedy policy theo $q_\pi$. Vì $\pi'$ là policy ngẫu nhiên, $\pi'(s)$ không phải một action cụ thể. Ký hiệu $q_\pi(s, \pi'(s))$ ở đây nghĩa là trung bình của $q_\pi(s, a)$ theo xác suất $\pi'(a \mid s)$, như dòng đầu của chuỗi dưới đây viết ra. Với mọi $s$:
 
   $$\begin{aligned} q_\pi(s, \pi'(s)) &= \sum_a \pi'(a \mid s)\, q_\pi(s, a) \\ &= \frac{\varepsilon}{|\mathcal{A}(s)|}\sum_a q_\pi(s, a) + (1-\varepsilon)\max_a q_\pi(s, a) \qquad (5.2) \\ &\ge \frac{\varepsilon}{|\mathcal{A}(s)|}\sum_a q_\pi(s, a) + (1-\varepsilon)\sum_a \frac{\pi(a \mid s) - \frac{\varepsilon}{|\mathcal{A}(s)|}}{1-\varepsilon}\, q_\pi(s, a) \\ &= \sum_a \pi(a \mid s)\, q_\pi(s, a) = v_\pi(s). \end{aligned}$$
 
-  Bước $\ge$ đúng vì tổng ở vế phải là một trung bình có trọng số với trọng số không âm và tổng bằng 1, nên không thể lớn hơn số lớn nhất được lấy trung bình. Trọng số không âm chính là nhờ $\pi$ là ε-soft. Theo policy improvement theorem, $\pi' \ge \pi$, tức $v_{\pi'}(s) \ge v_\pi(s)$ với mọi $s$.
-- **Dấu bằng chỉ xảy ra khi đã tối ưu trong các ε-soft policy.** Ý của chứng minh: "chuyển" yêu cầu ε-soft vào trong environment. Xét một environment mới, giống environment gốc trừ một điểm. Khi ở $s$ và làm $a$, với xác suất $1 - \varepsilon$ nó hành xử như cũ, còn với xác suất $\varepsilon$ nó chọn lại action ngẫu nhiên với xác suất bằng nhau rồi hành xử như cũ với action mới đó. Điều tốt nhất làm được trong environment mới với policy bất kỳ bằng điều tốt nhất làm được trong environment gốc với ε-soft policy.
+  Dòng thứ hai đúng vì $\pi'$ cho mỗi action xác suất $\varepsilon/|\mathcal{A}(s)|$, và cho action greedy thêm $1-\varepsilon$ (ngoài sách). Ở dòng thứ ba, $\max_a q_\pi(s,a)$ được thay bằng một trung bình có trọng số của các $q_\pi(s,a)$. Trọng số của action $a$ là phần xác suất mà $\pi$ cho $a$ vượt quá mức tối thiểu $\varepsilon/|\mathcal{A}(s)|$, chia cho $1-\varepsilon$ (lời dẫn này là ngoài sách). Các trọng số này có tổng bằng 1, vì $\sum_a \pi(a \mid s) = 1$ và $\sum_a \varepsilon/|\mathcal{A}(s)| = \varepsilon$, nên tử số có tổng $1-\varepsilon$ (phép tính ngoài sách). Bước $\ge$ đúng vì tổng ở vế phải là một trung bình có trọng số với trọng số không âm và tổng bằng 1, nên không thể lớn hơn số lớn nhất được lấy trung bình. Trọng số không âm chính là nhờ $\pi$ là ε-soft (ngoài sách). Vì $\pi(a \mid s) \ge \varepsilon/|\mathcal{A}(s)|$, tử số không âm, còn mẫu số $1-\varepsilon$ dương khi $\varepsilon < 1$ (ngoài sách). Ở dòng cuối, nhân $(1-\varepsilon)$ vào thì tổng thứ hai thành $\sum_a \pi(a \mid s)\, q_\pi(s,a) - \frac{\varepsilon}{|\mathcal{A}(s)|}\sum_a q_\pi(s,a)$. Phần trừ này triệt tiêu với tổng thứ nhất, nên chỉ còn $\sum_a \pi(a \mid s)\, q_\pi(s,a)$, chính là $v_\pi(s)$. Theo policy improvement theorem, $\pi' \ge \pi$, tức $v_{\pi'}(s) \ge v_\pi(s)$ với mọi $s$.
+- **Dấu bằng chỉ xảy ra khi đã tối ưu trong các ε-soft policy.** Ý của chứng minh: "chuyển" yêu cầu ε-soft vào trong environment. Xét một environment mới, giống environment gốc trừ một điểm. Khi ở $s$ và làm $a$, với xác suất $1 - \varepsilon$ nó hành xử như cũ, còn với xác suất $\varepsilon$ nó chọn lại action ngẫu nhiên với xác suất bằng nhau rồi hành xử như cũ với action mới đó. Điều tốt nhất làm được trong environment mới với policy bất kỳ bằng điều tốt nhất làm được trong environment gốc với ε-soft policy. Lý do (ngoài sách): một policy bất kỳ chạy trong environment mới cho ra đúng hành vi của một ε-soft policy trong environment gốc, vì environment mới đã tự trộn action ngẫu nhiên vào với xác suất $\varepsilon$. Ngược lại, mỗi ε-soft policy $\pi$ trong environment gốc đều là hành vi của một policy nào đó chạy trong environment mới. Policy đó chọn action $a$ với xác suất $\frac{\pi(a \mid s) - \varepsilon/|\mathcal{A}(s)|}{1-\varepsilon}$, cũng là trọng số ở dòng thứ ba của chuỗi bất đẳng thức trên.
   - Gọi $\widetilde{v}_*$ là optimal value function của environment mới. Một policy $\pi$ tối ưu trong các ε-soft policy khi và chỉ khi $v_\pi = \widetilde{v}_*$. $\widetilde{v}_*$ là nghiệm duy nhất của Bellman optimality equation (3.19) với xác suất chuyển đã đổi:
 
     $$\begin{aligned} \widetilde{v}_*(s) = {} & (1-\varepsilon)\max_a \sum_{s',r} p(s', r \mid s, a)\big[r + \gamma \widetilde{v}_*(s')\big] \\ & + \frac{\varepsilon}{|\mathcal{A}(s)|}\sum_a \sum_{s',r} p(s', r \mid s, a)\big[r + \gamma \widetilde{v}_*(s')\big] \end{aligned}$$
 
-  - Khi dấu bằng xảy ra và $\pi$ không cải thiện được nữa, từ (5.2) ta có $v_\pi$ thoả đúng phương trình trên, chỉ thay $\widetilde{v}_*$ bằng $v_\pi$. Vì nghiệm là duy nhất, $v_\pi = \widetilde{v}_*$.
+  - Khi dấu bằng xảy ra và $\pi$ không cải thiện được nữa, từ (5.2) ta có
+
+    $$v_\pi(s) = (1-\varepsilon)\max_a q_\pi(s, a) + \frac{\varepsilon}{|\mathcal{A}(s)|}\sum_a q_\pi(s, a).$$
+
+    Lý do (ngoài sách): khi đó $\pi'$ có cùng value với $\pi$, và vì vậy cùng action-value $q_\pi$, nên $v_\pi(s) = v_{\pi'}(s) = \sum_a \pi'(a \mid s)\, q_\pi(s,a)$. Theo dòng thứ hai của chuỗi (5.2), tổng này bằng vế phải của phương trình vừa viết. Thay $q_\pi(s, a) = \sum_{s',r} p(s', r \mid s, a)\big[r + \gamma v_\pi(s')\big]$ (Chapter 3) vào hai số hạng. Kết quả là đúng phương trình của $\widetilde{v}_*$ ở trên, chỉ thay $\widetilde{v}_*$ bằng $v_\pi$. Vì nghiệm là duy nhất, $v_\pi = \widetilde{v}_*$.
 - **Kết luận: policy iteration hoạt động với ε-soft policy.** Với khái niệm greedy tự nhiên cho ε-soft policy, mỗi bước đều được đảm bảo cải thiện, trừ khi đã tìm ra policy tốt nhất trong các ε-soft policy. Phân tích này không phụ thuộc cách tính action-value ở mỗi bước, nhưng có giả định chúng được tính chính xác. Theo sách, điều này đưa ta về gần ("roughly") chỗ của section trước. Giờ chỉ đạt được policy tốt nhất trong các ε-soft policy, nhưng đã bỏ được giả định exploring starts.
 
 ### 5.5 Off-policy Prediction via Importance Sampling
@@ -249,7 +253,9 @@ Repeat forever (for each episode):
 
   $$\mathbb{E}[\rho_{t:T-1} G_t \mid S_t = s] = v_\pi(s) \qquad (5.4)$$
 
-- **Ký hiệu cho một lô episode.** Đánh số thời điểm liên tục qua các episode: nếu episode đầu kết thúc ở $t = 100$ thì episode sau bắt đầu ở $t = 101$. Như vậy một số thời điểm chỉ đúng một bước trong một episode. $\mathcal{T}(s)$ là tập mọi thời điểm ghé $s$ (cho every-visit). Với first-visit, $\mathcal{T}(s)$ chỉ gồm các first visit trong từng episode. $T(t)$ là thời điểm kết thúc đầu tiên sau $t$, và $G_t$ là return từ sau $t$ tới $T(t)$.
+  Vì sao nhân ratio thì kỳ vọng đúng (ngoài sách)? Kỳ vọng ở vế trái lấy theo behavior policy, nên nó là tổng trên mọi quỹ đạo có thể xảy ra từ $s$ của xác suất quỹ đạo dưới $b$, nhân $\rho_{t:T-1}$, nhân return của quỹ đạo đó. Theo (5.3), xác suất quỹ đạo dưới $b$ nhân $\rho_{t:T-1}$ bằng đúng xác suất quỹ đạo dưới $\pi$. Tổng vì thế trở thành kỳ vọng của return dưới $\pi$, tức $v_\pi(s)$. Bước này cần assumption of coverage. Nếu một quỹ đạo có xác suất dương dưới $\pi$ nhưng xác suất bằng 0 dưới $b$, nó không bao giờ được quan sát và bị thiếu khỏi tổng.
+
+- **Ký hiệu cho một lô episode.** Đánh số thời điểm liên tục qua các episode: nếu episode đầu kết thúc ở $t = 100$ thì episode sau bắt đầu ở $t = 101$. Nhờ vậy, mỗi số thời điểm ứng với đúng một bước của đúng một episode. Vì thế có thể gom mọi lần ghé $s$ từ nhiều episode vào chung một tập để lấy trung bình ở (5.5) và (5.6) bên dưới. $\mathcal{T}(s)$ là tập mọi thời điểm ghé $s$ (cho every-visit). Với first-visit, $\mathcal{T}(s)$ chỉ gồm các first visit trong từng episode. $T(t)$ là thời điểm kết thúc đầu tiên sau $t$, và $G_t$ là return từ sau $t$ tới $T(t)$.
 - **Ordinary importance sampling: trung bình đơn giản của return đã nhân ratio.**
 
   $$V(s) \doteq \frac{\sum_{t \in \mathcal{T}(s)} \rho_{t:T(t)-1}\, G_t}{|\mathcal{T}(s)|} \qquad (5.5)$$

@@ -49,17 +49,17 @@ flowchart TD
   end
 
   subgraph T6["⑥ Interest and emphasis (9.11)"]
-    F1["Interest I(t): which states we care about<br/>emphasis M(t) = I(t) + γⁿ M(t−n) scales update<br/>Example 9.4: (3.5, 1.5) → (4, 2)"]
+    F1["Interest I_t: which states we care about<br/>emphasis M_t = I_t + γⁿ M_(t−n) scales update<br/>Example 9.4: (3.5, 1.5) → (4, 2)"]
   end
 
   W(["Linear semi-gradient n-step TD converges for all n<br/>bound tighter as n grows; very high n learns slowly<br/>some bootstrapping (n < ∞) usually preferable"])
 
   H --> T1
-  A2 -- "rank approximations by" --> T2
+  A2 -- "still minimize VE by" --> T2
   B3 -- "simplest analyzable case" --> T3
   C3 -- "quality depends on" --> T4
   D4 -- "other approximators" --> T5
-  E3 -- "reweight μ" --> T6
+  E3 -- "next: interest reweights μ" --> T6
   F1 --> W
 
   A2 ~~~ B1
@@ -81,4 +81,4 @@ flowchart TD
 - **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "mỗi update là một ví dụ huấn luyện", và dạng tuyến tính $\hat v = \mathbf{w}^\top\mathbf{x}(s)$ ở ③. Đỏ (`trap`) là cái cản đường. "Not clear VE is the right goal" và "may diverge" ở ① là những điều sách để ngỏ. "Semi-gradient: not true gradient" ở ② được giải quyết bởi kết quả TD fixed point ở ③. "May diverge" khi update theo phân phối khác được sách để lại cho Chapter 11. Xanh (`win`) là kết quả: TD fixed point, và takeaway của 9.12.
 - **Node nối nhiều topic nhất.** Dạng tuyến tính (③, C1) là nơi semi-gradient ở ② có đảm bảo hội tụ, là lý do cả ④ tồn tại (chất lượng phụ thuộc vào feature), và là nền của LSTD và kernel regression ở ⑤ ($k(s,s') = \mathbf{x}(s)^\top\mathbf{x}(s')$). On-policy distribution $\mu$ xuất hiện ở ① (định nghĩa $\overline{\text{VE}}$), ③ (điều kiện để $\mathbf{A}$ positive definite) và ⑥ (được tổng quát hoá bằng interest).
 - **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic nối cả topic với topic, theo thứ tự section của sách, và xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Gộp 9.5 với 9.6, và 9.7–9.10 vào một subgraph, là lựa chọn của tôi để giữ map dưới bảy subgraph.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, không có chữ SVG nào tràn khung (đo bằng JS), đã xem từng hình trong năm hình và toàn bộ chapter map, cả thu nhỏ lẫn từng đoạn ở cỡ thật. Ở nền tối: đã xem Hình 1 và phần giữa của map. Ở 375px: không có cuộn ngang của trang, mọi hình vừa khung nhưng chữ trong hình nhỏ (đã xem Hình 3), Bảng 1 và Bảng 3 cuộn ngang trong khung của chúng, và chapter map rộng khoảng 670px nên phải cuộn trong khung. Phép tính của Hình 1 trong `make_figures.py` in ra các số kiểm tra mỗi lần build (1,37%, 0,17%, 0,0147%, tỷ số 3,15), và chúng khớp sách.
+- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, không có chữ SVG nào tràn khung (đo bằng JS), đã xem từng hình trong năm hình và toàn bộ chapter map, cả thu nhỏ lẫn từng đoạn ở cỡ thật. Ở nền tối: đã xem Hình 1 và phần giữa của map. Ở 375px: không có cuộn ngang của trang, mọi hình vừa khung nhưng chữ trong hình nhỏ (đã xem Hình 3), Bảng 1 và Bảng 3 cuộn ngang trong khung của chúng, và chapter map rộng khoảng 670px nên phải cuộn trong khung. Phép tính của Hình 1 trong `make_figures.py` in ra các số kiểm tra mỗi lần build (1,37%, 0,17%, 0,0147%, tỷ số 3,15), và chúng khớp sách. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md. Lượt này có sửa chữ trong mermaid map, và map chưa được render lại.

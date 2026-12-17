@@ -19,6 +19,8 @@
 //   3. Image paths `<figures>/x.svg` become `./figures/<file>/x.svg`.
 //   4. Strings listed under `currency` get their `$` written as `\$`, so a price is not
 //      read as the start of a LaTeX formula. Mermaid and other code fences are left alone.
+//   5. A multi-line display formula opened as `$$\begin{...}` or closed as `...$$` gets that
+//      `$$` on a line of its own, at the same indent, so the parser reads it as a formula.
 
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -106,14 +108,47 @@ function importChapter(entry) {
 			return out;
 		});
 
-	const summaryOut = forward(summary);
-	const mapOut = forward(map);
+	// Edit 5: a display formula written as `$$\begin{aligned}` ... `\end{aligned}$$` gets each
+	// `$$` on its own line, at the same indent. The Markdown parser only reads a `$$` alone on
+	// its line as the start or end of a multi-line formula. `splits` records the line numbers
+	// of the inserted lines, so `unsplit` can undo exactly those.
+	const splitDisplayMath = (part) => {
+		const splits = [];
+		const out = [];
+		let fenced = false;
+		for (const line of part.split('\n')) {
+			if (FENCE.test(line)) fenced = !fenced;
+			const one = !fenced && !FENCE.test(line) && line.split('$$').length === 2;
+			const open = one && line.match(/^(\s*)\$\$(\S.*)$/);
+			const close = one && !open && line.match(/^(\s*)(\S.*)\$\$$/);
+			if (open) {
+				out.push(`${open[1]}$$`, open[1] + open[2]);
+				splits.push({ index: out.length - 1, indent: open[1].length });
+			} else if (close) {
+				out.push(close[1] + close[2], `${close[1]}$$`);
+				splits.push({ index: out.length - 1, indent: close[1].length });
+			} else out.push(line);
+		}
+		return { out: out.join('\n'), splits };
+	};
+	const unsplit = ({ out, splits }) => {
+		const lines = out.split('\n');
+		for (const { index, indent } of [...splits].reverse()) {
+			lines.splice(index - 1, 2, lines[index - 1] + lines[index].slice(indent));
+		}
+		return lines.join('\n');
+	};
+
+	const summarySplit = splitDisplayMath(forward(summary));
+	const mapSplit = splitDisplayMath(forward(map));
+	const summaryOut = summarySplit.out;
+	const mapOut = mapSplit.out;
 	for (const amount of currency) {
 		if (!summary.includes(amount) && !map.includes(amount)) fail(`currency string not found: ${amount}`);
 	}
 
 	// Check: undoing the edits gives back the source text, character for character.
-	if ([backward(summaryOut), backward(mapOut)].join('\n') !== text) {
+	if ([backward(unsplit(summarySplit)), backward(unsplit(mapSplit))].join('\n') !== text) {
 		fail('the imported text differs from the source beyond the listed edits');
 	}
 

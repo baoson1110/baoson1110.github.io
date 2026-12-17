@@ -31,7 +31,7 @@ flowchart TD
   end
 
   subgraph S4["④ On-policy control without ES (5.4)"]
-    D1["ε-greedy toward greedy, not all the way<br/>improves any ε-soft policy (5.2)"]
+    D1["ε-greedy toward greedy, not all the way<br/>improves any ε-soft policy (eq. 5.2)"]
     D2(["Best among ε-soft policies<br/>exploring starts no longer needed"])
     D1 --> D2
   end
@@ -39,7 +39,7 @@ flowchart TD
   subgraph S5["⑤ Off-policy prediction (5.5–5.6)"]
     E1{{"Target π, behavior b, coverage<br/>ρ = Π π(A|S)/b(A|S): the MDP cancels out"}}
     E2["Ordinary IS: unbiased, variance often unbounded<br/>Example 5.5: infinite variance with loops"]
-    E3(["Weighted IS: biased, bias → 0<br/>usually far lower variance, preferred<br/>incremental update (5.8) with C, W"])
+    E3(["Weighted IS: biased, bias → 0<br/>usually far lower variance, preferred<br/>incremental update eq. 5.8, cumulative weight C"])
     E1 --> E2 --> E3
   end
 
@@ -79,4 +79,4 @@ flowchart TD
 - **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "average complete sample returns" và importance-sampling ratio ở ⑤. Đỏ (`trap`) là cái cản đường: action không được thử (giải quyết ngay trong node bằng "fix"), hội tụ của Monte Carlo ES chưa được chứng minh (sách để mở), variance vô hạn của ordinary IS (giải quyết bằng weighted IS ở node kế), và việc chỉ học từ đuôi episode (sách gợi ý TD ở Chapter 6). Xanh (`win`) là kết quả và takeaway.
 - **Node nối nhiều topic nhất.** Ý "không bootstrap" trong hub quay lại ở A2 (ước lượng mỗi state độc lập) và ở takeaway K. Bất đẳng thức (5.2) ở ④ là cùng policy improvement theorem đã dùng ở ③. Importance-sampling ratio ở ⑤ là nền cho cả ⑥.
 - **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic theo thứ tự section của sách, và xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Ví dụ, "stop compromising" dựa trên câu của 5.5 rằng cách on-policy là một thoả hiệp. Gộp 5.5 với 5.6, và 5.7 với 5.8–5.9, là lựa chọn của tôi để giữ map dưới bảy subgraph.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, chữ trong mọi SVG nằm trong khung hình (đo bằng JS), đã xem từng hình trong bảy hình và toàn bộ chapter map (một cột, 6 subgraph, 17 node). Năm công thức hiển thị vẫn rộng hơn khung chữ vài chục pixel và cuộn ngang trong khung của chúng. Ở nền tối: đã xem Hình 2, Hình 5 và phần giữa của map. Ở 375px: mọi hình và hai bảng vừa khung, nhưng chữ trong Hình 1 và Hình 3 nhỏ, và chapter map rộng 430px nên phải cuộn ngang trong khung của nó. `simulate.py` tự kiểm tra policy của Monte Carlo ES với policy DP chính xác (trùng cả 200 state). Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức, Hình 4, Hình 5 và đầu chapter map hiển thị đúng.
+- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, chữ trong mọi SVG nằm trong khung hình (đo bằng JS), đã xem từng hình trong bảy hình và toàn bộ chapter map (một cột, 6 subgraph, 17 node). Năm công thức hiển thị vẫn rộng hơn khung chữ vài chục pixel và cuộn ngang trong khung của chúng. Ở nền tối: đã xem Hình 2, Hình 5 và phần giữa của map. Ở 375px: mọi hình và hai bảng vừa khung, nhưng chữ trong Hình 1 và Hình 3 nhỏ, và chapter map rộng 430px nên phải cuộn ngang trong khung của nó. `simulate.py` tự kiểm tra policy của Monte Carlo ES với policy DP chính xác (trùng cả 200 state). Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức, Hình 4, Hình 5 và đầu chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md. Lượt này có sửa chữ trong mermaid map, và map chưa được render lại.

@@ -10,7 +10,7 @@ Ghi chú về phạm vi:
 
 - **Chapter và tên gọi.** Yêu cầu là "chapter 10: RL". Chapter 10 của sách có tên "On-policy Control with Approximation". Như ở các bản tóm tắt trước, "RL" được hiểu là chủ đề của cả cuốn sách, không phải tên chapter.
 - **Đơn vị chia.** Mỗi section đánh số 10.1–10.6 có một heading, cộng một heading cho đoạn mở đầu và một heading cho Bibliographical and Historical Remarks, theo đúng thứ tự của sách. Example 10.1 (Mountain Car) và Example 10.2 (access-control queuing) nằm trong section mà sách đặt chúng, dưới một heading `####` riêng. Hộp "The Futility of Discounting in Continuing Problems" nằm trong 10.4.
-- **Phần bỏ qua.** Chín bài tập (Exercise 10.1–10.9) không được tóm tắt. Danh sách tài liệu tham khảo trong Bibliographical Remarks không được chép lại, chỉ giữ những nhận xét có nội dung. Hai footnote của 10.1 được đưa vào đúng chỗ sách trích.
+- **Phần bỏ qua.** Chín bài tập (Exercise 10.1–10.9) không được tóm tắt. Riêng Exercise 10.6–10.8 được nhắc ngắn ở 10.3, vì phần giải thích differential return và cách học $\bar R$ cần tới chúng. Sách không in lời giải của các bài này, và phần tính toán đi kèm ở 10.3 là của tôi (ngoài sách). Danh sách tài liệu tham khảo trong Bibliographical Remarks không được chép lại, chỉ giữ những nhận xét có nội dung. Hai footnote của 10.1 được đưa vào đúng chỗ sách trích.
 - **Hình của sách.** Chapter có năm hình: Figure 10.1 (trang 245), 10.2 (trang 246), 10.3 và 10.4 (trang 248), 10.5 (trang 252). Tất cả được đọc trên trang PDF, vì bản text trích ra làm hỏng chúng. Figure 10.1 là năm mặt 3D của cost-to-go function và không được vẽ lại, chỉ được mô tả bằng lời. Các đường cong của Figure 10.2–10.4 không có số trong phần chữ, nên chúng được mô tả và gom vào Bảng 1, không được đồ lại. Mọi hình ở đây là vẽ lại hoặc tính lại, không chép từ sách. Caption nói rõ nguồn theo bốn loại: "số của sách", "vẽ lại theo Figure N", "dựng từ phần chữ của Section N", hoặc "ngoài sách".
 - **Mô phỏng của tôi.** Hình 1 chạy đúng phương trình chuyển động của Mountain Car trong sách với hai policy cố định do tôi chọn. Hình 2 và Hình 3 dùng năm lần chạy lại Example 10.2 bằng `simulate.py`, theo các tham số sách cho. Cả hai là ngoài sách.
 - **Pseudocode.** Bốn hộp pseudocode của sách được chép lại thành code block, với ký hiệu đã khôi phục theo trang PDF.
@@ -56,6 +56,7 @@ Ghi chú về phạm vi:
 - **Để thành control, cần ghép prediction với policy improvement và cách chọn action.**
   - *Action liên tục hoặc tập action rời rạc rất lớn.* Theo sách, kỹ thuật phù hợp cho trường hợp này là chủ đề nghiên cứu đang diễn ra và "as yet no clear resolution", tức chưa có lời giải rõ ràng.
   - *Tập action rời rạc và không quá lớn.* Khi đó dùng được kỹ thuật của các chapter trước. Với mỗi action $a$ ở state kế $S_{t+1}$, tính $\hat q(S_{t+1}, a, \mathbf{w}_t)$, rồi lấy greedy action $A^*_{t+1} = \arg\max_a \hat q(S_{t+1}, a, \mathbf{w}_t)$.
+  - *Vì sao trường hợp đầu khó (ngoài sách, sách không giải thích).* Cách làm vừa nêu cần tính $\hat q$ cho từng action rồi so sánh để lấy max. Với action liên tục, không thể liệt kê hết các action, nên phép max phải được giải như một bài toán tối ưu riêng ở mỗi bước. Với tập action rời rạc rất lớn, liệt kê thì làm được nhưng tốn kém ở mỗi bước.
   - *Policy improvement.* Trong on-policy case, policy improvement là đổi estimation policy (policy đang được ước lượng) thành một xấp xỉ "mềm" của greedy policy, ví dụ $\varepsilon$-greedy. Action cũng được chọn theo chính policy này.
 - **Hộp pseudocode của sách (trang 244)**, ký hiệu đã khôi phục:
 
@@ -98,11 +99,15 @@ Loop for each episode:
 *Hình 1. Mountain Car. Trên: hình dạng thung lũng, vùng tô xám là vùng xuất phát $[-0.6, -0.4)$ của sách. Dưới: vị trí $x_t$ theo thời gian dưới hai policy cố định, chạy bằng đúng phương trình chuyển động của sách từ $x_0 = -0.5$. Cả hai policy, quỹ đạo và hình dạng thung lũng (độ cao $\sin 3x$, nhất quán với số hạng $\cos(3x)$ của dynamics) đều là ngoài sách. Sách chỉ có một hình vẽ tay của thung lũng ở góc trên trái Figure 10.1.*
 
 - **Feature: tile coding với 8 tiling.** Hai biến state liên tục được biến thành feature nhị phân bằng grid-tiling như Figure 9.9. Sách dùng 8 tiling, mỗi tile phủ 1/8 khoảng đã bound theo mỗi chiều, với asymmetrical offsets (độ lệch bất đối xứng giữa các tiling) như Section 9.5.4. Footnote 1 cho biết họ dùng phần mềm tile coding tại trang tiles3 của incompleteideas.net, với `iht=IHT(4096)` và `tiles(iht,8,[8*x/(0.5+1.2),8*xdot/(0.07+0.07)],[A])`, để lấy chỉ số của các feature bằng 1 cho state $(x, \dot x)$ và action $A$.
+  - *Action đi vào feature thế nào (ngoài sách, theo tài liệu của phần mềm tiles3).* Sách chỉ nói action $A$ là một đầu vào của hàm `tiles`. Theo tài liệu của phần mềm, danh sách số nguyên ở tham số cuối (ở đây `[A]`) cũng được đưa vào tiling, và mỗi số nguyên khác nhau cho ra các tiling khác nhau. Vì vậy cùng một state nhưng ba action khác nhau cho ra ba bộ tile khác nhau, nên $\mathbf{x}(s,a)$ phụ thuộc cả state lẫn action.
+  - *Các con số trong dòng code (ngoài sách, theo tài liệu của phần mềm tiles3).* `IHT(4096)` là index hash table (bảng băm cấp chỉ số tile), chỉ trả về chỉ số trong khoảng 0 đến 4095, nên có thể coi $d = 4096$. Mỗi lần gọi `tiles` với 8 tiling trả về đúng 8 chỉ số, nên $\mathbf{x}(s,a)$ có đúng 8 thành phần bằng 1. Phần mềm chia tile ở các mốc số nguyên, tức tile rộng 1 đơn vị trên đầu vào. Khoảng bound của $x$ dài $0.5 + 1.2 = 1.7$, nên nhân $x$ với $8/1.7$ làm khoảng đó dài 8 đơn vị, và mỗi tile phủ 1/8 khoảng, khớp với câu của sách. $\dot x$ được đổi thang theo cùng cách với khoảng dài $0.07 + 0.07 = 0.14$.
 - **$\hat q$ là tuyến tính trong feature.** Feature vector $\mathbf{x}(s,a)$ từ tile coding được kết hợp tuyến tính với $\mathbf{w}$:
 
   $$\hat q(s, a, \mathbf{w}) \doteq \mathbf{w}^\top \mathbf{x}(s,a) = \sum_{i=1}^d w_i \cdot x_i(s,a) \qquad (10.3)$$
 
 - **Figure 10.1: cost-to-go function học được trong một lần chạy.** Figure 10.1 vẽ cost-to-go function $-\max_a \hat q(s, a, \mathbf{w})$, tức âm của value function, theo position và velocity. Sách nói hình cho thấy điều "typically" (thường) xảy ra khi học bài này với dạng function approximation đó. Năm mặt 3D ứng với Step 428, Episode 12, 104, 1000 và 9000. Hình không được vẽ lại ở đây.
+  - *Sách kể gì về các mặt.* Phần chữ của sách chỉ mô tả panel Step 428 (xem bullet về khởi tạo lạc quan bên dưới). Bốn panel còn lại không được kể bằng lời.
+  - *Các panel sau trông thế nào (cách tôi đọc hình, ngoài sách).* Số lớn nhất ghi trên trục đứng tăng dần qua các panel: 4 ở Step 428, rồi 27, 46, 104 và 120 ở Episode 12, 104, 1000 và 9000. Có lẽ đây là vì cost-to-go bắt đầu từ 0 (do action value khởi tạo bằng 0) và được đẩy lên dần, khi agent trải qua ngày càng nhiều bước reward $-1$. Ở mọi panel, mặt có dạng một khối nhô lên ở vùng giữa và thấp dần về các cạnh.
 - **Footnote 2: dữ liệu của Figure 10.1 thật ra từ một thuật toán khác.** Theo footnote, dữ liệu này thật ra đến từ semi-gradient Sarsa($\lambda$), thuật toán của Chapter 12, nhưng sách nói semi-gradient Sarsa sẽ hành xử tương tự.
 - **Khởi tạo lạc quan tạo ra exploration dù $\varepsilon = 0$.** Trong lần chạy của Figure 10.1, mọi action value ban đầu bằng 0. Đó là giá trị lạc quan, vì mọi value thật trong bài này đều âm. Vì vậy agent explore (khám phá) rất nhiều, dù tham số exploration $\varepsilon$ bằng 0.
   - *Panel "Step 428".* Lúc đó chưa xong episode nào. Xe đã dao động qua lại trong thung lũng, theo các quỹ đạo vòng tròn trong không gian state.
@@ -200,6 +205,8 @@ Loop for each episode:
   $$G_t \doteq R_{t+1} - r(\pi) + R_{t+2} - r(\pi) + R_{t+3} - r(\pi) + \cdots \qquad (10.9)$$
 
   Sách gọi đó là differential return (return chênh lệch). Value function tương ứng gọi là differential value function. Sách dùng lại ký hiệu cũ: $v_\pi(s) \doteq \mathbb{E}_\pi[G_t \mid S_t = s]$ và $q_\pi(s,a) \doteq \mathbb{E}_\pi[G_t \mid S_t = s, A_t = a]$, tương tự cho $v_*$ và $q_*$.
+  - *Vì sao trừ $r(\pi)$ (ngoài sách).* Không có $\gamma$, tổng $R_{t+1} + R_{t+2} + \cdots$ của một continuing task thường lớn dần không giới hạn, khoảng $h \cdot r(\pi)$ sau $h$ bước khi $r(\pi) > 0$, nên không dùng làm value được. Sau khi trừ $r(\pi)$, mỗi số hạng là độ lệch của reward so với mức trung bình. Về lâu dài các độ lệch dương và âm bù trừ nhau, nên tổng thường hữu hạn. Exercise 10.6 của sách nêu một MDP không ergodic mà ở đó tổng này không xác định.
+  - *Differential value nghĩa là gì (ngoài sách).* $v_\pi(s)$ đo xem, khi bắt đầu từ $s$ và theo $\pi$, agent nhận tổng reward nhiều hơn (hoặc ít hơn) bao nhiêu so với việc nhận đúng $r(\pi)$ ở mọi bước. Trong MDP ergodic, về lâu dài state nào cũng cho cùng average reward $r(\pi)$. Vì vậy differential value chỉ đo lợi thế hay bất lợi tạm thời của điểm xuất phát.
 - **Bellman equation bản differential: bỏ $\gamma$, thay reward bằng reward trừ average reward.**
 
   $$v_\pi(s) = \sum_a \pi(a \mid s) \sum_{r, s'} p(s', r \mid s, a)\big[r - r(\pi) + v_\pi(s')\big]$$
@@ -210,8 +217,8 @@ Loop for each episode:
 
   $$q_*(s,a) = \sum_{r, s'} p(s', r \mid s, a)\big[r - \max_\pi r(\pi) + \max_{a'} q_*(s', a')\big]$$
 
-  Sách đối chiếu với (3.14), Exercise 3.17, (3.19) và (3.20) ở Chapter 3.
-- **TD error bản differential.** Với $\bar R_t$ là ước lượng của $r(\pi)$ tại thời điểm $t$:
+  Sách đối chiếu bốn phương trình này, theo đúng thứ tự trên, với (3.14), Exercise 3.17, (3.19) và (3.20) ở Chapter 3. (3.14) là Bellman equation cho $v_\pi$ có discounting: $v_\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} p(s', r \mid s, a)\big[r + \gamma v_\pi(s')\big]$. Exercise 3.17 là bài tập yêu cầu viết Bellman equation cho $q_\pi$. Nó khác equation (3.17) của Chapter 3, là công thức của $q_*$ theo $v_*$. (3.19) là Bellman optimality equation cho $v_*$, và (3.20) là Bellman optimality equation cho $q_*$. Đặt (3.14) cạnh phương trình $v_\pi$ ở trên thì thấy đúng hai chỗ đổi: $r$ thành $r - r(\pi)$, và $\gamma$ biến mất.
+- **TD error bản differential.** Với $\bar R_t$ là ước lượng của $r(\pi)$ tại thời điểm $t$, sách cho hai dạng: (10.10) cho state value $\hat v$ và (10.11) cho action value $\hat q$.
 
   $$\delta_t \doteq R_{t+1} - \bar R_t + \hat v(S_{t+1}, \mathbf{w}_t) - \hat v(S_t, \mathbf{w}_t) \qquad (10.10)$$
 
@@ -231,7 +238,12 @@ Loop for each episode:
 
   $$\mathbf{w}_{t+1} \doteq \mathbf{w}_t + \alpha\,\delta_t\,\nabla \hat q(S_t, A_t, \mathbf{w}_t) \qquad (10.12)$$
 
-- **Hộp pseudocode của sách (trang 251)**, ký hiệu đã khôi phục. Lưu ý rằng $\bar R$ được cập nhật bằng $\delta$, không phải bằng $R - \bar R$:
+- **$\bar R$ được học song song với $\mathbf{w}$, bằng chính TD error $\delta$.** Phần chữ của sách không nói cách học $\bar R$. Cách học chỉ có trong hộp pseudocode bên dưới. Ở mỗi bước, sau khi tính $\delta$ theo (10.11), thuật toán cập nhật $\bar R \leftarrow \bar R + \beta\delta$ với step size $\beta$, rồi cập nhật $\mathbf{w}$ bằng cùng $\delta$ đó.
+  - *Vì sao không dùng $R - \bar R$.* Cách tự nhiên hơn để ước lượng reward trung bình là $\bar R \leftarrow \bar R + \beta(R - \bar R)$. Exercise 10.8 của sách nói cả hai cách đều dùng được, nhưng dùng $\delta$ thì tốt hơn, và để người đọc tự tìm lý do.
+  - *Lý do (ngoài sách).* $\delta$ bằng $R - \bar R$ cộng thêm hiệu $\hat q(S', A', \mathbf{w}) - \hat q(S, A, \mathbf{w})$. Khi $\mathbf{w}$ cố định và state đã theo steady-state distribution, hiệu này có trung bình bằng 0, nên hai cách kéo $\bar R$ về cùng một chỗ. Nhưng khi value đã gần đúng, hiệu này triệt tiêu phần dao động của $R - \bar R$ mà state hiện tại đoán trước được. Phần dao động do ngẫu nhiên thì vẫn còn. Vì vậy $\bar R$ học bằng $\delta$ ổn định hơn.
+  - *Ví dụ dựng từ Exercise 10.7–10.8 (phép tính là ngoài sách).* Ba state A, B, C xếp thành vòng và chuyển tất định A, B, C, A. Reward là +1 khi tới A và 0 ở mọi bước khác, nên $r(\pi) = 1/3$. Giữ $\bar R = 1/3$ cố định, chuỗi $R - \bar R$ lặp lại $-1/3, -1/3, +2/3$, nên nếu cho $\bar R$ học theo nó thì $\bar R$ cứ bị đẩy lên xuống. Vòng này tất định, nên differential value đúng thoả chính xác $v(s) = r - r(\pi) + v(s')$ ở mỗi bước. Vì vậy nếu value đã đúng thì $\delta = R - \bar R + v(S') - v(S) = 0$ ở mọi bước, và $\bar R$ đứng yên.
+
+- **Hộp pseudocode của sách (trang 251)**, ký hiệu đã khôi phục. Như bullet trên đã nói, $\bar R$ được cập nhật bằng $\delta$, không phải bằng $R - \bar R$:
 
 ```text
 Differential semi-gradient Sarsa for estimating q̂ ≈ q*
@@ -283,6 +295,7 @@ Loop for each step:
 ### 10.4 Deprecating the Discounted Setting
 
 - **Discounted continuing setting hữu ích ở tabular, nhưng đáng ngờ khi xấp xỉ.** Ở tabular case, return từ mỗi state có thể được nhận diện riêng và lấy trung bình. Sách viết rằng trong approximate case "it is questionable" (đáng đặt câu hỏi) liệu có bao giờ nên dùng cách đặt bài toán này.
+  - *Hai nửa của lập luận nối với nhau thế nào.* Ở tabular case, mỗi state có ô riêng trong bảng, nên có thể gom và lấy trung bình riêng các return bắt đầu từ từng state (ngoài sách). Khi xấp xỉ, sách nói state có thể chỉ được biểu diễn bằng feature vector, và các vector đó có thể ít giúp phân biệt state với nhau. Khi đó có thể không còn tách được return theo từng state (ngoài sách). Sách đưa ra thí nghiệm tư duy ở bullet dưới để cho thấy vì sao cách đặt bài toán có discounting trở nên đáng ngờ khi xấp xỉ.
 - **Thí nghiệm tư duy: một chuỗi reward không có đầu, không có cuối, không phân biệt được state.** State có thể chỉ được biểu diễn bằng feature vector, và các vector đó có thể ít giúp phân biệt state với nhau. Trường hợp đặc biệt là mọi feature vector đều giống nhau. Khi đó ta chỉ có chuỗi reward (và action), và phải đánh giá performance chỉ từ đó.
   - *Cách của average reward.* Lấy trung bình reward trên một khoảng dài.
   - *Cách của discounting.* Ở mỗi bước, đo discounted return. Có return nhỏ, có return lớn, nên lại phải lấy trung bình chúng trên một khoảng đủ dài. Sách nói trong continuing setting không có điểm đầu, điểm cuối hay bước đặc biệt nào, nên không thể làm gì khác.
@@ -303,7 +316,19 @@ Loop for each step:
 
   $$J(\pi) = \sum_s \mu_\pi(s)\, v^\gamma_\pi(s)$$
 
-  với $v^\gamma_\pi$ là discounted value function. Sách khai triển bằng Bellman equation, rồi dùng (10.7), (3.4) và (10.8):
+  với $v^\gamma_\pi$ là discounted value function. Sách khai triển qua bốn bước, chép lại dưới đây. Bước một thay $v^\gamma_\pi(s)$ bằng Bellman equation có discounting của nó:
+
+  $$J(\pi) = \sum_s \mu_\pi(s) \sum_a \pi(a \mid s) \sum_{s'} \sum_r p(s', r \mid s, a)\big[r + \gamma v^\gamma_\pi(s')\big]$$
+
+  Bước hai tách phần $r$ trong ngoặc. Phần đó đúng bằng dòng cuối của (10.7), tức $r(\pi)$:
+
+  $$J(\pi) = r(\pi) + \sum_s \mu_\pi(s) \sum_a \pi(a \mid s) \sum_{s'} \sum_r p(s', r \mid s, a)\, \gamma v^\gamma_\pi(s')$$
+
+  Bước ba đưa $\gamma v^\gamma_\pi(s')$ ra ngoài, rồi cộng $p(s', r \mid s, a)$ theo $r$. Theo (3.4) ở Chapter 3, tổng đó là state-transition probability $p(s' \mid s, a) = \sum_r p(s', r \mid s, a)$:
+
+  $$J(\pi) = r(\pi) + \gamma \sum_{s'} v^\gamma_\pi(s') \sum_s \mu_\pi(s) \sum_a \pi(a \mid s)\, p(s' \mid s, a)$$
+
+  Bước bốn dùng (10.8): tổng theo $s$ và $a$ ở cuối đúng bằng $\mu_\pi(s')$. Tổng còn lại chính là định nghĩa của $J(\pi)$:
 
   $$J(\pi) = r(\pi) + \gamma \sum_{s'} v^\gamma_\pi(s')\, \mu_\pi(s') = r(\pi) + \gamma J(\pi)$$
 
@@ -311,13 +336,16 @@ Loop for each step:
 
   $$J(\pi) = r(\pi) + \gamma r(\pi) + \gamma^2 r(\pi) + \cdots = \frac{1}{1-\gamma}\, r(\pi)$$
 
-  Kết luận của hộp: objective chiết khấu này xếp hạng policy giống hệt objective không chiết khấu (average reward), và discount rate $\gamma$ không ảnh hưởng tới thứ hạng. Sách in đủ các bước trung gian. Dòng trên là bản rút gọn của tôi (ngoài sách).
+  Kết luận của hộp: objective chiết khấu này xếp hạng policy giống hệt objective không chiết khấu (average reward), và discount rate $\gamma$ không ảnh hưởng tới thứ hạng. Các dòng công thức trên là của sách. Câu dẫn của từng bước là lời kể lại của tôi.
 - **$\gamma$ chuyển từ tham số của bài toán thành tham số của phương pháp.** Ví dụ trên và chứng minh trong hộp cho thấy tối ưu discounted value trên on-policy distribution (phân phối state khi theo chính policy đó) có tác dụng y hệt tối ưu average reward không chiết khấu. Giá trị thật của $\gamma$ không có tác dụng gì. Theo sách, điều này "strongly suggests" (gợi ý mạnh) rằng discounting không có vai trò trong việc định nghĩa control problem khi có function approximation. Ta vẫn có thể dùng discounting trong solution method (phương pháp giải). Khi đó $\gamma$ trở thành tham số của phương pháp giải, không còn là tham số của bài toán.
-- **Nhưng thuật toán chiết khấu không tối ưu đúng objective đó.** Sách viết rằng, đáng tiếc, các thuật toán discounting với function approximation không tối ưu discounted value trên on-policy distribution. Vì vậy chúng không được đảm bảo tối ưu average reward.
+- **Nhưng thuật toán chiết khấu không tối ưu đúng objective đó.** Sách viết rằng, đáng tiếc, các thuật toán discounting với function approximation không tối ưu discounted value trên on-policy distribution. Vì vậy chúng không được đảm bảo tối ưu average reward. Sách không giải thích riêng câu này. Câu kế tiếp của sách, ở bullet dưới, gọi việc mất policy improvement theorem là nguyên nhân gốc của các khó khăn với discounted control setting.
 - **Nguyên nhân gốc: mất policy improvement theorem.** Policy improvement theorem (định lý cải thiện policy, Section 4.2) nói rằng làm policy tốt hơn ở từng state thì policy tổng thể tốt hơn. Theo sách, với function approximation, định lý này không còn. Không còn đúng rằng nếu đổi policy để tăng discounted value của một state thì policy tổng thể được cải thiện theo bất kỳ nghĩa hữu ích nào. Sách nói đảm bảo đó là then chốt cho lý thuyết của các phương pháp control trong RL của sách.
+  - *Vì sao định lý mất (ngoài sách, sách không giải thích).* Ở tabular case, mỗi state có ô riêng trong bảng, nên ta đổi được action ở một state mà không chạm tới state khác. Định lý nói: nếu ở mọi state action mới tốt ít nhất bằng action cũ theo $q_\pi$, thì policy mới tốt ít nhất bằng policy cũ ở mọi state. Ở tabular case, ta làm được điều kiện này đúng bằng cách chọn action greedy theo $q_\pi$ ở từng state một. Khi có xấp xỉ, cái hỏng là ta không còn cách nào chắc chắn làm điều kiện đó đúng. Với function approximation, mọi state dùng chung một $\mathbf{w}$. Cập nhật $\mathbf{w}$ để đổi action ở một state cũng làm $\hat q$ đổi ở các state có feature chung, nên action greedy ở đó cũng có thể đổi theo (generalization), và action mới ở những state đó có thể kém hơn action cũ theo $q_\pi$. Thêm nữa, $\hat q$ chỉ xấp xỉ $q_\pi$, nên action greedy theo $\hat q$ có thể không thật sự tốt hơn theo $q_\pi$. Vì hai lẽ đó, "tốt hơn ở state này" không còn kéo theo "tốt hơn tổng thể".
 - **Thiếu định lý này là lỗ hổng cho mọi setting, kể cả average reward.** Sách nói việc thiếu policy improvement theorem cũng là một lỗ hổng lý thuyết cho total-episodic setting và average-reward setting. Khi đã có function approximation, ta không còn đảm bảo cải thiện được cho bất kỳ setting nào. Vậy chuyển sang average reward không lấp được lỗ hổng này (suy ra của tôi từ câu trên, ngoài sách).
 - **Chapter 13 có một đảm bảo thay thế: policy-gradient theorem.** Chapter 13 giới thiệu một lớp thuật toán khác dựa trên policy có tham số. Ở đó có một đảm bảo lý thuyết gọi là "policy-gradient theorem", đóng vai trò tương tự policy improvement theorem.
 - **Với phương pháp học action value, hiện chưa có đảm bảo.** Theo sách, với các phương pháp học action value, "we seem to be currently without" (có vẻ hiện chưa có) một đảm bảo cải thiện cục bộ. Sách nói cách tiếp cận của Perkins và Precup (2003) "possibly" (có thể) cho một phần câu trả lời. Điều đã biết là $\varepsilon$-greedification (làm policy thành $\varepsilon$-greedy) "may sometimes" (đôi khi có thể) cho ra policy kém hơn, vì policy có thể dao động qua lại giữa các policy tốt thay vì hội tụ (Gordon, 1996a). Sách gọi đây là lĩnh vực còn nhiều câu hỏi lý thuyết mở.
+  - *"Kém hơn" mà vẫn "giữa các policy tốt"?* Bibliographical Remarks của sách (mục 10.1, cuối file này) nói rõ hơn kết quả của Gordon: linear semi-gradient Sarsa với $\varepsilon$-greedy không hội tụ theo nghĩa thông thường, nhưng đi vào một vùng bị chặn gần lời giải tốt nhất. Có lẽ (ngoài sách) "kém hơn" ở đây nghĩa là policy cứ chuyển qua lại trong vùng đó mà không dừng ở lời giải tốt nhất, nên policy tại một thời điểm có thể kém hơn lời giải ấy dù vẫn là policy tốt.
+  - *Về Perkins và Precup.* Sách không kể nội dung cách tiếp cận này ở 10.4. Bibliographical Remarks (mục 10.1) có nhắc Precup và Perkins (2003) chứng minh hội tụ khi cách chọn action là khả vi.
 
 ### 10.5 Differential Semi-gradient n-step Sarsa
 
@@ -357,7 +385,10 @@ Loop for each step, t = 0, 1, 2, ... :
 ### 10.6 Summary
 
 - **Chapter này mở rộng function approximation có tham số và semi-gradient descent của Chapter 9 sang control.** Với episodic case, việc mở rộng là tức thì. Với continuing case, phải đưa vào một cách đặt bài toán hoàn toàn mới, dựa trên tối đa average reward mỗi bước.
-- **Theo tác giả, discounted formulation không mang sang control được khi có xấp xỉ.** Sách viết điều này "Surprisingly". Lý do sách nêu trong Summary: trong approximate case, hầu hết policy không thể biểu diễn bằng một value function. Các policy tuỳ ý còn lại cần được xếp hạng, và average reward vô hướng $r(\pi)$ là một cách hiệu quả để xếp hạng chúng.
+- **Theo tác giả, discounted formulation không mang sang control được khi có xấp xỉ.** Sách viết điều này "Surprisingly". Lý do sách nêu trong Summary: trong approximate case, hầu hết policy không thể biểu diễn bằng một value function. Các policy tuỳ ý còn lại cần được xếp hạng, và average reward vô hướng $r(\pi)$ là một cách hiệu quả để xếp hạng chúng. Sách không giải thích thêm. Ba sub-bullet dưới đây là cách tôi hiểu (ngoài sách).
+  - *"Biểu diễn bằng value function" nghĩa là gì (ngoài sách).* Một policy biểu diễn được bằng value function nếu nó là greedy (hoặc $\varepsilon$-greedy) theo một $\hat q(\cdot, \cdot, \mathbf{w})$ nào đó dựng được từ feature đã chọn. Ở tabular case, mọi deterministic policy đều như vậy, vì ta đặt được value riêng cho từng cặp state–action. Khi xấp xỉ, $\mathbf{w}$ thường có ít chiều hơn nhiều so với số state, và nhiều state dùng chung feature. Vì vậy chỉ một phần nhỏ trong số các policy là greedy theo một $\hat q$ nào đó.
+  - *Vì sao phải xếp hạng bằng một con số (ngoài sách).* Ở tabular case luôn có một optimal policy tốt ít nhất bằng mọi policy khác ở mọi state cùng lúc (Chapter 3), nên so sánh value ở từng state là đủ để chỉ ra nó. Khi xấp xỉ, policy đó thường nằm trong số các policy không biểu diễn được, nên phương pháp không đạt tới nó. Trong các policy còn lại, có thể không policy nào tốt nhất ở mọi state, vì policy này tốt hơn ở vài state nhưng kém hơn ở state khác so với policy kia. Khi đó so sánh từng state không chỉ ra được policy nào tốt nhất, nên cần một con số duy nhất cho mỗi policy để xếp hạng toàn cục.
+  - *Nối với 10.4 (ngoài sách).* Đây là cùng ý với 10.4, nói theo cách khác. Mất policy improvement theorem nghĩa là làm tốt hơn từng state một không còn đảm bảo cải thiện policy tổng thể. Lý lẽ đối xứng và hộp "Futility" cho thấy nếu chọn con số xếp hạng là discounted value lấy trung bình theo on-policy distribution, thì thứ hạng trùng với thứ hạng theo $r(\pi)$. Vì vậy dùng thẳng $r(\pi)$.
 - **Thay đổi về khái niệm là nhỏ.** Average-reward formulation cần các bản differential mới của value function, Bellman equation và TD error. Theo sách, tất cả song song với bản cũ, và thay đổi về khái niệm là nhỏ. Cũng có một bộ thuật toán differential song song cho average-reward case.
 
 ### Bibliographical and Historical Remarks

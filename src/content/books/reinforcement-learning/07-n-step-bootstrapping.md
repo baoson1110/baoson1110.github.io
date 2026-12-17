@@ -224,18 +224,19 @@ Ghi chú về phạm vi:
 
 ### 7.4 *Per-decision Methods with Control Variates
 
-- **Các phương pháp của 7.3 đơn giản nhưng "probably not the most efficient".** Sách gọi chúng là đơn giản và rõ ràng về khái niệm, nhưng "có lẽ" không hiệu quả nhất. Một cách tinh vi hơn dùng ý tưởng per-decision importance sampling (lấy mẫu quan trọng theo từng quyết định) của Section 5.9.
+- **Các phương pháp của 7.3 đơn giản nhưng "probably not the most efficient".** Sách gọi chúng là đơn giản và rõ ràng về khái niệm, nhưng "có lẽ" không hiệu quả nhất. Một cách tinh vi hơn dùng ý tưởng per-decision importance sampling (lấy mẫu quan trọng theo từng quyết định) của Section 5.9. Nhắc lại ý của Section 5.9 (chapter này không nói lại): mỗi reward chỉ cần nhân với tỉ số của các action xảy ra trước nó. Các tỉ số của action đến sau thuộc sự kiện xảy ra sau reward và có kỳ vọng bằng 1, nên bỏ chúng đi không đổi kỳ vọng. Theo Section 5.9, cách này có thể ("may be able to") giảm variance.
 - **n-step return viết được dạng đệ quy.** Với $n$ bước kết thúc ở horizon $h$:
 
   $$G_{t:h} = R_{t+1} + \gamma G_{t+1:h} \tag{7.12}$$
 
   với $t < h < T$ và $G_{h:h} \doteq V_{h-1}(S_h)$. Return này được dùng ở thời điểm $h$, trước đây viết là $t+n$.
-- **Vấn đề của cách nhân trọng số đơn giản.** Khi theo $b$ khác $\pi$, mọi trải nghiệm sau đó, kể cả $R_{t+1}$ và $S_{t+1}$, phải được nhân với $\rho_t = \pi(A_t \mid S_t)/b(A_t \mid S_t)$. Có thể muốn chỉ nhân vế phải của (7.12) với $\rho_t$, nhưng theo sách có cách tốt hơn. Giả sử $\pi$ không bao giờ chọn action ở $t$, nên $\rho_t = 0$. Khi đó cách nhân đơn giản làm n-step return bằng 0. Sách nói điều này "could result in high variance" khi return được dùng làm target.
+- **Vấn đề của cách nhân trọng số đơn giản.** Khi theo $b$ khác $\pi$, mọi trải nghiệm sau đó, kể cả $R_{t+1}$ và $S_{t+1}$, phải được nhân với $\rho_t = \pi(A_t \mid S_t)/b(A_t \mid S_t)$. Có thể muốn chỉ nhân vế phải của (7.12) với $\rho_t$, nhưng theo sách có cách tốt hơn. Giả sử $\pi$ không bao giờ chọn action ở $t$, nên $\rho_t = 0$. Khi đó cách nhân đơn giản làm n-step return bằng 0. Sách nói điều này "could result in high variance" khi return được dùng làm target. Lý do (ngoài sách): target có dạng $\rho_t$ nhân với return, nên nó bằng 0 mỗi khi $\rho_t = 0$ và bị phóng lớn mỗi khi $\rho_t > 1$. Vì vậy target dao động mạnh giữa các episode quanh giá trị đúng. Mỗi target bằng 0 kéo ước lượng về 0, dù 0 không liên quan gì tới value thật.
 - **Off-policy n-step return với control variate.** Sách định nghĩa lại return kết thúc ở horizon $h$:
 
   $$G_{t:h} \doteq \rho_t \big( R_{t+1} + \gamma G_{t+1:h} \big) + (1 - \rho_t) V_{h-1}(S_t) \tag{7.13}$$
 
   với $t < h < T$ và $G_{h:h} \doteq V_{h-1}(S_h)$ như trước.
+  - *Vì sao đây là per-decision (ngoài sách).* Dạng đệ quy cho phép gắn tỉ số $\rho_t$ vào đúng một bước. Khi khai triển (7.13), $R_{t+1}$ chỉ bị nhân với $\rho_t$, còn $R_{t+2}$ bị nhân với $\rho_t \rho_{t+1}$ (ngoài hệ số $\gamma$), và cứ thế. Tức là mỗi reward chỉ nhận tỉ số của các action trước nó, đúng ý của Section 5.9. Cách nhân đơn giản ở bullet trên cũng có tính chất này. Cái mà (7.13) thêm vào là số hạng $(1-\rho_t)V_{h-1}(S_t)$.
   - *Khi $\rho_t = 0$.* Target bằng chính ước lượng hiện tại thay vì bằng 0, nên ước lượng không đổi, thay vì bị kéo về 0. Tỉ số bằng 0 nghĩa là nên bỏ qua mẫu này, nên giữ nguyên ước lượng có vẻ hợp lý.
   - *Số hạng thêm vào là control variate.* Sách gọi nó là control variate (biến điều khiển) và nói tên này có "for obscure reasons", tức không giải thích được gốc của nó.
   - *Nó không đổi kỳ vọng của update.* Importance sampling ratio có kỳ vọng bằng 1 (Section 5.9) và không tương quan với ước lượng, nên kỳ vọng của control variate bằng 0.
@@ -246,7 +247,11 @@ Ghi chú về phạm vi:
 
   $$\begin{aligned} G_{t:h} \doteq\ & R_{t+1} + \gamma \Big( \rho_{t+1} G_{t+1:h} + \bar V_{h-1}(S_{t+1}) \\ & \qquad - \rho_{t+1} Q_{h-1}(S_{t+1}, A_{t+1}) \Big) \\ =\ & R_{t+1} + \gamma \rho_{t+1} \Big( G_{t+1:h} - Q_{h-1}(S_{t+1}, A_{t+1}) \Big) \\ & + \gamma \bar V_{h-1}(S_{t+1}) \end{aligned} \tag{7.14}$$
 
-  với $t < h \le T$. Nếu $h < T$, đệ quy dừng ở $G_{h:h} \doteq Q_{h-1}(S_h, A_h)$. Nếu $h \ge T$, nó dừng ở $G_{T-1:h} \doteq R_T$. Theo sách, thuật toán prediction có được khi ghép (7.14) với (7.5) tương tự Expected Sarsa.
+  với $t < h \le T$. Nếu $h < T$, đệ quy dừng ở $G_{h:h} \doteq Q_{h-1}(S_h, A_h)$. Nếu $h \ge T$, nó dừng ở $G_{T-1:h} \doteq R_T$.
+  - *Điều kiện của $h$.* Sách ghi $t < h \le T$ cho (7.14), còn (7.13) ghi $t < h < T$. Đây là cách sách viết, và sách không nói lý do của sự khác nhau. Ở (7.14), trường hợp $h = T$ rơi vào điểm dừng $G_{T-1:h} \doteq R_T$ vừa nêu.
+  - *Control variate ở đây là gì (ngoài sách).* Đó là phần $\bar V_{h-1}(S_{t+1}) - \rho_{t+1} Q_{h-1}(S_{t+1}, A_{t+1})$ trong dòng đầu của (7.14). Kỳ vọng của nó bằng 0 khi $A_{t+1}$ được chọn theo $b$, vì $\mathbb{E}_b[\rho_{t+1} Q(S_{t+1}, A_{t+1}) \mid S_{t+1}] = \sum_a b(a \mid S_{t+1}) \frac{\pi(a \mid S_{t+1})}{b(a \mid S_{t+1})} Q(S_{t+1}, a) = \bar V(S_{t+1})$. Sách để điều này cho Exercise 7.6.
+  - *Vì sao điểm dừng là $Q$ chứ không phải $\bar V$ (ngoài sách).* Thay $G_{h:h} = Q_{h-1}(S_h, A_h)$ vào dòng thứ hai của (7.14) với $t = h-1$ thì số hạng có $\rho_h$ triệt tiêu, còn lại $G_{h-1:h} = R_h + \gamma \bar V_{h-1}(S_h)$. Đây đúng là bước cuối của dạng on-policy dừng ở $\bar V$. Nên hai điểm dừng cho cùng một bước cuối: lấy kỳ vọng theo $\pi$ trên mọi action ở $S_h$, và không cần tỉ số cho action $A_h$.
+  - *Thuật toán đi kèm.* Theo sách, ghép return (7.14) với update (7.5) của n-step Sarsa cho một thuật toán prediction, tức thuật toán ước lượng action value của target policy $\pi$ từ dữ liệu sinh bởi $b$. Exercise 7.7 gọi nó là "off-policy action-value prediction algorithm". Sách nói thuật toán này "analogous to Expected Sarsa" nhưng không nói tương tự ở điểm nào. Có lẽ vì mỗi bước của (7.14) chứa kỳ vọng $\bar V_{h-1}(S_{t+1})$ theo $\pi$, giống target của Expected Sarsa (ngoài sách).
 - **Importance sampling cho học off-policy đúng đắn, nhưng update có variance cao.** Variance cao buộc phải dùng step size nhỏ, nên học chậm.
   - *Chậm hơn on-policy có lẽ là không tránh được.* Sách viết rằng off-policy training chậm hơn on-policy "is probably inevitable", vì dữ liệu kém liên quan tới điều đang học.
   - *Nhưng có lẽ cũng cải thiện được.* Sách viết "it is probably also true" rằng các phương pháp này có thể được cải thiện. Control variate là một cách giảm variance. Cách khác là điều chỉnh nhanh step size theo variance quan sát được, như phương pháp Autostep (Mahmood, Sutton, Degris và Pilarski, 2012). Một hướng khác sách gọi là "promising" là invariant updates của Karampatziakis và Langford (2010), được Tian mở rộng sang TD (đang chuẩn bị). Kỹ thuật usage của Mahmood (2017; Mahmood và Sutton, 2015) "may also be part of the solution".
@@ -281,13 +286,13 @@ Ghi chú về phạm vi:
 
   $$\begin{aligned} G_{t:t+n} \doteq\ & R_{t+1} + \gamma \sum_{a \ne A_{t+1}} \pi(a \mid S_{t+1})\, Q_{t+n-1}(S_{t+1}, a) \\ & + \gamma \pi(A_{t+1} \mid S_{t+1})\, G_{t+1:t+n} \end{aligned} \tag{7.16}$$
 
-  với $t < T - 1$ và $n \ge 2$. Trường hợp $n = 1$ dùng (7.15), trừ $G_{T-1:t+n} \doteq R_T$. Target này đi với update action value thường của n-step Sarsa, $Q_{t+n}(S_t, A_t) \doteq Q_{t+n-1}(S_t, A_t) + \alpha[G_{t:t+n} - Q_{t+n-1}(S_t, A_t)]$ với $0 \le t < T$, các cặp khác giữ nguyên.
+  với $t < T - 1$ và $n \ge 2$. Đệ quy dừng theo một trong hai cách. Nếu tới lúc chỉ còn một bước trước horizon $t+n$ và bước đó chưa phải bước cuối của episode, bước đó dùng one-step return (7.15). Nếu đệ quy tới bước cuối của episode, thời điểm $T-1$, thì return ở đó chỉ là reward cuối, $G_{T-1:t+n} \doteq R_T$. Sách viết hai quy tắc này gọn thành "the $n = 1$ case handled by (7.15) except for $G_{T-1:t+n} \doteq R_T$". Target này đi với update action value thường của n-step Sarsa, $Q_{t+n}(S_t, A_t) \doteq Q_{t+n-1}(S_t, A_t) + \alpha[G_{t:t+n} - Q_{t+n-1}(S_t, A_t)]$ với $0 \le t < T$, các cặp khác giữ nguyên.
 - **Từ một bài tập: tổng các TD error kiểu kỳ vọng.** Exercise 7.11 yêu cầu chứng minh rằng nếu action value không đổi, (7.16) viết được thành
 
   $$G_{t:t+n} = Q(S_t, A_t) + \sum_{k=t}^{\min(t+n-1, T-1)} \delta_k \prod_{i=t+1}^{k} \gamma \pi(A_i \mid S_i),$$
 
   với $\delta_t \doteq R_{t+1} + \gamma \bar V_t(S_{t+1}) - Q(S_t, A_t)$.
-- **Pseudocode n-step tree backup.** Hộp của sách khởi tạo $\pi$ là greedy theo $Q$ (hoặc một policy cố định), và chọn action "arbitrarily as a function of" state, tức không cần một behavior policy cụ thể. Cũng khác các hộp khác, nó đặt $\tau \leftarrow t + 1 - n$. Return được tính ngược từ cuối:
+- **Pseudocode n-step tree backup.** Hộp của sách khởi tạo $\pi$ là greedy theo $Q$ (hoặc một policy cố định), và chọn action "arbitrarily as a function of" state, tức không cần một behavior policy cụ thể. Hộp này viết $\tau \leftarrow t + 1 - n$, còn các hộp khác viết $\tau \leftarrow t - n + 1$. Hai cách viết cho cùng một giá trị, nên $\tau$ vẫn mang nghĩa như ở phần ký hiệu. So với hộp off-policy n-step Sarsa, hộp này không có importance sampling ratio nào, cả trong return lẫn trong update. Return được tính ngược từ cuối:
 
   ```text
   If τ ≥ 0:

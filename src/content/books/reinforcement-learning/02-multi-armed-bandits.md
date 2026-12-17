@@ -21,7 +21,7 @@ Ghi chú về phạm vi:
 - **$q_*(a)$** là value thật của action $a$: reward kỳ vọng khi chọn $a$. **$Q_t(a)$** là ước lượng của nó tại step $t$. Ở 2.4–2.5, **$Q_n$** là ước lượng của một action sau khi nó đã được chọn $n-1$ lần.
 - **$N_t(a)$** là số lần action $a$ đã được chọn trước step $t$.
 - **$\alpha$** là step-size parameter (cỡ bước cập nhật). **$\varepsilon$** là xác suất chọn ngẫu nhiên trong $\varepsilon$-greedy. **$c$** là độ mạnh exploration trong UCB.
-- **$H_t(a)$** là preference (mức ưa thích) của action $a$ trong gradient bandit, và **$\pi_t(a)$** là xác suất chọn $a$ tại step $t$. **$\bar R_t$** là trung bình các reward trước step $t$, dùng làm baseline.
+- **$H_t(a)$** là preference (mức ưa thích) của action $a$ trong gradient bandit, và **$\pi_t(a)$** là xác suất chọn $a$ tại step $t$. **$\bar R_t$** là trung bình các reward trước step $t$, tức là $R_1, \dots, R_{t-1}$, dùng làm baseline. Sách đặt $\bar R_1 = R_1$, có lẽ vì ở step 1 chưa có reward nào trước đó (ngoài sách). Các thí nghiệm của chapter dùng một quy ước hơi khác (xem Section 2.8).
 - **Value** trong chapter này luôn là value của một action, không phải value của state như ở Chapter 1, vì bài toán bandit chỉ có một situation.
 - **Stationary** (dừng) nghĩa là phân phối reward của mỗi action không đổi theo thời gian. **Nonstationary** nghĩa là nó thay đổi.
 
@@ -76,7 +76,8 @@ $$Q_t(a) \doteq \frac{\sum_{i=1}^{t-1} R_i \cdot \mathbb{1}_{A_i = a}}{\sum_{i=1
 $$A_t \doteq \arg\max_a Q_t(a) \qquad (2.2)$$
 
 - **$\varepsilon$-greedy: phần lớn thời gian greedy, thỉnh thoảng chọn ngẫu nhiên.** Với một xác suất nhỏ $\varepsilon$, phương pháp chọn ngẫu nhiên đều giữa tất cả các action, không phụ thuộc vào ước lượng.
-- **Ưu điểm của $\varepsilon$-greedy là một bảo đảm tiệm cận.** Khi số step tăng mãi, mỗi action được thử vô số lần, nên mọi $Q_t(a)$ hội tụ về $q_*(a)$. Từ đó xác suất chọn optimal action (action tốt nhất) hội tụ tới một giá trị lớn hơn $1-\varepsilon$, tức là gần như chắc chắn. Sách lưu ý rằng đây chỉ là bảo đảm tiệm cận, và nói rất ít về hiệu quả thực tế.
+- **Ưu điểm của $\varepsilon$-greedy là một bảo đảm tiệm cận.** Khi số step tăng mãi, mỗi action được thử vô số lần, nên mọi $Q_t(a)$ hội tụ về $q_*(a)$. Từ đó xác suất chọn optimal action (action tốt nhất) hội tụ tới một giá trị lớn hơn $1-\varepsilon$, mà sách gọi là "near certainty" (gần như chắc chắn). Sách lưu ý rằng đây chỉ là bảo đảm tiệm cận, và nói rất ít về hiệu quả thực tế.
+  - *Vì sao lớn hơn $1-\varepsilon$ (ngoài sách).* Nếu chỉ có một optimal action, giới hạn đó là $1-\varepsilon+\varepsilon/k$. Phần greedy chọn optimal action với xác suất $1-\varepsilon$, và phần chọn ngẫu nhiên cũng trúng nó với xác suất $\varepsilon/k$. Con số này chỉ gần 1 khi $\varepsilon$ nhỏ.
 - **Ghi chú lịch sử.** Action-value method cho bandit được Thathachar và Sastry (1985) đề xuất đầu tiên. Trong tài liệu learning automata, chúng thường được gọi là estimator algorithm. Thuật ngữ action value là của Watkins (1989). Watkins (1989) cũng có thể là người đầu tiên dùng $\varepsilon$-greedy, nhưng theo sách ý tưởng đơn giản tới mức có lẽ đã có người dùng sớm hơn.
 
 ### 2.3 The 10-armed Testbed
@@ -91,9 +92,12 @@ $$A_t \doteq \arg\max_a Q_t(a) \qquad (2.2)$$
 - **Một run và cách lấy trung bình.** Một run là 1000 time step của một phương pháp học trên một bài toán. Lặp lại 2000 run độc lập, mỗi run một bài toán khác nhau, cho ta hành vi trung bình của phương pháp.
 - **Thí nghiệm của Figure 2.2: greedy với hai $\varepsilon$-greedy.** Sách so sánh greedy với $\varepsilon = 0.01$ và $\varepsilon = 0.1$. Cả ba dùng sample average với ước lượng ban đầu bằng 0. Hình 2 vẽ lại thí nghiệm này.
 - **Greedy lên nhanh lúc đầu rồi dừng ở mức thấp.** Greedy cải thiện nhanh hơn một chút ở ngay đầu, rồi chững lại ở mức thấp hơn. Nó chỉ đạt khoảng 1 reward mỗi step, so với mức tốt nhất có thể là khoảng 1,54 trên testbed này. Theo sách, nó kém hơn hẳn về lâu dài vì thường bị kẹt ở các action không tối ưu.
+  - *Con số 1,54 (ngoài sách).* Sách không nói con số này tính thế nào. Nó khớp với reward trung bình mỗi step nếu luôn chọn action có $q_*(a)$ cao nhất. Giá trị đó là kỳ vọng của số lớn nhất trong 10 số rút từ normal(0, 1), xấp xỉ 1,54.
 - **Greedy chỉ tìm ra optimal action ở khoảng một phần ba số task.** Ở hai phần ba còn lại, những lần thử đầu tiên của optimal action cho reward đáng thất vọng, và greedy không bao giờ quay lại nó nữa.
 - **$\varepsilon$-greedy cuối cùng tốt hơn vì vẫn tiếp tục explore.** Nhờ explore, chúng tiếp tục cải thiện khả năng nhận ra optimal action.
 - **$\varepsilon = 0.1$ so với $\varepsilon = 0.01$.** Phương pháp $\varepsilon = 0.1$ explore nhiều hơn và thường tìm ra optimal action sớm hơn, nhưng không bao giờ chọn nó quá 91% số lần. Phương pháp $\varepsilon = 0.01$ cải thiện chậm hơn, nhưng theo sách cuối cùng sẽ tốt hơn $\varepsilon = 0.1$ trên cả hai thước đo của hình. Cũng có thể giảm $\varepsilon$ dần theo thời gian để cố lấy cái tốt của cả giá trị cao và thấp.
+  - *Hai thước đo của hình.* Đó là reward trung bình mỗi step và tỉ lệ chọn optimal action, hai đồ thị trên và dưới của Figure 2.2 (Hình 2 bên dưới).
+  - *Trần 91% (ngoài sách).* Khi mọi ước lượng đã đúng, phần greedy chiếm 90% số lần và luôn chọn optimal action, còn 10% chọn ngẫu nhiên vẫn trúng nó 1/10 số lần. Tổng là $0.9 + 0.1/10 = 0.91$, đúng công thức $1-\varepsilon+\varepsilon/k$ ở 2.2.
 
 ![Average reward and percent optimal action over 1000 steps for greedy and two epsilon-greedy methods](./figures/02-multi-armed-bandits/fig-eps-greedy.svg)
 
@@ -104,6 +108,7 @@ $$A_t \doteq \arg\max_a Q_t(a) \qquad (2.2)$$
   - *Reward không nhiễu.* Nếu variance bằng 0, greedy biết value thật của mỗi action sau một lần thử. Khi đó greedy có thể ("might") thực sự tốt nhất, vì nó sẽ sớm tìm ra optimal action và không bao giờ explore nữa.
   - *Nonstationary.* Ngay cả khi reward tất định, explore vẫn có lợi lớn nếu nới lỏng giả định khác. Nếu value thật thay đổi theo thời gian, cần explore để chắc rằng không có nongreedy action nào đã trở nên tốt hơn greedy action.
 - **Theo sách, nonstationarity là trường hợp gặp nhiều nhất trong RL.** Ngay cả khi task gốc stationary và tất định, người học vẫn đối mặt với một loạt bài toán giống bandit, và mỗi bài toán thay đổi theo thời gian khi việc học tiến triển và policy của agent thay đổi. Sách kết luận rằng RL đòi hỏi cân bằng exploration và exploitation.
+  - *Một cách hiểu (ngoài sách).* Ở mỗi state, agent phải chọn giữa các action, giống một bài toán bandit. Nhưng tổng reward về lâu dài sau khi chọn một action còn phụ thuộc vào những gì agent làm ở các step sau, tức là vào policy (Chapter 1). Policy thay đổi trong lúc học, nên cái lợi của mỗi action ở state đó cũng thay đổi theo, và bài toán bandit ở state đó là nonstationary.
 
 ### 2.4 Incremental Implementation
 
@@ -147,7 +152,9 @@ Loop forever:
 
 $$Q_{n+1} \doteq Q_n + \alpha\Big[R_n - Q_n\Big] \qquad (2.5)$$
 
-- **Khai triển (2.5) cho thấy $Q_{n+1}$ là trung bình có trọng số của các reward và của $Q_1$.**
+- **Khai triển (2.5) cho thấy $Q_{n+1}$ là trung bình có trọng số của các reward và của $Q_1$.** Sách viết lại (2.5) thành $\alpha R_n + (1-\alpha)Q_n$, rồi thay $Q_n$ bằng $\alpha R_{n-1} + (1-\alpha)Q_{n-1}$. Lặp lại phép thế này cho tới $Q_1$ thì được (2.6).
+
+$$\begin{aligned} Q_{n+1} &= Q_n + \alpha\big[R_n - Q_n\big] \\ &= \alpha R_n + (1-\alpha)Q_n \\ &= \alpha R_n + (1-\alpha)\big[\alpha R_{n-1} + (1-\alpha)Q_{n-1}\big] \\ &= \alpha R_n + (1-\alpha)\alpha R_{n-1} + (1-\alpha)^2 Q_{n-1} \\ &= \alpha R_n + (1-\alpha)\alpha R_{n-1} + (1-\alpha)^2\alpha R_{n-2} + \cdots + (1-\alpha)^{n-1}\alpha R_1 + (1-\alpha)^n Q_1 \end{aligned}$$
 
 $$Q_{n+1} = (1-\alpha)^n Q_1 + \sum_{i=1}^{n} \alpha (1-\alpha)^{n-i} R_i \qquad (2.6)$$
 
@@ -179,6 +186,7 @@ $$\sum_{n=1}^{\infty} \alpha_n(a) = \infty \qquad \text{và} \qquad \sum_{n=1}^{
 
 - **Theo sách, đây là một mẹo đơn giản, có thể khá hiệu quả trên bài toán stationary, nhưng còn xa mới là cách khuyến khích exploration dùng được chung.** Nó không hợp với bài toán nonstationary, vì động lực explore của nó vốn chỉ tạm thời. Nếu task thay đổi và lại cần explore, phương pháp này không giúp được.
 - **Thời điểm bắt đầu chỉ xảy ra một lần.** Theo sách, bất kỳ phương pháp nào tập trung đặc biệt vào điều kiện ban đầu đều khó ("unlikely") giúp được cho trường hợp nonstationary tổng quát, nên không nên chú trọng nó quá nhiều. Lời phê bình này cũng áp dụng cho sample average, vì nó cũng coi thời điểm bắt đầu là đặc biệt khi lấy trung bình mọi reward về sau với trọng số bằng nhau.
+  - *Vì sao trọng số bằng nhau lại là coi trọng thời điểm bắt đầu (ngoài sách).* Sample average gom mọi reward kể từ step đầu tiên, nên reward ở step đầu nặng ngang reward mới nhất, cùng trọng số $1/n$. Nếu task thay đổi giữa chừng, các reward trước lúc thay đổi chỉ mất dần ảnh hưởng khi reward mới tích luỹ thêm. Mỗi reward mới lại có trọng số $1/n$ nhỏ dần, nên ước lượng bám theo value mới ngày càng chậm khi $n$ lớn.
 - **Dù vậy, các phương pháp đơn giản này thường đủ dùng.** Theo sách, một trong số chúng, hoặc một kết hợp đơn giản của chúng, thường đủ trong thực tế, và phần còn lại của sách dùng thường xuyên vài kỹ thuật exploration đơn giản này.
 - **Ghi chú lịch sử.** Sutton (1996) đã dùng optimistic initialization trong RL.
 
@@ -199,8 +207,8 @@ $$A_t \doteq \arg\max_a \left[ Q_t(a) + c\sqrt{\frac{\ln t}{N_t(a)}}\, \right] \
 *Hình 5. Reward trung bình của UCB ($c = 2$) và $\varepsilon$-greedy ($\varepsilon = 0.1$) trên 10-armed testbed. Vẽ lại theo Figure 2.4 bằng mô phỏng của tôi (ngoài sách). Trong mô phỏng này, ở 100 step cuối, UCB đạt khoảng 1,49 và $\varepsilon$-greedy khoảng 1,37 reward mỗi step. Gai nhọn ở step 11 của UCB cũng có trong hình của sách. Sách để lý do của nó làm bài tập (Exercise 2.8).*
 
 - **UCB khó mở rộng hơn $\varepsilon$-greedy ra ngoài bandit.** Sách nêu hai khó khăn.
-  - *Nonstationary.* Cần những phương pháp phức tạp hơn các phương pháp ở 2.5.
-  - *State space lớn.* Đặc biệt khi dùng function approximation (xấp xỉ hàm) như ở Part II của sách.
+  - *Nonstationary.* Cần những phương pháp phức tạp hơn các phương pháp ở 2.5. Sách không nói vì sao. Có lẽ vì $N_t(a)$ đếm mọi lần chọn $a$ từ đầu, nên khi value thật đã thay đổi thì số đếm cũ vẫn làm khoản bất định nhỏ, dù các reward cũ không còn nói đúng về value mới (ngoài sách).
+  - *State space lớn.* Đặc biệt khi dùng function approximation (xấp xỉ hàm) như ở Part II của sách. State space là tập mọi state có thể gặp (ngoài sách). Sách không nói vì sao đây là khó khăn. Có lẽ vì khi có rất nhiều state, phần lớn state hiếm khi được gặp lại, và khi value của action được ước lượng bằng một hàm chung cho mọi state thì không còn một số đếm $N$ riêng cho từng cặp state và action để đưa vào (2.10) (ngoài sách).
   - *Kết luận của sách.* Trong các setting nâng cao này, ý tưởng UCB thường ("usually") không thực tế.
 - **Ghi chú lịch sử.** Lai và Robbins (1985), Kaelbling (1993b) và Agrawal (1995) là những công trình sớm về chọn action bằng ước lượng cận tin cậy trên. Thuật toán UCB của sách được gọi là UCB1 trong tài liệu, do Auer, Cesa-Bianchi và Fischer (2002) phát triển đầu tiên.
 
@@ -215,9 +223,12 @@ $$\Pr\{A_t = a\} \doteq \frac{e^{H_t(a)}}{\sum_{b=1}^{k} e^{H_t(b)}} \doteq \pi_
 
 $$\begin{aligned} H_{t+1}(A_t) &\doteq H_t(A_t) + \alpha\big(R_t - \bar R_t\big)\big(1 - \pi_t(A_t)\big), \\ H_{t+1}(a) &\doteq H_t(a) - \alpha\big(R_t - \bar R_t\big)\pi_t(a) \quad \text{với mọi } a \ne A_t \qquad (2.12) \end{aligned}$$
 
-- **$\bar R_t$ là baseline để so reward.** $\bar R_t$ là trung bình các reward tới trước step $t$ (với $\bar R_1 = R_1$), tính incremental như 2.4, hoặc như 2.5 nếu bài toán nonstationary. Theo footnote của sách, trong các kết quả thực nghiệm của chapter, baseline $\bar R_t$ có tính cả $R_t$.
+- **$\bar R_t$ là baseline để so reward.** $\bar R_t$ được tính incremental như 2.4, hoặc như 2.5 nếu bài toán nonstationary. Sách dùng hai quy ước khác nhau cho $\bar R_t$ và không giải thích vì sao.
+  - *Phần chữ của sách.* $\bar R_t$ là trung bình các reward tới trước step $t$, tức là $R_1, \dots, R_{t-1}$, không tính $R_t$. Sách đặt $\bar R_1 = R_1$, có lẽ vì ở step 1 chưa có reward nào trước đó (ngoài sách). Khi đó update ở step 1 có $R_1 - \bar R_1 = 0$, nên preference chưa đổi (ngoài sách).
+  - *Footnote của sách.* Các kết quả thực nghiệm của chapter dùng baseline có tính cả $R_t$, tức là trung bình $R_1, \dots, R_t$. Hình 6 bên dưới theo quy ước này.
 - **Cách update dịch chuyển xác suất.** Nếu reward cao hơn baseline, xác suất chọn $A_t$ về sau tăng. Nếu thấp hơn, xác suất giảm. Các action không được chọn dịch theo hướng ngược lại.
 - **Thí nghiệm của Figure 2.5: baseline quan trọng khi reward bị dịch lên.** Sách dùng một biến thể của testbed, trong đó value thật được rút từ normal có mean +4 thay vì 0, variance vẫn bằng 1. Việc dịch mọi reward lên này hoàn toàn không ảnh hưởng gì ("absolutely no effect") tới gradient bandit, vì baseline thích nghi ngay với mức mới. Nhưng nếu bỏ baseline, tức là coi $\bar R_t$ luôn bằng 0 trong (2.12), hiệu quả giảm đáng kể. Hình 6 vẽ lại thí nghiệm.
+  - *Vì sao bỏ baseline lại kém (ngoài sách).* Sách không giải thích cơ chế ở đây. Khi $q_*(a)$ quanh +4, gần như mọi reward đều dương. Không có baseline, (2.12) tăng preference của action vừa chọn ở hầu hết mọi step, dù action đó tốt hay tồi. Action tốt chỉ khác action tồi ở chỗ được tăng nhiều hơn một chút, nên tín hiệu phân biệt chúng nhỏ so với nhiễu của từng update. Update kỳ vọng vẫn không đổi, như khung bên dưới cho thấy. Cái thay đổi là variance của update, mà khung đó nói có ảnh hưởng tới tốc độ hội tụ.
 
 ![Percent optimal action of the gradient bandit algorithm, with and without baseline, alpha 0.1 and 0.4](./figures/02-multi-armed-bandits/fig-gradient.svg)
 
@@ -253,6 +264,7 @@ $$H_{t+1}(a) = H_t(a) + \alpha\big(R_t - \bar R_t\big)\big(\mathbb{1}_{a=A_t} - 
 
 - **Đến đây mọi task đều nonassociative.** Không cần gắn action khác nhau với situation khác nhau. Người học hoặc tìm một action tốt nhất khi task stationary, hoặc bám theo action tốt nhất khi nó thay đổi nếu task nonstationary. Trong một task RL tổng quát có nhiều situation, và mục tiêu là học một policy: ánh xạ từ situation sang action tốt nhất trong situation đó.
 - **Ví dụ của sách: nhiều bandit task, mỗi step gặp ngẫu nhiên một cái.** Nếu xác suất chọn mỗi task không đổi theo thời gian, ta chỉ thấy một bandit task stationary duy nhất và có thể dùng các phương pháp của chapter. Giờ giả sử mỗi khi một task được chọn, ta nhận được một manh mối riêng về danh tính của nó, nhưng không phải value của các action. Ví dụ, máy slot đổi màu màn hình mỗi khi đổi value của các action. Khi đó ta có thể học một policy gắn mỗi task, nhận ra qua màu, với action tốt nhất cho task đó, chẳng hạn đỏ thì chọn cần 1, xanh lá thì chọn cần 2. Theo sách, với policy đúng ta thường ("usually") làm tốt hơn nhiều so với khi không có thông tin phân biệt các task.
+  - *Vì sao không có manh mối thì chỉ thấy một bandit stationary (ngoài sách).* Khi không phân biệt được task, reward của mỗi action đến từ một task rút ngẫu nhiên theo các xác suất cố định. Vì vậy reward kỳ vọng của action đó là trung bình có trọng số của value của nó trong các task, với trọng số là xác suất gặp từng task. Trung bình này không đổi theo thời gian, nên với người học đây là một bandit stationary. Phương pháp của chapter khi đó chỉ tìm được action tốt nhất tính trung bình qua các task.
 - **Associative search vừa tìm kiếm bằng thử và sai, vừa gắn action với situation.** Đó là lý do của tên gọi. Tài liệu ngày nay thường gọi nó là contextual bandit.
 - **Associative search nằm giữa k-armed bandit và bài toán RL đầy đủ.** Nó giống RL đầy đủ ở chỗ phải học một policy. Nó giống bandit ở chỗ mỗi action chỉ ảnh hưởng tới reward tức thì. Nếu action được phép ảnh hưởng cả situation kế tiếp, ta có bài toán RL đầy đủ, mà sách trình bày ở Chapter 3. Bảng 2 đặt ba bài toán cạnh nhau.
 
@@ -294,6 +306,8 @@ $$H_{t+1}(a) = H_t(a) + \alpha\big(R_t - \bar R_t\big)\big(\mathbb{1}_{a=A_t} - 
 - **Gittins index là một trường hợp của Bayesian methods.** Bayesian method giả định đã biết một phân phối ban đầu của các action value, rồi cập nhật chính xác phân phối đó sau mỗi step, với giả định action value thật là stationary. Nói chung phép cập nhật có thể rất phức tạp, nhưng với một số phân phối đặc biệt gọi là conjugate prior thì dễ.
 - **Thompson sampling chọn action theo xác suất hậu nghiệm là action tốt nhất.** Cách này đôi khi gọi là posterior sampling. Theo sách, nó thường cho kết quả tương tự phương pháp distribution-free (không giả định phân phối) tốt nhất của chapter.
 - **Về nguyên tắc có thể tính cân bằng tối ưu trong setting Bayesian, nhưng cây khả năng lớn quá nhanh.** Với mỗi action có thể chọn, ta tính được xác suất của từng reward tức thì và phân phối hậu nghiệm kéo theo. Phân phối thay đổi này là information state (trạng thái thông tin) của bài toán. Với horizon 1000 step, có thể xét mọi chuỗi action và reward có thể xảy ra rồi chọn chuỗi tốt nhất. Nhưng cây khả năng lớn cực nhanh: dù chỉ có hai action và hai reward, cây đã có $2^{2000}$ lá. Theo sách, nói chung không thể tính chính xác, nhưng có lẽ ("perhaps") có thể xấp xỉ hiệu quả.
-- **Hướng này biến bandit thành một bài toán RL đầy đủ.** Theo sách, cuối cùng ta có thể ("may") dùng các phương pháp RL xấp xỉ như ở Part II để tiến tới lời giải tối ưu này. Nhưng đó là chủ đề nghiên cứu, nằm ngoài phạm vi cuốn sách nhập môn.
+  - *Con số $2^{2000}$ (ngoài sách).* Mỗi step có 2 action và mỗi action có 2 reward có thể, nên cây chia 4 nhánh mỗi step. Qua 1000 step, cây có $4^{1000} = 2^{2000}$ lá.
+- **Hướng này về thực chất sẽ ("would effectively") biến bandit thành một bài toán RL đầy đủ.** Theo sách, cuối cùng ta có thể ("may") dùng các phương pháp RL xấp xỉ như ở Part II để tiến tới lời giải tối ưu này. Nhưng đó là chủ đề nghiên cứu, nằm ngoài phạm vi cuốn sách nhập môn.
+  - *Vì sao thành RL đầy đủ (ngoài sách).* Sách không nói lý do. Có lẽ vì nếu coi information state là state, thì mỗi action và reward của nó làm đổi information state ở step sau. Tức là action ảnh hưởng tới situation kế tiếp, đúng tiêu chí của bài toán RL đầy đủ ở Bảng 2.
 - **Ghi chú lịch sử.** Bellman (1956) là người đầu tiên cho thấy có thể dùng dynamic programming để tính cân bằng tối ưu giữa exploration và exploitation trong một formulation Bayesian. Gittins index là của Gittins và Jones (1974), và Duff (1995) cho thấy có thể học Gittins index bằng RL. Thuật ngữ information state đến từ tài liệu về partially observable MDP.
 - **Ghi chú lịch sử: hiệu quả của exploration.** Một hướng lý thuyết khác đo hiệu quả exploration bằng tốc độ một thuật toán tiến tới policy tối ưu. Một cách hình thức hoá là sample complexity of exploration: số time step mà thuật toán không chọn action gần tối ưu (Kakade, 2003). Li (2012) khảo sát cách này và vài cách khác. Russo và cộng sự (2018) trình bày đầy đủ, hiện đại về Thompson sampling.

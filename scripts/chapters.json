@@ -485,5 +485,61 @@
 		"chapter": 10,
 		"title": "On-policy Control with Approximation",
 		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch11-summary/ch11_summary.md",
+		"book": "reinforcement-learning",
+		"file": "11-off-policy-methods-with-approximation",
+		"chapter": 11,
+		"title": "Off-policy Methods with Approximation",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch12-summary/ch12_summary.md",
+		"book": "reinforcement-learning",
+		"file": "12-eligibility-traces",
+		"chapter": 12,
+		"title": "Eligibility Traces",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch13-summary/ch13_summary.md",
+		"book": "reinforcement-learning",
+		"file": "13-policy-gradient-methods",
+		"chapter": 13,
+		"title": "Policy Gradient Methods",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch14-summary/ch14_summary.md",
+		"book": "reinforcement-learning",
+		"file": "14-psychology",
+		"chapter": 14,
+		"title": "Psychology",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch15-summary/ch15_summary.md",
+		"book": "reinforcement-learning",
+		"file": "15-neuroscience",
+		"chapter": 15,
+		"title": "Neuroscience",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch16-summary/ch16_summary.md",
+		"book": "reinforcement-learning",
+		"file": "16-applications-and-case-studies",
+		"chapter": 16,
+		"title": "Applications and Case Studies",
+		"figures": "figures"
+	},
+	{
+		"source": "Reinforcement Learning Book/ch17-summary/ch17_summary.md",
+		"book": "reinforcement-learning",
+		"file": "17-frontiers",
+		"chapter": 17,
+		"title": "Frontiers",
+		"figures": "figures"
 	}
 ]

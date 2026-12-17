@@ -341,9 +341,12 @@ Nguồn: Aggarwal, *Recommender Systems: The Textbook* (2016), Chapter 2, trang 
 ### §2.6.1.1 Sparsity and Bias Issues
 
 - **Vấn đề: kích thước P_u(j) dao động mạnh giữa các item.** Ví dụ của sách: target user u đã chấm Gladiator và Nero. Trong k láng giềng của u, chỉ một người chấm Gladiator, còn cả k người đều chấm Nero. Hệ số w_vu của người duy nhất đó bị chi phối bởi việc họ là người duy nhất chấm Gladiator. Hệ số này không tin cậy về mặt thống kê, gây overfitting và thêm nhiễu vào dự đoán cho các phim khác.
-- **Fix: xem regression chỉ dự đoán một phần rating.** Giả định là regression cho item j chỉ dự đoán một phần |P_u(j)|/k của rating (Eq 2.24). Ý tưởng là hệ số được học dựa trên *toàn bộ* láng giềng, nên khi chỉ có một phần láng giềng thì phải nội suy theo tỉ lệ. Một heuristic khác [312] dùng hệ số điều chỉnh $\sqrt{|P_u(j)|/k}$. Hệ số này thường rút gọn thành $\sqrt{|P_u(j)|}$, vì hằng số k bị biến tối ưu hấp thụ.
+- **Fix: coi tổng trên các láng giềng có mặt chỉ là một phần của rating.** Sách đổi hàm dự đoán và giả định rằng regression cho item j chỉ dự đoán một phần |P_u(j)|/k của rating (Eq 2.24). Giả định ngầm, theo sách, là các hệ số được học cho *toàn bộ* k láng giềng của u. Khi chỉ một phần láng giềng có rating cho j, thông tin thiếu phải được nội suy theo tỉ lệ.
 
   $$\hat r_{uj}\cdot\frac{|P_u(j)|}{k}=\mu_u+\sum_{v\in P_u(j)} w^{user}_{vu}\cdot(r_{vj}-\mu_v) \tag{2.24}$$
+
+  - *Cách đọc Eq 2.24 (ngoài sách).* Vế phải chỉ cộng trên |P_u(j)| láng giềng đã chấm j, trong khi model được thiết kế cho đủ k láng giềng. Vế trái nhân r̂_uj với |P_u(j)|/k để nói rằng tổng đó chỉ ứng với phần ấy của rating. Chia hai vế cho |P_u(j)|/k thì r̂_uj bằng vế phải nhân với k/|P_u(j)|. Ví dụ với k = 10 mà chỉ 2 láng giềng đã chấm j, vế phải được nhân 5. Sách không giải thích thêm vì sao tỉ lệ này hợp lý.
+  - *Heuristic khác.* Theo hướng của [312], có thể dùng hệ số điều chỉnh $\sqrt{|P_u(j)|/k}$. Hệ số này thường rút gọn thành $\sqrt{|P_u(j)|}$, vì hằng số k bị biến tối ưu hấp thụ.
 - **Thay mean cố định bằng bias variable học được.** Bias ở đây theo nghĩa (3). Eq 2.25 thay μ_u bằng b^user_u và μ_v bằng b^user_v, rồi chia tổng cho $\sqrt{|P_u(j)|}$. Model không còn tuyến tính vì có tích w · b giữa hai biến tối ưu, nhưng vẫn giải được bằng least-squares tương tự. Eq 2.26 thêm item bias b^item_j. (Ngoài sách: câu chữ của sách ghi "μ_v is replaced with a bias variable b_u". Công thức Eq 2.25 trên trang thì thay cả μ_u lẫn μ_v.)
 
   $$\hat r_{uj}=b^{user}_u+\frac{\sum_{v\in P_u(j)} w^{user}_{vu}\cdot(r_{vj}-b^{user}_v)}{\sqrt{|P_u(j)|}} \tag{2.25}$$
@@ -370,14 +373,20 @@ Nguồn: Aggarwal, *Recommender Systems: The Textbook* (2016), Chapter 2, trang 
 - **Gộp hai term vào một model.** Eq 2.31 cộng b^user_u + b^item_j với một term láng giềng user (chia $\sqrt{|P_u(j)|}$) và một term láng giềng item (chia $\sqrt{|Q_t(u)|}$). Ma trận được center theo global mean.
 
   $$\hat r_{uj}=b^{user}_u+b^{item}_j+\frac{\sum_{v\in P_u(j)} w^{user}_{vu}\cdot(r_{vj}-B_{vj})}{\sqrt{|P_u(j)|}}+\frac{\sum_{j\in Q_t(u)} w^{item}_{jt}\cdot(r_{uj}-B_{uj})}{\sqrt{|Q_t(u)|}} \tag{2.31}$$
+
+  - *Cách đọc ký hiệu ở term thứ hai (ngoài sách).* Công thức trên chép đúng như sách in. Vế trái và term thứ nhất lấy từ Eq 2.26, nơi item đích tên là j. Term thứ hai lấy nguyên từ Eq 2.30, nơi item đích tên là t và j là biến chạy trên các item láng giềng. Vì vậy trong term thứ hai, t chính là item đích, tức j ở vế trái. Chữ j dưới dấu tổng của term này là một item láng giềng mà u đã chấm, không phải item đích. Viết lại với item đích là j và item láng giềng là i, term thứ hai là:
+
+  $$\frac{\sum_{i\in Q_j(u)} w^{item}_{ij}\cdot(r_{ui}-B_{ui})}{\sqrt{|Q_j(u)|}}$$
+
 - **Không tách được bài toán.** Phải giải một bài toán least-squares chung trên mọi ô quan sát được, bằng gradient descent. [312] báo cáo bản gộp "generally performs better" từng model riêng.
 
 ### §2.6.4 Joint Interpolation with Similarity Weighting
 
-- **Ý tưởng của [72].** Dự đoán r̂_uj bằng user-based model (Eq 2.22). Nhưng thay vì so với rating thật của chính item j, ta so với rating thật r_us của *các item khác* s của cùng user. S là tập mọi cặp (u, t) đã quan sát (Eq 2.32).
+- **Ý tưởng của [72].** Dự đoán r̂_uj bằng user-based model (Eq 2.22). Thông thường dự đoán này được so với rating thật của chính item j. Ở đây nó được so với rating thật r_us mà cùng user u đã cho *các item khác* s. Hàm mục tiêu phạt trường hợp dự đoán cho item j nằm xa rating thật của một item s giống j. Biến cần học vẫn là các hệ số w^user_vu nằm bên trong r̂_uj (Eq 2.22).
+  - *Ký hiệu.* Chữ thường s là một item mà u đã chấm. Chữ hoa S là tập mọi cặp (user, item) đã quan sát (Eq 2.32). Trong Eq 2.32, t chỉ là tên biến chạy cho item.
 
   $$S=\{(u,t): r_{ut}\text{ is observed}\} \tag{2.32}$$
-- **Hàm mục tiêu.** Tổng theo s (item user đã chấm) và j ≠ s của AdjustedCosine(j, s) · (r_us − r̂_uj)². Sai lệch giữa dự đoán cho j và rating thật của s bị phạt nặng hơn khi j và s càng giống nhau. Có thể thêm regularization, và giải bằng solver least-squares có sẵn.
+- **Hàm mục tiêu, viết cho một target user u.** Tổng chạy trên mọi item s mà u đã chấm, và với mỗi s thì chạy trên mọi item j khác s. Mỗi số hạng là AdjustedCosine(j, s) · (r_us − r̂_uj)². Sách gọi đây là hàm mục tiêu "cho target user u", nên công thức không có tổng theo u. Sai lệch giữa dự đoán cho j và rating thật của s bị phạt nặng hơn khi j và s càng giống nhau. Có thể thêm regularization, và giải bằng solver least-squares có sẵn.
 
   $$\min \sum_{s:(u,s)\in S}\ \sum_{j:j\neq s}\text{AdjustedCosine}(j,s)\cdot(r_{us}-\hat r_{uj})^2$$
 - **Dùng cả hai loại similarity theo hai vai trò khác nhau.**

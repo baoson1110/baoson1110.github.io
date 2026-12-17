@@ -370,6 +370,8 @@ flowchart LR
 
   $$\text{support}(P) = \frac{|\{\overline{X} \in C : \overline{X} \text{ thỏa } P\}|}{|C|}$$
 
+  - *Pattern thay đổi được so với cái gì (ngoài sách: cách đọc của tôi).* Sách không nói rõ mốc so sánh. Theo mạch của critiquing, tôi đọc mốc là item đang được hiển thị cho user. Mỗi kết quả trả về được so với item đó trên từng attribute: nhiều phòng ngủ hơn hay ít hơn, giá cao hơn hay thấp hơn. Một kết quả thỏa pattern "More Bedrooms, Greater Price" nếu nó có nhiều phòng ngủ hơn và giá cao hơn item đang hiển thị. Support 25% khi đó nghĩa là một phần tư số kết quả hiện tại vừa nhiều phòng ngủ hơn vừa đắt hơn item đang xem.
+
 - **Ví dụ của sách: bốn dynamic critique, xếp theo support giảm dần.** Sách nói với bài toán mua nhà, hệ thống "có thể" tìm ra: More Bedrooms, Greater Price với support 25%. More Bedrooms, More Bathrooms, Greater Price với 20%. Fewer Bedrooms, Smaller Price với 20%. More Bedrooms, Locality=Yonkers với 15%.
   - *Nhận xét (ngoài sách).* Các tỉ lệ này không tính được từ năm căn nhà ở Bảng 2, vì 25% hay 15% của năm căn không ra số nguyên căn, và Yonkers không có trong bảng. Nên coi đây là ví dụ giả định.
 - **Option mâu thuẫn ít khi lọt qua ngưỡng.** Option như "More Bedrooms, Smaller Price" có ít khả năng được giữ hơn, vì chúng "có thể" bị loại bởi ngưỡng minimum support.

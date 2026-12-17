@@ -563,13 +563,20 @@ flowchart TD
   $$u_{ik} = \frac{r_{ij}\cdot v_{jk}}{\sum_{s=1}^{n} r_{is}\cdot v_{sk}} \tag{11.26}$$
 
   Các item user $i$ chưa rate bị bỏ qua ở cả tử lẫn mẫu.
-  - *Chỉ số $j$ bị treo.* Ở vế phải, $j$ không được cộng cũng không được cố định, nên công thức như in cho ra một giá trị cho mỗi item $j$, không phải một giá trị cho mỗi cặp (user, tag). Câu "bỏ qua ở cả tử lẫn mẫu" gợi ý tử số cũng là một tổng theo item, nhưng sách không in tổng đó, và tôi không tự sửa (ngoài sách: nhận xét về công thức).
+  - *Chỉ số $j$ bị treo.* Ở vế phải, $j$ không được cộng cũng không được cố định, nên công thức như in cho ra một giá trị cho mỗi item $j$, không phải một giá trị cho mỗi cặp (user, tag). Câu "bỏ qua ở cả tử lẫn mẫu" gợi ý tử số cũng là một tổng theo item, nhưng sách không in tổng đó (ngoài sách: nhận xét về công thức).
+  - *Thêm tổng vào tử cũng không dùng được (ngoài sách).* Nếu tử là $\sum_j r_{ij} v_{jk}$ thì tử bằng mẫu, và $u_{ik} = 1$ với mọi tag. Vì vậy không tính được số nào có nghĩa từ công thức như in.
+  - *Ý của công thức, đủ để đọc tiếp.* Phần lời của sách nói $u_{ik}$ gộp hai thứ. Thứ nhất là user $i$ rate các item cao hay thấp ($r_{ij}$). Thứ hai là các item đó liên quan tới tag $k$ nhiều hay ít ($v_{jk}$). User rate cao nhiều item liên quan mạnh tới tag $k$ thì có $u_{ik}$ cao, như ví dụ "animation" ở trên.
+  - *Một dạng tính được (ngoài sách: phỏng đoán, chưa đối chiếu với [535]).* Có thể lấy trung bình rating của user $i$ trên các item đã rate, với trọng số là mức liên quan của item tới tag $k$:
+
+    $$u_{ik} = \frac{\sum_{j} r_{ij}\cdot v_{jk}}{\sum_{j} v_{jk}}$$
+
+    Dạng này có cùng hình thức với Eq 11.27 bên dưới. Các bước sau chỉ cần $u_{ik}$ là một con số cho mỗi cặp (user, tag).
   - *Khi không có rating.* $u_{ik}$ có thể suy gián tiếp từ tần suất user thăm, click, mua hay tag item. Chẳng hạn thay $r_{ij}$ bằng số lần user đã tag item $j$, không nhất thiết bằng tag $k$.
 - **Bước 3, cách đơn giản: trung bình trên các tag của item (Eq 11.27).** Gọi $T_j$ là tập tag của item $j$. Điểm sở thích của user $i$ với item $j$ là:
 
   $$p_{ij} = \frac{\sum_{r \in T_j} u_{ir}\cdot v_{jr}}{\sum_{r \in T_j} v_{jr}} \tag{11.27}$$
 
-  $p_{ij}$ "có thể" không nằm trong thang rating, nhưng vẫn dùng được để xếp hạng item cho user.
+  Ở Eq 11.27 và Eq 11.28, chữ $r$ dưới dấu tổng là chỉ số tag chạy trong $T_j$, không phải rating. Sách dùng chữ này như vậy. $p_{ij}$ "có thể" không nằm trong thang rating, nhưng vẫn dùng được để xếp hạng item cho user.
 - **Bước 3, cách tốt hơn: học trọng số bằng regression (Eq 11.28).** Giả định rating của user $i$ cho item $j$ là tuyến tính theo sở thích tag, với $j$ cố định và $i$ thay đổi:
 
   $$r_{ij} = \sum_{r \in T_j} u_{ir}\cdot w_{jr} \qquad \forall i : r_{ij} \text{ observed} \tag{11.28}$$

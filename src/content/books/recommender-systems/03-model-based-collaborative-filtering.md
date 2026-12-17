@@ -536,9 +536,11 @@ Nguồn: Aggarwal, *Recommender Systems: The Textbook* (2016), Chapter 3, trang 
 
 - **Khung tổng quát cho hybrid.** Công thức là (Eq 3.39):
   $$\hat r_{ij} = \underbrace{[(U + FY)V^T]_{ij}}_{\text{latent factor}} + \beta \cdot \underbrace{F(C_i^{user}, C_j^{item}, R_i^{user}, R_j^{item})}_{\text{model khác}}$$
-  $C$ là vector keyword của profile, $R^{user}$ và $R^{item}$ là observed rating của user và của item, và $\beta$ cân bằng hai phần. Parameter của $F$ được tối ưu cùng với latent factor.
-- **Model tích hợp neighborhood là một trường hợp đặc biệt.** Ở đó $F$ là linear regression chỉ dùng $R_j^{item}$ và bỏ qua các đối số khác.
-- **$F$ có thể là gần như bất cứ thứ gì.** Ví dụ feature-based regression, topic modeling, hoặc dữ liệu xã hội, vị trí, thời gian. Social regularization (§11.3.8, Ch 11) là một ví dụ ghép latent factor với social trust. Sách coi việc tìm nguồn dữ liệu mới để ghép vào latent factor model là hướng có "significant scope" để cải thiện.
+  $C_i^{user}$ và $C_j^{item}$ là vector keyword của profile user $i$ và của profile item $j$. $R_i^{user}$ là các observed rating của user $i$, và $R_j^{item}$ là các observed rating của item $j$, tức một dòng và một cột của ratings matrix $R$. $\beta$ cân bằng hai phần.
+  - *Chữ $F$ có hai nghĩa trong cùng công thức.* Sách in như vậy. $F$ không có ngoặc, trong $(U + FY)V^T$, là ma trận implicit feedback của §3.6.4.6. $F(\cdot)$ có ngoặc là một hàm dự đoán có parameter, nhận profile và rating làm đối số. Hàm này không liên quan tới ma trận $F$.
+  - *Cách học.* Parameter của hàm $F(\cdot)$ được tối ưu cùng với latent factor để giảm sai số dự đoán của Eq 3.39.
+- **Model tích hợp neighborhood là một trường hợp đặc biệt.** Ở đó hàm $F(\cdot)$ là linear regression chỉ dùng $R_j^{item}$ và bỏ qua các đối số khác.
+- **Hàm $F(\cdot)$ có thể là gần như bất cứ thứ gì.** Ví dụ feature-based regression, topic modeling, hoặc dữ liệu xã hội, vị trí, thời gian. Social regularization (§11.3.8, Ch 11) là một ví dụ ghép latent factor với social trust. Sách coi việc tìm nguồn dữ liệu mới để ghép vào latent factor model là hướng có "significant scope" để cải thiện.
 
 ## 3.8 Summary — điều cần nhớ
 

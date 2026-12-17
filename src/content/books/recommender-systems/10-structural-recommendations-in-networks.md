@@ -147,10 +147,11 @@ Ghi chú về phạm vi:
 - **Ý chính giống PageRank: user và nội dung tốt tự nối với nhau.** Nhờ cấu trúc link tăng cường lẫn nhau, có thể tìm đồng thời user và nội dung liên quan. Đồng thời vẫn phải dùng ranking cá nhân hoá, vì kết quả có thể được may đo cho từng user hay từng truy vấn.
 - **Ví dụ của sách: SocialRank [602] với keyword "birds".** User gõ "birds" trên một mạng như Flickr để tìm ảnh. Personalized PageRank được chạy, trong đó các text node chứa keyword đó nhận trọng số teleport lớn hơn. Nếu cần, một số user node cũng được tăng trọng số để kéo random walk về gần chúng. $\alpha$ chỉnh cán cân giữa cá nhân hoá và popularity theo citation.
 - **Thách thức: một loại node có thể lấn át.** Nếu một loại có số node lớn hơn nhiều, nó có thể chi phối toàn bộ việc xếp hạng. Sách nói tình huống này đặc biệt hay gặp trong thực tế. Vì vậy mỗi loại nên nhận gợi ý từ các loại khác, nhưng việc xếp hạng từng loại được giữ riêng.
-- **Cách làm của [602]: lặp hai bước đến khi hội tụ.** Ban đầu, dựng một similarity matrix node-node trong từng loại.
+- **Cách làm của [602]: lặp hai bước đến khi hội tụ.** Thay vì chạy một lần xếp hạng trên cả network, [602] xếp hạng riêng trong từng loại node. Ban đầu, dựng một similarity matrix node-node trong từng loại. Sách không nói similarity ban đầu được tính từ đâu. Sau đó lặp hai bước dưới đây, trong đó hạng của các loại khác được dùng để chỉnh similarity matrix của từng loại cho vòng kế tiếp.
   - *Bước 1.* Chạy PageRank riêng trên similarity matrix của từng loại (text, ảnh, actor) để xếp hạng từng node.
-  - *Bước 2.* Dùng hạng để chỉnh lại similarity matrix. Hai node được tăng độ giống nếu chúng nối tới cùng một node, hoặc tới các node hạng cao và kết nối dày đặc ở một loại khác.
-  - *Kết quả.* Chi tiết bước 2 nằm trong [602]. Theo sách, [602] cho thấy cách này cho ra ranking cá nhân hoá nhờ coi trọng các tín hiệu xã hội.
+  - *Bước 2.* Dùng hạng để chỉnh lại similarity matrix. Hai node được tăng độ giống nếu chúng nối tới cùng một node thuộc loại khác. Chúng cũng được tăng độ giống nếu chúng nối tới những node thuộc một loại khác, có hạng cao và nối dày đặc với nhau. Chi tiết bước này nằm trong [602].
+  - *Kết quả.* Theo sách, [602] cho thấy cách này cho ra ranking cá nhân hoá nhờ coi trọng các tín hiệu xã hội.
+  - *Hai chỗ sách để ngỏ (ngoài sách: nhận xét).* Thứ nhất, sách không nói PageRank chạy thế nào trên một similarity matrix. Cách hiểu thông thường là coi độ giống giữa hai node cùng loại là trọng số cạnh giữa chúng. Thứ hai, sách không nói truy vấn "birds" đi vào vòng lặp này ở bước nào. Bullet về "birds" ở trên mô tả personalized PageRank trên cả network. Vòng lặp hai bước này là cách [602] tránh việc một loại node lấn át. Muốn biết hai phần ghép với nhau ra sao thì phải đọc [602].
 
 #### 10.2.3.3 Traditional Collaborative Filtering
 
@@ -265,8 +266,9 @@ until T iterations
 
 - **Rating cộng social connection là CF tổng quát hơn.** Bối cảnh: có rating của nhiều user cho nhiều sản phẩm, và có cả quan hệ xã hội giữa các user. Neighborhood-based CF thuần chỉ tính độ giống của rating, không tính homophily. Theo sách, rõ ràng việc tính đến homophily có thể có lợi.
 - **Phép so sánh với classification vẫn đúng.** Ch 1 và Ch 3 đã nói CF là dạng tổng quát của classification. Theo sách, phép so sánh này vẫn đúng trên social network.
-- **Unary rating: ICA xử lý dễ dàng.** Với unary rating, việc thích một sản phẩm được đưa vào làm keyword tại node. Nhãn của node là sản phẩm đang quan tâm, còn lượt thích các sản phẩm khác được coi là keyword nội dung. Bài toán thành collective classification có content tại node, và ICA xử lý dễ dàng.
-- **Rating không unary: multilabel collective classification [306].** Rating của mỗi sản phẩm là một nhãn riêng. Khi số mức rating ít, mỗi mức được coi là một giá trị rời rạc. Mọi item được xử lý một lần. Sách viết "a single node may have multiple nodes corresponding to the ratings of various items"; tôi đọc là một node có nhiều nhãn, mỗi nhãn ứng với rating của một item. Mục tiêu là dùng rating đã có cùng cấu trúc network để đoán rating cho các item. Kỹ thuật của [306] áp dụng trực tiếp được.
+- **Unary rating: ICA xử lý dễ dàng.** Unary rating nghĩa là user chỉ có cách nói mình thích một sản phẩm, không có cách nói không thích. Mỗi node của social network là một user. Lượt thích một sản phẩm được ghi vào node của user như một keyword. Sách viết rằng nhãn của node "được xác định bởi sản phẩm đang quan tâm", còn nhãn cho các sản phẩm khác được coi là keyword nội dung. Bài toán thành collective classification có content tại node, và ICA (§10.3.1) xử lý dễ dàng.
+  - *Cách đọc (ngoài sách).* Chọn một sản phẩm đích, gọi là P. Nhãn của mỗi user node là việc user đó có thích P hay không. Lượt thích các sản phẩm khác là feature của node. Bài toán là đoán nhãn cho những user chưa biết, dựa trên feature của chính họ và nhãn của các user nối với họ. Muốn gợi ý một sản phẩm khác thì lặp lại với sản phẩm đó làm đích.
+- **Rating không unary: multilabel collective classification [306].** Rating của mỗi sản phẩm là một nhãn riêng. Khi số mức rating ít, mỗi mức được coi là một giá trị rời rạc. Mọi item được xử lý cùng lúc. Sách viết "a single node may have multiple nodes corresponding to the ratings of various items"; tôi đọc là một node có nhiều nhãn, mỗi nhãn ứng với rating của một item. Mục tiêu là dùng rating đã có cùng cấu trúc network để đoán rating cho các item. Kỹ thuật của [306] áp dụng trực tiếp được.
 
 ### 10.4 Recommending Friends: Link Prediction
 
@@ -393,9 +395,9 @@ until T iterations
 - **Regularization chia theo degree.** Sách nói đây là regularization "slightly more refined" so với Ch 3. OutDegree(i) và InDegree(j) là out-degree của $i$ và in-degree của $j$, tính trên $S_P \cup S_N$ chứ không chỉ trên $S_P$.
 - **Ensemble qua nhiều mẫu $S_N$.** Factorize nhiều lần với các lần rút $S_N$ khác nhau. Mỗi lần có thể cho dự đoán hơi khác cho một cạnh. Lấy trung bình các dự đoán của từng ô làm kết quả cuối.
 - **Thay mẫu bằng trọng số.** Có thể đưa mọi ô 0 vào $S_N$ và giải bài toán có trọng số, trong đó ô khác 0 có trọng số $\theta > 1$ lớn hơn ô 0. $\theta$ được học bằng cross-validation. Khi đó SGD không còn dùng được, vì số ô quá lớn. Nhưng vì đa số ô là 0, có mẹo [260] để chạy weighted ALS (alternating least squares) hiệu quả.
-- **Cách này tổng quát.** Nó dùng được cho network có hướng và/hoặc có dấu.
-  - *Không dấu.* Có thể ràng buộc factor không âm để tránh overfitting. Thay đổi duy nhất trong cập nhật là đặt mọi factor âm về 0 sau mỗi vòng.
-  - *Vô hướng.* Thay mỗi cạnh vô hướng bằng hai cạnh có hướng. $S_N$ nên dựng bằng cách rút cặp node không có cạnh, rồi đưa cả hai chiều vào $S_N$.
+- **Cách này tổng quát.** Sách nói nó dùng được cho network có hướng và/hoặc có dấu. Signed network (network có dấu) là network mà mỗi cạnh mang dấu dương hoặc âm, ví dụ thích hoặc không thích. Unsigned network (không dấu) chỉ có cạnh dương. Định nghĩa này là ngoài sách: sách dùng hai term ở đây mà không giải thích, và Hình 9 ở §10.4.6.1 vẽ một signed network. Có dấu và có hướng là hai tính chất độc lập với nhau. Phần trình bày ở trên viết cho graph có hướng với ma trận $A$ chỉ gồm 0 và 1, tức một network có hướng và không dấu. Sách không mô tả riêng các bước cho network có dấu. Hai sub-bullet dưới đây là hai phần chỉnh mà sách nêu. Phần thứ nhất là một tuỳ chọn thêm cho network không dấu, không bắt buộc. Phần thứ hai dành cho network vô hướng.
+  - *Network không dấu.* Có thể ràng buộc factor không âm để tránh overfitting. Thay đổi duy nhất trong cập nhật là đặt mọi factor âm về 0 sau mỗi vòng.
+  - *Network vô hướng.* Thay mỗi cạnh vô hướng bằng hai cạnh có hướng. $S_N$ nên dựng bằng cách rút cặp node không có cạnh, rồi đưa cả hai chiều vào $S_N$.
 
 #### 10.4.5.1 Symmetric Matrix Factorization
 
@@ -421,7 +423,7 @@ until T iterations
 
   Degree(i) là số cạnh chạm $i$, kể cả các "cạnh" trong $S_N$.
 - **Chọn $\lambda$.** $\lambda$ thường được chọn bằng cross-validation hoặc thử nhiều giá trị trên một tập hold-out.
-- **Điểm mạnh của matrix factorization: chạy cho cả network có dấu lẫn không dấu.** Các biến thể nhỏ dùng được cho cả graph có hướng lẫn vô hướng. Theo sách, điều này không đúng với nhiều phương pháp link prediction khác, vốn được thiết kế cho network vô hướng và không dấu.
+- **Điểm mạnh của matrix factorization: chạy được trên nhiều loại network.** Sách nêu hai ý. Thứ nhất, phương pháp chạy trơn tru cho cả network có dấu lẫn không dấu. Thứ hai, các biến thể nhỏ của nó dùng được cho cả graph có hướng lẫn vô hướng. Theo sách, điều này không đúng với nhiều phương pháp link prediction khác, vốn được thiết kế cho network vô hướng và không dấu.
 - **Thêm bias.** Có thể thêm bias variable vào factorization như CF truyền thống (Ch 3, §3.6.4.5). Theo sách, thêm bias "intuitively equivalent" với dùng nguyên lý preferential attachment trong network. Với graph không dấu, có thể dùng non-negative matrix factorization. Một số phương pháp này dùng được hai chiều với CF khi ma trận rating biểu diễn được thành user-item graph [235].
 
 ### 10.4.6 Connections Between Link Prediction and Collaborative Filtering

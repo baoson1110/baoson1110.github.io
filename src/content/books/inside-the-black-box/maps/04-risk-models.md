@@ -46,7 +46,7 @@ flowchart TD
     E2["Long CVX + short an equal amount of XOM<br/>→ indifferent to market direction<br/>Rule: remove unintended exposures (not paid enough)"]
     E3["Risk control inside alpha: forecast each stock<br/>relative to its sector → no sector bet<br/>(the whole risk model can live in the alpha model)"]
     E5["Unconstrained market-neutral value model<br/>'very likely' = hidden bet on small caps<br/>(buys fallen stocks, shorts rallied ones)"]
-    E4["Theory-driven model: predefined, named systematic<br/>risks (not diversifiable): market, sector, size, rates<br/>→ measure, then bet on purpose or eliminate"]
+    E4["Theory-driven model: predefined, named systematic<br/>risks (not diversifiable): market, sector, market cap, rates<br/>→ measure, then bet on purpose or eliminate"]
     E1 --> E2
     E2 --> E3
     E2 --> E4
@@ -55,7 +55,7 @@ flowchart TD
 
   subgraph SG5["⑤ Theory-driven or empirical risk model? (4.2.2–4.2.3)"]
     P1["Empirical model: PCA on history finds unnamed factors<br/>Treasuries: 1st factor 'usually' = level of rates<br/>stocks: market, 'usually' then sector; common in stat arb"]
-    P2["'Fooled' by data: non-persistent or spurious factors<br/>Regime change: stale history → risks modelled wrongly,<br/>right again only if it persists — no fix given (both)"]
+    P2["'Fooled' by data: non-persistent or spurious factors<br/>Regime change: stale history → risks modelled wrongly,<br/>right again only if it persists (no fix given for either)"]
     P4["Data vs adaptiveness: 2 years of daily data ≈ 520 days<br/>→ only 2 of 520 points change per day → slow to adapt<br/>shorter window → statistics too weak to act on"]
     P5["Partial fix ('in part'): 1-minute intraday snapshots<br/>= 'almost 400' data points per day<br/>→ far fewer days for the same significance"]
     P6["Theory: factors make sense → faith in bad spells<br/>(Buffett in the Internet bubble), but rigid<br/>Empirical: 'may be' more adaptive (e.g., Iraq 2003)"]
@@ -70,7 +70,7 @@ flowchart TD
   end
 
   subgraph SG6["⑥ Where should risk control live? (end of 4.2.3)"]
-    L1["Blend deep-value + earnings-surprise signals, then<br/>one overarching risk model → controls sector/size<br/>for stocks driven almost entirely by big news"]
+    L1["Blend deep-value + earnings-surprise signals, then<br/>one overarching risk model → controls sector/market cap<br/>for stocks driven almost entirely by big news"]
     L2["Author's 'firm opinion': build exposure choices<br/>into each alpha, each with its own risk budget<br/>risk model stays: shows the bets, 'perhaps' broad bands"]
     L1 --> L2
   end
@@ -81,7 +81,7 @@ flowchart TD
     L4 --> L6
   end
 
-  K(["Takeaway (4.4): be intentional about each exposure<br/>identify → measure → decide; less risk 'almost always'<br/>= less return; outcome rests on PM judgment"])
+  K(["Takeaway (4.4): be intentional about each exposure<br/>identify → measure → decide; less risk 'almost always'<br/>= less return; rests on portfolio manager's judgment"])
 
   W2 -->|"defines"| H
   W3 -->|"avoided by"| E3
@@ -92,7 +92,7 @@ flowchart TD
   E4 -->|"same goal, from data"| P1
   E4 -->|"theory side of"| P6
   E3 -.->|"taken further by"| L2
-  P7 -.->|"if used as overlay"| L1
+  P7 -.->|"as one overarching model"| L1
   M2 -.->|"same logic, strategy level"| L4
   L2 -.->|"still blind to"| L4
   P7 -->|"same goal either way"| K

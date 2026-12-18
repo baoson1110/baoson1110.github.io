@@ -97,7 +97,7 @@ Ghi chú về phạm vi:
 - **Lựa chọn phổ biến nhất là dùng mọi instrument cho một phần thời gian.** Theo tác giả, đây là cách quant ưa dùng nhất, nhưng còn xa mới phổ quát, vì có một đánh đổi:
   - *Lợi của nhiều dữ liệu.* Model phải khớp với nhiều kịch bản và sự kiện thị trường hơn, và điều này có thể giúp nó robust (bền vững) hơn. Khi chạy thật, nó đã "thấy" và thích nghi với các môi trường trong giai đoạn in-sample dài.
   - *Cái giá.* Model được thấy càng nhiều dữ liệu khi tinh chỉnh thì rủi ro càng lớn rằng nó chỉ là một lời giải thích tốt cho quá khứ, không hơn.
-  - *Cách nhiều quant chọn.* Vì vậy nhiều quant dùng một lát cắt hợp lý (reasonable cross-section) của dữ liệu để test in-sample và fit model.
+  - *Cách nhiều quant chọn.* Vì rủi ro đó, nhiều quant chỉ dùng một phần hợp lý của dữ liệu để test in-sample và fit model, thay vì dùng toàn bộ. Sách viết "a reasonable cross-section of the data". Sách không nói phần này được chọn theo breadth, theo length hay cả hai. Lựa chọn phổ biến nhất mà sách nêu ở trên là giữ mọi instrument và chỉ lấy một phần thời gian.
 
 ### 9.3.2 What Constitutes a "Good" Model?
 

@@ -154,7 +154,7 @@ Ghi chú về phạm vi:
   - *Tham chiếu trong sách:* sách dẫn Section 16.1.2.1 cho "the dynamic … relating to investor perception". Phần nói về việc nhà đầu tư chọn quỹ theo danh tiếng (tình thế feast-or-famine) thực ra nằm ở thân Section 16.1.2, ngay trước 16.1.2.1. Sách không nói rõ tham chiếu này trỏ tới đoạn nào.
 - **Phía cung: những quỹ quant ổn nhưng nhỏ chỉ vì đang nhỏ.** Hình 2 vẽ cung và cầu của thị trường này.
   - *Vấn đề:* nhiều quant strategy hoàn toàn ổn, do những công ty quant hoàn toàn ổn chạy, đơn giản là không thu hút được nhà đầu tư. Theo tác giả, lý do chủ yếu, một cách trớ trêu, là họ chưa có sẵn sự quan tâm của nhà đầu tư. Ông hay nói "size begets size", tức quỹ đã lớn thì dễ gọi thêm vốn.
-  - *Ai tận dụng:* ít nhất một vài platform do những người hiểu sâu quant trading đứng đầu. Các platform cạnh tranh nhân tài với nhau và với nhà đầu tư. Trong cuộc cạnh tranh đó, những công ty sành sỏi hơn này đang thâu tóm các quỹ quant chỉ nhỏ vì đang nhỏ.
+  - *Ai tận dụng:* ít nhất một vài platform do những người hiểu sâu quant trading đứng đầu. Theo sách, các platform cạnh tranh giành nhân tài với nhau và với cả nhà đầu tư. Sách không nói nhà đầu tư giành nhân tài theo nghĩa nào. Ý này cũng khó khớp với ý ngay trên, rằng các quỹ này nhỏ chính vì nhà đầu tư chưa để ý tới họ (nhận xét ngoài sách). Điều sách nói rõ là trong cuộc cạnh tranh đó, những platform sành sỏi hơn đang "snapping up" (giành lấy) các quỹ quant chỉ nhỏ vì đang nhỏ, tức những quỹ mà nhà đầu tư đang bỏ qua. Sách không nói việc đó là mua lại quỹ hay đưa đội giao dịch về platform.
   - *Thêm nguồn cung:* ngoài ra còn hàng loạt lý do không liên quan tới đầu tư khiến vẫn còn nhiều cơ hội tìm thấy capacity thú vị chưa được lấp đầy. Sách không liệt kê các lý do đó.
 - **Phía cầu: những công ty có nhiều vốn hơn ý tưởng.** Cầu đến từ các công ty có nhiều vốn hơn số ý tưởng nội bộ thật tốt để lấp đầy capacity của mình. Tác giả hỏi: nếu bạn mua được một phiên bản được nghĩ kỹ của một strategy mà bạn chưa kịp tự phát triển, và có thể bạn còn không có đúng người để theo đuổi nó, thì tại sao không ít nhất cân nhắc tìm một strategy như vậy? Ông nói strategy đó có thể có sẵn vì thị trường cho capacity của quant hedge fund đang phi hiệu quả (inefficient), tức vốn không chảy tới những quỹ đáng nhận nó (cách hiểu ngoài sách).
 
@@ -247,7 +247,7 @@ flowchart TD
 | Crypto | sơ khai năm 2013; nay có HFT và quant fund rất tích cực | xu hướng "will likely only continue" |
 | Nước | có thể đặc biệt thú vị, do trái đất nóng lên | "may be" |
 | Options, credit | quant chưa tiến gần tới việc giải mã hoàn toàn | "I believe" |
-| Sports betting | được chú ý nhiều hơn trước | không có hedge |
+| Sports betting | được chú ý nhiều hơn trước | sách nói thẳng, không kèm từ rào đón |
 | Venture giai đoạn đầu | AL Ventures, 2021, một trong số rất ít quỹ systematic | nghiên cứu của Othman: "time will tell" |
 | Tiền bản quyền nhạc | model dùng số lượt nghe Spotify, có vẻ chạy khá tốt | "very likely" được chú ý nhiều hơn |
 
@@ -301,7 +301,7 @@ flowchart TD
 - **Ba mảng tiến bộ ít hơn nhiều.** Đó là research về portfolio construction, risk modeling và execution. Đây cũng là ba lĩnh vực mà 16.1.3 gọi là có lẽ còn màu mỡ cho research.
   - *Nhận xét ngoài sách:* câu này không trái với việc 16.2 nói ML được dùng rộng rãi trong execution algorithm. Một câu nói về mức tiến bộ của research, câu kia nói về mức độ sử dụng một công cụ. Sách không đặt hai câu cạnh nhau.
 - **Ngành cũng được định hình lại phần nào.** Cách nhà đầu tư nhìn và tiếp cận mảng quant đã thay đổi, và nhất là vai trò của các multi-manager platform (16.1.2).
-- **Nhưng theo tác giả, nhiều thứ vẫn y nguyên.** Công việc của một quant vẫn là câu hỏi đầu tư như thế nào, nhiều hơn là câu hỏi dùng strategy nào để đầu tư. Các loại strategy cũng phần lớn ("largely") vẫn như cũ.
+- **Nhưng theo tác giả, nhiều thứ vẫn y nguyên.** Công việc của một quant vẫn là câu hỏi đầu tư như thế nào, nhiều hơn là câu hỏi dùng strategy nào để đầu tư. Sách không giải thích thêm câu này. Cách hiểu của tôi (ngoài sách): phần lớn công sức của quant nằm ở cách làm, tức quy trình nghiên cứu, kiểm chứng và xây hệ thống để thực hiện một ý tưởng, chứ không nằm ở việc chọn loại strategy. Các loại strategy cũng phần lớn ("largely") vẫn như cũ.
 - **AI là một ẩn số đáng kể.** AI có thể đang ở phía chân trời. Theo tác giả, AI sẽ ảnh hưởng thế nào tới thị trường vốn nói chung và tới đầu tư quant nói riêng là "a significant unknown". Ở 16.2, ông đoán các công cụ AI mới có lẽ chỉ có tác động nhỏ so với những gì đã xảy ra. Sách giữ cả hai câu và không đặt chúng cạnh nhau.
 - **Biến cố toàn cầu dày hơn, và đó là một trong những điều khó hơn đối với quant.** Tác giả tin rằng những năm gần đây có tần suất các sự kiện lớn toàn cầu về địa chính trị, y tế và khí hậu cao hơn bất kỳ thời điểm nào trong lịch sử hiện đại. Theo ông, điều đó có vẻ khó giảm bớt trong thời gian tới. Nó vẫn là một trong những điều khó xử lý hơn đối với quant strategy.
 - **Lời kết: đáng theo dõi cách quant thích nghi.** Gần đây quant nhìn chung vẫn tiếp tục cho kết quả tốt. Dù vậy, tác giả cho rằng rất đáng theo dõi cách họ thích nghi với một thế giới còn nhiều hơn nữa những hỗn loạn có hệ quả lớn, những thảm họa và những sự kiện chưa từng có.

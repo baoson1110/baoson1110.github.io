@@ -50,7 +50,7 @@ Ghi chú về phạm vi:
 - **Thế hệ thứ hai ra đời khi có dữ liệu volume.** Nghiên cứu chuyển sang tác động của volume lên giá. Hai ví dụ sách nêu là Kyle [1985] và Amihud [2002].
 - **Thế hệ thứ ba bắt đầu sau năm 1996 với PIN theory, mà sách gọi là một bước đột phá lớn.** Maureen O'Hara, David Easley và cộng sự công bố lý thuyết "probability of informed trading" (PIN) (Easley et al. [1996]).
   - *Nội dung.* PIN giải thích bid-ask spread là hệ quả của một quyết định chiến lược tuần tự giữa liquidity provider và position taker. Liquidity provider là market maker, người đặt sẵn giá mua và giá bán. Position taker là informed trader, người giao dịch vì có thông tin. Bid-ask spread là khoảng cách giữa giá bán thấp nhất (ask, hay offer) và giá mua cao nhất (bid).
-  - *Ý chính, theo cách sách diễn đạt.* Market maker là người bán cho informed trader một option, là quyền chọn đúng lúc để giao dịch ngược với market maker. Sách gọi đó là "the option to be adversely selected". Adverse selection (bị chọn ngược) nghĩa là người chịu giao dịch với mình thường là người biết điều bất lợi cho mình. Bid-ask spread là premium (phí) mà market maker đòi cho option đó. Sách không giải thích vì sao đây là một option. Theo tôi hiểu, quote của market maker là một cam kết mua hoặc bán ở giá đã niêm yết, nên informed trader chỉ khớp vào khi giá đó có lợi cho mình, giống người giữ option chỉ thực hiện quyền khi có lời.
+  - *Ý chính, theo cách sách diễn đạt.* Market maker là người bán cho informed trader một option, là quyền chọn đúng lúc để giao dịch ngược với market maker. Sách gọi đó là "the option to be adversely selected". Adverse selection (bị chọn ngược) nghĩa là người chịu giao dịch với mình thường là người biết điều bất lợi cho mình. Bid-ask spread là premium (phí) mà market maker đòi cho option đó. Theo tôi hiểu, quote của market maker là một cam kết mua hoặc bán ở giá đã niêm yết, nên informed trader chỉ khớp vào khi giá đó có lợi cho mình, giống người giữ option chỉ thực hiện quyền khi có lời.
   - *VPIN.* Easley et al. [2012a, 2012b] giải thích cách ước lượng VPIN, một ước lượng high-frequency của PIN khi dữ liệu được sample theo volume, tức đóng một bar mỗi khi một lượng volume cố định được giao dịch (xem 19.5.2). Section 19.5.2 lại ghi người đề xuất VPIN là Easley et al. [2011].
 - **Tài liệu sách gợi ý đọc thêm.** O'Hara [1995] và Hasbrouck [2007] là bộ tổng hợp tốt về các model microstructure low-frequency. Easley et al. [2013] trình bày các model high-frequency theo cách hiện đại.
 
@@ -121,14 +121,14 @@ Ghi chú về phạm vi:
 
 #### 19.3.3 High-low volatility estimator
 
-- **Volatility tính từ high và low chính xác hơn volatility tính từ giá đóng cửa.** Beckers [1983] cho thấy điều này. Sách không giải thích vì sao.
+- **Volatility tính từ high và low chính xác hơn volatility tính từ giá đóng cửa.** Beckers [1983] cho thấy điều này.
   - *Lý do thường gặp (ngoài sách).* High và low phản ánh cả đường đi của giá bên trong khoảng thời gian, còn giá đóng cửa chỉ là một điểm. Vì vậy mỗi quan sát high-low mang nhiều thông tin về độ dao động hơn.
 - **Parkinson [1980] nối range high-low với volatility.** Với giá được quan sát liên tục và đi theo geometric Brownian motion (mô hình mà log giá là một random walk liên tục):
 
   $$\begin{gathered} E\left[\frac1T \sum_{t=1}^{T} \left(\log\left[\frac{H_t}{L_t}\right]\right)^2\right] = k_1 \sigma_{HL}^2 \\ E\left[\frac1T \sum_{t=1}^{T} \log\left[\frac{H_t}{L_t}\right]\right] = k_2 \sigma_{HL} \end{gathered}$$
 
   Ở đây $k_1 = 4\log[2]$, $k_2 = \sqrt{8/\pi}$, còn $H_t$ và $L_t$ là giá cao nhất và thấp nhất của bar $t$. Ngoài sách: $k_1 \approx 2.773$ và $k_2 \approx 1.596$.
-- **Nhờ đó feature volatility $\sigma_{HL}$ có thể được ước lượng robust từ high và low quan sát được.** Ở đây $T$ là số bar. Theo tôi hiểu, $\sigma_{HL}$ là volatility của log giá trong một bar, vì công thức lấy trung bình trên từng bar. Sách không nói "robust" theo nghĩa nào. Ngoài sách: đảo đẳng thức thứ nhất cho $\hat\sigma_{HL} = \sqrt{\frac{1}{k_1 T}\sum_{t=1}^{T}\left(\log[H_t/L_t]\right)^2}$.
+- **Nhờ đó feature volatility $\sigma_{HL}$ có thể được ước lượng robust từ high và low quan sát được.** Ở đây $T$ là số bar. Theo tôi hiểu, $\sigma_{HL}$ là volatility của log giá trong một bar, vì công thức lấy trung bình trên từng bar. Ngoài sách: đảo đẳng thức thứ nhất cho $\hat\sigma_{HL} = \sqrt{\frac{1}{k_1 T}\sum_{t=1}^{T}\left(\log[H_t/L_t]\right)^2}$.
 
 #### 19.3.4 Corwin and Schultz
 
@@ -241,7 +241,7 @@ flowchart TD
 
   $$\begin{gathered} \mu = p_0, \qquad \lambda = \frac12\sqrt{\frac{\Sigma_0}{\sigma_u^2}} \\ \beta = \sqrt{\frac{\sigma_u^2}{\Sigma_0}}, \qquad \alpha = p_0\sqrt{\frac{\sigma_u^2}{\Sigma_0}} \;\text{(như sách in)} \end{gathered}$$
 
-  - *Hiệu quả thị trường ở đây (ngoài sách).* Sách không nói hiệu quả thị trường nghĩa là gì. Trong model gốc của Kyle, đó là điều kiện giá bằng kỳ vọng của $v$ khi biết order flow, $p = E[v \mid y]$. Ghép điều kiện đó với $\beta = 1/(2\lambda)$ cho đúng $\lambda$ và $\beta$ ở trên.
+  - *Hiệu quả thị trường ở đây (ngoài sách).* Trong model gốc của Kyle, hiệu quả thị trường là điều kiện giá bằng kỳ vọng của $v$ khi biết order flow, $p = E[v \mid y]$. Ghép điều kiện đó với $\beta = 1/(2\lambda)$ cho đúng $\lambda$ và $\beta$ ở trên.
   - *Dấu của $\alpha$ (ngoài sách).* Sách in $\alpha$ không có dấu trừ. Thay $\mu = p_0$ và $\lambda$ ở trên vào công thức $\alpha = -\mu/(2\lambda)$ của chính sách thì được $\alpha = -p_0\sqrt{\sigma_u^2/\Sigma_0}$. Với dấu trừ đó, demand là $x = \beta(v - p_0)$: informed trader mua khi $v > p_0$ và bán khi $v < p_0$.
 - **Lợi nhuận kỳ vọng của informed trader viết lại được thành:**
 
@@ -250,14 +250,14 @@ flowchart TD
 - **Theo sách, informed trader có ba nguồn lợi nhuận.**
   - *Mispricing* của security, tức khoảng lệch $(v - p_0)$ giữa giá trị cuối và giá hiện tại.
   - *Variance của net order flow của noise trader*, $\sigma_u^2$. Noise càng nhiều, informed trader càng dễ che giấu ý định.
-  - *Nghịch đảo của variance của giá trị cuối kỳ*, $1/\Sigma_0$. Volatility càng thấp, càng dễ biến mispricing thành tiền. Sách không giải thích cơ chế. Theo tôi đọc công thức, $\Sigma_0$ nhỏ làm $\lambda$ nhỏ, nên lệnh của informed trader ít làm giá chạy, và $E[\pi] = (v - p_0)^2/(4\lambda)$ lớn hơn.
+  - *Nghịch đảo của variance của giá trị cuối kỳ*, $1/\Sigma_0$. Volatility càng thấp, càng dễ biến mispricing thành tiền. Theo tôi đọc công thức, $\Sigma_0$ nhỏ làm $\lambda$ nhỏ, nên lệnh của informed trader ít làm giá chạy, và $E[\pi] = (v - p_0)^2/(4\lambda)$ lớn hơn.
 - **Trong model của Kyle, $\lambda$ đo price impact.** Theo sách, illiquidity tăng theo độ bất định về $v$ và giảm theo lượng noise. Ngoài sách: đó chính là điều công thức $\lambda = \frac12\sqrt{\Sigma_0/\sigma_u^2}$ nói.
 - **Kyle's λ được ước lượng làm feature bằng regression:**
 
   $$\Delta p_t = \lambda (b_t V_t) + \varepsilon_t$$
 
   Ở đây $\{p_t\}$ là chuỗi giá, $\{b_t\}$ là chuỗi aggressor flag, $\{V_t\}$ là chuỗi volume giao dịch. Vì vậy $\{b_t V_t\}$ là chuỗi signed volume, hay net order flow.
-- **Figure 19.1 của sách là histogram của Kyle's λ ước lượng trên E-mini S&P 500 futures.** E-mini S&P 500 là hợp đồng futures cỡ nhỏ trên chỉ số S&P 500. Futures là hợp đồng mua bán một tài sản ở giá chốt hôm nay cho một ngày giao trong tương lai. Sách không bình luận hình, và không nói mỗi λ trong histogram được ước lượng trên window nào. Điều này cũng đúng với Figure 19.2 và 19.3. Theo tôi đọc hình, trục x chạy từ 0 tới $2 \times 10^{-3}$, phân phối lệch phải, và đỉnh nằm quanh $0.4$ tới $0.5 \times 10^{-3}$.
+- **Figure 19.1 của sách là histogram của Kyle's λ ước lượng trên E-mini S&P 500 futures.** E-mini S&P 500 là hợp đồng futures cỡ nhỏ trên chỉ số S&P 500. Futures là hợp đồng mua bán một tài sản ở giá chốt hôm nay cho một ngày giao trong tương lai. Theo tôi đọc hình, trục x chạy từ 0 tới $2 \times 10^{-3}$, phân phối lệch phải, và đỉnh nằm quanh $0.4$ tới $0.5 \times 10^{-3}$. Sách không nói mỗi λ trong histogram được ước lượng trên window nào, và điều này cũng đúng với Figure 19.2 và 19.3.
 
 #### 19.4.2 Amihud's lambda
 
@@ -268,7 +268,7 @@ flowchart TD
 
   Ở đây $B_\tau$ là tập trade trong bar $\tau$, $\tilde p_\tau$ là giá đóng của bar $\tau$, và $p_t V_t$ là dollar volume của trade $t \in B_\tau$. Ngoài sách: khác với regression của Kyle, vế trái là trị tuyệt đối của log return của cả bar, và vế phải là dollar volume không mang dấu.
 - **Đơn giản nhưng khớp với effective spread, theo Hasbrouck [2009].** Dù có vẻ đơn giản, ước lượng Amihud's λ theo ngày có rank correlation cao với ước lượng effective spread trong ngày (intraday). Rank correlation là correlation tính trên thứ hạng của các giá trị thay vì chính các giá trị.
-- **Figure 19.2 là histogram của Amihud's λ trên E-mini S&P 500 futures.** Sách không bình luận hình. Theo tôi đọc hình, trục x chạy từ 0 tới $1 \times 10^{-9}$, phân phối lệch phải, và đỉnh nằm quanh $0.1$ tới $0.15 \times 10^{-9}$.
+- **Figure 19.2 là histogram của Amihud's λ trên E-mini S&P 500 futures.** Theo tôi đọc hình, trục x chạy từ 0 tới $1 \times 10^{-9}$, phân phối lệch phải, và đỉnh nằm quanh $0.1$ tới $0.15 \times 10^{-9}$.
 
 #### 19.4.3 Hasbrouck's lambda
 
@@ -279,7 +279,7 @@ flowchart TD
   Gibbs sampler là thuật toán Monte Carlo rút mẫu lần lượt từng tham số theo phân phối có điều kiện của nó. Trong công thức, $B_{i,\tau}$ là tập trade trong bar $\tau$ của security $i$, với $i = 1, \dots, I$. $\tilde p_{i,\tau}$ là giá đóng của bar $\tau$ của security $i$. $b_{i,t} \in \{-1, 1\}$ cho biết trade $t$ là buy-initiated hay sell-initiated. $p_{i,t} V_{i,t}$ là dollar volume của trade $t$. Ngoài sách: vế phải là căn bậc hai của dollar volume, mang dấu của aggressor side. Sách không giải thích vì sao Hasbrouck lấy căn bậc hai.
 - **$\lambda_i$ của từng security là feature xấp xỉ effective cost of trading (market impact).**
 - **Hasbrouck khuyên time bar 5 phút, nhưng tác giả cho rằng có cách sample tốt hơn.** Việc khuyên time bar 5 phút nhất quán với phần lớn literature. Theo tác giả, vì những lý do ở Chapter 2, kết quả tốt hơn có thể (can) đạt được bằng các phương pháp stochastic sampling đồng bộ với hoạt động thị trường, tức đóng bar theo số tick, volume hay dollar được giao dịch thay vì theo đồng hồ. Lý do ở Chapter 2 là time bar lấy mẫu quá dày khi thị trường ít hoạt động, quá thưa khi thị trường sôi động, và thường cho chuỗi có tính chất thống kê kém.
-- **Figure 19.3 là histogram của Hasbrouck's λ trên E-mini S&P 500 futures.** Sách không bình luận hình. Theo tôi đọc hình, trục x chạy từ 0 tới khoảng $4 \times 10^{-7}$, phân phối lệch phải, và đỉnh nằm quanh $0.8 \times 10^{-7}$.
+- **Figure 19.3 là histogram của Hasbrouck's λ trên E-mini S&P 500 futures.** Theo tôi đọc hình, trục x chạy từ 0 tới khoảng $4 \times 10^{-7}$, phân phối lệch phải, và đỉnh nằm quanh $0.8 \times 10^{-7}$.
 
 | λ | Vế trái | Vế phải (hệ số là λ) | Trục x của histogram |
 |---|---|---|---|
@@ -308,7 +308,7 @@ flowchart TD
 
   $$E[A_t] = E[S_t] + \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right)$$
 
-  - *Cách đọc (ngoài sách).* Phân số ở mỗi dòng là tỷ lệ informed trader trong số những người khớp ở phía đó. Ở bid, đó là tỷ lệ informed trader trong số người bán. Bid bằng giá kỳ vọng trừ đi tích của hai số: tỷ lệ đó, và khoảng cách từ giá kỳ vọng xuống $S_B$. Ask đối xứng như vậy với người mua và $S_G$. Sách gọi đây là mức hòa vốn (breakeven) để tránh lỗ vì informed trader, nhưng không giải thích hòa vốn với ai. Theo tôi hiểu, ở mức đó phần lỗ khi khớp với informed trader được bù bằng phần lãi khi khớp với uninformed trader.
+  - *Cách đọc (ngoài sách).* Phân số ở mỗi dòng là tỷ lệ informed trader trong số những người khớp ở phía đó. Ở bid, đó là tỷ lệ informed trader trong số người bán. Bid bằng giá kỳ vọng trừ đi tích của hai số: tỷ lệ đó, và khoảng cách từ giá kỳ vọng xuống $S_B$. Ask đối xứng như vậy với người mua và $S_G$. Sách gọi đây là mức hòa vốn (breakeven) để tránh lỗ vì informed trader. Theo tôi hiểu, ở mức đó phần lỗ khi khớp với informed trader được bù bằng phần lãi khi khớp với uninformed trader.
 - **Breakeven spread là tổng hai khoảng trên:**
 
   $$\begin{aligned} E[A_t - B_t] &= \frac{\mu\alpha_t(1 - \delta_t)}{\varepsilon + \mu\alpha_t(1 - \delta_t)}\left(S_G - E[S_t]\right) \\ &\quad + \frac{\mu\alpha_t\delta_t}{\varepsilon + \mu\alpha_t\delta_t}\left(E[S_t] - S_B\right) \end{aligned}$$
@@ -349,7 +349,7 @@ flowchart TD
 
   $$\begin{gathered} E\left[V^B - V^S\right] = \alpha\mu(1 - 2\delta) \\ E\left[\lvert V^B - V^S \rvert\right] \approx \alpha\mu \;\text{ khi } \mu \text{ đủ lớn} \end{gathered}$$
 
-  - *Vì sao trị tuyệt đối xấp xỉ $\alpha\mu$ (ngoài sách).* Sách không giải thích. Khi không có tin, mua và bán đến cùng tốc độ $\varepsilon$, nên imbalance chỉ dao động quanh 0. Khi có tin, với xác suất $\alpha$, imbalance lệch khoảng $\mu$ về một phía. Khi $\mu$ lớn so với dao động ngẫu nhiên đó, trung bình của trị tuyệt đối gần bằng $\alpha\mu$.
+  - *Vì sao trị tuyệt đối xấp xỉ $\alpha\mu$ (ngoài sách).* Khi không có tin, mua và bán đến cùng tốc độ $\varepsilon$, nên imbalance chỉ dao động quanh 0. Khi có tin, với xác suất $\alpha$, imbalance lệch khoảng $\mu$ về một phía. Khi $\mu$ lớn so với dao động ngẫu nhiên đó, trung bình của trị tuyệt đối gần bằng $\alpha\mu$.
   - *Một lỗi dấu trong dòng khai triển của sách (ngoài sách: kiểm tra).* Sách in thêm một dòng khai triển ở giữa, gồm ba số hạng: $(1-\alpha)(\varepsilon - \varepsilon)$, cộng $\alpha(1-\delta)(\varepsilon - (\mu+\varepsilon))$, cộng $\alpha\delta(\mu + \varepsilon - \varepsilon)$. Cộng ba số hạng đó ra $\alpha\mu(2\delta - 1)$, ngược dấu với kết quả. Kết quả cuối mới khớp với mixture ở 19.5.1: tin tốt cho imbalance $+\mu$ với xác suất $\alpha(1 - \delta)$, tin xấu cho $-\mu$ với xác suất $\alpha\delta$. Tôi đọc là dòng giữa bị đổi chỗ hai trọng số $\delta$ và $1 - \delta$.
 - **VPIN là ước lượng high-frequency của PIN, do Easley et al. [2011] đề xuất.** VPIN là volume-synchronized probability of informed trading. Nó dùng volume clock, tức là sample dữ liệu mỗi khi một lượng volume cố định được giao dịch. Như vậy việc sample đồng bộ với hoạt động thị trường, đo bằng volume (Chapter 2).
 - **Tử số: trung bình imbalance trên $n$ volume bar ước lượng $\alpha\mu$:**
@@ -361,7 +361,7 @@ flowchart TD
 
   $$\frac1n\sum_{\tau=1}^n \left(V_\tau^B + V_\tau^S\right) = V = \alpha\mu + 2\varepsilon$$
 
-  Sách không giải thích vì sao $V$ bằng $\alpha\mu + 2\varepsilon$. Theo tôi hiểu, mỗi volume bar được coi như một kỳ giao dịch, và $\alpha\mu + 2\varepsilon$ là số trade kỳ vọng trong một kỳ (xem cách đọc PIN ở 19.5.1).
+  Theo tôi hiểu, $V$ bằng $\alpha\mu + 2\varepsilon$ vì mỗi volume bar được coi như một kỳ giao dịch, và $\alpha\mu + 2\varepsilon$ là số trade kỳ vọng trong một kỳ (xem cách đọc PIN ở 19.5.1).
 
 - **Do đó PIN được ước lượng ở tần suất cao bằng VPIN:**
 
@@ -417,7 +417,7 @@ flowchart TD
   - *Trục x (ngoài sách).* Theo tôi hiểu, "volume per second" là giây thứ mấy trong phút, từ 0 tới 59, vì volume được cộng "irrespective of the minute".
 - **Mục đích: tìm trader tần suất thấp đang thực thi lệnh khổng lồ theo đồng hồ thời gian thường.** Phân tích cho thấy phân phối volume bên trong mỗi phút thay đổi thế nào khi ngày trôi qua.
 - **Volume trong một phút có xu hướng (tend to) dồn vào mấy giây đầu, ở gần như mọi giờ trong ngày.** Theo sách, điều này đặc biệt đúng ở bốn khung giờ: 00:00–01:00 GMT (quanh giờ mở cửa thị trường châu Á), 05:00–09:00 GMT (quanh giờ mở cửa cổ phiếu Anh và châu Âu), 13:00–15:00 GMT (quanh giờ mở cửa cổ phiếu Mỹ) và 20:00–21:00 GMT (quanh giờ đóng cửa cổ phiếu Mỹ).
-  - *Vì sao đây là dấu vết của TWAP (ngoài sách).* Sách không nói thẳng. Theo tôi hiểu, lệnh con của TWAP được gửi theo đồng hồ, nên chúng dễ rơi vào cùng một giây trong phút, như mấy giây đầu phút.
+  - *Vì sao đây là dấu vết của TWAP (ngoài sách).* Theo tôi hiểu, lệnh con của TWAP được gửi theo đồng hồ, nên chúng dễ rơi vào cùng một giây trong phút, như mấy giây đầu phút.
 
 ![Volume summed by hour of day and second within the minute](./figures/19-microstructural-features/fig-twap-grid.svg)
 
@@ -445,7 +445,7 @@ flowchart TD
 - **Tác giả đề xuất một định nghĩa đúng nghĩa, dựa trên signal processing (xử lý tín hiệu).** Định nghĩa này có thể áp dụng cho các nghiên cứu microstructure.
 - **Đầu vào là một features matrix $X$, mỗi hàng là một điểm ra quyết định của market maker.** $X = \{X_t\}_{t=1,\dots,T}$ chứa thông tin mà market maker thường dùng để quyết định nên cung cấp liquidity ở một mức giá, hay hủy passive quote (lệnh chờ của mình). Ví dụ, các cột có thể là mọi feature trong chương này, như VPIN, Kyle's λ, cancellation rate. Một market maker có thể xem lại quyết định cung cấp liquidity hay rút khỏi thị trường mỗi khi 10 nghìn contract được giao dịch, hoặc mỗi khi giá thay đổi đáng kể (Chapter 2).
 - **Sáu bước tính microstructural information $\varphi$.** Hình 8 vẽ chuỗi bước này.
-  - *Bước 1.* Lập mảng label $y = \{y_t\}_{t=1,\dots,T}$. Một observation có label 1 nếu nó dẫn tới lãi market-making, và label 0 nếu nó dẫn tới lỗ (Chapter 3). Sách không nói lãi lỗ được đo sau bao lâu. Chapter 3 bàn các cách gán label, như triple-barrier method: đặt một ngưỡng chốt lời, một ngưỡng cắt lỗ và một giới hạn thời gian, rồi ghi barrier nào bị chạm trước.
+  - *Bước 1.* Lập mảng label $y = \{y_t\}_{t=1,\dots,T}$. Một observation có label 1 nếu nó dẫn tới lãi market-making, và label 0 nếu nó dẫn tới lỗ (Chapter 3). Chapter 3 bàn các cách gán label, như triple-barrier method: đặt một ngưỡng chốt lời, một ngưỡng cắt lỗ và một giới hạn thời gian, rồi ghi barrier nào bị chạm trước. Sách không nói lãi lỗ được đo sau bao lâu.
   - *Bước 2.* Fit một classifier trên training set $(X, y)$.
   - *Bước 3.* Khi observation out-of-sample mới đến, $\tau > T$, dùng classifier đã fit để dự báo label $\hat y_\tau = E_\tau[y_\tau \mid X]$.
   - *Bước 4.* Tính cross-entropy loss $L_\tau$ của các dự báo đó (Chapter 9, Section 9.4). Cross-entropy loss phạt nặng một dự báo xác suất tự tin mà sai.
@@ -470,7 +470,7 @@ flowchart TD
 - **$\varphi$ có thể hiểu là độ phức tạp mà decision model của market maker phải đối mặt.** Trong điều kiện thị trường bình thường, market maker đưa ra dự báo có thông tin, với cross-entropy loss thấp, và có lãi khi cung cấp liquidity cho position taker. Khi có informed trader (với thông tin bất cân xứng), market maker đưa ra dự báo thiếu thông tin, thể hiện qua cross-entropy loss cao, và họ bị adversely selected.
   - *"Độ phức tạp" không có nghĩa là $\varphi$ cao thì khó (ngoài sách).* Chữ "độ phức tạp" là của sách, và dễ gợi rằng $\varphi$ càng cao thì market maker càng khó dự báo. Công thức ở bước 6 cho chiều ngược lại. Loss cao làm $-L$ thấp, nên $\varphi = F[-L]$ gần 0. Vậy theo cách tôi đọc, lúc khó dự báo nhất là lúc $\varphi$ thấp. Sub-bullet "Chiều của $\varphi$" ngay bên dưới nói đủ hơn.
 - **Theo tác giả, microstructural information chỉ định nghĩa và đo được tương đối với predictive power của market maker.** Hệ quả tác giả rút ra: chuỗi $\{\varphi_\tau\}$ nên trở thành một feature quan trọng trong bộ công cụ financial ML của người đọc.
-  - *Chiều của $\varphi$ (ngoài sách).* Sách không nói rõ $\varphi$ cao hay thấp ứng với nhiều thông tin hơn. Theo công thức, loss cao làm $-L$ thấp, nên $\varphi = F[-L]$ gần 0. Loss thấp cho $\varphi$ gần 1. Như vậy, theo cách tôi đọc, $\varphi$ thấp ứng với lúc market maker dự báo kém nhất so với các dự báo trước đó của chính họ.
+  - *Chiều của $\varphi$ (ngoài sách).* Theo công thức, loss cao làm $-L$ thấp, nên $\varphi = F[-L]$ gần 0. Loss thấp cho $\varphi$ gần 1. Như vậy, theo cách tôi đọc, $\varphi$ thấp ứng với lúc market maker dự báo kém nhất so với các dự báo trước đó của chính họ.
 - **Ví dụ của sách: flash crash ngày 6 tháng 5 năm 2010.** Flash crash là một cú sập giá rất nhanh rồi hồi lại trong thời gian ngắn.
   - *Chuyện gì xảy ra.* Market maker dự báo sai rằng các passive quote của họ ở phía bid sẽ được khớp, rồi bán lại được ở mức giá cao hơn. Theo sách, cú sập không do một dự báo sai gây ra, mà do hàng nghìn lỗi dự báo tích tụ lại (Easley et al. [2011]).
   - *Điều có thể đã khác, theo tác giả.* Nếu market maker theo dõi cross-entropy loss đang tăng của các dự báo, họ đã nhận ra sự có mặt của informed trader và xác suất adverse selection đang tăng tới mức nguy hiểm. Điều đó đã cho phép họ nới rộng bid-ask spread tới mức chặn được order flow imbalance, vì người bán sẽ không còn muốn bán ở những mức chiết khấu đó.

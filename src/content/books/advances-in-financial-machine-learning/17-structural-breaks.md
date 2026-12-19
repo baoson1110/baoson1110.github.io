@@ -90,7 +90,7 @@ flowchart TD
 
   $$f_t = \hat\sigma_\varepsilon^2 \left[1 + x_t' \left(X_t' X_t\right)^{-1} x_t\right]$$
 
-  - *Cách đọc (ngoài sách).* Tử số dùng $\hat\beta_{t-1}$, ước lượng chỉ từ dữ liệu tới $t-1$, nên đó là một sai số dự báo thật sự out-of-sample. Mẫu số $\sqrt{f_t}$ đưa các sai số về cùng thang, có tính cả độ bất định của ước lượng $\hat\beta$. Sách không định nghĩa $\hat\sigma_\varepsilon^2$. Theo tôi hiểu, đó là variance ước lượng của sai số $\varepsilon_t$ trong specification trên.
+  - *Cách đọc (ngoài sách).* Tử số dùng $\hat\beta_{t-1}$, ước lượng chỉ từ dữ liệu tới $t-1$, nên đó là một sai số dự báo thật sự out-of-sample. Mẫu số $\sqrt{f_t}$ đưa các sai số về cùng thang, có tính cả độ bất định của ước lượng $\hat\beta$. Theo tôi hiểu, $\hat\sigma_\varepsilon^2$ là variance ước lượng của sai số $\varepsilon_t$ trong specification trên.
   - *Một khác biệt với bài gốc (ngoài sách).* Theo hiểu biết của tôi về bài của Brown, Durbin và Evans, ma trận trong $f_t$ là $X_{t-1}$, tức chỉ dữ liệu tới $t-1$. Sách in $X_t$.
 - **CUSUM statistic là tổng tích lũy của các recursive residual, chia cho độ lệch chuẩn của chúng.**
 
@@ -101,23 +101,23 @@ flowchart TD
   - *Hai chỗ sách in không rõ (ngoài sách).* Tổng trong $\hat\sigma_\omega^2$ bắt đầu ở $t = k$, nhưng $\hat\omega_t$ chỉ có từ $k+1$, nên tôi đọc tổng chạy từ $k+1$. Sách không nói $\mathrm{E}[\hat\omega_t]$ được ước lượng thế nào, có lẽ là trung bình mẫu.
 
 - **Dưới null hypothesis $\beta$ không đổi, $S_t$ có phân phối chuẩn.** Null hypothesis là giả thuyết "không có gì xảy ra" mà test tìm bằng chứng để bác bỏ. Ở đây $H_0: \beta_t = \beta$, và khi đó $S_t \sim N[0, t-k-1]$. Theo tôi hiểu (ngoài sách), khi $\beta$ ổn định, các residual chuẩn hóa giống white noise nên tổng của chúng dao động quanh 0. Khi $\beta$ đổi, sai số dự báo nghiêng về một phía và tổng trôi xa khỏi 0. Sách không nói phải so $S_t$ với ngưỡng nào để kết luận có break.
-- **Hạn chế: điểm bắt đầu được chọn tùy ý, và kết quả có thể (may) không nhất quán vì thế.** Sách không đưa cách sửa cho hạn chế này. Sách không nói rõ điểm bắt đầu là gì. Theo cách tôi đọc, đó là $k$, số observation dùng để khởi động RLS trước khi tổng $S_t$ bắt đầu ở $j = k+1$, nên đổi $k$ thì đổi các số hạng được cộng và có thể đổi kết luận.
+- **Hạn chế: điểm bắt đầu được chọn tùy ý, và kết quả có thể (may) không nhất quán vì thế.** Sách không đưa cách sửa cho hạn chế này. Theo cách tôi đọc, điểm bắt đầu là $k$, số observation dùng để khởi động RLS trước khi tổng $S_t$ bắt đầu ở $j = k+1$, nên đổi $k$ thì đổi các số hạng được cộng và có thể đổi kết luận.
 
 ### 17.3.2 Chu-Stinchcombe-White CUSUM test on levels
 
 - **Test này theo Homm và Breitung [2012], và đơn giản hóa test trước.** Nó bỏ hẳn các feature $\{x_t\}$ và giả định $H_0: \beta_t = 0$, tức là dự báo không có thay đổi, $\mathrm{E}_{t-1}[\Delta y_t] = 0$. Nhờ vậy test làm việc trực tiếp với mức $y_t$, và chi phí tính toán giảm.
-  - *Cách đọc (ngoài sách).* Sách không nói $\beta_t$ khi đó là hệ số của cái gì. Theo cách tôi đọc, khi không còn feature, dự báo của $\Delta y_t$ chỉ còn là $\beta_t$. Khi $\beta_t = 0$, $y_t - y_n$ là tổng các thay đổi không dự báo được, nên test thẳng trên mức $y_t$ được mà không cần regression.
+  - *Cách đọc (ngoài sách).* Theo cách tôi đọc, khi không còn feature, dự báo của $\Delta y_t$ chỉ còn là $\beta_t$. Khi $\beta_t = 0$, $y_t - y_n$ là tổng các thay đổi không dự báo được, nên test thẳng trên mức $y_t$ được mà không cần regression.
 - **Thống kê là độ lệch chuẩn hóa của log-price $y_t$ so với log-price tại một điểm tham chiếu $y_n$, với $t > n$.**
 
   $$S_{n,t} = (y_t - y_n)\left(\hat\sigma_t \sqrt{t-n}\right)^{-1}$$
 
   $$\hat\sigma_t^2 = (t-1)^{-1} \sum_{i=2}^{t} (\Delta y_i)^2$$
 
-- **Dưới $H_0$, $S_{n,t} \sim N[0, 1]$, nhưng critical value thay đổi theo thời gian.** Critical value là ngưỡng mà thống kê phải vượt để bác bỏ $H_0$. Sách dùng one-sided test, tức test chỉ nhìn một phía. Theo tôi hiểu, đó là phía tăng, vì cách sửa ở bullet sau lấy giá trị lớn nhất của $S_{n,t}$. Ngưỡng là
+- **Dưới $H_0$, $S_{n,t} \sim N[0, 1]$, nhưng critical value thay đổi theo thời gian.** Critical value là ngưỡng mà thống kê phải vượt để bác bỏ $H_0$. Sách dùng one-sided test, tức test chỉ nhìn một phía. Ngưỡng là
 
   $$c_\alpha[n, t] = \sqrt{b_\alpha + \log[t-n]}$$
 
-  Homm và Breitung tính bằng Monte Carlo, tức mô phỏng ngẫu nhiên nhiều lần, rằng $b_{0.05} = 4.6$. Ở đây $\alpha$ là mức ý nghĩa, tức xác suất bác bỏ nhầm $H_0$. Sách chỉ cho hằng số $b_\alpha$ ở mức 5%.
+  Homm và Breitung tính bằng Monte Carlo, tức mô phỏng ngẫu nhiên nhiều lần, rằng $b_{0.05} = 4.6$. Ở đây $\alpha$ là mức ý nghĩa, tức xác suất bác bỏ nhầm $H_0$. Sách chỉ cho hằng số $b_\alpha$ ở mức 5%. Theo tôi hiểu, phía mà one-sided test nhìn là phía tăng, vì cách sửa ở bullet sau lấy giá trị lớn nhất của $S_{n,t}$.
   - *Ví dụ số (ngoài sách).* Giả định log là log tự nhiên, ngưỡng 5% là $\sqrt{4.6 + \log 10} \approx 2.63$ khi $t - n = 10$, khoảng 3.03 khi $t - n = 100$ và khoảng 3.39 khi $t - n = 1000$. Khoảng cách tới điểm tham chiếu càng xa thì độ lệch chuẩn hóa càng phải lớn, nhưng ngưỡng chỉ tăng chậm.
 - **Nhược điểm: mức tham chiếu $y_n$ được đặt hơi tùy ý (somewhat arbitrarily).**
   - *Cách sửa sách đề xuất.* Tính $S_{n,t}$ trên một dãy cửa sổ dịch lùi $n \in [1, t]$, rồi lấy $S_t = \sup_{n \in [1, t]} \{S_{n,t}\}$. Sách dùng lại chữ $S_t$, ở đây là sup của thống kê CSW.
@@ -167,10 +167,10 @@ flowchart TD
 
 ### 17.4.2 Supremum Augmented Dickey-Fuller
 
-- **Vì sao unit root test chuẩn không đủ, theo Phillips, Wu và Yu [2011].** Unit root test hỏi chuỗi có unit root (Section 17.2) hay không, tức có hành xử như random walk hay không. Cointegration test hỏi vài chuỗi có cùng trôi theo một quan hệ ổn định hay không. Sách trích nguyên văn ý kiến của ba tác giả này, tôi diễn giải lại ở đây.
+- **Vì sao unit root test chuẩn không đủ, theo Phillips, Wu và Yu [2011].** Unit root test hỏi chuỗi có unit root (Section 17.2) hay không, tức có hành xử như random walk hay không. Cointegration test hỏi vài chuỗi có cùng trôi theo một quan hệ ổn định hay không.
   - *Nhận định.* Các test chuẩn đó không phù hợp để phát hiện bubble, vì chúng không phân biệt hiệu quả một stationary process với một model bubble sụp đổ theo chu kỳ.
   - *Lý do.* Dữ liệu có bubble sụp đổ theo chu kỳ trông giống dữ liệu sinh từ unit root hoặc từ stationary autoregression hơn là từ một explosive process.
-  - *Cơ chế (ngoài sách).* Sách không giải thích. Theo cách tôi hiểu, regression trên cả sample chỉ cho một hệ số. Bubble kéo hệ số lên, còn lần sụp đưa giá về gần mức cũ và kéo nó xuống. Cộng lại, hệ số ước lượng gần 0 hoặc âm, giống một random walk hoặc một chuỗi quay về trung bình.
+  - *Cơ chế (ngoài sách).* Theo cách tôi hiểu, regression trên cả sample chỉ cho một hệ số. Bubble kéo hệ số lên, còn lần sụp đưa giá về gần mức cũ và kéo nó xuống. Cộng lại, hệ số ước lượng gần 0 hoặc âm, giống một random walk hoặc một chuỗi quay về trung bình.
 - **Specification của Phillips, Wu và Yu là ADF regression, tức Dickey-Fuller có thêm các lag của $\Delta y$.**
 
   $$\Delta y_t = \alpha + \beta y_{t-1} + \sum_{l=1}^{L} \gamma_l \Delta y_{t-l} + \varepsilon_t$$
@@ -207,7 +207,7 @@ flowchart TD
 - **Literature thường (common) chạy structural break test trên giá thô.** Tác giả giải thích vì sao nên dùng log-price, đặc biệt (particularly) với chuỗi dài có các bubble và các lần vỡ.
 - **Chạy ADF trên giá thô ngầm áp một giả định về volatility của return.**
   - *Khi bác bỏ $H_0$.* Với giá thô $\{y_t\}$, bác bỏ null hypothesis của ADF nghĩa là giá stationary, với variance hữu hạn.
-  - *Đây là cách dùng ADF thông thường, khác với SADF (ngoài sách).* Ở đoạn này sách không viết lại giả thuyết. Theo cách tôi đọc, sách đang nói về ADF theo cách dùng phổ biến: $H_0$ là $\beta = 0$, tức giá là random walk, và giả thuyết đối là $\beta < 0$, tức giá stationary. Bác bỏ $H_0$ theo hướng đó mới cho kết luận "stationary". Cặp giả thuyết của SADF ở đầu Section 17.4.2 thì ngược hướng: $H_0: \beta \le 0$ và $H_1: \beta > 0$, và bác bỏ nghĩa là giá explosive. Hai chỗ dùng cùng một regression nhưng nhìn hai phía khác nhau của $\beta$.
+  - *Đây là cách dùng ADF thông thường, khác với SADF (ngoài sách).* Theo cách tôi đọc, sách đang nói về ADF theo cách dùng phổ biến: $H_0$ là $\beta = 0$, tức giá là random walk, và giả thuyết đối là $\beta < 0$, tức giá stationary. Bác bỏ $H_0$ theo hướng đó mới cho kết luận "stationary". Cặp giả thuyết của SADF ở đầu Section 17.4.2 thì ngược hướng: $H_0: \beta \le 0$ và $H_1: \beta > 0$, và bác bỏ nghĩa là giá explosive. Hai chỗ dùng cùng một regression nhưng nhìn hai phía khác nhau của $\beta$.
   - *Hệ quả.* Return $\frac{y_t}{y_{t-1}} - 1$ khi đó không bất biến theo thời gian, cụ thể là volatility của return. Lý do là volatility của return phải giảm khi giá tăng và tăng khi giá giảm thì variance của giá mới giữ nguyên được.
   - *Bước nối (ngoài sách).* Return bằng $\Delta y_t / y_{t-1}$. Nếu $\Delta y_t$ có variance cố định thì variance của return bằng variance đó chia cho $y_{t-1}^2$, nên nó nhỏ đi khi giá cao.
   - *Giả định ngầm.* Vì vậy chạy ADF trên giá thô là giả định variance của return phụ thuộc mức giá.
@@ -217,7 +217,7 @@ flowchart TD
   - *Đổi thang không đổi gì.* Đặt $x_t = k y_t$. Khi đó $\log[x_t] = \log[k] + \log[y_t]$, và specification thành $\Delta\log[x_t] \propto \log[x_{t-1}] \propto \log[y_{t-1}]$.
   - *Phép đổi thang cho thấy gì (ngoài sách).* Theo cách tôi đọc, đổi thang chỉ cộng hằng số $\log[k]$ vào log-price, và intercept $\alpha$ hấp thụ hằng số đó, nên dấu $\propto$ bỏ qua nó. Hệ số $\beta$ vì thế không đổi. Mức giá chỉ vào regression qua kỳ vọng của return, còn variance của $\varepsilon_t$ không phụ thuộc mức giá.
   - *Kết luận của sách.* Theo specification dựa trên log-price, mức giá điều kiện hóa trung bình của return, không phải volatility của return.
-- **Khác biệt này có thể không (may not) quan trọng với sample nhỏ, nhưng SADF chạy qua nhiều thập kỷ.** Trong sample nhỏ, mức giá gần như không đổi, $k \approx 1$. Theo cách tôi đọc, $k$ ở câu này là tỷ lệ mức giá giữa hai regime. SADF chạy regression qua nhiều thập kỷ, và các bubble tạo ra những mức giá khác nhau đáng kể giữa các regime, $k \neq 1$.
+- **Khác biệt này có thể không (may not) quan trọng với sample nhỏ, nhưng SADF chạy qua nhiều thập kỷ.** Trong sample nhỏ, mức giá gần như không đổi, $k \approx 1$. SADF chạy regression qua nhiều thập kỷ, và các bubble tạo ra những mức giá khác nhau đáng kể giữa các regime, $k \neq 1$. Theo cách tôi đọc, $k$ trong bullet này là tỷ lệ mức giá giữa hai regime.
 
 #### 17.4.2.2 Computational complexity
 
@@ -291,9 +291,10 @@ flowchart TD
 
 #### 17.4.2.4 Quantile ADF
 
-- **Lấy giá trị cực trị gây ra một số (some) vấn đề về robustness.** SADF lấy sup của một dãy t-value. Sách nói ước lượng SADF có thể (could) thay đổi đáng kể tùy tần suất lấy mẫu và các timestamp cụ thể của mẫu. Sách không giải thích cơ chế. Theo tôi hiểu, max chỉ phụ thuộc vào một cửa sổ, nên đổi vài observation cũng có thể đổi SADF.
+- **Lấy giá trị cực trị gây ra một số (some) vấn đề về robustness.** SADF lấy sup của một dãy t-value. Sách nói ước lượng SADF có thể (could) thay đổi đáng kể tùy tần suất lấy mẫu và các timestamp cụ thể của mẫu. Theo tôi hiểu, max chỉ phụ thuộc vào một cửa sổ, nên đổi vài observation cũng có thể đổi SADF.
 - **QADF đo vùng giá trị ADF cao bằng quantile thay cho max.** Quantile mức $q$ là giá trị mà một tỷ lệ $q$ của dãy nằm dưới nó.
-  - *Bước 1.* Gọi $s_t = \{ADF_{t_0,t}\}$ là dãy t-value trên mọi điểm đầu $t_0$, với điểm cuối $t$ cố định. Sách viết khoảng của $t_0$ ở đây là $[0, t_1 - \tau]$, ở Section 17.4.2.5 là $[1, t_1 - \tau]$, và ở SADF là $[1, t - \tau]$. Sách không định nghĩa $t_1$. Tôi đọc cả ba là cùng một tập điểm đầu của SADF (ngoài sách).
+  - *Bước 1.* Gọi $s_t = \{ADF_{t_0,t}\}$ là dãy t-value trên mọi điểm đầu $t_0$, với điểm cuối $t$ cố định.
+    - *Khoảng của $t_0$ (ngoài sách).* Sách viết khoảng của $t_0$ ở đây là $[0, t_1 - \tau]$, ở Section 17.4.2.5 là $[1, t_1 - \tau]$, và ở SADF là $[1, t - \tau]$. Sách không định nghĩa $t_1$. Tôi đọc cả ba là cùng một tập điểm đầu của SADF.
   - *Bước 2, centrality.* $Q_{t,q} = Q[s_t, q]$ là quantile mức $q$ của $s_t$, với $q \in [0, 1]$. Nó đo trung tâm của vùng giá trị ADF cao.
   - *Bước 3, dispersion.* $\dot Q_{t,q,v} = Q_{t,q+v} - Q_{t,q-v}$, với $0 < v \le \min\{q, 1-q\}$. Nó đo độ phân tán của vùng giá trị ADF cao.
   - *Ví dụ của sách.* Có thể (could) chọn $q = 0.95$ và $v = 0.025$. Ngoài sách: khi đó $\dot Q$ là khoảng cách giữa quantile 0.975 và quantile 0.925.
@@ -386,12 +387,12 @@ def get_bsadf(logP, minSL, constant, lags):
 - **Cách code biến công thức thành regression (ngoài sách, theo cách tôi đọc code của sách).**
   - *Cột đầu tiên là mức giá trễ.* `lagDF` tạo các cột $\Delta y$ với lag $0, 1, \dots, L$. `getYX` ghi đè cột lag 0 bằng $y_{t-1}$, nên hệ số đầu tiên là $\beta$ của ADF specification, còn các cột sau là $\Delta y_{t-1}, \dots, \Delta y_{t-L}$.
   - *Mỗi vòng lặp là một cửa sổ.* `y[start:]` giữ điểm cuối cố định và bỏ dần các observation đầu, tức là chạy qua các điểm đầu $t_0$ của một cột trong Hình 3.
-  - *Vì sao biên vòng lặp cộng thêm `lags`.* Sách không giải thích. Với biên đó, cửa sổ ngắn nhất có `minSL - lags` dòng regression, mỗi dòng dùng thêm `lags` giá trị $\Delta y$ trước nó. Vậy cửa sổ đó phủ đúng `minSL` giá trị $\Delta y$, tức độ dài tối thiểu $\tau$.
+  - *Vì sao biên vòng lặp cộng thêm `lags`.* Với biên đó, cửa sổ ngắn nhất có `minSL - lags` dòng regression, mỗi dòng dùng thêm `lags` giá trị $\Delta y$ trước nó. Vậy cửa sổ đó phủ đúng `minSL` giá trị $\Delta y$, tức độ dài tối thiểu $\tau$.
   - *`getBetas` là các bước của Bảng 1.* Nó tính $X'y$, $X'X$, nghịch đảo, hệ số, residual và ma trận covariance $\frac{e'e}{T-N}(X'X)^{-1}$. Tỷ số `b[0,0] / v[0,0]**0.5` chính là $o_8$.
 - **Những chỗ code của sách khác với phần chữ, hoặc không chạy (ngoài sách).**
   - *`bsadf` bắt đầu từ `None`.* Snippet 17.1 so sánh `allADF[-1] > bsadf` với `bsadf = None`. Trong Python 3 phép so sánh đó báo `TypeError`, và tôi đã chạy thử để xác nhận. Bản viết lại bắt đầu từ $-\infty$.
   - *`'nc'` không thêm hằng số.* Phần chữ nói `'nc'` là "chỉ có hằng số", nhưng code chỉ thêm cột hằng số khi `constant != 'nc'`. Muốn regression chỉ có hằng số thì truyền một chuỗi khác, ví dụ `'c'`: code thêm cột hằng số và không thêm trend.
-  - *Tên hàm.* Phần chữ gọi Snippet 17.2 là `getXY`, còn code định nghĩa `getYX`. Sách cũng không giải thích chữ b trong `get_bsadf` và chữ g trong key `'gsadf'`. Cả hai đều chứa $SADF_t$ tại điểm cuối cùng của `logP`.
+  - *Tên hàm.* Phần chữ gọi Snippet 17.2 là `getXY`, còn code định nghĩa `getYX`. Giá trị trả về của `get_bsadf` và key `'gsadf'` đều chứa $SADF_t$ tại điểm cuối cùng của `logP`.
   - *`logP` phải là dataframe một cột.* Phần chữ nói `logP` là một pandas series, nhưng `series.values[..., 0]` và `df0.columns` chỉ chạy với dataframe.
 
 ### 17.4.3 Sub- and super-martingale tests
@@ -402,14 +403,14 @@ def get_bsadf(logP, minSL, constant, lags):
   - *SM-Poly2, trend đa thức trên log-price.* $\log[y_t] = \alpha + \gamma t + \beta t^2 + \varepsilon_t$.
   - *SM-Exp, trend hàm mũ.* $y_t = \alpha e^{\beta t} + \varepsilon_t$ $\Rightarrow \log[y_t] = \log[\alpha] + \beta t + \xi_t$.
   - *SM-Power, trend lũy thừa.* $y_t = \alpha t^{\beta} + \varepsilon_t$ $\Rightarrow \log[y_t] = \log[\alpha] + \beta\log[t] + \xi_t$.
-  - *Sai số $\xi_t$ (ngoài sách).* Sách không định nghĩa $\xi_t$. Log của một tổng không tách được, nên theo tôi hiểu $\xi_t = \log[1 + \varepsilon_t / (\alpha e^{\beta t})]$ với SM-Exp và $\xi_t = \log[1 + \varepsilon_t / (\alpha t^{\beta})]$ với SM-Power.
+  - *Sai số $\xi_t$ (ngoài sách).* Log của một tổng không tách được, nên theo tôi hiểu $\xi_t = \log[1 + \varepsilon_t / (\alpha e^{\beta t})]$ với SM-Exp và $\xi_t = \log[1 + \varepsilon_t / (\alpha t^{\beta})]$ với SM-Power.
 - **SMT được tính như SADF, nhưng lấy giá trị tuyệt đối.** Fit một trong các specification trên tại mỗi điểm cuối $t = \tau, \dots, T$, với điểm đầu lùi dần, rồi tính
 
   $$SMT_t = \sup_{t_0 \in [1, t-\tau]} \left\{ \frac{\lvert\hat\beta_{t_0,t}\rvert}{\hat\sigma_{\beta_{t_0,t}}} \right\}$$
 
   Lý do lấy giá trị tuyệt đối là ta quan tâm như nhau tới tăng trưởng explosive và sụp đổ explosive.
 - **Vấn đề: thống kê này thiên về các bubble dài.**
-  - *Variance của $\hat\beta$ giảm theo độ dài sample.* Trong trường hợp simple regression (Greene [2008], trang 48), $\hat\sigma_\beta^2 = \frac{\hat\sigma_\varepsilon^2}{\hat\sigma_{xx}^2 (t - t_0)}$, nên $\lim_{t\to\infty}\hat\sigma_{\beta_{t_0,t}} = 0$. Sách không định nghĩa $\hat\sigma_{xx}^2$, theo cách tôi đọc đó là variance mẫu của regressor trong cửa sổ. Kết quả này tổng quát hóa được cho multivariate linear regression (Greene [2008], trang 51–52).
+  - *Variance của $\hat\beta$ giảm theo độ dài sample.* Trong trường hợp simple regression (Greene [2008], trang 48), $\hat\sigma_\beta^2 = \frac{\hat\sigma_\varepsilon^2}{\hat\sigma_{xx}^2 (t - t_0)}$, nên $\lim_{t\to\infty}\hat\sigma_{\beta_{t_0,t}} = 0$. Kết quả này tổng quát hóa được cho multivariate linear regression (Greene [2008], trang 51–52). Theo cách tôi đọc, $\hat\sigma_{xx}^2$ là variance mẫu của regressor trong cửa sổ.
   - *Hệ quả.* $\hat\sigma_\beta^2$ của một bubble dài nhưng yếu có thể (may) nhỏ hơn $\hat\sigma_\beta^2$ của một bubble ngắn nhưng mạnh. Phương pháp vì thế thiên về các bubble dài hạn.
 - **Cách sửa: phạt sample dài bằng hệ số $\varphi \in [0, 1]$.** Chọn $\varphi$ cho tín hiệu explosiveness tốt nhất, và tính công thức bên dưới. Sách không nêu tiêu chí đo "tốt nhất". Ở cuối section, sách gợi ý chọn $\varphi$ theo holding period mong muốn, hoặc đưa $SMT_t$ với nhiều giá trị $\varphi$ vào làm feature.
 

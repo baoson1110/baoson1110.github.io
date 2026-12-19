@@ -32,12 +32,12 @@ Ghi chú về phạm vi:
 ### 10.1 Motivation
 
 - **Tác giả so đầu tư với game chiến lược.** Sách viết rằng vài portfolio manager giỏi nhất mà tác giả từng làm cùng là những người chơi poker xuất sắc, có lẽ (perhaps) còn hơn những người chơi cờ vua. Một lý do là bet sizing, tức việc quyết định mỗi lần đặt cược bao nhiêu. Theo tác giả, Texas Hold'em là một hình mẫu tương tự tuyệt vời (great analogue) cho bài toán này và là chỗ tốt để luyện nó. Ngoài sách: cờ vua không có chuyện đặt cược bao nhiêu, còn trong poker mỗi ván phải quyết định cược bao nhiêu theo mức tự tin vào bài của mình.
-- **Theo tác giả, accuracy cao không cứu được một strategy size bet sai.** Câu của sách là: ML algorithm có thể đạt accuracy cao, nhưng nếu không size bet đúng cách thì investment strategy chắc chắn (inevitably) sẽ thua lỗ. Accuracy là tỷ lệ dự đoán đúng. Đây là một khẳng định tuyệt đối của tác giả. Ví dụ mở đầu Section 10.2 minh hoạ nó: hai strategy dự đoán đúng như nhau, một cái lời, một cái lỗ.
+- **Theo tác giả, accuracy cao không cứu được một strategy size bet sai.** Câu của sách là: ML algorithm có thể đạt accuracy cao, nhưng nếu không size bet đúng cách thì investment strategy chắc chắn (inevitably) sẽ thua lỗ. Accuracy là tỷ lệ dự đoán đúng. Ví dụ mở đầu Section 10.2 minh hoạ nó: hai strategy dự đoán đúng như nhau, một cái lời, một cái lỗ.
 - **Nội dung chương.** Chương điểm qua một vài cách size bet từ dự đoán của ML.
 
 ### 10.2 Strategy-independent bet sizing approaches
 
-- **Ví dụ của sách: hai strategy cùng đúng, một lời một lỗ.** Hai strategy giao dịch cùng một instrument. $m_{i,t}$ là bet size của strategy $i$ tại thời điểm $t$. Giá thị trường đi qua ba mức $[p_1, p_2, p_3] = [1, .5, 1.25]$, tức giảm một nửa rồi hồi lên cao hơn giá đầu. Strategy 1 có bet size $[.5, 1, 0]$: nó vào nửa vị thế, tăng lên full khi giá giảm, rồi đóng vị thế. Strategy 2 có bet size $[1, .5, 0]$: nó vào full vị thế ngay, và bị buộc giảm xuống một nửa khi thị trường đi ngược vị thế ban đầu. Sách không nói điều gì buộc nó giảm. Cả hai dự đoán đều đúng, vì giá tăng 25% từ $p_1$ tới $p_3$. Thế nhưng strategy 1 lời 0.5, còn strategy 2 lỗ 0.125. Bảng 1 xếp các con số cạnh nhau.
+- **Ví dụ của sách: hai strategy cùng đúng, một lời một lỗ.** Hai strategy giao dịch cùng một instrument. $m_{i,t}$ là bet size của strategy $i$ tại thời điểm $t$. Giá thị trường đi qua ba mức $[p_1, p_2, p_3] = [1, .5, 1.25]$, tức giảm một nửa rồi hồi lên cao hơn giá đầu. Strategy 1 có bet size $[.5, 1, 0]$: nó vào nửa vị thế, tăng lên full khi giá giảm, rồi đóng vị thế. Strategy 2 có bet size $[1, .5, 0]$: nó vào full vị thế ngay, và bị buộc giảm xuống một nửa khi thị trường đi ngược vị thế ban đầu. Cả hai dự đoán đều đúng, vì giá tăng 25% từ $p_1$ tới $p_3$. Thế nhưng strategy 1 lời 0.5, còn strategy 2 lỗ 0.125. Bảng 1 xếp các con số cạnh nhau.
 
 | Thời điểm | Giá $p_t$ | Strategy 1 | Strategy 2 |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Ghi chú về phạm vi:
 
 *Bảng 1. Giá và bet size của hai strategy trong ví dụ mở đầu Section 10.2. Mọi con số, kể cả hàng lời/lỗ, là của sách. Cách tính lời/lỗ ở bullet ngay dưới là của tôi.*
 
-- **Lời/lỗ được tính thế nào (ngoài sách).** Sách chỉ in hai con số cuối. Ngoài sách: giả định vị thế $m_{i,t}$ được giữ từ $t$ tới $t+1$, thì lời/lỗ là $\sum_t m_{i,t}(p_{t+1} - p_t)$, và phép tính này cho đúng hai con số của sách:
+- **Lời/lỗ được tính thế nào (ngoài sách).** Ngoài sách: giả định vị thế $m_{i,t}$ được giữ từ $t$ tới $t+1$, thì lời/lỗ là $\sum_t m_{i,t}(p_{t+1} - p_t)$, và phép tính này cho đúng hai con số của sách:
 
   $$\text{Strategy 1: } 0.5 \times (0.5 - 1) + 1 \times (1.25 - 0.5) = -0.25 + 0.75 = 0.5$$
 
@@ -60,12 +60,12 @@ Ghi chú về phạm vi:
 - **Sách không giải thích chữ "strategy-independent".** Ngoài sách, tôi hiểu là ba cách dưới đây không cần biết strategy tạo ra signal bằng cách nào. Hai cách đầu chỉ đếm số bet đang mở. Cách thứ ba chỉ dùng một xác suất do một model thứ hai đưa ra.
 - **Cách thứ nhất: bet size theo CDF của bet concurrency.**
   - *Bet concurrency.* Sách tính chuỗi $c_t = c_{t,l} - c_{t,s}$. Ở đây $c_{t,l}$ là số bet long đang mở cùng lúc tại $t$, và $c_{t,s}$ là số bet short đang mở cùng lúc tại $t$. Mỗi bên được đếm giống cách Chapter 4 đếm label concurrency, dựa trên object `t1` ghi thời điểm kết thúc của từng bet, với các khoảng thời gian chồng lên nhau. Nhiều bet mở được cùng lúc vì, theo Section 10.4, mỗi bet được giữ từ lúc tạo ra tới $t_1$ của nó, nên một bet mới có thể mở khi bet cũ chưa đóng.
-  - *Fit một mixture of two Gaussians.* Mixture of two Gaussians là phân phối được tạo bằng cách trộn hai phân phối Normal với hai trọng số. Sách fit nó lên chuỗi $\{c_t\}$, bằng một method như của López de Prado and Foreman [2014]. Sách không mô tả method này. Phần References chỉ cho tên bài báo, trong đó method được gọi là EF3M algorithm.
+  - *Fit một mixture of two Gaussians.* Mixture of two Gaussians là phân phối được tạo bằng cách trộn hai phân phối Normal với hai trọng số. Sách fit nó lên chuỗi $\{c_t\}$, bằng một method như của López de Prado and Foreman [2014], tức EF3M algorithm. Sách không mô tả method này.
   - *Công thức.* Với $F[x]$ là CDF của mixture đã fit, bet size là
 
     $$m_t = \begin{cases} \dfrac{F[c_t] - F[0]}{1 - F[0]} & \text{nếu } c_t \ge 0 \\[2ex] \dfrac{F[c_t] - F[0]}{F[0]} & \text{nếu } c_t < 0 \end{cases}$$
 
-  - *Ví dụ của sách: 0.9 và 0.1.* Sách viết ta có thể (could) size bet là 0.9 khi xác suất quan sát được một signal lớn hơn chỉ là 0.1. Lý do sách đưa ra: signal càng mạnh thì xác suất nó còn mạnh hơn nữa càng nhỏ, nên bet size càng lớn. Ở đây signal là $c_t$. Sách không giải thích vì sao số bet long trừ số bet short đang mở được xem là độ mạnh của signal. Theo cách tôi đọc, càng nhiều dự đoán cùng chiều đang mở cùng lúc thì tín hiệu theo chiều đó càng mạnh.
+  - *Ví dụ của sách: 0.9 và 0.1.* Sách viết ta có thể (could) size bet là 0.9 khi xác suất quan sát được một signal lớn hơn chỉ là 0.1. Lý do sách đưa ra: signal càng mạnh thì xác suất nó còn mạnh hơn nữa càng nhỏ, nên bet size càng lớn. Ở đây signal là $c_t$. Theo cách tôi đọc, $c_t$ đo độ mạnh của signal vì càng nhiều dự đoán cùng chiều đang mở cùng lúc thì tín hiệu theo chiều đó càng mạnh.
   - *Ngoài sách: công thức là một xác suất có điều kiện.* Gọi $C$ là concurrency theo mixture đã fit. Với $c_t \ge 0$, tử số $F[c_t] - F[0]$ là $P[0 \le C \le c_t]$, còn mẫu số $1 - F[0]$ là $P[C \ge 0]$. Vậy $m_t = P[C \le c_t \mid C \ge 0] = 1 - P[C > c_t \mid C \ge 0]$. Câu 0.9 và 0.1 của sách vì thế khớp chính xác khi "xác suất quan sát được một signal lớn hơn" được hiểu là xác suất tính trong số các signal dương. Nếu hiểu đó là xác suất không điều kiện $1 - F[c_t]$, câu của sách chỉ khớp khi $F[0] = 0$. Bên âm đối xứng: $m_t = -(1 - P[C \le c_t \mid C < 0])$. Hình 1 vẽ cách đọc này trên một mixture giả định.
 
 ![Bet size from the CDF of an assumed mixture of two Gaussians fitted on bet concurrency](./figures/10-bet-sizing/fig-mixture-cdf.svg)
@@ -79,7 +79,7 @@ Ghi chú về phạm vi:
   Mục tiêu sách nêu là vị thế tối đa không bị chạm tới trước khi signal cuối cùng trong số các signal đồng thời được kích hoạt. Ngoài sách, ví dụ: nếu trong lịch sử có tối đa 4 bet long mở cùng lúc, thì lúc có 1 bet long đang mở ta giữ 0.25 vị thế, và chỉ dùng full vị thế khi có đủ 4.
 - **Cách thứ ba: meta-labeling.** Meta-labeling (Chapter 3) là dùng một model thứ hai để quyết định có nên theo tín hiệu của model thứ nhất hay không. Model thứ nhất gọi là primary model. Sách fit một classifier, như SVC hoặc RF, để xác định xác suất phân loại sai, rồi dùng xác suất đó để tính bet size. SVC (support vector classifier) và RF (random forest) là hai loại classifier phổ biến. Footnote 1 của sách nói phần References có các bài giải thích cách tính những xác suất này, và chúng thường (usually) chứa thông tin về độ khớp của model hoặc độ tin cậy của dự đoán. Footnote dẫn Wu et al. [2004] và trang tài liệu của scikit-learn về scores và probabilities của SVM.
   - *Label và xác suất ở đây (theo Chapter 3).* Label của model thứ hai là 1 nếu bet theo side của primary model có lời, 0 nếu không. Model thứ hai dự đoán label đó và cho xác suất của dự đoán. Theo cách tôi đọc, xác suất phân loại sai mà sách nói là 1 trừ xác suất ấy, và khi đưa vào Section 10.3 thì chính xác suất của dự đoán đóng vai $\tilde p$, với hai label.
-  - *Ưu điểm thứ nhất: tách khỏi primary model.* Model thứ hai, tức ML algorithm quyết định bet size, độc lập với primary model. Nhờ vậy nó có thể dùng những feature giúp dự đoán false positive (Chapter 3). False positive là trường hợp primary model báo có cơ hội nhưng thực ra không có. Chapter 10 không giải thích vì sao. Theo Chapter 3, vai trò của model thứ hai là xác định một positive của primary model là thật hay giả, và primary model có thể không phải ML, ví dụ một quy tắc dựa trên lý thuyết kinh tế.
+  - *Ưu điểm thứ nhất: tách khỏi primary model.* Model thứ hai, tức ML algorithm quyết định bet size, độc lập với primary model. Nhờ vậy nó có thể dùng những feature giúp dự đoán false positive (Chapter 3). False positive là trường hợp primary model báo có cơ hội nhưng thực ra không có. Theo Chapter 3, vai trò của model thứ hai là xác định một positive của primary model là thật hay giả, và primary model có thể không phải ML, ví dụ một quy tắc dựa trên lý thuyết kinh tế.
   - *Ưu điểm thứ hai: đổi thẳng ra bet size.* Xác suất dự đoán có thể được đổi trực tiếp thành bet size. Section 10.3 chỉ cách làm.
 
 ### 10.3 Bet sizing from predicted probabilities
@@ -88,12 +88,12 @@ Ghi chú về phạm vi:
 
   $$z = \frac{p[x=1] - \frac{1}{2}}{\sqrt{p[x=1]\,(1 - p[x=1])}} = \frac{2p[x=1] - 1}{2\sqrt{p[x=1]\,(1 - p[x=1])}} \sim Z, \qquad z \in (-\infty, +\infty)$$
 
-  Sách không giải thích vì sao $z$ theo standard Normal distribution. Ngoài sách: công thức không chứa cỡ mẫu, và $p[x=1]$ là output của model chứ không phải một tỷ lệ ước lượng từ mẫu. Theo cách tôi đọc, $\sim Z$ ở đây là một quy ước của tác giả để đổi $z$ thành bet size, không phải kết quả của một phép kiểm định chuẩn.
+  Ngoài sách: công thức không chứa cỡ mẫu, và $p[x=1]$ là output của model chứ không phải một tỷ lệ ước lượng từ mẫu. Theo cách tôi đọc, $\sim Z$ ở đây là một quy ước của tác giả để đổi $z$ thành bet size, không phải kết quả của một phép kiểm định chuẩn.
 
-- **Từ test statistic sang bet size.** Sách lấy $m = 2Z[z] - 1$, với $m \in [-1, 1]$. Ngoài sách: vì $Z[0] = 0.5$, xác suất đúng bằng 1/2 cho bet size 0. Khi $z$ rất lớn hoặc rất nhỏ, $m$ tiến tới $1$ hoặc $-1$. Sách vẽ $m$ theo $z$ ở Figure 10.1, vẽ lại ở panel trên của Hình 2.
+- **Từ test statistic sang bet size.** Sách lấy $m = 2Z[z] - 1$, với $m \in [-1, 1]$. Sách vẽ $m$ theo $z$ ở Figure 10.1, vẽ lại ở panel trên của Hình 2. Ngoài sách: vì $Z[0] = 0.5$, xác suất đúng bằng 1/2 cho bet size 0. Khi $z$ rất lớn hoặc rất nhỏ, $m$ tiến tới $1$ hoặc $-1$.
 - **Bet size tăng chậm hơn xác suất (ngoài sách).** Tính từ hai công thức trên: xác suất 0.6 cho $m \approx 0.16$, xác suất 0.7 cho $m \approx 0.34$, và xác suất 0.9 cho $m \approx 0.82$. Một classifier tự tin 60% chỉ đặt khoảng 16% vị thế tối đa.
 - **Nhiều hơn hai outcome: one-versus-rest.** One-versus-rest là cách so từng label với tất cả label còn lại gộp lại.
-  - *Label là bet size.* Gọi $X = \{-1, \dots, 0, \dots, 1\}$ là tập các label, mỗi label gắn với một bet size, và $x \in X$ là label được dự đoán. Nói cách khác, mỗi label được gọi bằng chính bet size gắn với nó. Sách không cho một tập label cụ thể và không nói label kiểu này được tạo thế nào khi train. Ngoài sách, ví dụ một tập năm label là $\{-1, -0.5, 0, 0.5, 1\}$: model dự đoán 0.5 nghĩa là nó chọn label gắn với một bet long bằng nửa vị thế tối đa, và bet size cuối cùng là 0.5 nhân với thừa số $2Z[z] - 1$ ở dưới.
+  - *Label là bet size.* Gọi $X = \{-1, \dots, 0, \dots, 1\}$ là tập các label, mỗi label gắn với một bet size, và $x \in X$ là label được dự đoán. Nói cách khác, mỗi label được gọi bằng chính bet size gắn với nó. Sách không nói label kiểu này được tạo thế nào khi train. Ngoài sách, ví dụ một tập năm label là $\{-1, -0.5, 0, 0.5, 1\}$: model dự đoán 0.5 nghĩa là nó chọn label gắn với một bet long bằng nửa vị thế tối đa, và bet size cuối cùng là 0.5 nhân với thừa số $2Z[z] - 1$ ở dưới.
   - *Xác suất của dự đoán.* Với mỗi label $i = 1, \dots, \|X\|$, model ước lượng một xác suất $p_i$, với $\sum_{i=1}^{\|X\|} p_i = 1$. Ở đây $\|X\|$ là số label. Sách định nghĩa $\tilde p = \max_i\{p_i\}$ là xác suất của $x$.
   - *Null hypothesis.* $H_0: \tilde p = \frac{1}{\|X\|}$. Footnote 2 của sách giải thích lựa chọn này: mức bất định là tuyệt đối khi mọi outcome đều có khả năng như nhau.
   - *Test statistic và bet size.*
@@ -137,7 +137,7 @@ Ghi chú về phạm vi:
 - **Cách một là ghi đè bet cũ bằng bet mới, và nó nhiều khả năng gây turnover quá mức.** Turnover là khối lượng giao dịch phải làm để đổi vị thế. Sách viết cách ghi đè "is likely to lead to" turnover quá mức, tức là nhiều khả năng, không phải chắc chắn.
 - **Cách hai, hợp lý hơn theo sách: lấy trung bình bet size của mọi bet còn đang mở.** Tại mỗi thời điểm, vị thế bằng trung bình bet size của tất cả các bet chưa kết thúc. Sách gọi Snippet 10.2 là một cách cài đặt có thể (one possible implementation) của ý này.
 - **Snippet 10.2 làm hai việc.**
-  - *Tìm các thời điểm signal đổi.* `avgActiveSignals` gom mọi thời điểm có một bet bắt đầu (index của `signals`) hoặc kết thúc (cột `t1`), rồi sắp xếp chúng. Vị thế chỉ có thể đổi tại các thời điểm này. Hàm chia việc cho nhiều process bằng `mpPandasObj`. `mpPandasObj` chia danh sách thời điểm thành nhiều phần, Chapter 20 gọi mỗi phần là một molecule, và mỗi phần được truyền vào tham số `molecule` của `mpAvgActiveSignals`. Ngoài sách: Chapter 10 không nói `mpPandasObj` ở đâu ra, nó được định nghĩa ở Snippet 20.7 của Chapter 20 (Multiprocessing and Vectorization).
+  - *Tìm các thời điểm signal đổi.* `avgActiveSignals` gom mọi thời điểm có một bet bắt đầu (index của `signals`) hoặc kết thúc (cột `t1`), rồi sắp xếp chúng. Vị thế chỉ có thể đổi tại các thời điểm này. Hàm chia việc cho nhiều process bằng `mpPandasObj`. `mpPandasObj` chia danh sách thời điểm thành nhiều phần, Chapter 20 gọi mỗi phần là một molecule, và mỗi phần được truyền vào tham số `molecule` của `mpAvgActiveSignals`. Ngoài sách: `mpPandasObj` được định nghĩa ở Snippet 20.7 của Chapter 20 (Multiprocessing and Vectorization).
   - *Trung bình các bet đang mở.* `mpAvgActiveSignals` lấy trung bình tại từng thời điểm, theo điều kiện trong docstring dưới đây.
 
     ```python
@@ -175,7 +175,7 @@ Ghi chú về phạm vi:
 
   $$m^* = \text{round}\left[\frac{m}{d}\right] d, \qquad d \in (0, 1]$$
 
-  trong đó $d$ quyết định mức độ discretize. Ngoài sách: $d$ càng lớn thì lưới càng thưa, và với $d = 0.2$ chỉ còn 11 mức từ −1 tới 1. Figure 10.2 của sách vẽ bet size đã discretize với $d = 0.2$, vẽ lại ở Hình 4.
+  trong đó $d$ quyết định mức độ discretize. Figure 10.2 của sách vẽ bet size đã discretize với $d = 0.2$, vẽ lại ở Hình 4. Ngoài sách: $d$ càng lớn thì lưới càng thưa, và với $d = 0.2$ chỉ còn 11 mức từ −1 tới 1.
 
 ![Bet size discretized with d = 0.2 against the test statistic z, over the continuous curve](./figures/10-bet-sizing/fig-discretize.svg)
 
@@ -197,20 +197,20 @@ Ghi chú về phạm vi:
 
 ### 10.6 Dynamic bet sizes and limit prices
 
-- **Bối cảnh: triple-barrier của Chapter 3.** Bar $i$ được tạo ở thời điểm $t_{i,0}$, và lúc đó ta dự đoán barrier nào sẽ bị chạm trước. Dự đoán này ngầm chứa một giá forecast $E_{t_{i,0}}[p_{t_{i,1}}]$, khớp với cách đặt các barrier. Trong khoảng $t \in [t_{i,0}, t_{i,1}]$ chờ kết quả, giá $p_t$ dao động, và có thể có thêm các forecast $E_{t_{j,0}}[p_{t_{i,1}}]$, với $j \in [i+1, I]$ và $t_{j,0} \le t_{i,1}$. Sách viết đoạn này như một lời nhắc lại Chapter 3 và không định nghĩa lại ký hiệu nào.
+- **Bối cảnh: triple-barrier của Chapter 3.** Bar $i$ được tạo ở thời điểm $t_{i,0}$, và lúc đó ta dự đoán barrier nào sẽ bị chạm trước. Dự đoán này ngầm chứa một giá forecast $E_{t_{i,0}}[p_{t_{i,1}}]$, khớp với cách đặt các barrier. Trong khoảng $t \in [t_{i,0}, t_{i,1}]$ chờ kết quả, giá $p_t$ dao động, và có thể có thêm các forecast $E_{t_{j,0}}[p_{t_{i,1}}]$, với $j \in [i+1, I]$ và $t_{j,0} \le t_{i,1}$.
   - *Triple-barrier (ngoài sách).* Phương pháp triple-barrier của Chapter 3 đặt ba barrier cho mỗi quan sát: một mức giá chốt lời ở trên, một mức giá cắt lỗ ở dưới, và một giới hạn thời gian. Label được quyết định bởi barrier nào bị chạm trước.
   - *Hai mốc thời gian (ngoài sách).* $t_{i,0}$ là lúc bar $i$ được tạo và forecast được đưa ra. $t_{i,1}$ là lúc barrier đầu tiên bị chạm, tức lúc biết kết quả của forecast đó.
   - *$E_{t_{i,0}}[p_{t_{i,1}}]$ (ngoài sách).* Đây là kỳ vọng của giá tại $t_{i,1}$, tính bằng thông tin có ở $t_{i,0}$. Theo cách tôi đọc, đây chính là giá forecast mà phần sau của section viết tắt là $f_i$.
   - *Vì sao dự đoán barrier cho ra một giá (ngoài sách).* Mỗi barrier chốt lời và cắt lỗ nằm ở một mức giá đã biết. Dự đoán rằng barrier chốt lời bị chạm trước cũng là dự đoán rằng giá sẽ đi tới mức của barrier đó. Sách chỉ nói giá forecast "khớp với cách đặt các barrier" và không cho công thức tính nó.
-  - *Các forecast thêm (ngoài sách).* Bar $j$ là một bar được tạo sau bar $i$ nhưng trước khi bar $i$ có kết quả. Nó cũng đưa ra một forecast của riêng nó cho giá tại $t_{i,1}$. Sách không định nghĩa $I$. Theo ngữ cảnh, $I$ là số thứ tự của bar cuối cùng.
-- **Section này thêm một chiều mới.** Section 10.4 và 10.5 xử lý việc forecast mới xuất hiện bằng cách lấy trung bình và discretize. Section 10.6 chỉnh bet size khi giá thị trường $p_t$ và giá forecast $f_i$ dao động, và trên đường đi tính ra limit price của lệnh. Sách không nói thẳng vì sao $f_i$ dao động, nhưng đoạn ngay trước đã nói trong lúc chờ kết quả có thể có thêm các forecast mới từ các bar sau. Theo cách tôi đọc, giá forecast dùng để size bet thay đổi vì những forecast mới đó. Limit price là mức giá xấu nhất lệnh chấp nhận khớp: lệnh mua không khớp ở giá cao hơn nó, lệnh bán không khớp ở giá thấp hơn nó.
+  - *Các forecast thêm (ngoài sách).* Bar $j$ là một bar được tạo sau bar $i$ nhưng trước khi bar $i$ có kết quả. Nó cũng đưa ra một forecast của riêng nó cho giá tại $t_{i,1}$. Theo ngữ cảnh, $I$ là số thứ tự của bar cuối cùng.
+- **Section này thêm một chiều mới.** Section 10.4 và 10.5 xử lý việc forecast mới xuất hiện bằng cách lấy trung bình và discretize. Section 10.6 chỉnh bet size khi giá thị trường $p_t$ và giá forecast $f_i$ dao động, và trên đường đi tính ra limit price của lệnh. Limit price là mức giá xấu nhất lệnh chấp nhận khớp: lệnh mua không khớp ở giá cao hơn nó, lệnh bán không khớp ở giá thấp hơn nó. Theo cách tôi đọc, $f_i$ dao động vì có thêm các forecast mới từ các bar sau, như đoạn ngay trước đã nói.
 - **Target position là một sigmoid của price divergence.** Gọi $q_t$ là vị thế hiện tại, $Q$ là độ lớn vị thế tối đa, và $\hat q_{i,t}$ là target position gắn với forecast $f_i$. Sách đặt
 
   $$\hat q_{i,t} = \text{int}\big[m[\omega, f_i - p_t]\, Q\big], \qquad m[\omega, x] = \frac{x}{\sqrt{\omega + x^2}}$$
 
   trong đó $x = f_i - p_t$ là price divergence, $\omega$ là hệ số điều chỉnh độ rộng của sigmoid, và $\text{int}[x]$ là phần nguyên của $x$. Sigmoid là hàm có đồ thị hình chữ S. Với mọi price divergence thực, $-1 < m[\omega, x] < 1$, nên $-Q < \hat q_{i,t} < Q$.
 - **Khi giá tiến tới forecast, target về 0.** Sách viết target position có thể (can) được chỉnh động theo $p_t$. Khi $p_t \to f_i$ thì $\hat q_{i,t} \to 0$, vì theo sách algorithm muốn chốt phần lời.
-- **Breakeven limit price.** Sách viết rằng việc target về 0 khi giá tới forecast ngầm chứa một breakeven limit price $\bar p$ cho lệnh có kích thước $\hat q_{i,t} - q_t$, để tránh chốt lỗ. Sub-bullet "vì sao là một trung bình" bên dưới giải thích điều này theo cách tôi đọc. Công thức là:
+- **Breakeven limit price.** Sách viết rằng việc target về 0 khi giá tới forecast ngầm chứa một breakeven limit price $\bar p$ cho lệnh có kích thước $\hat q_{i,t} - q_t$, để tránh chốt lỗ. Công thức là:
 
   $$\bar p = \frac{1}{|\hat q_{i,t} - q_t|} \sum_{j = |q_t + \text{sgn}[\hat q_{i,t} - q_t]|}^{|\hat q_{i,t}|} L\left[f_i, \omega, \frac{j}{Q}\right]$$
 
@@ -218,9 +218,9 @@ Ghi chú về phạm vi:
 
   - *$L$ là hàm ngược.* $L[f_i, \omega, m]$ là hàm ngược của $m[\omega, f_i - p_t]$ theo $p_t$: nó cho mức giá thị trường mà tại đó bet size đúng bằng $m$.
   - *Ngoài sách: hai cận của tổng.* Xét một lệnh mua đưa vị thế long từ $q_t$ lên $\hat q_{i,t}$. Lệnh này mua các đơn vị thứ $q_t + 1$ tới $\hat q_{i,t}$, và đó là hai cận của tổng. Ví dụ, từ vị thế 0 lên 97, tổng chạy từ $j = 1$ tới $j = 97$.
-  - *Ngoài sách: vì sao là một trung bình.* Đây là cách tôi hiểu, sách không giải thích. Mỗi đơn vị $j$ có một mức giá $L[f_i, \omega, j/Q]$. Đơn vị đó còn nằm trong target khi giá thị trường dưới mức này, và bị bán ra khi giá lên tới mức này. Vậy nếu đơn vị $j$ được mua ở giá không cao hơn mức $L$ của nó, nó được bán sau đó mà không lỗ. $\bar p$ là trung bình của các mức hoà vốn đó trên mọi đơn vị của lệnh. Nếu cả lệnh khớp ở $\bar p$ và mỗi đơn vị sau đó được bán ở mức $L$ của nó, tổng lời lỗ trên các đơn vị bằng 0.
+  - *Ngoài sách: vì sao là một trung bình.* Mỗi đơn vị $j$ có một mức giá $L[f_i, \omega, j/Q]$. Đơn vị đó còn nằm trong target khi giá thị trường dưới mức này, và bị bán ra khi giá lên tới mức này. Vậy nếu đơn vị $j$ được mua ở giá không cao hơn mức $L$ của nó, nó được bán sau đó mà không lỗ. $\bar p$ là trung bình của các mức hoà vốn đó trên mọi đơn vị của lệnh. Nếu cả lệnh khớp ở $\bar p$ và mỗi đơn vị sau đó được bán ở mức $L$ của nó, tổng lời lỗ trên các đơn vị bằng 0.
   - *Một lỗi in.* Sách viết không cần lo trường hợp $m^2 = 1$ "vì $|\hat q_{i,t}| < 1$", và trang PDF in đúng như vậy. Lập luận thật ra cần $j/Q < 1$, tức $|\hat q_{i,t}| < Q$, điều sách đã nêu vài dòng trước. Tôi đọc câu này theo nghĩa đó.
-  - *Tác giả khẳng định không chốt lỗ.* Vì hàm $L$ đơn điệu, theo sách algorithm không thể chốt lỗ khi $p_t \to f_i$. Đây là khẳng định của tác giả, giữ nguyên độ mạnh. Sách không nói $L$ đơn điệu theo biến nào và không giải thích vì sao điều đó đủ. Ngoài sách: $L$ giảm khi $m$ tăng, ví dụ với $\omega \approx 10.80$ và $f_i = 115$ thì $L$ bằng khoảng 114.67 ở $m = 0.1$ và 108.21 ở $m = 0.9$. Tôi không dựng lại được trọn bước từ đó tới kết luận không chốt lỗ.
+  - *Tác giả khẳng định không chốt lỗ.* Vì hàm $L$ đơn điệu, theo sách algorithm không thể chốt lỗ khi $p_t \to f_i$. Ngoài sách: $L$ giảm khi $m$ tăng, ví dụ với $\omega \approx 10.80$ và $f_i = 115$ thì $L$ bằng khoảng 114.67 ở $m = 0.1$ và 108.21 ở $m = 0.9$. Tôi không dựng lại được trọn bước từ đó tới kết luận không chốt lỗ.
 - **Calibrate $\omega$.** Người dùng chọn một cặp $(x, m^*)$, nghĩa là muốn bet size bằng $m^*$ khi price divergence bằng $x$. Giải $m^* = m[\omega, x]$ theo $\omega$ cho
 
   $$\omega = x^2\left(m^{*-2} - 1\right)$$
@@ -274,7 +274,7 @@ Ghi chú về phạm vi:
 - **Một lựa chọn thay sigmoid: power function.** Sách viết ta đã có thể (could) dùng $\tilde m[\omega, x] = \text{sgn}[x]\,|x|^{\omega}$, với $\omega \ge 0$ và $x \in [-1, 1]$, cho $\tilde m[\omega, x] \in [-1, 1]$. Sách nêu ba ưu điểm:
   - *Chạm đúng hai đầu.* $\tilde m[\omega, -1] = -1$ và $\tilde m[\omega, 1] = 1$. Ngoài sách: sigmoid thì không bao giờ chạm $\pm 1$. Đường sigmoid trong Figure 10.3, vẽ lại ở Hình 6 với $\omega = 0.1$, chỉ lên tới khoảng 0.95 ở $x = 1$.
   - *Chỉnh độ cong trực tiếp.* Độ cong có thể (can) được điều khiển trực tiếp qua $\omega$.
-  - *Phẳng quanh điểm uốn.* Với $\omega > 1$, hàm đi từ concave sang convex chứ không theo chiều ngược lại như sigmoid, nên gần như phẳng quanh điểm uốn. Concave là cong úp xuống, convex là cong ngửa lên. Sách không nói vì sao phẳng quanh điểm uốn là một ưu điểm. Theo cách tôi đọc, điểm uốn nằm ở price divergence 0, nên price divergence nhỏ chỉ cho bet size gần 0.
+  - *Phẳng quanh điểm uốn.* Với $\omega > 1$, hàm đi từ concave sang convex chứ không theo chiều ngược lại như sigmoid, nên gần như phẳng quanh điểm uốn. Concave là cong úp xuống, convex là cong ngửa lên. Theo cách tôi đọc, đây là ưu điểm vì điểm uốn nằm ở price divergence 0, nên price divergence nhỏ chỉ cho bet size gần 0.
 - **Sách để phần dẫn công thức cho power function làm bài tập.** Figure 10.3 vẽ bet size theo price divergence $f - p_t$ cho cả hai hàm, vẽ lại ở Hình 6. Ngoài sách: power function chỉ nhận $x$ trong $[-1, 1]$, còn price divergence của sigmoid tính bằng đơn vị giá, nên muốn dùng power function phải chuẩn hoá price divergence trước. Sách không nói cách chuẩn hoá.
 
 ![Power function sgn(x)|x|^2 against the sigmoid x(0.1 + x^2)^(-1/2) on x from -1 to 1](./figures/10-bet-sizing/fig-power-vs-sigmoid.svg)

@@ -6,7 +6,7 @@ chapter: 4
 
 Nguồn: `v5/.qa_index/itbb.txt`, dòng 3756–4368 (phần mở chương, §4.1–§4.4 và bốn endnote của chương). Phần nhắc lại tám loại alpha của Ch 3 ở §4.3 lấy từ cùng file, dòng 1428–1431, 1486–1487, 1810–1812, 2460–2463, 2531–2532, 2563–2566, 2669–2674 và 2695–2697. "Part" được hiểu là các section của sách, và bản tóm tắt đi theo đúng thứ tự của sách. Nội dung của endnote được đặt ngay tại câu mà nó chú thích. Exhibit 4.1 là hình, bản text chỉ còn tên các ô. Chú giải ngắn bằng tiếng Việt ngay sau một thuật ngữ là của tôi. Định nghĩa dài hơn hoặc phép tính không có trong sách được ghi rõ "ngoài sách".
 
-Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong cùng thư mục. File này giữ phần chữ và mermaid diagram.
+Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sách) hiện chỉ có trong bản `ch4_summary.html` cùng thư mục.
 
 ## Insights từng phần
 
@@ -20,6 +20,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Khoản lỗ khi cổ phiếu rẻ đi kém hơn cổ phiếu đắt là phần gắn liền với value strategy. Quant chấp nhận nó vì tin value có lãi về dài hạn.
   - Nếu không ràng buộc gì thêm, strategy này có thể vô tình đặt cược lớn vào một sector (ngành). Cổ phiếu cùng sector thường đi cùng nhau, nên khi một cổ phiếu công nghệ trở nên rất rẻ thì nhiều cổ phiếu công nghệ khác cũng có khả năng đã rẻ. Kết quả là strategy "likely" sẽ net long sector công nghệ, tức mua ngành này nhiều hơn short.
   - Không có bằng chứng nào cho thấy việc nắm nhiều một sector hơn sector khác mang lại lợi ích dài hạn. Strategy này cũng không có ý định và không có khả năng dự báo sector. Vì vậy sector exposure ở đây là risk.
+
+![Bar chart of long and short weights in four sectors. Totals balance, but technology is net long 16 percent.](./figures/04-risk-models/fig-01-sector-net-long.svg)
+
+*Hình 1. Một value strategy không ràng buộc sector. Tổng long và tổng short bằng nhau, nhưng riêng sector công nghệ lại net long lớn. Sách chỉ nói strategy này "likely" sẽ net long công nghệ. Các tỷ trọng trong hình là số minh hoạ, ngoài sách.*
 - Từ ví dụ này sách rút ra định nghĩa dùng cho cả chương: risk exposure là exposure mà forecast trong alpha model không chủ ý tìm đến.
 - Tác giả ví alpha model như người lạc quan và risk model như người bi quan. Ý của ông là risk model có nhiệm vụ lên tiếng cảnh báo về mọi thứ có thể gây lỗ hoặc gây bất định, nhất là những khoản cược mà alpha model tạo ra ngoài ý muốn. Risk model vừa chỉ ra các exposure không mong muốn, vừa tìm cách loại chúng khỏi portfolio. Nó cũng dùng để giữ cho các exposure mong muốn không quá lớn.
 - Risk model còn hai công dụng phụ.
@@ -39,6 +43,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
 - **Hard constraint** là một mức trần cứng. Ví dụ của sách: không position nào được lớn hơn 3% portfolio, dù signal mạnh đến đâu.
   - Vấn đề: mức trần cứng có phần tùy tiện. Nếu giới hạn là 3,00% thì khó giải thích vì sao một position 3,01% lại tệ hơn nhiều đến vậy.
 - **Penalty function** là cách xử lý vấn đề đó. Nó cho phép position vượt mức giới hạn, nhưng chỉ khi alpha model kỳ vọng một mức return cao hơn đáng kể. Mốc so sánh là mức return kỳ vọng từng cần có để position được lớn tới đúng mức giới hạn. Position càng vượt xa giới hạn thì càng khó tăng thêm. Với ví dụ trên, một position 3,01% dễ xảy ra hơn nhiều so với một position 6%.
+
+![Line chart of position size against expected return. A hard constraint stays flat at 3 percent; a penalty function keeps rising past 3 percent but ever more slowly.](./figures/04-risk-models/fig-02-hard-vs-penalty.svg)
+
+*Hình 2. Hard constraint giữ position ở đúng 3% dù signal mạnh thêm. Penalty function cho position vượt 3%, nhưng mỗi bước vượt thêm đòi hỏi expected return tăng nhiều hơn bước trước. Các mốc 3%, 3,01% và 6% là của sách. Hình dạng đường cong là minh hoạ, vì sách không cho công thức của penalty function.*
 - Ý nghĩa của penalty function: đôi khi một cơ hội tốt đến mức đáng được coi là ngoại lệ. Penalty function chính là bộ quy tắc quy định khi nào được có ngoại lệ.
 - Mức giới hạn và mức phạt có thể được xác định từ theory hoặc từ dữ liệu, giống hầu hết mọi thứ khác trong quant.
   - Cách theory-driven theo sách phần lớn là đặt một mức ban đầu khá tùy ý, test, rồi chỉnh cho đến khi kết quả chấp nhận được. Ví dụ: researcher bắt đầu với giới hạn 5% vì kinh nghiệm cho thấy mức đó hợp lý. Sau khi test và mô phỏng kết quả quá khứ của strategy, anh ta nhận ra 3% phù hợp hơn nhiều. Mức 3% cân bằng tốt hơn giữa hai nhu cầu: được cược lớn khi cơ hội hấp dẫn, và thừa nhận rằng bất kỳ giao dịch nào cũng có thể sai.
@@ -53,6 +61,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Chiều của thước đo này ngược với volatility. Cross-sectional standard deviation càng lớn thì các instrument hành xử càng khác nhau. Khi đó thị trường ít risk hơn, vì portfolio có thể gồm nhiều khoản cược đa dạng hơn.
   - Sách minh họa bằng trường hợp cực đoan: nếu mọi instrument trong portfolio tương quan hoàn hảo với nhau, thì một khoản cược thua là mọi khoản cược khác cũng thua.
   - Dispersion cũng có thể đo bằng correlation hoặc covariance giữa các instrument, hai thước đo thống kê về mức độ đi cùng nhau. Ở cách đo này, các instrument hành xử càng giống nhau thì thị trường được coi là càng nhiều risk.
+
+![A table of returns for five instruments over five days. Volatility is the standard deviation down one column; dispersion is the standard deviation across one row.](./figures/04-risk-models/fig-03-volatility-vs-dispersion.svg)
+
+*Hình 3. Cùng một bảng return, đo theo hai chiều. Volatility đo dọc một cột, tức một instrument qua thời gian. Dispersion đo ngang một hàng, tức mọi instrument trong cùng một kỳ. Hai định nghĩa và chiều "cao hơn thì nhiều risk hơn hay ít risk hơn" là của sách. Các con số return là minh hoạ, ngoài sách.*
 - Còn nhiều cách đo ít phổ biến hơn. Sách kể tên credit spread hoặc CDS, và implied volatility. Credit spread là chênh lệch lợi suất giữa trái phiếu có rủi ro vỡ nợ và trái phiếu an toàn. CDS (credit default swap) là hợp đồng bảo hiểm vỡ nợ. Implied volatility là mức volatility suy ra từ giá option. Ba định nghĩa này là ngoài sách.
 
 ### §4.1.3 Where Limits Can Be Applied
@@ -62,6 +74,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Cách thứ nhất: khi có nhiều cơ hội thì dùng nhiều leverage hơn, khi ít cơ hội thì dùng ít hơn.
   - Cách thứ hai: nhiều quant cố giữ cho nhà đầu tư hoặc cấp trên một mức risk tương đối ổn định. Họ dùng volatility và dispersion làm thước đo thay thế cho risk, rồi tăng giảm leverage theo đó.
 - Công cụ phổ biến nhất cho cách thứ hai là value at risk (VaR) model. Loại model này xét giá trị tính bằng đô la của các exposure trong portfolio. Dựa trên mức volatility hiện tại, nó dự báo portfolio có thể lãi hoặc lỗ bao nhiêu trong một confidence interval (khoảng tin cậy) cho trước. Ví dụ: phần lớn VaR model tính xem một biến động hàng ngày bằng một standard deviation của return portfolio sẽ lớn cỡ nào với mức volatility hiện tại. Khi volatility tăng, model kiểm soát risk bằng cách giảm leverage. Nhìn chung, chỉ số risk của VaR model càng cao thì mức leverage được phép càng thấp.
+
+![Two stacked line charts over time. When measured volatility jumps from 10 to 30 percent, allowed leverage falls from 3 times to 1 time.](./figures/04-risk-models/fig-04-vol-targeting-leverage.svg)
+
+*Hình 4. Quy tắc giữ risk ổn định: khi volatility đo được tăng, leverage bị cắt. Sách chỉ nêu chiều của quan hệ này, còn hai đường trong hình là minh hoạ. Tác giả cho rằng cách làm này thường khiến trader nhận quá ít risk lúc bình thường và quá nhiều lúc rất biến động. Sách hẹn bàn cơ chế đó ở Ch 10, nên hình không vẽ nó.*
 - Tác giả phê bình loại model này, và nói sẽ bàn kỹ hơn ở Ch 10. Đây là ý kiến riêng của ông ("seems to me").
   - Ông cho rằng mục đích cốt lõi của chúng có vấn đề. Các loại đầu tư khác như cổ phiếu, trái phiếu, mutual fund, private equity hay rượu vang hảo hạng không cố đưa ra một mức volatility cố định. Ông hỏi vì sao quant lại muốn, hoặc bị yêu cầu, quản lý risk theo cách đó.
   - Nếu một quant dự báo giỏi volatility hay dispersion, thì có những cách dùng dự báo đó thú vị và hiệu quả hơn nhiều, ví dụ trên thị trường option (hợp đồng quyền chọn, loại tài sản có giá phụ thuộc trực tiếp vào volatility; chú thích ngoài sách), so với việc đưa nó vào một risk model điều chỉnh leverage.
@@ -77,6 +93,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
 - Ví dụ của sách dùng hai mã CVX và XOM (Chevron và Exxon Mobil, hai công ty dầu khí Mỹ; tên công ty là ngoài sách). Một nhà đầu tư phân tích và cho rằng CVX nhiều khả năng sẽ tốt hơn XOM. Nhưng anh ta chỉ mua CVX và bỏ qua XOM.
   - Nếu sau đó thị trường giảm mạnh, anh ta nhiều khả năng sẽ lỗ, kể cả khi nhận định ban đầu đúng. Lý do là anh ta đang chịu risk về hướng đi của thị trường, dù không hề có dự báo nào về hướng đi đó.
   - Anh ta có thể loại bỏ phần lớn risk ngoài ý muốn này bằng cách mua CVX và short một lượng XOM tương đương. Khi đó thị trường lên, xuống hay đi ngang đều không ảnh hưởng đến anh ta. Kết quả chỉ còn phụ thuộc vào việc CVX có tốt hơn XOM hay không.
+
+![Two bar panels. Long CVX only loses 8 percent in a falling market. Long CVX and short XOM gains 3 percent because the market parts cancel.](./figures/04-risk-models/fig-05-pair-hedge.svg)
+
+*Hình 5. Cùng một nhận định đúng về CVX và XOM, hai cách đặt lệnh cho hai kết quả khác nhau. Lập luận là của sách. Các con số −10%, −8% và −11% là minh hoạ, ngoài sách.*
 - Quy tắc chung của tác giả: loại bỏ mọi exposure ngoài ý muốn luôn là tốt hơn, vì không có lý do để kỳ vọng mình được trả công xứng đáng khi chấp nhận chúng.
 - Risk model dùng để loại bỏ exposure có hai loại, giống như alpha model: theory-driven (§4.2.1; sách cũng viết là theoretical) và empirical, tức dựa trên dữ liệu quá khứ (§4.2.2).
 - Alpha model có thể chứa sẵn risk management, và thường là như vậy. Ví dụ: một quant xây relative alpha strategy để dự báo return cổ phiếu, nhưng không tin mình dự báo được return của sector. Anh ta có thể thiết kế khoản cược sao cho mình dự báo return của mỗi cổ phiếu so với return của sector chứa nó. Khi đó anh ta không bao giờ cược vào hướng đi của sector, mà chỉ cược cổ phiếu nào sẽ tốt hơn và cổ phiếu nào sẽ kém hơn sector. Việc này loại bỏ sector bet, nên nó là risk management cũng nhiều như là tạo alpha.
@@ -100,6 +120,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Ví dụ với trái phiếu: chạy PCA trên dữ liệu Treasury bond (trái phiếu chính phủ Mỹ) ở nhiều kỳ hạn thường cho thấy factor đầu tiên, tức factor quan trọng nhất, tương ứng với mức lãi suất. Theory-driven model gọi factor này là interest rate risk.
   - Ví dụ với cổ phiếu: các model thống kê thường thấy thị trường chung là yếu tố quan trọng nhất chi phối return của một cổ phiếu, và thường tiếp theo là sector của nó.
 - Loại model này phổ biến nhất ở các statistical arbitrage trader. Họ cược đúng vào phần return của từng cổ phiếu mà systematic risk không giải thích được.
+
+![A stacked bar splitting a 2 percent stock return into market, sector and residual parts.](./figures/04-risk-models/fig-06-residual-decomposition.svg)
+
+*Hình 6. Return của một cổ phiếu tách thành phần do systematic risk giải thích và phần còn lại, gọi là residual. Thứ tự market rồi sector, và việc statistical arbitrage trader cược vào residual, là của sách. Độ lớn từng phần là minh hoạ.*
 - Điểm mạnh: phương pháp thống kê có thể phát hiện những systematic risk factor hoàn toàn mới. Một người quan sát hợp lý sẽ thừa nhận chúng tồn tại, nhưng chúng chưa được đặt tên.
 - Hai điểm yếu:
   - Model có thể bị dữ liệu đánh lừa, tìm ra một risk factor không tồn tại đủ lâu trong tương lai để có ích.
@@ -116,11 +140,19 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
 - **Điểm yếu 1 của empirical: giai đoạn chuyển regime.** Regime là trạng thái chung của thị trường trong một giai đoạn (định nghĩa ngoài sách). Sự thích nghi diễn ra qua hai giai đoạn.
   - Giai đoạn đầu: khi regime vừa đổi, ví dụ nhà đầu tư cổ phiếu chuyển nhanh từ ưa rủi ro sang sợ rủi ro, quant vẫn đang dùng dữ liệu quá khứ đã hết phù hợp để đo quan hệ và đo risk factor. Trong giai đoạn này model mô tả sai risk của thị trường.
   - Giai đoạn sau: nếu hành vi mới kéo dài, model cuối cùng sẽ bắt kịp chủ đề mới đang chi phối thị trường. Sách không nêu cách sửa cho giai đoạn đầu.
+
+![Line chart. After a regime change the true importance of a new risk factor jumps at once; a 520-day estimate climbs slowly, a short-window estimate climbs fast but is noisy.](./figures/04-risk-models/fig-07-regime-adaptation.svg)
+
+*Hình 7. Hai giai đoạn thích nghi của empirical risk model sau khi regime đổi. Cửa sổ dài cho ước lượng mượt nhưng chậm. Cửa sổ ngắn bắt kịp nhanh hơn, nhưng ước lượng nhiễu nên khó đủ tin để hành động. Vùng tô đỏ là giai đoạn đầu của cửa sổ 520 ngày. Hai giai đoạn và đánh đổi này là của sách. Các đường trong hình là minh hoạ.*
 - **Điểm yếu 2 của empirical: cần nhiều dữ liệu.**
   - Vấn đề: để đạt statistical significance (ý nghĩa thống kê) và giảm sai số đo, empirical model cần khá nhiều dữ liệu. Nhưng dùng càng nhiều dữ liệu, tức nhìn càng xa về quá khứ, thì model càng kém thích nghi, vì mỗi điểm dữ liệu mới chỉ là một trong rất nhiều điểm. Theo sách, đánh đổi này có thể triệt tiêu phần lớn lợi ích adaptiveness.
   - Ví dụ: quant dùng cửa sổ trượt hai năm dữ liệu hàng ngày, sách tính là khoảng 520 ngày giao dịch. Mỗi ngày có một điểm mới vào và điểm cũ nhất bị loại. Như vậy sau mỗi ngày chỉ có hai trong 520 điểm dữ liệu thay đổi. Model sẽ mất nhiều thời gian mới đổi hướng và tìm ra các yếu tố risk mới. (Ngoài sách: 520 bằng hai năm tính theo ngày trong tuần. Nếu tính khoảng 252 ngày giao dịch mỗi năm thì con số là khoảng 504. Kết luận không đổi.)
   - Rút ngắn cửa sổ không giải quyết được vấn đề. Khi đó sức mạnh thống kê giảm đáng kể, và quant không đủ tin vào kết quả đo để hành động theo nó.
   - Cách giảm nhẹ: theo sách, mâu thuẫn giữa statistical significance và adaptiveness có thể được xử lý "in part" bằng intraday data, tức dữ liệu trong ngày. Nếu quant lấy giá mỗi phút thay vì chỉ một giá đóng cửa mỗi ngày, anh ta có gần 400 điểm dữ liệu cho mỗi ngày. Nhờ đó anh ta cần ít ngày hơn nhiều để đạt cùng mức statistical significance như người chỉ dùng giá đóng cửa. (Ngoài sách: một phiên cổ phiếu Mỹ dài 6,5 giờ, tức 390 phút.)
+
+![Two bars of 520 data points. With daily closes they cover two years and only two points change per day. With one-minute data they cover little more than one day.](./figures/04-risk-models/fig-08-data-window.svg)
+
+*Hình 8. Vì sao cửa sổ 520 ngày thích nghi chậm, và dữ liệu một phút giúp gì. Các con số 520, 2 trên 520 và gần 400 điểm mỗi ngày là của sách. Phép tính 520 điểm ứng với khoảng 1,3 ngày là ngoài sách và chỉ đếm số điểm dữ liệu.*
 - **Lập luận bênh vực empirical.** Nếu theory-driven model đúng, thì empirical model phải bắt được cùng những hiệu ứng đó mà không cần biết trước tên factor. Nếu market risk thật sự chi phối mạnh giá cổ phiếu, empirical model sẽ nhận ra từ dữ liệu. Tác giả hỏi ngược lại: nếu dữ liệu không xác nhận theory, thì theory đó có ích gì?
 - **Thực tế quant chọn gì.** Phần lớn quant có xu hướng dùng theory-driven hơn empirical, vì họ thấy yên tâm với các khái niệm trong theory-driven risk model. Hai loại không loại trừ nhau, và quant có thể dùng kết hợp cả hai nếu thấy phù hợp.
   - Một thiểu số nhỏ còn dùng phán đoán của mình để theo dõi thị trường. Khi họ thấy rõ có một risk factor "mới" đang chi phối thị trường, ví dụ qua cách báo chí tài chính và đồng nghiệp trong ngành hành xử, họ xây một risk factor riêng để đo hiện tượng tạm thời đó. Khi yếu tố này hết quan trọng, họ gỡ nó khỏi risk model, cũng bằng phán đoán.
@@ -136,6 +168,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Cách tác giả đề xuất là phân cho mỗi strategy một lượng risk nhất định. Mỗi strategy tự mang mức chịu risk phù hợp, được cài vào bet structure (cách cấu trúc khoản cược) hoặc vào định nghĩa "relative" của nó, tức mỗi cổ phiếu được so với nhóm nào (như so với sector ở §4.2). Strategy thứ nhất có thể xếp hạng các cổ phiếu gần giống nhau trong từng ngành và từng nhóm vốn hóa. Strategy thứ hai chỉ cần market-neutral theo nghĩa rộng, kể cả khi phải hedge, tức mở một vị thế ngược chiều để triệt tiêu exposure với thị trường, bằng một index (chỉ số thị trường) hoặc một rổ cổ phiếu rộng. Ví dụ của sách về lúc phải hedge như vậy: nếu trong một ngày phần lớn là surprise tích cực, các khoản cược vào từng cổ phiếu của nó sẽ chủ yếu là long.
   - Trong cách làm này risk model vẫn có ích. Nó giúp portfolio manager hiểu các khoản cược mà model của họ đang đặt. Nó có thể còn được dùng trong optimizer, để đảm bảo một số ngưỡng chịu risk rộng hơn (broad bands) không bị vượt.
 
+![Two flow diagrams. A: two signals are blended, then one risk model and the optimizer produce the portfolio. B: each alpha carries its own exposure choices and risk budget, and the risk model only monitors.](./figures/04-risk-models/fig-09-risk-control-placement.svg)
+
+*Hình 9. Hai cách đặt risk control. A: trộn signal rồi áp một risk model bao trùm. B: cách tác giả ưa hơn ("my firm opinion"), trong đó mỗi alpha tự mang lựa chọn exposure và một lượng risk riêng, còn risk model giữ vai trò giám sát. Hai sơ đồ vẽ theo mô tả của sách, trừ ô "Combined portfolio": sách không nói hai strategy được gộp lại bằng cách nào, nên ô đó là của tôi.*
+
 ### §4.3 Risk Management, Outside of Risk Models
 - Có những vấn đề quan trọng của risk management nằm ngoài risk model. Ch 3 đã phân loại alpha, và ở mức cao nhất chia thành data-driven và theory-driven. Cách phân loại đó hữu ích để hiểu alpha, nhưng theo tác giả người quản lý risk nên nhìn nó khác đi.
   - Nhắc lại từ Ch 3: theo sách, phần lớn việc các quant theory-driven làm có thể xếp vào tám loại alpha. Đó là trend (còn gọi là momentum), mean reversion, technical sentiment, value/yield, growth/sentiment, supply and demand, quality và tactical/events.
@@ -149,6 +185,10 @@ Bản có hình minh hoạ và công thức LaTeX là `ch4_summary.html` trong c
   - Growth có xu hướng hành xử giống momentum (cược giá tiếp tục đi theo hướng gần đây).
   - Supply and demand, quality và technical sentiment, tùy cụ thể ta có strategy nào, có thể mang lại một phần diversification, hoặc có thể tương quan với nhóm này hay nhóm kia.
   - Cũng có khả năng tương đương là các strategy đó không nói được gì về biến động thị trường dưới các risk factor đang thống trị. Ví dụ của sách: nếu Thế chiến III nổ ra, khó có khả năng signal về technical sentiment hay chất lượng ban lãnh đạo còn liên quan nhiều đến giá tài sản.
+
+![Left: seven separate strategy boxes. Right: value grouped with mean reversion, growth grouped with trend, and three strategies left undetermined.](./figures/04-risk-models/fig-10-alpha-under-stress.svg)
+
+*Hình 10. Bảy loại alpha strategy của Ch 3, khi thị trường yên và khi một risk factor lớn chi phối. Hai cặp "tends to" hành xử giống nhau là của sách. Ba strategy còn lại sách để ngỏ: chúng có thể vẫn đa dạng hoá, có thể nhập vào một nhóm, hoặc không nói được gì về biến động đó. Hình bỏ tactical/events ra khỏi tám loại của Ch 3. Đó là suy đoán của tôi (ngoài sách), vì sách chỉ nói "bảy" mà không nói là những loại nào.*
 - Vì vậy tác giả khuyên portfolio manager nghĩ xem tập strategy của mình có bao nhiêu diversification thật, và phân bổ risk theo đó. Ông nói việc này chắc chắn có thể mô hình hóa, nhưng nó không phải là risk model theo nghĩa thông thường.
 
 ### §4.4 Summary

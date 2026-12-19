@@ -28,7 +28,8 @@
 		"book": "inside-the-black-box",
 		"file": "04-risk-models",
 		"chapter": 4,
-		"title": "Risk Models"
+		"title": "Risk Models",
+		"figures": "figures"
 	},
 	{
 		"source": "Inside The Black Box/v6/Claude outputs/ch5-summary/ch5_summary.md",

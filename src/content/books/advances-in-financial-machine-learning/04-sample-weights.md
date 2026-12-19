@@ -6,13 +6,38 @@ chapter: 4
 
 Nguồn: `source.txt` trong cùng folder, dòng 2–742 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 4.1 tới 4.8, Exercises, References và Bibliography. Công thức, ma trận của ví dụ 4.5.3, các snippet được chép lại và ba figure của chapter được đọc lại trên trang PDF (trang 59–72 của sách, tức trang 86–99 của file PDF), vì bản text trích ra làm vỡ công thức.
 
+## Insights chính
+
+- **Hai label có span chồng nhau thì dùng chung một return, nên chuỗi label không IID (4.2).** Tác giả gọi việc giới hạn horizon để xoá overlap là "a terrible solution": model sẽ thô, và với label path-dependent như triple-barrier, tần suất lấy mẫu bị phụ thuộc vào lúc chạm barrier đầu tiên.
+- **Average uniqueness đo phần return mà một label không dùng chung với label khác (4.3–4.4).** Concurrency $c_t$ đếm số label dùng return của bar $t$. Uniqueness tại bar $t$ là $1/c_t$, và average uniqueness $\bar u_i$ là trung bình của nó trên lifespan của label. Tính $\bar u_i$ cần `t1`, tức thông tin tương lai, nhưng không gây leakage vì nó chỉ được dùng trên training set và không dùng để dự báo label.
+- **Khi average uniqueness thấp, observation in-bag ngày càng có khả năng trùng thông tin với nhau và rất giống observation out-of-bag (4.5).** Giả định sai rằng draws là IID dẫn tới oversampling. Trong random forest, mọi cây về cơ bản sẽ là bản sao rất giống nhau của một decision tree overfit duy nhất.
+- **Sequential bootstrap cho sample gần IID hơn nhiều so với standard bootstrap (4.5.1).** Từ lần rút thứ hai, xác suất rút một observation tỷ lệ với average uniqueness của nó so với các lần đã rút. Overlap, kể cả rút lặp, vẫn có thể xảy ra nhưng ngày càng ít khả năng.
+- **Monte Carlo xác nhận lợi thế của sequential bootstrap (4.5.4).** Median của average uniqueness là 0,6 với standard bootstrap và 0,7 với sequential bootstrap. Kiểm định ANOVA trên chênh lệch của mean cho xác suất gần như bằng không.
+- **Sample weight cần là hàm của cả uniqueness lẫn absolute return (4.6).** Outcome chồng nhiều sẽ có weight lớn không cân xứng nếu được coi ngang hàng với outcome không chồng. Label gắn với absolute return lớn nên được coi trọng hơn. Phương pháp này không dùng được khi có lớp neutral, vì ở lớp đó return thấp hơn lại nên nhận weight cao hơn.
+- **Time decay chạy theo cumulative uniqueness, không theo thời gian lịch (4.7).** Thị trường là hệ thích nghi, nên ví dụ cũ kém liên quan hơn ví dụ mới. Decay theo thời gian lịch sẽ làm weight giảm quá nhanh khi có các observation trùng lặp.
+- **Class weight thường hữu ích, nhất là khi các class quan trọng nhất lại hiếm (4.8).** Nếu không gán weight cao hơn cho các label hiếm, ML algorithm sẽ tối đa hoá accuracy của các label phổ biến, và một flash crash bị coi là outlier thay vì rare event.
+
+## Nên làm gì
+
+- **Không giới hạn horizon để xoá overlap (4.2).** Chấp nhận các outcome chồng nhau, rồi sửa ảnh hưởng quá mức của chúng bằng sampling scheme và weighting scheme.
+- **Tác giả không khuyên bỏ các outcome chồng nhau trước khi bootstrap (4.5).** Vì overlap không hoàn hảo, cách này gây mất thông tin cực lớn.
+- **Có thể đặt `max_samples=out['tW'].mean()` trong `BaggingClassifier` (4.5).** Mỗi bootstrap khi đó chỉ rút một tỷ lệ bằng average uniqueness, hoặc một bội số nhỏ của nó. Với random forest, giải pháp là bag một số lượng lớn decision tree (Chapter 6).
+- **Tốt hơn nữa là dùng sequential bootstrap (4.5.1).** Mức cải thiện kiểm chứng được bằng cách đo average uniqueness của sample so với standard bootstrap (4.5.4).
+- **Weight observation bằng return attribution và scale cho tổng bằng $I$ (4.6).** Mỗi return được chia cho $c_t$ rồi cộng trên span của label. Scale về $I$ vì các thư viện, kể cả sklearn, thường giả định weight mặc định bằng 1.
+- **Tác giả nhìn chung khuyên bỏ các trường hợp neutral (4.6).** Lớp neutral có thể được suy ra từ một dự báo "−1" hoặc "1" với độ tin cậy thấp.
+- **Thường nên cho sample weight giảm dần khi có observation mới (4.7).** Nhân weight với decay factor của `getTimeDecay`. Tham số $c$ chọn hình dạng: $c = 1$ là không decay, $c = 0$ cho weight giảm tuyến tính về 0, và $c < 0$ cho phần cũ nhất weight 0.
+- **Mặc định tốt là `class_weight='balanced'` (4.8).** Với bagging classifier, có thể cân nhắc `class_weight='balanced_subsample'`. Nên đọc source code implement `class_weight` trong sklearn và lưu ý bug đã báo cáo ở issue 4324.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Yêu cầu ghi "chapter 4: Advanced Financial Machine Learning". Đó là tên cuốn sách. Chapter 4 của sách có tên "Sample Weights", khớp với file nguồn.
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. Bốn subsection 4.5.1–4.5.4 nằm ở cấp heading thấp hơn 4.5.
 - Phần không tóm tắt: Exercises 4.1–4.7, References và danh sách Bibliography. Câu mở đầu của Bibliography là một nhận định của tác giả, nên được giữ ở đây: sample weighting là chủ đề phổ biến trong ML literature, nhưng các vấn đề thực tế của chapter này là đặc thù của ứng dụng đầu tư, và tài liệu học thuật về chúng "extremely scarce".
-- Sách in 11 snippet bằng Python 2 và pandas đời cũ (`print` không ngoặc, `xrange`, `iteritems`). Summary chép lại phần lõi của Snippet 4.4, 4.5, 4.10 và 4.11 đúng như sách in, vì lập luận của chapter dựa vào chúng. Các snippet còn lại chỉ được mô tả.
-- Sách in ba figure. Figure 4.1 là histogram trên dữ liệu mà sách không nêu, nên không vẽ lại được. Summary mô tả nó ở Section 4.4. Figure 4.2 được thay bằng Hình 3, là kết quả một Monte Carlo do tôi chạy lại. Figure 4.3 được vẽ lại từ công thức của sách ở Hình 4. Mọi hình ở đây do tôi vẽ. Caption của mỗi hình nói nội dung lấy từ đâu: tính từ số của sách, vẽ lại theo figure của sách, gom từ phần chữ, hoặc ngoài sách.
+- Sách in 11 snippet bằng Python 2 và pandas đời cũ (`print` không ngoặc, `xrange`, `iteritems`). Summary chép lại phần lõi của Snippet 4.4, 4.5, 4.10 và 4.11 đúng như sách in, vì lập luận của chapter dựa vào chúng. Snippet 4.1, 4.2 và 4.6–4.9 được tôi viết lại cho Python 3, giữ tên hàm và logic của sách, và đã chạy thử trên dữ liệu giả. Driver song song của Snippet 4.9 được rút gọn thành một vòng lặp tuần tự. Snippet 4.3 chỉ được mô tả. Đoạn văn ngay sau mỗi code block viết lại chỉ ghi điều đã chạy thử và chỗ khác với bản in, và toàn bộ đoạn đó là ngoài sách.
+- Sách in ba figure. Figure 4.1 là histogram trên dữ liệu mà sách không nêu, nên tôi chỉ vẽ lại được hình dạng của nó dưới dạng sơ đồ ở Hình 1, Section 4.4. Figure 4.2 được thay bằng Hình 4, là kết quả một Monte Carlo do tôi chạy lại. Figure 4.3 được vẽ lại từ công thức của sách ở Hình 5. Mọi hình ở đây do tôi vẽ. Caption của mỗi hình nói nội dung lấy từ đâu: tính từ số của sách, vẽ lại theo figure của sách, gom từ phần chữ, hoặc ngoài sách.
 - Có ba chỗ sách in không khép kín: phép xấp xỉ với $K$ ở Section 4.5, "$d[1] = c$" và "oldest portion $cT$" ở Section 4.7. Summary ghi đúng như sách in, rồi thêm một ghi chú ngoài sách nói chỗ không khớp.
 - "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm, cách tôi đọc một figure, hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet. Mọi câu đứng trước nó lấy từ sách. Riêng khối thuật ngữ ngay dưới đây có quy ước ngược lại, ghi ở đầu khối.
 - Số được viết theo kiểu tiếng Việt: dấu phẩy thập phân, dấu chấm hàng nghìn ("0,6", "25.000"). Trong công thức LaTeX và trong code giữ dấu chấm thập phân.
@@ -38,34 +63,53 @@ Ghi chú về phạm vi:
 
 ### 4.1 Motivation
 
-- **Chapter này xử lý một vấn đề khác với cách gán label: observation không IID.** Chapter 3 đưa ra hai khái niệm mới là triple-barrier method và meta-labeling, dùng được trong các ứng dụng tài chính, kể cả quantamental strategy. Chapter 4 dạy cách dùng sample weights cho một vấn đề có mặt khắp nơi trong finance: observation không được sinh ra từ IID process. Ngoài sách: quantamental là cách kết hợp người ra quyết định với thuật toán ML (Chapter 1).
+- **Chapter này xử lý một vấn đề khác với cách gán label: observation không IID.** Chapter 3 đưa ra hai khái niệm mới là triple-barrier method và meta-labeling, dùng được trong các ứng dụng tài chính, kể cả quantamental strategy. Chapter 4 dạy cách dùng sample weights cho một vấn đề có mặt khắp nơi trong finance: observation không được sinh ra từ IID process.
 - **Phần lớn ML literature dựa trên giả định IID.** Tác giả cho rằng một lý do khiến nhiều ứng dụng ML thất bại trong finance là giả định đó không thực tế với financial time series.
 
 ### 4.2 Overlapping outcomes
 
-- **Hai label chồng nhau thì dùng chung một return.** Khi $t_{i,1} > t_{j,0}$ với $i < j$, cả $y_i$ và $y_j$ đều phụ thuộc vào return chung $r_{t_{j,0},\min\{t_{i,1}, t_{j,1}\}}$, tức return trên khoảng $[t_{j,0}, \min\{t_{i,1}, t_{j,1}\}]$. Vì vậy chuỗi label $\{y_i\}_{i=1,\dots,I}$ không IID mỗi khi có hai outcome liên tiếp chồng nhau, tức $\exists i \mid t_{i,1} > t_{i+1,0}$. Hình 1 ở Section 4.4 cho một ví dụ với ba label.
-- **Cấm chồng nhau bằng cách rút ngắn horizon là một giải pháp tồi, theo tác giả.**
-  - *Cách làm.* Giới hạn horizon của bet sao cho $t_{i,1} \le t_{i+1,0}$. Khi đó mọi outcome được xác định trước hoặc đúng lúc feature kế tiếp được quan sát, nên không còn overlap. Ngoài sách: bet là một lần đặt vị thế, từ lúc mở tới lúc đóng. Horizon là khoảng thời gian dùng để xác định outcome, tức độ dài span của label.
+- **Hai label chồng nhau thì dùng chung một return.** Khi $t_{i,1} > t_{j,0}$ với $i < j$, cả $y_i$ và $y_j$ đều phụ thuộc vào return chung $r_{t_{j,0},\min\{t_{i,1}, t_{j,1}\}}$, tức return trên khoảng $[t_{j,0}, \min\{t_{i,1}, t_{j,1}\}]$. Vì vậy chuỗi label $\{y_i\}_{i=1,\dots,I}$ không IID mỗi khi có hai outcome liên tiếp chồng nhau, tức $\exists i \mid t_{i,1} > t_{i+1,0}$. Hình 2 ở Section 4.4 cho một ví dụ với ba label.
+- **Cấm chồng nhau bằng cách rút ngắn horizon là một giải pháp tồi.**
+  - *Cách làm.* Giới hạn horizon của bet sao cho $t_{i,1} \le t_{i+1,0}$. Khi đó mọi outcome được xác định trước hoặc đúng lúc feature kế tiếp được quan sát, nên không còn overlap.
   - *Vì sao tồi.* Model sẽ thô, vì tần suất lấy mẫu feature bị giới hạn bởi horizon dùng để xác định outcome. Muốn nghiên cứu outcome kéo dài một tháng thì feature sẽ phải được lấy mẫu với tần suất tối đa là hằng tháng. Muốn lấy mẫu hằng ngày thì horizon của outcome buộc phải rút xuống một ngày.
-  - *Với label phụ thuộc đường đi giá.* Với một kỹ thuật path-dependent như triple-barrier, tần suất lấy mẫu sẽ bị phụ thuộc vào lúc barrier đầu tiên bị chạm. Ngoài sách: theo cách tôi đọc, lúc chạm barrier đầu tiên khác nhau giữa các observation và không biết trước. Muốn không overlap thì feature kế tiếp chỉ được lấy mẫu sau lúc chạm đó, nên lịch lấy mẫu do đường giá quyết định chứ không do người nghiên cứu chọn.
-  - *Kết luận của tác giả.* Dù làm gì đi nữa, giới hạn horizon để xoá overlap là "a terrible solution". Ta phải chấp nhận $t_{i,1} > t_{i+1,0}$, nghĩa là quay lại đúng vấn đề overlapping outcomes.
-- **Tình huống này là đặc trưng của finance.** Theo sách, phần lớn nhà nghiên cứu ML ngoài finance có thể giả định observation được rút từ IID process.
-- **Ví dụ của sách: các ống máu bị đổ sang nhau.**
+  - *Với label phụ thuộc đường đi giá.* Với một kỹ thuật path-dependent như triple-barrier, tần suất lấy mẫu sẽ bị phụ thuộc vào lúc barrier đầu tiên bị chạm. Ngoài sách: lúc chạm barrier đầu tiên khác nhau giữa các observation và không biết trước. Muốn không overlap thì feature kế tiếp chỉ được lấy mẫu sau lúc chạm đó, nên lịch lấy mẫu do đường giá quyết định chứ không do người nghiên cứu chọn.
+  - *Kết luận.* Tác giả gọi việc giới hạn horizon để xoá overlap là "a terrible solution", dù làm gì đi nữa. Ta phải chấp nhận $t_{i,1} > t_{i+1,0}$, nghĩa là quay lại đúng vấn đề overlapping outcomes.
+- **Tình huống này là đặc trưng của finance.** Phần lớn nhà nghiên cứu ML ngoài finance có thể giả định observation được rút từ IID process.
+- **Ví dụ: các ống máu bị đổ sang nhau.**
   - *Trường hợp IID.* Lấy mẫu máu của nhiều bệnh nhân rồi đo cholesterol. Các yếu tố chung có thể làm dịch mean và standard deviation của phân phối cholesterol, nhưng các mẫu vẫn độc lập, vì mỗi bệnh nhân cho đúng một observation.
   - *Sự cố.* Có người trong phòng thí nghiệm làm đổ máu từ mỗi ống sang chín ống bên phải nó. Ống 10 chứa máu của bệnh nhân 10, nhưng cũng có máu của bệnh nhân 1 tới 9. Ống 11 chứa máu của bệnh nhân 11 và của bệnh nhân 2 tới 10, cứ thế tiếp.
   - *Bài toán.* Giờ phải tìm các feature dự báo cholesterol cao, như chế độ ăn, tập thể dục hay tuổi, mà không biết chắc mức cholesterol của từng bệnh nhân.
-  - *Điểm của ví dụ.* Tác giả nói đó là thách thức tương đương trong financial ML, cộng thêm một bất lợi: kiểu đổ (spillage pattern) không tất định và không biết trước. Ngoài sách: trong ví dụ, mỗi ống trộn đúng mười bệnh nhân liên tiếp, giống một label phụ thuộc mười bar liên tiếp. Trong finance, số label chồng lên nhau thay đổi theo từng bar, nên phải đo nó, và đó là việc của Section 4.3.
-- **Theo tác giả, finance không phải lĩnh vực cứ cắm ML vào là chạy.** Ông viết rằng ai nói khác đi sẽ làm phí thời gian và tiền của bạn.
+  - *Điểm của ví dụ.* Đó là thách thức tương đương trong financial ML, cộng thêm một bất lợi: kiểu đổ (spillage pattern) không tất định và không biết trước. Ngoài sách: trong ví dụ, mỗi ống trộn đúng mười bệnh nhân liên tiếp, giống một label phụ thuộc mười bar liên tiếp. Trong finance, số label chồng lên nhau thay đổi theo từng bar, nên phải đo nó, và đó là việc của Section 4.3.
+- **Finance không phải lĩnh vực cứ cắm ML vào là chạy.** Ai nói khác đi sẽ làm phí thời gian và tiền của bạn.
 - **Cách chapter xử lý.** Có nhiều cách tấn công vấn đề label không IID. Chapter này thiết kế các sampling scheme và weighting scheme để sửa ảnh hưởng quá mức (undue influence) của các overlapping outcome.
 
 ### 4.3 Number of concurrent labels
 
 - **Hai label là concurrent tại $t$ khi cả hai là hàm của ít nhất một return chung $r_{t-1,t}$.** Overlap không cần hoàn hảo, nghĩa là hai label không cần trải trên cùng một khoảng thời gian. Section này đếm số label là hàm của một return $r_{t-1,t}$ cho trước.
-- **Bước 1: indicator $1_{t,i}$.** Với mỗi bar $t = 1, \dots, T$, lập một mảng nhị phân $\{1_{t,i}\}_{i=1,\dots,I}$. Giá trị $1_{t,i} = 1$ khi và chỉ khi span $[t_{i,0}, t_{i,1}]$ chồng với $[t-1, t]$, ngược lại $1_{t,i} = 0$. Span của các label lấy từ object `t1` của Chapter 3.
+- **Bước 1: indicator $1_{t,i}$.** Với mỗi bar $t = 1, \dots, T$, lập một mảng nhị phân $\{1_{t,i}\}_{i=1,\dots,I}$. Giá trị $1_{t,i} = 1$ khi và chỉ khi span $[t_{i,0}, t_{i,1}]$ chồng với $[t-1, t]$, ngược lại $1_{t,i} = 0$. Span của các label lấy từ object `t1` (Chapter 3).
 - **Bước 2: concurrency $c_t$.** Số label concurrent tại $t$ là
 
   $$c_t = \sum_{i=1}^{I} 1_{t,i}.$$
-- **Snippet 4.1, hàm `mpNumCoEvents`.** Hàm đếm số event concurrent trên mỗi bar. Event chưa đóng (giá trị `t1` còn trống) được gán thời điểm của bar cuối cùng, vì theo comment trong code chúng vẫn phải ảnh hưởng tới weight của các event khác. Theo docstring, `molecule[0]` và `molecule[-1]` là ngày của event đầu và event cuối trong molecule. Hàm chỉ giữ các event có thể chồng với các event của molecule. Đó là các event kết thúc từ `molecule[0]` trở đi và bắt đầu không muộn hơn `t1[molecule].max()`, tức lúc kết thúc muộn nhất của các event trong molecule. Sau đó hàm cộng 1 vào mọi bar nằm trong span của từng event được giữ. Ngoài sách: snippet này có tên "Estimating the uniqueness of a label", nhưng nó chỉ đếm $c_t$. Uniqueness được tính ở Snippet 4.2.
+- **Snippet 4.1, hàm `mpNumCoEvents`.** Hàm đếm số event concurrent trên mỗi bar. Event chưa đóng (giá trị `t1` còn trống) được gán thời điểm của bar cuối cùng, vì chúng vẫn phải ảnh hưởng tới weight của các event khác. `molecule[0]` và `molecule[-1]` là ngày của event đầu và event cuối trong molecule. Hàm chỉ giữ các event có thể chồng với các event của molecule: kết thúc từ `molecule[0]` trở đi và bắt đầu không muộn hơn `t1[molecule].max()`, tức lúc kết thúc muộn nhất của các event trong molecule. Ngoài sách: snippet này có tên "Estimating the uniqueness of a label", nhưng nó chỉ đếm $c_t$. Uniqueness được tính ở Snippet 4.2.
+
+```python
+# Snippet 4.1, rewritten for Python 3
+import numpy as np
+import pandas as pd
+
+def mpNumCoEvents(closeIdx, t1, molecule):
+    # number of concurrent events per bar, over the range the molecule can touch
+    t1 = t1.fillna(closeIdx[-1])        # open events last until the final bar
+    t1 = t1[t1 >= molecule[0]]          # drop events that end before the molecule
+    t1 = t1.loc[:t1[molecule].max()]    # drop events that start after its latest end
+    iloc = closeIdx.searchsorted(np.array([t1.index[0], t1.max()]))
+    count = pd.Series(0.0, index=closeIdx[iloc[0]:iloc[1] + 1])
+    for tIn, tOut in t1.items():
+        count.loc[tIn:tOut] += 1.0
+    return count.loc[molecule[0]:t1[molecule].max()]
+```
+
+Đã chạy thử trên chuỗi giá giả 300 bar với 60 event (một event chưa đóng) và khớp với phép đếm trực tiếp.
 
 ### 4.4 Average uniqueness of a label
 
@@ -73,34 +117,59 @@ Ghi chú về phạm vi:
 - **Average uniqueness $\bar u_i$ là trung bình của $u_{t,i}$ trên lifespan của label.**
 
   $$\bar u_i = \left(\sum_{t=1}^{T} u_{t,i}\right)\left(\sum_{t=1}^{T} 1_{t,i}\right)^{-1}$$
-  Sách nói $\bar u_i$ cũng có thể hiểu là nghịch đảo của harmonic average của $c_t$ trên lifespan của event. Ví dụ ba label được tính ở Hình 1.
-- **Figure 4.1 của sách: histogram của các giá trị uniqueness.** Sách chỉ nói histogram được tính từ một object `t1`, không nói dữ liệu nào. Ngoài sách: đọc trên trang 61, phần lớn giá trị nằm trong khoảng 0,005 tới 0,02, cột cao nhất gần 0,008 với khoảng 25.000 observation, và đuôi phải kéo tới khoảng 0,04. Một average uniqueness quanh 0,01 tương ứng với harmonic average của $c_t$ quanh 100, tức mỗi label dùng chung return với khoảng một trăm label.
+  $\bar u_i$ cũng có thể hiểu là nghịch đảo của harmonic average của $c_t$ trên lifespan của event. Ví dụ ba label được tính ở Hình 2.
+- **Figure 4.1: histogram của các giá trị uniqueness.** Histogram được tính từ một object `t1`. Sách không nói đó là dữ liệu nào. Ngoài sách: đọc trên trang 61, phần lớn giá trị nằm trong khoảng 0,005 tới 0,02, cột cao nhất gần 0,008 với khoảng 25.000 observation, và đuôi phải kéo tới khoảng 0,04. Một average uniqueness quanh 0,01 tương ứng với harmonic average của $c_t$ quanh 100, tức mỗi label dùng chung return với khoảng một trăm label. Hình 1 vẽ lại hình dạng này.
+
+![Schematic histogram of average uniqueness values, peaking near 0.008 with a long right tail](./figures/04-sample-weights/fig-uniqueness-hist.svg)
+
+*Hình 1. Sơ đồ vẽ lại Figure 4.1 của sách (trang 61). Trục ngang là average uniqueness $\bar u_i$ của một label, trục dọc là số label rơi vào mỗi khoảng. Theo hình của sách: khoảng giá trị trên hai trục (0 tới khoảng 0,05 và 0 tới 25.000), cột thấp đầu tiên gần 0,004, cột cao nhất gần 0,008 với khoảng 25.000 label, và đuôi phải dài tới khoảng 0,04. Ngoài sách: sách không nói histogram tính trên dữ liệu nào, nên các giá trị ở đây do tôi sinh ra bằng một generator có seed cố định để theo đúng hình dạng đó, không phải số đo thật. Hình giúp thấy rằng trên dữ liệu của sách, phần lớn label có uniqueness rất thấp. Theo phép tính ngoài sách ở bullet trên, uniqueness quanh 0,01 nghĩa là mỗi label dùng chung return với khoảng một trăm label khác.*
+
 - **Snippet 4.2, hàm `mpSampleTW`.** Với mỗi event, hàm lấy trung bình của `1./numCoEvents` trên các bar trong span, tức $\bar u_i$. Phần code đi kèm tính `numCoEvents`, chuỗi $c_t$ theo từng bar, bằng `mpPandasObj` và Snippet 4.1. Nó bỏ các index trùng (giữ bản cuối), reindex theo index của chuỗi giá và điền 0. Cuối cùng nó lưu $\bar u_i$ của mọi event vào cột `tW` của DataFrame `out`, nên từ đây `out['tW']` chính là $\bar u_i$.
-  - *Vì sao có hai bước xử lý giữa (ngoài sách).* Theo cách tôi đọc, mỗi job song song trả về số đếm trên một đoạn bar kéo tới lúc kết thúc muộn nhất của các event trong molecule của nó, nên đoạn của hai job kề nhau có thể trùng bar. Bước bỏ index trùng giữ một giá trị cho mỗi bar. Bước điền 0 dành cho các bar không event nào trải qua, vì ở đó $c_t = 0$. Sách không in chỗ tạo `out`.
-- **Dùng $\bar u_i$ không gây leakage, theo sách.** Tính $\bar u_i$ cần thông tin chỉ có ở một thời điểm tương lai, là `events['t1']`. Sách nói điều đó không thành vấn đề, vì $\{\bar u_i\}$ chỉ được dùng trên training set cùng với thông tin label, không dùng trên testing set. Chúng cũng không được dùng để dự báo label, nên không có information leakage.
+  - *Vì sao có hai bước xử lý giữa (ngoài sách).* Mỗi job song song trả về số đếm trên một đoạn bar kéo tới lúc kết thúc muộn nhất của các event trong molecule của nó, nên đoạn của hai job kề nhau có thể trùng bar. Bước bỏ index trùng giữ một giá trị cho mỗi bar. Bước điền 0 dành cho các bar không event nào trải qua, vì ở đó $c_t = 0$. Sách không in chỗ tạo `out`.
+
+```python
+# Snippet 4.2, rewritten for Python 3
+def mpSampleTW(t1, numCoEvents, molecule):
+    # average of 1/c_t over each event's span = average uniqueness
+    wght = pd.Series(index=molecule, dtype=float)
+    for tIn, tOut in t1.loc[wght.index].items():
+        wght.loc[tIn] = (1.0 / numCoEvents.loc[tIn:tOut]).mean()
+    return wght
+
+# driver: events (Chapter 3), mpPandasObj (Chapter 20), close and out come from the caller
+numCoEvents = mpPandasObj(mpNumCoEvents, ('molecule', events.index), numThreads,
+                          closeIdx=close.index, t1=events['t1'])
+numCoEvents = numCoEvents.loc[~numCoEvents.index.duplicated(keep='last')]
+numCoEvents = numCoEvents.reindex(close.index).fillna(0)
+out['tW'] = mpPandasObj(mpSampleTW, ('molecule', events.index), numThreads,
+                        t1=events['t1'], numCoEvents=numCoEvents)
+```
+
+Đã chạy thử trên cùng dữ liệu giả với Snippet 4.1, dùng một `mpPandasObj` tối giản chia event thành 4 molecule, và `out['tW']` khớp với $\bar u_i$ tính trực tiếp.
+- **Dùng $\bar u_i$ không gây leakage.** Tính $\bar u_i$ cần thông tin chỉ có ở một thời điểm tương lai, là `events['t1']`. Điều đó không thành vấn đề, vì $\{\bar u_i\}$ chỉ được dùng trên training set cùng với thông tin label, không dùng trên testing set. Chúng cũng không được dùng để dự báo label, nên không có information leakage.
 - **Kết quả: mỗi feature có một điểm uniqueness từ 0 tới 1.** Điểm này đo mức độ outcome của feature đó không chồng lên outcome khác. Ngoài sách: ở đây sách gắn điểm cho feature, nhưng đó vẫn là con số $\bar u_i$ ở trên. Mỗi observation $i$ có một feature $X_i$ và một label $y_i$, nên uniqueness của label, của observation hay của feature là cùng một con số.
 
 ![Three labels over six bars with concurrency, uniqueness and average uniqueness](./figures/04-sample-weights/fig-uniqueness-grid.svg)
 
-*Hình 1. Ma trận indicator $\{1_{t,i}\}$ của ví dụ ở Section 4.5.3, xoay ngang: mỗi hàng là một label, mỗi cột là một bar và return của nó. Span của ba label và ma trận lấy từ sách. Giá trị $u_{t,i}$ trong ô, hàng $c_t$ và cột $\bar u_i$ ($5/6$, $3/4$, $1$) do tôi tính bằng công thức của Section 4.3–4.4 (ngoài sách). Sách chỉ tính uniqueness của ví dụ này trong bối cảnh sequential bootstrap (Hình 2), với kết quả khác. Lý do (ngoài sách): ở đó uniqueness của mỗi label được tính so với label đã rút trước đó (label 2), chứ không so với cả ba label như ở đây. Số trong ô là $u_{t,i} = 1/c_t$ tại bar đó. Ô trống là bar mà label không dùng. Cột viền cam là bar 3: cả $y_1$ và $y_2$ dùng return $r_{2,3}$ của nó, nên $c_3 = 2$. Màu cam chỉ dùng để đánh dấu return dùng chung này.*
+*Hình 2. Ma trận indicator $\{1_{t,i}\}$ của ví dụ ở Section 4.5.3, xoay ngang: mỗi hàng là một label, mỗi cột là một bar và return của nó. Span của ba label và ma trận lấy từ sách. Giá trị $u_{t,i}$ trong ô, hàng $c_t$ và cột $\bar u_i$ ($5/6$, $3/4$, $1$) do tôi tính bằng công thức của Section 4.3–4.4 (ngoài sách). Sách chỉ tính uniqueness của ví dụ này trong bối cảnh sequential bootstrap (Hình 3), với kết quả khác. Lý do (ngoài sách): ở đó uniqueness của mỗi label được tính so với label đã rút trước đó (label 2), chứ không so với cả ba label như ở đây. Số trong ô là $u_{t,i} = 1/c_t$ tại bar đó. Ô trống là bar mà label không dùng. Cột viền cam là bar 3: cả $y_1$ và $y_2$ dùng return $r_{2,3}$ của nó, nên $c_3 = 2$. Màu cam chỉ dùng để đánh dấu return dùng chung này.*
 
 ### 4.5 Bagging classifiers and uniqueness
 
 - **Bootstrap trên dữ liệu IID: khoảng hai phần ba observation khác nhau.** Xác suất một item $i$ không được chọn sau $I$ lần rút có hoàn lại từ $I$ item là $(1 - I^{-1})^I$. Khi sample lớn dần, xác suất này hội tụ về $\lim_{I\to\infty}(1 - I^{-1})^I = e^{-1}$. Vậy số observation unique được rút kỳ vọng là $(1 - e^{-1}) \approx \frac{2}{3}$. Ngoài sách: con số này là một tỷ lệ trên $I$, và $1 - e^{-1} \approx 0.632$.
-- **Khi outcome chồng nhau, sách lập luận với $K$.** Gọi $K \le I$ là số outcome không chồng nhau tối đa.
-  - *Lập luận của sách.* Sách viết rằng theo cùng lập luận như trên, xác suất không chọn item $i$ sau $I$ lần rút là $(1 - K^{-1})^I$, xấp xỉ $(1 - I^{-1})^{I\frac{K}{I}} \approx e^{-\frac{K}{I}}$ khi sample lớn. Từ đó số observation unique kỳ vọng là $1 - e^{-\frac{K}{I}} \le 1 - e^{-1}$. Sách kết luận rằng giả định sai là draws IID sẽ dẫn tới oversampling.
-  - *Vì sao $I^{-1}$ thành $K^{-1}$ (ngoài sách).* Theo cách tôi đọc, khi outcome chồng nhau thì $I$ observation chỉ chứa $K$ mẩu thông tin riêng biệt. Mỗi lần rút vì vậy coi như chọn một trong $K$ mẩu, và xác suất nó trượt một mẩu cụ thể là $1 - K^{-1}$. Oversampling ở đây nghĩa là rút $I$ lần trong khi chỉ có $K$ mẩu thông tin riêng, nên nhiều lần rút lặp lại thông tin đã có.
+- **Khi outcome chồng nhau, lập luận chuyển sang $K$.** Gọi $K \le I$ là số outcome không chồng nhau tối đa.
+  - *Lập luận của sách.* Theo cùng lập luận như trên, xác suất không chọn item $i$ sau $I$ lần rút là $(1 - K^{-1})^I$, xấp xỉ $(1 - I^{-1})^{I\frac{K}{I}} \approx e^{-\frac{K}{I}}$ khi sample lớn. Từ đó số observation unique kỳ vọng là $1 - e^{-\frac{K}{I}} \le 1 - e^{-1}$. Vì vậy, giả định sai rằng draws là IID sẽ dẫn tới oversampling.
+  - *Vì sao $I^{-1}$ thành $K^{-1}$ (ngoài sách).* Khi outcome chồng nhau thì $I$ observation chỉ chứa $K$ mẩu thông tin riêng biệt. Mỗi lần rút vì vậy coi như chọn một trong $K$ mẩu, và xác suất nó trượt một mẩu cụ thể là $1 - K^{-1}$. Oversampling ở đây nghĩa là rút $I$ lần trong khi chỉ có $K$ mẩu thông tin riêng, nên nhiều lần rút lặp lại thông tin đã có.
   - *Bước xấp xỉ của sách không khớp (ngoài sách).* Với $K = 5$ và $I = 10$, $(1 - 1/5)^{10} \approx 0.107$, còn $e^{-1/2} \approx 0.607$. Giới hạn chuẩn là $(1 - K^{-1})^I = \left[(1 - K^{-1})^K\right]^{I/K} \approx e^{-I/K}$, vì $(1 - K^{-1})^K \approx e^{-1}$ khi $K$ lớn. Với hai số trên, $e^{-10/5} \approx 0.135$. Con số này gần 0.107 hơn nhiều so với 0.607.
   - *Tính lại theo giới hạn chuẩn (ngoài sách).* Xác suất một mẩu được rút ít nhất một lần là $1 - e^{-I/K}$. Có $K$ mẩu, nên số mẩu unique kỳ vọng là $K\left(1 - e^{-I/K}\right)$. Chia cho $I$ lần rút, lượng thông tin unique trên mỗi lần rút là $\frac{K}{I}\left(1 - e^{-I/K}\right)$. Đặt $x = I/K \ge 1$ thì biểu thức này là $\frac{1 - e^{-x}}{x}$. Nó giảm khi $x$ tăng và bằng $1 - e^{-1}$ tại $x = 1$. Vì vậy nó vẫn không vượt quá $1 - e^{-1}$, và hướng kết luận của sách không đổi.
-- **Khi average uniqueness thấp, bootstrap gặp hai vấn đề.** Khi $I^{-1}\sum_{i=1}^{I} \bar u_i \ll 1$, sách nói ngày càng có khả năng (increasingly likely) observation in-bag (1) trùng thông tin với nhau và (2) rất giống observation out-of-bag.
-  - *Vấn đề 1: bootstrap kém hiệu quả.* Draws trùng lặp làm bootstrap inefficient (Chapter 6). Ví dụ của sách: trong random forest, mọi cây về cơ bản (essentially) sẽ là những bản sao rất giống nhau của một decision tree overfit duy nhất. Chapter 6 nói lý do: khi observation trùng thông tin, các sample rút có hoàn lại dễ (more likely) gần như giống hệt nhau, kể cả khi chúng không chứa cùng các observation. Điều đó làm forecast của các cây có correlation trung bình gần 1. Khi đó trung bình của các cây không giảm variance so với một cây đứng riêng, dù số cây là bao nhiêu.
-  - *Vấn đề 2: OOB accuracy bị thổi phồng.* Vì lấy mẫu ngẫu nhiên làm observation OOB rất giống observation in-bag, sách nói OOB accuracy sẽ bị thổi phồng nặng (grossly inflated). Sách để vấn đề này cho Chapter 7, phần cross-validation với observation không IID.
+- **Khi average uniqueness thấp, bootstrap gặp hai vấn đề.** Khi $I^{-1}\sum_{i=1}^{I} \bar u_i \ll 1$, ngày càng có khả năng observation in-bag (1) trùng thông tin với nhau và (2) rất giống observation out-of-bag.
+  - *Vấn đề 1: bootstrap kém hiệu quả.* Draws trùng lặp làm bootstrap inefficient (Chapter 6). Trong random forest chẳng hạn, mọi cây về cơ bản sẽ là những bản sao rất giống nhau của một decision tree overfit duy nhất. Lý do (Chapter 6): forecast của các cây khi đó dễ có correlation trung bình gần 1, nên trung bình của các cây không giảm variance so với một cây đứng riêng, dù số cây là bao nhiêu.
+  - *Vấn đề 2: OOB accuracy bị thổi phồng.* Vì lấy mẫu ngẫu nhiên làm observation OOB rất giống observation in-bag, OOB accuracy sẽ bị thổi phồng nặng. Vấn đề này được bàn ở Chapter 7, phần cross-validation với observation không IID.
   - *Phạm vi section này.* Phần còn lại của Section 4.5 tập trung vào vấn đề 1.
 - **Giải pháp thứ nhất: bỏ các outcome chồng nhau trước khi bootstrap.** Vì overlap không hoàn hảo, bỏ một observation chỉ vì nó chồng một phần sẽ gây mất thông tin cực lớn. Tác giả không khuyên dùng cách này.
 - **Giải pháp thứ hai, tốt hơn: dùng average uniqueness $I^{-1}\sum_{i=1}^{I}\bar u_i$.**
-  - *Cách làm.* Mỗi lần bootstrap chỉ rút một tỷ lệ `out['tW'].mean()` của observation, hoặc một bội số nhỏ (a small multiple) của tỷ lệ đó. Trong sklearn, class `sklearn.ensemble.BaggingClassifier` có argument `max_samples`, có thể đặt `max_samples=out['tW'].mean()`.
-  - *Tác dụng.* Theo sách, cách này bắt các observation in-bag không bị lấy mẫu với tần suất cao hơn nhiều so với uniqueness của chúng. Nó giảm ảnh hưởng quá mức của các outcome chứa thông tin trùng lặp. Ngoài sách: theo cách tôi đọc, nếu average uniqueness là 0,1 thì $I$ observation chỉ mang khoảng $0.1\,I$ phần thông tin riêng, và mỗi bootstrap rút khoảng $0.1\,I$ observation thay vì $I$. Số lần rút khi đó xấp xỉ số phần thông tin riêng, nên ít lần rút lặp lại thông tin đã có trong sample.
-  - *Giới hạn.* Random forest không có tham số `max_samples` này. Giải pháp sách đưa ra là bag một số lượng lớn decision tree, sẽ bàn ở Chapter 6. Ở Chapter 6, cách này là dùng `BaggingClassifier` bọc quanh decision tree, với `n_estimators=1000` và `max_samples` bằng average uniqueness. Nhờ vậy ta có một rừng nhiều cây mà vẫn giới hạn được số mẫu mỗi cây rút. Ngoài sách: từ bản 0.22, sklearn đã thêm `max_samples` cho `RandomForestClassifier`.
+  - *Cách làm.* Mỗi lần bootstrap chỉ rút một tỷ lệ `out['tW'].mean()` của observation, hoặc một bội số nhỏ của tỷ lệ đó. Trong sklearn, class `sklearn.ensemble.BaggingClassifier` có argument `max_samples`, có thể đặt `max_samples=out['tW'].mean()`.
+  - *Tác dụng.* Cách này bắt các observation in-bag không bị lấy mẫu với tần suất cao hơn nhiều so với uniqueness của chúng. Nó giảm ảnh hưởng quá mức của các outcome chứa thông tin trùng lặp. Ngoài sách: nếu average uniqueness là 0,1 thì $I$ observation chỉ mang khoảng $0.1\,I$ phần thông tin riêng, và mỗi bootstrap rút khoảng $0.1\,I$ observation thay vì $I$. Số lần rút khi đó xấp xỉ số phần thông tin riêng, nên ít lần rút lặp lại thông tin đã có trong sample.
+  - *Giới hạn.* Random forest không có tham số `max_samples` này. Giải pháp là bag một số lượng lớn decision tree (Chapter 6), tức dùng `BaggingClassifier` bọc quanh decision tree với `max_samples` bằng average uniqueness. Ngoài sách: từ bản 0.22, sklearn đã thêm `max_samples` cho `RandomForestClassifier`.
 - **Giải pháp thứ ba, tốt hơn nữa: sequential bootstrap.** Section 4.5.1 trình bày nó. Bảng 1 đặt ba giải pháp cạnh nhau.
 
 | Giải pháp | Làm gì, và đánh giá của tác giả |
@@ -113,7 +182,7 @@ Ghi chú về phạm vi:
 
 #### 4.5.1 Sequential bootstrap
 
-- **Ý tưởng: xác suất rút thay đổi sau mỗi lần rút để kiểm soát redundancy.** Rao et al. [1997] đề xuất sequential resampling có hoàn lại cho tới khi xuất hiện $K$ observation gốc khác nhau. Tác giả thấy scheme đó thú vị nhưng nó không hoàn toàn áp dụng được (does not fully apply) cho bài toán tài chính. Vì vậy sách đưa ra một phương pháp khác, xử lý trực tiếp vấn đề overlapping outcomes. Sách không giải thích vì sao scheme của Rao et al. không hoàn toàn áp dụng được. Ngoài sách: sách dùng lại chữ $K$ của Section 4.5 mà không nói hai chữ có cùng nghĩa hay không. Ở câu này $K$ là số observation khác nhau mà scheme chờ xuất hiện, và nó không nhất thiết bằng số outcome không chồng nhau tối đa.
+- **Ý tưởng: xác suất rút thay đổi sau mỗi lần rút để kiểm soát redundancy.** Rao et al. [1997] đề xuất sequential resampling có hoàn lại cho tới khi xuất hiện $K$ observation gốc khác nhau. Scheme đó thú vị nhưng không hoàn toàn áp dụng được cho bài toán tài chính. Vì vậy cần một phương pháp khác, xử lý trực tiếp vấn đề overlapping outcomes. Sách không giải thích vì sao scheme của Rao et al. không hoàn toàn áp dụng được. Ngoài sách: sách dùng lại chữ $K$ của Section 4.5 mà không nói hai chữ có cùng nghĩa hay không. Ở câu này $K$ là số observation khác nhau mà scheme chờ xuất hiện, và nó không nhất thiết bằng số outcome không chồng nhau tối đa.
 - **Lần rút đầu tiên là đều.** Observation $X_i$ được rút từ phân phối đều $i \sim U[1, I]$, nên xác suất rút một giá trị $i$ bất kỳ ban đầu là $\delta_i^{(1)} = I^{-1}$.
 - **Từ lần rút thứ hai, giảm xác suất của observation có outcome chồng nhiều.**
   - *Rút lại vẫn được, nhưng khó hơn.* Bootstrap cho phép rút lặp, nên $X_i$ vẫn có thể bị rút lần nữa. Nhưng ta muốn giảm khả năng đó, vì $X_i$ chồng với chính nó, và đó là overlap hoàn hảo.
@@ -125,7 +194,7 @@ Ghi chú về phạm vi:
 
     $$\delta_j^{(2)} = \bar u_j^{(2)}\left(\sum_{k=1}^{I}\bar u_k^{(2)}\right)^{-1}.$$
 - **Lặp lại tới khi đủ $I$ lần rút.** Sau lần rút thứ hai, cập nhật $\varphi^{(2)}$ và tính lại $\{\delta_j^{(3)}\}$, cứ thế tiếp.
-- **Ưu điểm, theo sách.** Overlap, kể cả rút lặp, vẫn có thể xảy ra nhưng ngày càng ít khả năng. Sách nói sample từ sequential bootstrap sẽ gần IID hơn nhiều (much closer to IID) so với sample từ standard bootstrap. Điều này kiểm chứng được bằng cách đo mức tăng của $I^{-1}\sum_{i=1}^{I}\bar u_i$ so với standard bootstrap, như Section 4.5.4 làm.
+- **Ưu điểm.** Overlap, kể cả rút lặp, vẫn có thể xảy ra nhưng ngày càng ít khả năng. Sample từ sequential bootstrap sẽ gần IID hơn nhiều so với sample từ standard bootstrap. Điều này kiểm chứng được bằng cách đo mức tăng của $I^{-1}\sum_{i=1}^{I}\bar u_i$ so với standard bootstrap, như Section 4.5.4 làm.
 
 #### 4.5.2 Implementation of sequential bootstrap
 
@@ -158,55 +227,107 @@ def seqBootstrap(indM,sLength=None):
 
 #### 4.5.3 A numerical example
 
-- **Thiết lập: ba label trên sáu bar.** Label $y_1$ là hàm của return $r_{0,3}$, $y_2$ của $r_{2,4}$ và $y_3$ của $r_{4,6}$. Overlap của các outcome được mô tả bởi ma trận indicator dưới đây, hàng là bar $t = 1, \dots, 6$, cột là label. Hình 1 vẽ ma trận này xoay ngang.
+- **Thiết lập: ba label trên sáu bar.** Label $y_1$ là hàm của return $r_{0,3}$, $y_2$ của $r_{2,4}$ và $y_3$ của $r_{4,6}$. Overlap của các outcome được mô tả bởi ma trận indicator dưới đây, hàng là bar $t = 1, \dots, 6$, cột là label. Hình 2 vẽ ma trận này xoay ngang.
 
   $$\{1_{t,i}\} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 0 & 0 \\ 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 1 \end{bmatrix}$$
 - **Lần rút đầu: mỗi label có xác suất $1/3$.** Quy trình bắt đầu với $\varphi^{(0)} = \emptyset$ và $\delta_i = \frac{1}{3}$ cho $i = 1, 2, 3$. Giả sử số 2 được rút, vậy $\varphi^{(1)} = \{2\}$.
-- **Tính lại average uniqueness với $\varphi^{(1)} = \{2\}$.** Sách tính cho hai label đầu:
+- **Tính lại average uniqueness với $\varphi^{(1)} = \{2\}$.** Với hai label đầu:
 
   $$\bar u_1^{(2)} = \left(1 + 1 + \tfrac{1}{2}\right)\tfrac{1}{3} = \tfrac{5}{6} < 1,$$
 
   $$\bar u_2^{(2)} = \left(\tfrac{1}{2} + \tfrac{1}{2}\right)\tfrac{1}{2} = \tfrac{1}{2} < 1.$$
   Ngoài sách: $\bar u_3^{(2)} = 1$, vì $y_3$ không chồng với $y_2$. Sách không in con số này, nhưng xác suất $6/14$ của sách khớp với nó.
-- **Xác suất cho lần rút thứ hai là $\delta^{(2)} = \left\{\frac{5}{14}, \frac{3}{14}, \frac{6}{14}\right\}$.** Ngoài sách: tổng $\frac{5}{6} + \frac{1}{2} + 1 = \frac{14}{6}$, và chia từng giá trị cho tổng này cho ra ba xác suất trên. Hình 2 vẽ chúng cạnh xác suất của lần rút đầu.
-- **Hai điểm sách nhấn mạnh.**
+- **Xác suất cho lần rút thứ hai là $\delta^{(2)} = \left\{\frac{5}{14}, \frac{3}{14}, \frac{6}{14}\right\}$.** Hình 3 vẽ chúng cạnh xác suất của lần rút đầu.
+- **Hai điểm cần thấy.**
   - *Xác suất thấp nhất thuộc về label vừa được rút.* Label đó chồng nhiều nhất với chuỗi đã rút, vì nó chồng hoàn toàn với chính nó.
   - *Giữa hai label chưa rút, $y_3$ có xác suất cao hơn.* Đó là label không chồng gì với $\varphi^{(1)}$.
-- **Sách dừng ở lần rút thứ hai.** Giả sử lần rút thứ hai ra số 3. Việc cập nhật $\delta^{(3)}$ cho lần rút cuối được để làm bài tập.
+- **Ví dụ dừng ở lần rút thứ hai.** Giả sử lần rút thứ hai ra số 3. Việc cập nhật $\delta^{(3)}$ cho lần rút cuối được để làm bài tập.
 - **Snippet 4.6 chạy cả hai cách bootstrap trên ví dụ này.** Hàm `main` dựng `t1=pd.Series([2,3,5],index=[0,2,4])`, tức ba label bắt đầu ở bar 0, 2, 4 và kết thúc ở bar 2, 3, 5. Nó tạo ma trận indicator, rút một standard bootstrap và một sequential bootstrap, rồi in average uniqueness của mỗi sample. Ngoài sách: code đánh số bar từ 0 tới 5, còn ma trận ở trên đánh số $t$ từ 1 tới 6. Hai cách đánh số cho cùng một ma trận.
+
+```python
+# Snippet 4.6, rewritten for Python 3
+# uses getIndMatrix (Snippet 4.3), getAvgUniqueness and seqBootstrap (above)
+def main():
+    t1 = pd.Series([2, 3, 5], index=[0, 2, 4])  # start bar -> end bar of each label
+    barIx = range(t1.max() + 1)
+    indM = getIndMatrix(barIx, t1)
+    phi = np.random.choice(indM.columns, size=indM.shape[1])
+    print(phi, 'Standard uniqueness:', getAvgUniqueness(indM[phi]).mean())
+    phi = seqBootstrap(indM)
+    print(phi, 'Sequential uniqueness:', getAvgUniqueness(indM[phi]).mean())
+```
+
+Đã chạy thử. Ngoài sách: với $\varphi^{(1)} = \{2\}$ (cột `1` trong code), code cho average uniqueness của ba candidate là $5/6$, $1/2$ và $1$, đúng các số của ví dụ.
 
 ![Draw probabilities of three labels in the first and the second draw](./figures/04-sample-weights/fig-seq-draw.svg)
 
-*Hình 2. Xác suất rút của ba label ở lần rút đầu và ở lần rút thứ hai, sau khi label 2 đã được rút, trong ví dụ của Section 4.5.3. Tính từ số của sách: $1/3$, $\bar u_1^{(2)} = 5/6$, $\bar u_2^{(2)} = 1/2$ và $\delta^{(2)} = \{5/14, 3/14, 6/14\}$. Giá trị $\bar u_3^{(2)} = 1$ là phép tính của tôi (ngoài sách). Label 2 vừa được rút nên nhận xác suất thấp nhất. Label 3 không chồng với label 2 nên nhận xác suất cao nhất.*
+*Hình 3. Xác suất rút của ba label ở lần rút đầu và ở lần rút thứ hai, sau khi label 2 đã được rút, trong ví dụ của Section 4.5.3. Tính từ số của sách: $1/3$, $\bar u_1^{(2)} = 5/6$, $\bar u_2^{(2)} = 1/2$ và $\delta^{(2)} = \{5/14, 3/14, 6/14\}$. Giá trị $\bar u_3^{(2)} = 1$ là phép tính của tôi (ngoài sách). Label 2 vừa được rút nên nhận xác suất thấp nhất. Label 3 không chồng với label 2 nên nhận xác suất cao nhất.*
 
 #### 4.5.4 Monte Carlo experiments
 
 - **Mục đích: đo hiệu quả của sequential bootstrap bằng thực nghiệm.**
 - **Snippet 4.7, hàm `getRndT1`: sinh một `t1` ngẫu nhiên.** Có `numObs` ($I$) observation. Mỗi observation bắt đầu ở một bar rút đều trong khoảng 0 tới `numBars` ($T$). Số bar mà observation trải qua được rút đều trong khoảng 0 tới `maxH`. Ngoài sách: code dùng `np.random.randint(1,maxH)`, tức từ 1 tới `maxH` − 1. Một observation mới bắt đầu đúng ở bar của observation cũ sẽ ghi đè lên nó, vì index của `t1` là bar bắt đầu, và lệnh `t1.loc[ix]=val` với một `ix` đã có sẽ thay giá trị cũ. Vì vậy số observation thật có thể ít hơn `numObs`.
+
+```python
+# Snippet 4.7, rewritten for Python 3
+def getRndT1(numObs, numBars, maxH):
+    t1 = {}
+    for _ in range(numObs):
+        ix = np.random.randint(0, numBars)
+        t1[ix] = ix + np.random.randint(1, maxH)  # a repeated start bar overwrites
+    return pd.Series(t1).sort_index()
+```
+
+Đã chạy thử cùng Snippet 4.8 và 4.9. Ngoài sách: tôi gom vào một dict rồi mới tạo Series, để `t1` giữ kiểu số nguyên, còn cách ghi đè khi trùng bar bắt đầu vẫn như sách.
 - **Snippet 4.8, hàm `auxMC`: so sánh hai cách bootstrap trên cùng một `t1`.** Hàm dựng ma trận indicator. Nó tính average uniqueness của một standard bootstrap, tức rút ngẫu nhiên có hoàn lại, và của một sequential bootstrap. Kết quả trả về là một dictionary.
-- **Snippet 4.9, hàm `mainMC`: lặp qua một số lượng lớn vòng, chạy song song (Chapter 20).** Ví dụ của sách: một server 24 core mất khoảng 6 giờ cho Monte Carlo 1E6 vòng với `numObs=10`, `numBars=100` và `maxH=5`. Không song song hoá thì một thí nghiệm tương tự sẽ mất khoảng 6 ngày.
-- **Kết quả (Figure 4.2): sequential bootstrap cho uniqueness cao hơn.** Median của average uniqueness là 0,6 với standard bootstrap và 0,7 với sequential bootstrap. Kiểm định ANOVA trên chênh lệch của mean cho xác suất nhỏ tới mức gần như bằng không. Sách kết luận rằng, xét theo thống kê, sample từ sequential bootstrap có expected uniqueness cao hơn standard bootstrap ở mọi mức tin cậy hợp lý. Ngoài sách: Figure 4.2 trên trang 68 chồng hai histogram và hai đường mật độ trên trục 0,3 tới 0,9. Tôi chạy lại thí nghiệm và vẽ ở Hình 3.
+
+```python
+# Snippet 4.8, rewritten for Python 3
+# uses getIndMatrix (Snippet 4.3), getAvgUniqueness and seqBootstrap (Snippets 4.4-4.5)
+def auxMC(numObs, numBars, maxH):
+    t1 = getRndT1(numObs, numBars, maxH)
+    barIx = range(t1.max() + 1)
+    indM = getIndMatrix(barIx, t1)
+    phi = np.random.choice(indM.columns, size=indM.shape[1])
+    stdU = getAvgUniqueness(indM[phi]).mean()
+    phi = seqBootstrap(indM)
+    seqU = getAvgUniqueness(indM[phi]).mean()
+    return {'stdU': stdU, 'seqU': seqU}
+```
+
+Đã chạy thử.
+- **Snippet 4.9, hàm `mainMC`: lặp qua một số lượng lớn vòng, chạy song song (Chapter 20).** Một server 24 core mất khoảng 6 giờ cho Monte Carlo 1E6 vòng với `numObs=10`, `numBars=100` và `maxH=5`. Không song song hoá thì một thí nghiệm tương tự sẽ mất khoảng 6 ngày.
+
+```python
+# Snippet 4.9, shortened: a serial loop in place of the book's multiprocessing jobs
+def mainMC(numObs=10, numBars=100, maxH=5, numIters=int(1e6)):
+    out = [auxMC(numObs, numBars, maxH) for _ in range(numIters)]
+    print(pd.DataFrame(out).describe())
+```
+
+Bản rút gọn bỏ phần chia job và chạy song song bằng `processJobs` của sách (Chapter 20), cùng tham số `numThreads`, chỉ giữ vòng lặp và bảng tóm tắt. Ngoài sách: chạy thử với `numIters=1000` mất khoảng nửa phút và cho median 0,60 với standard bootstrap và 0,69 với sequential bootstrap.
+- **Kết quả (Figure 4.2): sequential bootstrap cho uniqueness cao hơn.** Median của average uniqueness là 0,6 với standard bootstrap và 0,7 với sequential bootstrap. Kiểm định ANOVA trên chênh lệch của mean cho xác suất nhỏ tới mức gần như bằng không. Xét theo thống kê, sample từ sequential bootstrap có expected uniqueness cao hơn standard bootstrap ở mọi mức tin cậy hợp lý. Ngoài sách: Figure 4.2 trên trang 68 chồng hai histogram và hai đường mật độ trên trục 0,3 tới 0,9. Tôi chạy lại thí nghiệm và vẽ ở Hình 4.
 
 ![Histograms of average uniqueness for standard and sequential bootstrap in a Monte Carlo rerun](./figures/04-sample-weights/fig-mc-uniqueness.svg)
 
-*Hình 3. Average uniqueness của 10.000 standard bootstrap sample (trên) và 10.000 sequential bootstrap sample (dưới), mỗi sample lấy từ một `t1` ngẫu nhiên với tham số của sách (`numObs=10`, `numBars=100`, `maxH=5`). Đây là lần chạy lại của tôi bằng Python thuần, viết lại Snippet 4.4, 4.5, 4.7 và 4.8 với seed cố định và ít vòng hơn sách nhiều (ngoài sách). Median ra 0,60 và 0,70, khớp với hai median mà sách báo. Mean ra 0,607 và 0,692. Sách vẽ hai histogram chồng lên nhau trên một trục. Ở đây hai panel xếp chồng dọc.*
+*Hình 4. Average uniqueness của 10.000 standard bootstrap sample (trên) và 10.000 sequential bootstrap sample (dưới), mỗi sample lấy từ một `t1` ngẫu nhiên với tham số của sách (`numObs=10`, `numBars=100`, `maxH=5`). Đây là lần chạy lại của tôi bằng Python thuần, viết lại Snippet 4.4, 4.5, 4.7 và 4.8 với seed cố định và ít vòng hơn sách nhiều (ngoài sách). Median ra 0,60 và 0,70, khớp với hai median mà sách báo. Mean ra 0,607 và 0,692. Sách vẽ hai histogram chồng lên nhau trên một trục. Ở đây hai panel xếp chồng dọc.*
 
 ### 4.6 Return attribution
 
 - **Mục tiêu: weight để train, theo cả uniqueness lẫn độ lớn của return.** Section 4.5 dạy cách bootstrap sample gần IID hơn. Section 4.6 dạy cách weight các sample đó khi train một ML algorithm.
-  - *Lý do theo uniqueness.* Outcome chồng nhiều sẽ có weight lớn không cân xứng nếu được coi ngang hàng với outcome không chồng. Ngoài sách: theo cách tôi đọc, một return dùng chung bởi nhiều label có mặt trong mỗi label đó, nên thông tin của nó được đếm nhiều lần, giống máu của một bệnh nhân có mặt trong mười ống ở Section 4.2.
+  - *Lý do theo uniqueness.* Outcome chồng nhiều sẽ có weight lớn không cân xứng nếu được coi ngang hàng với outcome không chồng. Ngoài sách: một return dùng chung bởi nhiều label có mặt trong mỗi label đó, nên thông tin của nó được đếm nhiều lần, giống máu của một bệnh nhân có mặt trong mười ống ở Section 4.2.
   - *Lý do theo return.* Label gắn với absolute return lớn nên được coi trọng hơn label có absolute return không đáng kể.
-  - *Kết luận của sách.* Cần weight observation bằng một hàm của cả uniqueness và absolute return.
+  - *Kết luận.* Cần weight observation bằng một hàm của cả uniqueness và absolute return.
 - **Công thức khi label là hàm của dấu return.** Trường hợp này gồm label $\{-1, 1\}$ của standard labeling và $\{0, 1\}$ của meta-labeling. Sample weight được định nghĩa qua tổng các return được quy cho observation trên lifespan $[t_{i,0}, t_{i,1}]$:
 
   $$\tilde w_i = \left\lvert \sum_{t=t_{i,0}}^{t_{i,1}} \frac{r_{t-1,t}}{c_t} \right\rvert,$$
 
   $$w_i = \tilde w_i\, I \left(\sum_{j=1}^{I}\tilde w_j\right)^{-1}.$$
-  Ngoài sách: mỗi return được chia đều cho $c_t$ label dùng chung nó, và trị tuyệt đối lấy trên tổng, không lấy trên từng return. Phép chia ở đây dùng $c_t$ của từng bar, không dùng $\bar u_i$. Standard labeling là cách gán label của Chapter 3 không qua meta-labeling, với label là dấu của return.
-- **Weight được scale để cộng lại bằng $I$.** Vậy $\sum_{i=1}^{I} w_i = I$. Sách giải thích rằng các thư viện, kể cả sklearn, thường định nghĩa tham số của thuật toán với giả định weight mặc định bằng 1.
-- **Lý do của phương pháp: weight theo phần absolute log return quy được riêng cho observation.** Snippet 4.10 dùng log return vì chúng cộng được với nhau. Ngoài sách: log return của bar $t$ là $\ln(p_t/p_{t-1})$. Nó gần bằng simple return $r_{t-1,t}$ của khối ký hiệu khi return nhỏ, nhưng chỉ log return mới cộng qua nhiều bar thành log return của cả khoảng. Công thức ở trên viết bằng $r_{t-1,t}$, còn câu này và Snippet 4.10 dùng log return. Ví dụ với số giả định: lấy ba label của Hình 1 và giả sử log return của sáu bar là $+1\%, +1\%, +2\%, +1\%, 0, -3\%$. Return $2\%$ của bar 3 chia đôi cho $y_1$ và $y_2$. Ta có $\tilde w_1 = 1\% + 1\% + 1\% = 3\%$, $\tilde w_2 = 1\% + 1\% = 2\%$, $\tilde w_3 = \lvert 0 - 3\% \rvert = 3\%$. Sau khi scale cho tổng bằng 3, $w = (1.125,\ 0.75,\ 1.125)$.
-- **Phương pháp không dùng được khi có lớp "neutral".** Neutral là trường hợp return dưới một ngưỡng. Với lớp này, return thấp hơn lại nên nhận weight cao hơn, tức ngược với công thức trên. Ngoài sách: theo cách tôi đọc, label neutral đúng nhất khi return gần 0, nên observation có return nhỏ là ví dụ rõ nhất của lớp này, trong khi công thức trên lại cho chúng weight gần 0.
-- **Theo tác giả, lớp neutral không cần thiết.** Nó có thể được suy ra từ một dự báo "−1" hoặc "1" với độ tin cậy thấp. Tác giả nói đây là một trong nhiều lý do khiến ông nhìn chung (generally) khuyên bỏ các trường hợp neutral.
+  Ngoài sách: mỗi return được chia đều cho $c_t$ label dùng chung nó, và trị tuyệt đối lấy trên tổng, không lấy trên từng return. Phép chia ở đây dùng $c_t$ của từng bar, không dùng $\bar u_i$.
+- **Weight được scale để cộng lại bằng $I$.** Vậy $\sum_{i=1}^{I} w_i = I$. Lý do: các thư viện, kể cả sklearn, thường định nghĩa tham số của thuật toán với giả định weight mặc định bằng 1.
+- **Lý do của phương pháp: weight theo phần absolute log return quy được riêng cho observation.** Snippet 4.10 dùng log return vì chúng cộng được với nhau. Ngoài sách: log return $\ln(p_t/p_{t-1})$ gần bằng simple return $r_{t-1,t}$ của khối ký hiệu khi return nhỏ, nhưng chỉ log return mới cộng qua nhiều bar thành log return của cả khoảng. Công thức ở trên viết bằng $r_{t-1,t}$, còn câu này và Snippet 4.10 dùng log return. Ví dụ với số giả định: lấy ba label của Hình 2 và giả sử log return của sáu bar là $+1\%, +1\%, +2\%, +1\%, 0, -3\%$. Return $2\%$ của bar 3 chia đôi cho $y_1$ và $y_2$. Ta có $\tilde w_1 = 1\% + 1\% + 1\% = 3\%$, $\tilde w_2 = 1\% + 1\% = 2\%$, $\tilde w_3 = \lvert 0 - 3\% \rvert = 3\%$. Sau khi scale cho tổng bằng 3, $w = (1.125,\ 0.75,\ 1.125)$.
+- **Phương pháp không dùng được khi có lớp "neutral".** Neutral là trường hợp return dưới một ngưỡng. Với lớp này, return thấp hơn lại nên nhận weight cao hơn, tức ngược với công thức trên. Ngoài sách: label neutral đúng nhất khi return gần 0, nên observation có return nhỏ là ví dụ rõ nhất của lớp này, trong khi công thức trên lại cho chúng weight gần 0.
+- **Lớp neutral không cần thiết.** Nó có thể được suy ra từ một dự báo "−1" hoặc "1" với độ tin cậy thấp. Đây là một trong nhiều lý do khiến tác giả nhìn chung khuyên bỏ các trường hợp neutral.
 - **Snippet 4.10, hàm `mpSampleW`.** Hàm tính log return, cộng `ret/numCoEvents` trên span của mỗi event, lấy trị tuyệt đối, rồi scale để tổng bằng số observation.
 
 ```python
@@ -226,7 +347,7 @@ out['w']*=out.shape[0]/out['w'].sum()
 
 ### 4.7 Time decay
 
-- **Thị trường là hệ thích nghi, nên observation cũ kém liên quan hơn.** Sách dẫn Lo [2017] cho ý "markets are adaptive systems". Khi thị trường thay đổi, ví dụ cũ kém liên quan hơn ví dụ mới. Vì vậy sách nói ta thường (typically) muốn sample weight giảm dần khi có observation mới.
+- **Thị trường là hệ thích nghi, nên observation cũ kém liên quan hơn.** Ý "markets are adaptive systems" lấy từ Lo [2017]. Khi thị trường thay đổi, ví dụ cũ kém liên quan hơn ví dụ mới. Vì vậy ta thường muốn sample weight giảm dần khi có observation mới.
 - **Decay factor $d[x]$ nhân vào sample weight của Section 4.6.** Biến $x$ là cumulative uniqueness, tức tổng $\bar u_i$ cộng dồn từ observation cũ nhất tới observation mới nhất (bullet "Time" bên dưới nói thêm). $d[x] \ge 0$ với mọi $x \in \left[0, \sum_{i=1}^{I}\bar u_i\right]$. Weight mới nhất không bị decay, $d\left[\sum_{i=1}^{I}\bar u_i\right] = 1$, và mọi weight khác được điều chỉnh tương đối so với nó.
 - **Tham số $c \in (-1, 1]$ quyết định hình dạng decay.**
   - *Với $c \in [0, 1]$.* $d[0] = c$, decay tuyến tính. Sách in "$d[1] = c$". Ngoài sách: điều kiện 2a bên dưới (sách đánh số 2(a)) đặt $d = c$ tại $x = 0$, nên tôi đọc là $d[0] = c$.
@@ -244,7 +365,7 @@ out['w']*=out.shape[0]/out['w'].sum()
 
     $$d = a - bc\sum_i\bar u_i = 0 \;\Rightarrow\; b = \left[(c + 1)\sum_i\bar u_i\right]^{-1}$$
     Ngoài sách: vế trái là $a + bx$ tại $x = -c\sum_i\bar u_i$, điểm mà yêu cầu ở trên đặt $d = 0$. Thay $a$ của điều kiện 1 vào rồi giải theo $b$ cho ra kết quả bên phải.
-- **"Time" ở đây không phải thời gian theo lịch.** Trong implementation của sách, decay diễn ra theo cumulative uniqueness $x \in \left[0, \sum_i\bar u_i\right]$. Lý do sách nêu: decay theo thời gian sẽ làm weight giảm quá nhanh khi có các observation trùng lặp. Ngoài sách: mỗi observation chỉ đẩy $x$ lên bằng uniqueness của nó, nên một loạt observation chồng nhau chỉ làm "đồng hồ decay" chạy thêm một chút.
+- **"Time" ở đây không phải thời gian theo lịch.** Trong implementation, decay diễn ra theo cumulative uniqueness $x \in \left[0, \sum_i\bar u_i\right]$. Lý do: decay theo thời gian sẽ làm weight giảm quá nhanh khi có các observation trùng lặp. Ngoài sách: mỗi observation chỉ đẩy $x$ lên bằng uniqueness của nó, nên một loạt observation chồng nhau chỉ làm "đồng hồ decay" chạy thêm một chút.
 - **Snippet 4.11, hàm `getTimeDecay`.** Hàm cộng dồn `tW` theo thứ tự thời gian, tính slope theo hai trường hợp của $c$ (tham số `clfLastW`), rồi đặt các giá trị âm về 0. Ngoài sách: vì tổng cộng dồn tính cả uniqueness của chính observation cũ nhất, observation đó nhận $c + (1 - c)\,\bar u_{\text{oldest}}/\sum_i\bar u_i$, cao hơn $c$ một chút. Chạy hàm với 10 observation có uniqueness bằng nhau và $c = 0.5$, observation cũ nhất nhận 0,55.
 
 ```python
@@ -262,25 +383,25 @@ def getTimeDecay(tW,clfLastW=1.):
     return clfW
 ```
 
-- **Các trường hợp đáng chú ý của $c$.** Hình 4 vẽ sáu giá trị của $c$ mà sách dùng.
+- **Các trường hợp đáng chú ý của $c$.** Hình 5 vẽ sáu giá trị của $c$ dùng ở Figure 4.3.
   - *$c = 1$.* Không có time decay.
   - *$0 < c < 1$.* Weight giảm tuyến tính theo thời gian, nhưng mọi observation vẫn nhận weight dương, dù cũ tới đâu.
   - *$c = 0$.* Weight giảm tuyến tính về 0 khi observation cũ đi.
-  - *$c < 0$.* Phần cũ nhất của observation, sách viết là "$cT$", nhận weight 0, tức model coi như quên hẳn chúng (sách viết "erased from memory"). Ngoài sách: theo công thức ở trên, phần bị xoá là đoạn $x \le -c\sum_i\bar u_i$, tức một tỷ lệ $-c$ của cumulative uniqueness, không phải của số observation. Với $c = -0.5$ và 10 observation có uniqueness bằng nhau, `getTimeDecay` cho 5 observation cũ nhất weight 0.
-  - *$c > 1$.* Sách nói thủ tục này cho phép tạo weight tăng dần khi observation cũ đi, dù cách đó không nhất thiết thực tế (not necessarily practical). Ngoài sách: $c > 1$ nằm ngoài miền $c \in (-1, 1]$ mà sách đặt ở đầu section, và sách không nói gì về chỗ lệch này. Theo điều kiện 2a, $c > 1$ cho slope $b = (1 - c)/\sum_i\bar u_i < 0$, nên $d$ lớn hơn ở $x$ nhỏ, tức ở observation cũ.
-- **Figure 4.3 của sách.** Sách nói hình vẽ các weight đã decay, `out['w']*df`, sau khi áp decay factor với $c \in \{1, .75, .5, 0, -.25, -.5\}$. Ngoài sách: theo ngữ cảnh, biến `df` là chuỗi decay factor $d[x]$ do `getTimeDecay` trả về. Trên trang 71, trục ngang là thời gian theo lịch từ khoảng 2006 tới 2016. Các đường bắt đầu ở $c$ (hoặc ở 0, muộn dần với $c$ âm), cong gãy vì decay theo cumulative uniqueness, và cùng kết thúc ở 1. Vì mọi đường kết thúc đúng ở 1 và tên hình là "Piecewise-linear time-decay factors", hình trông như vẽ chính decay factor, không phải weight đã nhân.
+  - *$c < 0$.* Phần cũ nhất của observation, sách viết là "$cT$", nhận weight 0, tức model coi như quên hẳn chúng ("erased from memory"). Ngoài sách: theo công thức ở trên, phần bị xoá là đoạn $x \le -c\sum_i\bar u_i$, tức một tỷ lệ $-c$ của cumulative uniqueness, không phải của số observation. Với $c = -0.5$ và 10 observation có uniqueness bằng nhau, `getTimeDecay` cho 5 observation cũ nhất weight 0.
+  - *$c > 1$.* Thủ tục này cho phép tạo weight tăng dần khi observation cũ đi, dù cách đó không nhất thiết thực tế. Ngoài sách: $c > 1$ nằm ngoài miền $c \in (-1, 1]$ mà sách đặt ở đầu section, và sách không nói gì về chỗ lệch này. Theo điều kiện 2a, $c > 1$ cho slope $b = (1 - c)/\sum_i\bar u_i < 0$, nên $d$ lớn hơn ở $x$ nhỏ, tức ở observation cũ.
+- **Figure 4.3.** Sách nói hình vẽ các weight đã decay, `out['w']*df`, sau khi áp decay factor với $c \in \{1, .75, .5, 0, -.25, -.5\}$. Ngoài sách: theo ngữ cảnh, biến `df` là chuỗi decay factor $d[x]$ do `getTimeDecay` trả về. Trên trang 71, trục ngang là thời gian theo lịch từ khoảng 2006 tới 2016. Các đường bắt đầu ở $c$ (hoặc ở 0, muộn dần với $c$ âm), cong gãy vì decay theo cumulative uniqueness, và cùng kết thúc ở 1. Vì mọi đường kết thúc đúng ở 1 và tên hình là "Piecewise-linear time-decay factors", hình trông như vẽ chính decay factor, không phải weight đã nhân.
 
 ![Six piecewise-linear decay factor lines against cumulative uniqueness](./figures/04-sample-weights/fig-time-decay.svg)
 
-*Hình 4. Decay factor $d$ theo cumulative uniqueness với sáu giá trị $c$ của Figure 4.3. Tính từ công thức và điều kiện biên của Section 4.7. Khác với sách: trục ngang ở đây là cumulative uniqueness chia cho tổng của nó, nên các đường thẳng. Sách vẽ theo thời gian lịch trên dữ liệu của mình, nên các đường cong gãy (ngoài sách). Chấm cam đánh dấu chỗ đường của một $c$ âm bắt đầu rời 0, tại $x = -c$.*
+*Hình 5. Decay factor $d$ theo cumulative uniqueness với sáu giá trị $c$ của Figure 4.3. Tính từ công thức và điều kiện biên của Section 4.7. Khác với sách: trục ngang ở đây là cumulative uniqueness chia cho tổng của nó, nên các đường thẳng. Sách vẽ theo thời gian lịch trên dữ liệu của mình, nên các đường cong gãy (ngoài sách). Chấm cam đánh dấu chỗ đường của một $c$ âm bắt đầu rời 0, tại $x = -c$.*
 
 ### 4.8 Class weights
 
-- **Class weight sửa cho các label bị đại diện ít.** Sách nói ngoài sample weight, áp thêm class weight thường hữu ích. Việc này đặc biệt quan trọng (particularly critical) trong bài toán classification mà các class quan trọng nhất lại hiếm (King and Zeng [2001]).
-- **Ví dụ của sách: dự báo liquidity crisis như flash crash ngày 6/5/2010.**
+- **Class weight sửa cho các label bị đại diện ít.** Ngoài sample weight, áp thêm class weight thường hữu ích. Việc này đặc biệt quan trọng trong bài toán classification mà các class quan trọng nhất lại hiếm (King and Zeng [2001]).
+- **Ví dụ: dự báo liquidity crisis như flash crash ngày 6/5/2010.**
   - *Vì sao khó.* Các sự kiện này hiếm so với hàng triệu observation xảy ra giữa chúng.
   - *Nếu không weight.* Trừ khi gán weight cao hơn cho sample gắn với các label hiếm đó, ML algorithm sẽ tối đa hoá accuracy của các label phổ biến. Flash crash khi đó bị coi là outlier thay vì rare event.
-- **Cơ chế trong sklearn.** Sklearn phạt lỗi trên sample của `class[j]`, $j = 1, \dots, J$, với trọng số `class_weight[j]` thay vì 1. Class weight cao hơn trên label $j$ buộc thuật toán đạt accuracy cao hơn trên $j$. Khi các class weight không cộng lại bằng $J$, tác dụng tương đương với việc đổi regularization parameter của classifier. Ngoài sách: regularization là phần phạt độ phức tạp của model, cộng vào tổng loss. Với các classifier như logistic regression hay SVM trong sklearn, nhân mọi weight lên $k$ lần làm phần loss nặng gấp $k$ so với phần phạt, đúng như khi nhân tham số regularization $C$ lên $k$ lần.
-- **Mặc định tốt là `class_weight='balanced'`, theo tác giả.** Trong finance, label chuẩn của một classification algorithm là $\{-1, 1\}$. Trường hợp zero (neutral) được ngầm hiểu từ một dự báo có xác suất chỉ hơi trên 0,5 và dưới một ngưỡng neutral nào đó. Tác giả viết rằng không có lý do gì để ưu tiên accuracy của class này hơn class kia. Lựa chọn `'balanced'` re-weight các observation để mô phỏng như thể mọi class xuất hiện với tần suất bằng nhau. Ngoài sách: sklearn tính weight của class $j$ là $n/(J\, n_j)$, với $n$ là số sample và $n_j$ là số sample của class $j$.
+- **Cơ chế trong sklearn.** Sklearn phạt lỗi trên sample của `class[j]`, $j = 1, \dots, J$, với trọng số `class_weight[j]` thay vì 1. Class weight cao hơn trên label $j$ buộc thuật toán đạt accuracy cao hơn trên $j$. Khi các class weight không cộng lại bằng $J$, tác dụng tương đương với việc đổi regularization parameter của classifier. Ngoài sách: với các classifier như logistic regression hay SVM trong sklearn, nhân mọi weight lên $k$ lần làm phần loss nặng gấp $k$ so với phần phạt regularization, đúng như khi nhân tham số regularization $C$ lên $k$ lần.
+- **Mặc định tốt là `class_weight='balanced'`.** Trong finance, label chuẩn của một classification algorithm là $\{-1, 1\}$. Trường hợp zero (neutral) được ngầm hiểu từ một dự báo có xác suất chỉ hơi trên 0,5 và dưới một ngưỡng neutral nào đó. Không có lý do gì để ưu tiên accuracy của class này hơn class kia. Lựa chọn `'balanced'` re-weight các observation để mô phỏng như thể mọi class xuất hiện với tần suất bằng nhau. Ngoài sách: sklearn tính weight của class $j$ là $n/(J\, n_j)$, với $n$ là số sample và $n_j$ là số sample của class $j$.
 - **Với bagging classifier, có thể cân nhắc `class_weight='balanced_subsample'`.** Lựa chọn này áp `'balanced'` lên các sample in-bag của từng bootstrap, thay vì lên toàn bộ dataset. Ngoài sách: trong sklearn, tham số này có ở `RandomForestClassifier` và `ExtraTreesClassifier`, còn `BaggingClassifier` không có tham số `class_weight`.
-- **Sách khuyên đọc source code.** Để biết đầy đủ chi tiết, sách nói nên đọc source code implement `class_weight` trong sklearn, và lưu ý một bug đã được báo cáo: issue 4324 trên GitHub của scikit-learn. Ngoài sách: tôi không kiểm tra tình trạng hiện nay của bug này.
+- **Nên đọc source code của `class_weight`.** Để biết đầy đủ chi tiết, nên đọc source code implement `class_weight` trong sklearn, và lưu ý một bug đã được báo cáo: issue 4324 trên GitHub của scikit-learn. Ngoài sách: tôi không kiểm tra tình trạng hiện nay của bug này.

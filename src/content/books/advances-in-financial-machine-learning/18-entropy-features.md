@@ -6,15 +6,40 @@ chapter: 18
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–905 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 18.1 tới 18.8 (dòng 1–799), Exercises (dòng 800–847), References và Bibliography (dòng 850–905). Bản text làm hỏng các công thức, nên chúng được đọc lại trên trang PDF (trang 263–278 của sách). Hai figure của sách cũng được đọc trên trang PDF.
 
+## Insights chính
+
+- **Entropy là lượng thông tin trung bình mà một stationary source tạo ra (18.2).** Outcome có xác suất thấp mang nhiều thông tin hơn outcome có xác suất cao. Entropy nằm giữa 0 và $\log_2 \lVert A \rVert$, đạt mức tối đa khi mọi letter có cùng xác suất.
+- **Entropy rate của một message được ước lượng bằng tần suất word hoặc bằng match length (18.3–18.4).** Plug-in estimator cần $w$ đủ lớn và $n$ lớn hơn $w$ rất nhiều. Kontoyiannis' method dựa trên kết quả của Ornstein and Weiss: $L_i^n / \log_2[n]$ tiến tới nghịch đảo của entropy rate. Message có entropy cao sinh ra các substring không lặp tương đối ngắn.
+- **Estimator LZ có ba caveat trên message hữu hạn (18.4).** Entropy rate được định nghĩa ở giới hạn, và các định lý chứng minh hội tụ tiệm cận nhưng không khẳng định tính đơn điệu. Message độ dài lẻ mất letter cuối. Vài letter cuối bị bỏ qua khi đứng sau một chuỗi bất thường, nên "10000111" và "10000110" cho cùng entropy rate.
+- **Cách encode returns kéo entropy readings theo hướng khác nhau (18.5).** Binary encoding xuất hiện tự nhiên với price bars, nơi $\lvert r_t \rvert$ xấp xỉ không đổi. Quantile encoding có xu hướng cho readings cao hơn, vì phân phối của code đều hoặc gần đều. Sigma encoding có xu hướng cho readings thấp hơn, nhưng một code hiếm sẽ gây spike.
+- **Với alphabet ít nhất 10 letter, Snippet 18.4 cho đáp số đúng trên draws từ standard Normal (18.6).** Entropy lý thuyết là $H \approx 1.42$. Trên message độ dài 100, mean của các ước lượng là 1.43, 1.21, 1.01 và 0.46 với encoding 10, 7, 5 và 2 letter. Alphabet quá nhỏ bỏ mất thông tin và ước lượng thấp entropy.
+- **Shannon's entropy là logarithm của effective number $N_q[p]$ khi $q \to 1$, nên là một thước đo diversity (18.7).** Effective number là nghịch đảo của generalized mean $M_{q-1}[p, p]$. Tác giả coi đây là lý do entropy có liên hệ với volatility.
+- **Entropy của chuỗi giá cho biết mức market efficiency tại một thời điểm (18.8.1).** Thị trường "decompressed" là efficient, thị trường "compressed" là inefficient. Tác giả khẳng định bubble hình thành trong thị trường compressed, tức entropy thấp.
+- **Imbalance dai dẳng là điều kiện cần nhưng chưa đủ cho adverse selection (18.8.4).** Để market maker thực sự bị adverse selection, $\lvert OI_\tau \rvert$ còn phải tương đối khó dự đoán. Entropy đặc trưng cho redundancy và do đó cho predictability của chuỗi, nên đo được mức khó dự đoán đó.
+
+## Nên làm gì
+
+- **Nên encode thông tin từ series fractionally differentiated thay vì returns (18.5).** Series này còn giữ một phần memory (Chapter 5).
+- **Khi $\lvert r_t \rvert$ biến thiên rộng, lấy mẫu bằng trade bars hoặc volume bars để giảm một phần heteroscedasticity (18.5.1).** Cách này giảm nhu cầu dùng alphabet lớn.
+- **Có thể chọn window size $n$ sao cho $N \approx n + \left(\log_2[n]\right)^2$ (18.4).** Bias/variance trade-off cân bằng quanh $k \approx \left[\log_2[n]\right]^2$. Với $N = 2^8 = 256$, $n \approx 198$ và $k \approx 58$.
+- **Dùng estimator sửa đổi $\tilde H$ để tránh hẳn Doeblin condition (18.4).** Nó lấy trung bình của $\log_2[n] / L_i^n$ thay vì nghịch đảo của trung bình.
+- **Xử lý các caveat bằng các giải pháp có thể dùng (18.4).** Với message ngắn, một giải pháp có thể là lặp lại cùng message. Với message độ dài lẻ, một giải pháp là bỏ letter đầu tiên. Khi phần cuối message đặc biệt quan trọng, một giải pháp tốt có thể là phân tích message đảo ngược.
+- **Benchmark entropy estimator trên draws từ standard Normal (18.6).** Tìm tổ hợp estimator, độ dài message và encoding cho $\hat H$ đủ gần $H$. Đảo công thức của $H$ cho entropy-implied volatility $\sigma_H$, với điều kiện returns thực sự có phân phối Normal.
+- **Đo portfolio concentration bằng định nghĩa của Meucci (18.8.3).** Phân rã eigenvalue covariance matrix, tính phần risk $\theta_i$ của mỗi principal component, rồi tính $H = 1 - \frac{1}{N} e^{-\sum_{i=1}^{N} \theta_i \log[\theta_i]}$.
+- **Dùng CDF của entropy của order flow imbalance làm feature dự đoán adverse selection (18.8.4).** Quantize tỷ lệ volume mua $v_\tau^B$ của các volume bar theo $q$-quantile, ước lượng entropy bằng Kontoyiannis' Lempel-Ziv algorithm, rồi dùng chuỗi $\{F[H[X_\tau]]\}$ làm feature.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Số chapter và tên chapter khớp nhau. "Advanced Financial Machine Learning" trong yêu cầu là tên sách (tên đầy đủ là *Advances in Financial Machine Learning*).
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. Section 18.5 và 18.8 có đoạn mở đầu riêng trước các subsection, nên đoạn đó có bullet riêng dưới tiêu đề section.
 - Exercises 18.1–18.5 được tóm tắt ngắn ở cuối, chỉ phần câu hỏi, giống summary Chapter 7 và 12. Sách không cho đáp án. References và Bibliography không được tóm tắt. Footnote duy nhất của chương (Section 18.8.3) được đặt ở chỗ nó được dẫn.
 - Bốn code listing (Snippet 18.1–18.4) được chép nguyên như sách in, bằng Python 2 (`xrange`, `print` không ngoặc). Mỗi listing có ghi chú nếu tôi cắt dòng nào. Các con số ghi "tính lại" là của tôi (ngoài sách): tôi chuyển bốn snippet sang Python 3 trong `make_figures.py` cùng folder và chạy chúng. Chạy `python3 make_figures.py` sẽ in lại các con số đó.
 - Sách in hai figure. Hình 6 vẽ lại Figure 18.1 từ các bảng thống kê in trên đó. Hình 7 vẽ lại ý của Figure 18.2 với dữ liệu ngẫu nhiên của tôi. Hình 1 được tính từ công thức của sách. Hình 2, 3 và 4 chạy code của sách trên message của sách hoặc của tôi. Hình 5 dùng returns synthetic. Hình 8 vẽ từ phần chữ của Section 18.8.4. Caption của mỗi hình nói nội dung lấy từ đâu.
 - Lỗi của nguồn được xử lý ở sáu chỗ, mỗi chỗ có nói ở bullet tương ứng. Bốn chỗ được sửa: số mũ bị mất trong "N = 28" (Section 18.4), bảng thống kê của Figure 18.1(d) (Section 18.6), $M_q[p]$ viết lại thành $M_q[p, p]$ (Section 18.7) và chỉ số tổng trong công thức của Meucci (Section 18.8.3). Hai chỗ chỉ được ghi chú, giữ nguyên như sách in: tham chiếu "Chapter 4" cho fractional differentiation (Section 18.5) và giá trị $\theta_i$ của Exercise 18.5(b).
-- Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "có thể (may)".
+- Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp.
 - Sách không định nghĩa các thuật ngữ sau trong chương này: price series, perfect market, agent, informational asymmetry, feature, momentum, mean reversion, information theory, bit, uniquely decodable, stationary, ergodic, Markov information source, Kullback-Leibler divergence, joint entropy, Pearson correlation, metric, law of large numbers, maximum likelihood, compression, fractional differentiation, bar, barrier, heteroscedasticity, subordinated stochastic process, tick data, time bar, trade bar, dollar bar, volume bar, volume clock, bias, variance, quantile, in-sample, out-of-sample, IID, bootstrap, Jensen's inequality, partition, arbitrage, martingale, bubble, frequentist statistical model, black swan, stop loss, eigenvalue decomposition, factor loading, principal component, holdings, tick rule, Lee-Ready algorithm, order flow, market maker, liquidity, adverse selection, lossless compression, Kolmogorov complexity, CDF, E-mini S&P 500 futures. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
 - "Chapter N" là một chapter khác của cùng sách.
 - Số thập phân viết bằng dấu chấm như sách (H ≈ 1.42), vì phần lớn con số nằm trong công thức. Số lớn được viết bằng chữ "nghìn" để khỏi lẫn với dấu chấm thập phân.
@@ -36,16 +61,16 @@ Ghi chú về phạm vi:
 
 ### 18.1 Motivation
 
-- **Giá truyền tải thông tin về cung và cầu.** Price series là chuỗi giá theo thời gian. Sách viết rằng trong perfect market (thị trường hoàn hảo), giá không dự đoán được, vì mỗi observation đã truyền đi mọi điều đã biết về sản phẩm hay dịch vụ.
-- **Khi thị trường không hoàn hảo, có bất cân xứng thông tin để khai thác.** Giá được hình thành với thông tin không đầy đủ. Một số agent, tức người tham gia thị trường, biết nhiều hơn người khác, nên họ có thể khai thác informational asymmetry (bất cân xứng thông tin) đó.
-- **Mục tiêu của chương: đo lượng thông tin trong một price series và biến nó thành feature.** Sách viết rằng sẽ hữu ích (helpful) nếu ước lượng được informational content của price series, rồi tạo feature để ML algorithm học các outcome có khả năng xảy ra. Feature là biến đầu vào của model.
-- **Ví dụ của sách: momentum và mean reversion.** Momentum bet là đặt cược giá tiếp tục xu hướng hiện tại. Mean-reversion bet là đặt cược giá quay về mức trung bình. Theo sách, ML algorithm có thể (may) phát hiện rằng momentum bet có lời hơn khi giá mang ít thông tin, còn mean-reversion bet có lời hơn khi giá mang nhiều thông tin. Sách không giải thích vì sao. Lượng thông tin trong giá được đo bằng entropy, định nghĩa ở Section 18.2. Chương này không đưa kết quả thực nghiệm nào cho ví dụ đó.
-- **Chương này tìm cách xác định lượng thông tin chứa trong một price series.** Ngoài sách, theo cách tôi đọc thứ tự các section: chương đi từ định nghĩa entropy (18.2), qua cách ước lượng nó (18.3–18.4) và cách mã hoá returns thành message (18.5), tới cách diễn giải (18.6–18.7) và ứng dụng (18.8).
+- **Giá truyền tải thông tin về cung và cầu.** Trong perfect market, giá không dự đoán được, vì mỗi observation đã truyền đi mọi điều đã biết về sản phẩm hay dịch vụ.
+- **Khi thị trường không hoàn hảo, có bất cân xứng thông tin để khai thác.** Giá được hình thành với thông tin không đầy đủ. Một số agent biết nhiều hơn người khác, nên họ có thể khai thác informational asymmetry đó.
+- **Mục tiêu của chương: đo lượng thông tin trong một price series và biến nó thành feature.** Sẽ hữu ích nếu ước lượng được informational content của price series, rồi tạo feature để ML algorithm học các outcome có khả năng xảy ra.
+- **Ví dụ: momentum và mean reversion.** ML algorithm có thể phát hiện rằng momentum bet có lời hơn khi giá mang ít thông tin, còn mean-reversion bet có lời hơn khi giá mang nhiều thông tin. Lượng thông tin trong giá được đo bằng entropy, định nghĩa ở Section 18.2. Sách không giải thích vì sao có quan hệ đó, và chương này không đưa kết quả thực nghiệm nào cho ví dụ này.
+- **Chương này tìm cách xác định lượng thông tin chứa trong một price series.** Ngoài sách: chương đi từ định nghĩa entropy (18.2), qua cách ước lượng nó (18.3–18.4) và cách mã hoá returns thành message (18.5), tới cách diễn giải (18.6–18.7) và ứng dụng (18.8).
 
 ### 18.2 Shannon's entropy
 
-- **Section này ôn lại vài khái niệm của information theory.** Information theory là lý thuyết đo lường và truyền tải thông tin. Sách giới thiệu MacKay [2003] cho phần trình bày đầy đủ.
-- **Entropy là lượng thông tin trung bình mà một stationary source tạo ra.** Claude Shannon, người sách gọi là cha đẻ của information theory, định nghĩa entropy là lượng thông tin trung bình (trên các message dài) do một stationary source tạo ra. Stationary source là nguồn có phân phối không đổi theo thời gian. Entropy cũng là số bit nhỏ nhất cho mỗi letter cần để mô tả message theo cách giải mã được duy nhất (uniquely decodable), tức chuỗi bit chỉ có đúng một cách đọc ngược lại thành message.
+- **Section này ôn lại vài khái niệm của information theory.** Phần trình bày đầy đủ nằm ở MacKay [2003].
+- **Entropy là lượng thông tin trung bình mà một stationary source tạo ra.** Claude Shannon, cha đẻ của information theory, định nghĩa entropy là lượng thông tin trung bình (trên các message dài) do một stationary source tạo ra. Entropy cũng là số bit nhỏ nhất cho mỗi letter cần để mô tả message theo cách giải mã được duy nhất (uniquely decodable), tức chuỗi bit chỉ có đúng một cách đọc ngược lại thành message.
 - **Công thức của Shannon [1948].** Với một random variable rời rạc $X$ nhận giá trị $x \in A$:
 
   $$H[X] \equiv -\sum_{x \in A} p[x] \log_2 p[x], \qquad 0 \le H[X] \le \log_2 \lVert A \rVert$$
@@ -53,48 +78,48 @@ Ghi chú về phạm vi:
   trong đó $p[x]$ là xác suất của $x$.
   - *Cận dưới.* $H[X] = 0$ khi và chỉ khi có một $x$ với $p[x] = 1$, tức outcome là chắc chắn.
   - *Cận trên.* $H[X] = \log_2 \lVert A \rVert$ khi và chỉ khi mọi $x$ có $p[x] = 1/\lVert A \rVert$, tức mọi letter có khả năng xảy ra như nhau.
-- **Entropy là trung bình có trọng số xác suất của lượng thông tin trong $X$.** Mỗi outcome $x$ mang $\log_2 \frac{1}{p[x]}$ bit thông tin. Lý do sách nêu cho cách đo này: outcome có xác suất thấp tiết lộ nhiều thông tin hơn outcome có xác suất cao. Nói cách khác, ta học được điều gì đó khi chuyện bất ngờ xảy ra.
+- **Entropy là trung bình có trọng số xác suất của lượng thông tin trong $X$.** Mỗi outcome $x$ mang $\log_2 \frac{1}{p[x]}$ bit thông tin. Lý do của cách đo này: outcome có xác suất thấp tiết lộ nhiều thông tin hơn outcome có xác suất cao. Nói cách khác, ta học được điều gì đó khi chuyện bất ngờ xảy ra.
 - **Redundancy đo phần entropy còn thiếu so với mức tối đa.**
 
   $$R[X] \equiv 1 - \frac{H[X]}{\log_2 \lVert A \rVert}, \qquad 0 \le R[X] \le 1$$
 
-  Kolmogorov [1965] hình thức hoá mối liên hệ giữa redundancy và complexity của một Markov information source. Markov information source là nguồn mà letter kế tiếp chỉ phụ thuộc vào trạng thái hiện tại. Section 18.8.4 nói rõ hơn: một chuỗi chứa ít pattern lặp, tức ít redundancy, thì complex, nghĩa là khó mô tả và khó dự đoán.
+  Kolmogorov [1965] hình thức hoá mối liên hệ giữa redundancy và complexity của một Markov information source. Section 18.8.4 nói rõ hơn: một chuỗi chứa ít pattern lặp, tức ít redundancy, thì complex, nghĩa là khó mô tả và khó dự đoán.
   - *Ví dụ số (ngoài sách).* Với alphabet hai letter và một letter có xác suất 0.9, $H \approx 0.47$ bit và $R \approx 0.53$. Với hai letter cùng xác suất 0.5, $H = 1$ bit và $R = 0$. Hình 1 vẽ $H$ theo xác suất đó.
 
 ![Entropy of a two-letter alphabet against the probability of one letter](./figures/18-entropy-features/fig-binary-entropy.svg)
 
 *Hình 1. Entropy $H[X]$ của alphabet hai letter theo xác suất $p$ của một letter, kèm redundancy $R$ tại $p = 0.9$. Tính từ hai công thức của Section 18.2 với $\lVert A \rVert = 2$, nên $\log_2 \lVert A \rVert = 1$ và $R = 1 - H$. Ví dụ hai letter và các điểm có ghi số là do tôi chọn (ngoài sách).*
 
-- **Mutual information (MI) đo mức hai biến gắn với nhau.** Sách định nghĩa MI là Kullback-Leibler divergence từ joint density tới tích các marginal density. Kullback-Leibler divergence là thước đo mức khác nhau giữa hai phân phối.
+- **Mutual information (MI) đo mức hai biến gắn với nhau.** MI là Kullback-Leibler divergence từ joint density tới tích các marginal density.
 
   $$MI[X, Y] = E_{f[x,y]}\left[\log \frac{f[x,y]}{f[x] f[y]}\right] = H[X] + H[Y] - H[X, Y]$$
 
-  trong đó $H[X, Y]$ là joint entropy, tức entropy của cặp $(X, Y)$ xem như một biến.
+  trong đó $H[X, Y]$ là joint entropy của cặp $(X, Y)$.
 
-- **Ba tính chất của MI.** Sách viết rằng MI luôn không âm, đối xứng giữa $X$ và $Y$, và bằng 0 khi và chỉ khi $X$ và $Y$ độc lập.
+- **Ba tính chất của MI.** MI luôn không âm, đối xứng giữa $X$ và $Y$, và bằng 0 khi và chỉ khi $X$ và $Y$ độc lập.
 - **Với biến phân phối chuẩn, MI gắn chặt với Pearson correlation $\rho$.**
 
   $$MI[X, Y] = -\frac{1}{2} \log\left[1 - \rho^2\right]$$
 
   - *Ví dụ số (ngoài sách).* Với log tự nhiên, $\rho = 0.5$ cho $MI \approx 0.14$, còn $\rho = 0.9$ cho $MI \approx 0.83$. MI tăng nhanh khi $\lvert \rho \rvert$ tiến về 1.
-- **Theo sách, MI là thước đo tự nhiên của mức liên kết giữa các biến, dù quan hệ tuyến tính hay phi tuyến.** Sách dẫn Hausser and Strimmer [2009] cho nhận định này. Theo tôi hiểu, lý do là MI được tính từ toàn bộ joint distribution, còn correlation chỉ đo quan hệ tuyến tính.
-- **Normalized variation of information là một metric suy ra từ MI.** Metric là một hàm khoảng cách thoả các tiên đề của khoảng cách. Sách chỉ nhắc tên và không định nghĩa nó trong chương này.
-- **Sách chỉ tới hai thư viện entropy estimator.** Đó là package `entropy` của R và `pyentropy` của Python.
+- **MI là thước đo tự nhiên của mức liên kết giữa các biến, dù quan hệ tuyến tính hay phi tuyến.** Nhận định này dẫn từ Hausser and Strimmer [2009]. Ngoài sách: lý do là MI được tính từ toàn bộ joint distribution, còn correlation chỉ đo quan hệ tuyến tính.
+- **Normalized variation of information là một metric suy ra từ MI.** Sách chỉ nhắc tên và không định nghĩa nó trong chương này.
+- **Hai thư viện entropy estimator.** Đó là package `entropy` của R và `pyentropy` của Python.
 
 ### 18.3 The plug-in (or maximum likelihood) estimator
 
-- **Section này đi theo cách trình bày của Gao et al. [2008].** Tác giả báo trước rằng ký hiệu thoạt đầu có vẻ hơi lạ, nhưng quen rồi sẽ thấy tiện.
-- **Dictionary các word độ dài $w$.** Cho một message $x_1^n$, tức chuỗi giá trị từ vị trí 1 tới vị trí $n$. Ta lập dictionary $A^w$ gồm mọi word độ dài $w < n$ có trong message. Theo sách, $A^w$ là dictionary các word thực sự có trong message. Với một word $y_1^w \in A^w$, $\hat p_w[y_1^w]$ là empirical probability của nó, tức tần suất word đó xuất hiện trong $x_1^n$. Ngoài sách: trong ký hiệu thường gặp, $A$ vẫn là alphabet và $A^w$ là tập mọi word độ dài $w$ lập từ $A$. Với plug-in estimator, hai cách hiểu cho cùng kết quả, vì word không xuất hiện có $\hat p_w = 0$ và không đóng góp vào tổng.
-- **Điều kiện để $\hat p_w$ đáng tin: process stationary và ergodic.** Ergodic nghĩa là trung bình theo thời gian của một chuỗi đủ dài hội tụ về trung bình theo phân phối. Với giả định đó, law of large numbers bảo đảm rằng với $w$ cố định và $n$ lớn, empirical distribution $\hat p_w$ sẽ gần phân phối thật $p_w$.
-- **Plug-in estimator của entropy rate.** Sách gọi đây là estimator "tự nhiên" (natural) cho entropy rate, tức entropy trung bình trên mỗi letter:
+- **Section này đi theo cách trình bày của Gao et al. [2008].** Ký hiệu thoạt đầu có vẻ hơi lạ, nhưng quen rồi sẽ thấy tiện.
+- **Dictionary các word độ dài $w$.** Cho một message $x_1^n$, tức chuỗi giá trị từ vị trí 1 tới vị trí $n$. Ta lập dictionary $A^w$ gồm mọi word độ dài $w < n$ có trong message. Với một word $y_1^w \in A^w$, $\hat p_w[y_1^w]$ là empirical probability của nó, tức tần suất word đó xuất hiện trong $x_1^n$. Ngoài sách: trong ký hiệu thường gặp, $A$ vẫn là alphabet và $A^w$ là tập mọi word độ dài $w$ lập từ $A$. Với plug-in estimator, hai cách hiểu cho cùng kết quả, vì word không xuất hiện có $\hat p_w = 0$ và không đóng góp vào tổng.
+- **Điều kiện để $\hat p_w$ đáng tin: process stationary và ergodic.** Với giả định đó, law of large numbers bảo đảm rằng với $w$ cố định và $n$ lớn, empirical distribution $\hat p_w$ sẽ gần phân phối thật $p_w$.
+- **Plug-in estimator của entropy rate.** Đây là estimator "tự nhiên" cho entropy rate:
 
   $$\hat H_{n,w} = -\frac{1}{w} \sum_{y_1^w \in A^w} \hat p_w\left[y_1^w\right] \log_2 \hat p_w\left[y_1^w\right]$$
 
-  Theo tôi đọc công thức, tổng là entropy của một word, và phép chia cho $w$ đổi nó thành entropy trên mỗi letter.
-- **Vì sao gọi là maximum likelihood estimator.** Empirical distribution cũng là maximum likelihood estimate của phân phối thật, nên estimator này thường (often) được gọi là maximum likelihood entropy estimator. Maximum likelihood estimate là giá trị tham số làm cho dữ liệu quan sát được có xác suất cao nhất.
+  Ngoài sách: tổng là entropy của một word, và phép chia cho $w$ đổi nó thành entropy trên mỗi letter.
+- **Vì sao gọi là maximum likelihood estimator.** Empirical distribution cũng là maximum likelihood estimate của phân phối thật, nên estimator này thường được gọi là maximum likelihood entropy estimator.
 - **Hai điều kiện cho $w$ và $n$.**
-  - *$w$ đủ lớn.* Sách viết $w$ nên (should) đủ lớn để $\hat H_{n,w}$ gần entropy thật $H$ ở mức chấp nhận được.
-  - *$n$ lớn hơn $w$ rất nhiều.* Có vậy empirical distribution bậc $w$ mới gần phân phối thật. Theo tôi hiểu, lý do là số word khác nhau có thể có tăng theo $\lVert A \rVert^w$, nên $w$ càng lớn thì message càng phải dài để mỗi word được đếm đủ lần.
+  - *$w$ đủ lớn.* $w$ nên đủ lớn để $\hat H_{n,w}$ gần entropy thật $H$ ở mức chấp nhận được.
+  - *$n$ lớn hơn $w$ rất nhiều.* Có vậy empirical distribution bậc $w$ mới gần phân phối thật. Ngoài sách: lý do là số word khác nhau có thể có tăng theo $\lVert A \rVert^w$, nên $w$ càng lớn thì message càng phải dài để mỗi word được đếm đủ lần.
 - **Snippet 18.1 cài plug-in estimator.** Hàm `pmf1` trượt một cửa sổ độ dài `w` dọc message và đếm số lần mỗi word xuất hiện. Hàm `plugIn` lấy các tần suất đó và tính công thức trên.
 
   ```python
@@ -119,9 +144,9 @@ Ghi chú về phạm vi:
       return pmf
   ```
 
-  Tôi chỉ bỏ hai dòng kẻ ngang giữa các hàm. Ngoài sách, theo cách tôi đọc code: vòng lặp đếm đúng `len(msg)-w` word như comment ghi, nên word kết thúc ở letter cuối cùng không được đếm.
+  Tôi chỉ bỏ hai dòng kẻ ngang giữa các hàm. Ngoài sách: vòng lặp đếm đúng `len(msg)-w` word như comment ghi, nên word kết thúc ở letter cuối cùng không được đếm.
 - **Ví dụ (ngoài sách): message "10000111" với $w = 2$.** Hàm `pmf1` đếm sáu word: "00" ba lần, còn "10", "01" và "11" mỗi word một lần. Entropy của một word là $-\sum \hat p \log_2 \hat p \approx 1.79$ bit, và chia cho $w = 2$ cho $\hat H \approx 0.90$ bit trên mỗi letter. Với $w = 1$ và $w = 3$, kết quả lần lượt là 0.99 và 0.64. Hình 2 vẽ các word được đếm.
-- **Ví dụ (ngoài sách): $w$ nhỏ đánh giá quá cao entropy của một message lặp lại.** Message "101010101010" hoàn toàn dự đoán được, nên entropy rate thật của nguồn lặp mãi chuỗi đó bằng 0. Plug-in estimator cho 0.99 với $w = 1$, 0.50 với $w = 2$, 0.33 với $w = 3$ và 0.25 với $w = 4$. Kết quả chỉ giảm dần khi $w$ tăng, đúng như điều kiện "$w$ đủ lớn" của sách.
+- **Ví dụ (ngoài sách): $w$ nhỏ đánh giá quá cao entropy của một message lặp lại.** Message "101010101010" hoàn toàn dự đoán được, nên entropy rate thật của nguồn lặp mãi chuỗi đó bằng 0. Plug-in estimator cho 0.99 với $w = 1$, 0.50 với $w = 2$, 0.33 với $w = 3$ và 0.25 với $w = 4$. Kết quả chỉ giảm dần khi $w$ tăng, đúng như điều kiện "$w$ đủ lớn" ở trên.
 
 ![Words of length 2 counted by the plug-in estimator in the message 10000111](./figures/18-entropy-features/fig-plugin-words.svg)
 
@@ -130,7 +155,7 @@ Ghi chú về phạm vi:
 ### 18.4 Lempel-Ziv estimators
 
 - **Entropy có thể hiểu là thước đo complexity.** Một chuỗi complex chứa nhiều thông tin hơn một chuỗi đều đặn, tức dự đoán được.
-- **Lempel-Ziv (LZ) algorithm tách message thành các substring không lặp lại.** Sách dẫn Ziv and Lempel [1978] và viết rằng thuật toán làm việc này hiệu quả. Ta có thể ước lượng compression rate (tỷ lệ nén) của message từ số item trong LZ dictionary so với độ dài message. Sách không cho công thức cụ thể của phép ước lượng này. Liên hệ giữa compression rate và entropy được nói ở Section 18.8.1: entropy rate của một chuỗi quyết định compression rate tối ưu của nó. Trực giác sách nêu là message complex có entropy cao, nên cần dictionary lớn so với độ dài chuỗi cần truyền.
+- **Lempel-Ziv (LZ) algorithm tách message thành các substring không lặp lại.** Thuật toán của Ziv and Lempel [1978] làm việc này hiệu quả. Ta có thể ước lượng compression rate của message từ số item trong LZ dictionary so với độ dài message. Sách không cho công thức cụ thể của phép ước lượng này. Liên hệ giữa compression rate và entropy được nói ở Section 18.8.1: entropy rate của một chuỗi quyết định compression rate tối ưu của nó. Trực giác là message complex có entropy cao, nên cần dictionary lớn so với độ dài chuỗi cần truyền.
 - **Snippet 18.2 dựng LZ dictionary.** Bắt đầu từ letter đầu tiên, thuật toán kéo dài substring từ vị trí hiện tại cho tới khi gặp một substring chưa có trong dictionary. Nó thêm substring đó vào dictionary rồi nhảy tới letter ngay sau nó.
 
   ```python
@@ -147,21 +172,21 @@ Ghi chú về phạm vi:
       return lib
   ```
 
-- **Ví dụ (ngoài sách): hai message 24 letter.** Message lặp "10" mười hai lần cho dictionary 8 item. Một message 24 bit ngẫu nhiên cho dictionary 10 item. Message ngẫu nhiên cần dictionary lớn hơn, đúng trực giác của sách, dù với message ngắn như vậy chênh lệch còn nhỏ. Hình 3 vẽ hai lần tách này.
+- **Ví dụ (ngoài sách): hai message 24 letter.** Message lặp "10" mười hai lần cho dictionary 8 item. Một message 24 bit ngẫu nhiên cho dictionary 10 item. Message ngẫu nhiên cần dictionary lớn hơn, đúng trực giác ở trên, dù với message ngắn như vậy chênh lệch còn nhỏ. Hình 3 vẽ hai lần tách này.
 
 ![Lempel-Ziv dictionaries of a periodic and a random 24-bit message](./figures/18-entropy-features/fig-lz-parse.svg)
 
 *Hình 3. Cách Snippet 18.2 tách hai message 24 letter thành các substring không lặp, và dictionary thu được. Hai message do tôi chọn: một chuỗi lặp "10" và một chuỗi bit synthetic (seed 1). Việc chạy code là của tôi (ngoài sách), với bản Python 3 của Snippet 18.2. Mảnh nét đứt ở cuối hàng trên đã có sẵn trong dictionary nên không được thêm vào.*
 
-- **Kontoyiannis [1998] tìm cách dùng thông tin trong message hiệu quả hơn.** Sách viết rằng phần tiếp theo là tóm tắt trung thành (faithful) phần trình bày của Gao et al. [2008], kèm code snippet cài các ý của bài đó. Theo tôi hiểu, LZ dictionary chỉ cho một con số là số item, còn cách của Kontoyiannis tính một match length tại mỗi vị trí $i$ rồi lấy trung bình.
+- **Kontoyiannis [1998] tìm cách dùng thông tin trong message hiệu quả hơn.** Phần tiếp theo tóm tắt trung thành phần trình bày của Gao et al. [2008], kèm code snippet cài các ý của bài đó. Ngoài sách: LZ dictionary chỉ cho một con số là số item, còn cách của Kontoyiannis tính một match length tại mỗi vị trí $i$ rồi lấy trung bình.
 - **$L_i^n$ là 1 cộng độ dài match dài nhất tìm thấy trong $n$ letter trước vị trí $i$.**
 
   $$L_i^n = 1 + \max\left\{ l \;\middle|\; x_i^{i+l} = x_j^{j+l} \text{ for some } i - n \le j \le i - 1,\; l \in [0, n] \right\}$$
 
-  Theo tôi hiểu, công thức tìm chuỗi dài nhất bắt đầu tại $i$ mà cũng xuất hiện, nguyên văn, bắt đầu tại một vị trí $j$ nào đó trong $n$ vị trí ngay trước $i$.
-- **Ba lưu ý của sách khi tính $L_i^n$.**
+  Ngoài sách: công thức tìm chuỗi dài nhất bắt đầu tại $i$ mà cũng xuất hiện, nguyên văn, bắt đầu tại một vị trí $j$ nào đó trong $n$ vị trí ngay trước $i$.
+- **Ba lưu ý khi tính $L_i^n$.**
   - *Sliding và expanding window.* Với sliding window, $n$ cố định. Với expanding window, $n = i$.
-  - *Vị trí $i$ nằm giữa window.* Tính $L_i^n$ cần dữ liệu $x_{i-n}^{i+n-1}$, tức $n$ letter trước $i$ và $n$ letter tính từ $i$. Nói cách khác, chỉ số $i$ phải (must) nằm ở giữa window. Sách nói điều này quan trọng để hai chuỗi được so khớp có cùng độ dài. Nếu không cùng độ dài, phạm vi của $l$ bị giới hạn và giá trị lớn nhất của nó bị ước lượng thấp. Theo tôi hiểu, nếu sau $i$ còn ít hơn $n$ letter, match không thể dài hơn số letter còn lại, nên match dài nhất có thể bị cắt ngắn.
+  - *Vị trí $i$ nằm giữa window.* Tính $L_i^n$ cần dữ liệu $x_{i-n}^{i+n-1}$, tức $n$ letter trước $i$ và $n$ letter tính từ $i$. Nói cách khác, chỉ số $i$ phải nằm ở giữa window. Điều này quan trọng để hai chuỗi được so khớp có cùng độ dài. Nếu không cùng độ dài, phạm vi của $l$ bị giới hạn và giá trị lớn nhất của nó bị ước lượng thấp. Ngoài sách: nếu sau $i$ còn ít hơn $n$ letter, match không thể dài hơn số letter còn lại, nên match dài nhất có thể bị cắt ngắn.
   - *Cho phép chồng lấn.* Hai substring được phép chồng lên nhau một phần, dù hiển nhiên chúng không thể cùng bắt đầu tại $i$.
 - **Snippet 18.3 tính độ dài match dài nhất.** Với mỗi độ dài thử `l+1`, hàm so substring bắt đầu tại `i` với mọi substring cùng độ dài bắt đầu trong `n` vị trí trước `i`. Nó giữ match dài nhất tìm được và trả về độ dài đó cộng 1.
 
@@ -186,7 +211,7 @@ Ghi chú về phạm vi:
   $$\lim_{n \to \infty} \frac{L_i^n}{\log_2[n]} = \frac{1}{H}$$
 
 - **Kontoyiannis dùng kết quả này để ước lượng Shannon's entropy rate.** Ông ước lượng trung bình của $L_i^n / \log_2[n]$, rồi lấy nghịch đảo của trung bình đó làm ước lượng của $H$.
-- **Trực giác: entropy cao thì match ngắn.** Sách viết rằng khi tăng lượng lịch sử có sẵn, ta kỳ vọng (expect) message có entropy cao sinh ra các substring không lặp tương đối ngắn. Ngược lại, message có entropy thấp sinh ra các substring không lặp tương đối dài khi ta duyệt qua message. Hình 4 cho thấy điều này tại một vị trí của hai message. Theo tôi đọc docstring của Snippet 18.4, substring không lặp ở đây là substring ngắn nhất bắt đầu tại $i$ chưa từng xuất hiện trong window, tức match dài nhất cộng thêm một letter, nên độ dài của nó là $L_i^n$. Nghĩa này khác với item của LZ dictionary ở Snippet 18.2.
+- **Trực giác: entropy cao thì match ngắn.** Khi tăng lượng lịch sử có sẵn, ta kỳ vọng message có entropy cao sinh ra các substring không lặp tương đối ngắn. Ngược lại, message có entropy thấp sinh ra các substring không lặp tương đối dài khi ta duyệt qua message. Hình 4 cho thấy điều này tại một vị trí của hai message. Ngoài sách, đọc từ docstring của Snippet 18.4: substring không lặp ở đây là substring ngắn nhất bắt đầu tại $i$ chưa từng xuất hiện trong window, tức match dài nhất cộng thêm một letter, nên độ dài của nó là $L_i^n$. Nghĩa này khác với item của LZ dictionary ở Snippet 18.2.
 
 ![Longest match at position i = 4 in the two test messages of Snippet 18.4](./figures/18-entropy-features/fig-match-length.svg)
 
@@ -202,20 +227,20 @@ Ghi chú về phạm vi:
 
     $$\hat H_n = \left[\frac{1}{n} \sum_{i=2}^{n} \frac{L_i^i}{\log_2[i]}\right]^{-1}$$
 
-  - *Message độ dài chẵn.* Trong trường hợp expanding window, độ dài message $N$ nên là số chẵn để mọi letter đều được duyệt. Lý do sách nêu: $x_i$ nằm ở giữa window, nên với message độ dài lẻ, letter cuối sẽ không được đọc.
-- **Bốn giả định của hai estimator.** Chúng được suy ra với giả định process stationary, ergodic, chỉ nhận hữu hạn giá trị, và thoả Doeblin condition. Trực giác sách đưa cho Doeblin condition: sau một số hữu hạn bước $r$, bất kể chuyện gì đã xảy ra trước đó, mọi điều đều có thể xảy ra với xác suất dương.
-- **Một phiên bản sửa đổi tránh được hẳn Doeblin condition.** Sách viết rằng hoá ra (it turns out) có thể bỏ hoàn toàn điều kiện này nếu dùng hai estimator sau:
+  - *Message độ dài chẵn.* Trong trường hợp expanding window, độ dài message $N$ nên là số chẵn để mọi letter đều được duyệt. Lý do: $x_i$ nằm ở giữa window, nên với message độ dài lẻ, letter cuối sẽ không được đọc.
+- **Bốn giả định của hai estimator.** Chúng được suy ra với giả định process stationary, ergodic, chỉ nhận hữu hạn giá trị, và thoả Doeblin condition. Trực giác của Doeblin condition: sau một số hữu hạn bước $r$, bất kể chuyện gì đã xảy ra trước đó, mọi điều đều có thể xảy ra với xác suất dương.
+- **Một phiên bản sửa đổi tránh được hẳn Doeblin condition.** Hoá ra có thể bỏ hoàn toàn điều kiện này nếu dùng hai estimator sau:
 
   $$\tilde H_{n,k} = \frac{1}{k} \sum_{i=1}^{k} \frac{\log_2[n]}{L_i^n}, \qquad \tilde H_n = \frac{1}{n} \sum_{i=2}^{n} \frac{\log_2[i]}{L_i^i}$$
 
-  Theo tôi đọc công thức, khác biệt là lấy trung bình của các nghịch đảo $\log_2[n] / L_i^n$, thay vì lấy nghịch đảo của trung bình.
+  Ngoài sách: khác biệt là lấy trung bình của các nghịch đảo $\log_2[n] / L_i^n$, thay vì lấy nghịch đảo của trung bình.
 - **Chọn window size $n$ cho $\tilde H_{n,k}$.**
   - *Đề xuất của Gao et al. [2008].* Họ cho rằng nên chọn $n$ và $k$ sao cho $k + n$ xấp xỉ bằng độ dài message $N$.
-  - *Cân bằng bias và variance.* Bias là sai lệch có hệ thống của ước lượng, variance là mức nó dao động giữa các mẫu. Bias của $L_i^n$ cỡ $O[1/\log_2[n]]$ và variance của nó cỡ $O[1/k]$. Sách viết rằng bias/variance trade-off cân bằng quanh $k \approx \left[\log_2[n]\right]^2$. Tức là có thể chọn $n$ sao cho $N \approx n + \left(\log_2[n]\right)^2$.
-  - *Vì sao cân bằng ở đó (ngoài sách).* Theo tôi hiểu, sai số bình phương trung bình của estimator bằng bias bình phương cộng variance, tức cỡ $1/(\log_2 n)^2 + 1/k$. Hai số hạng bằng nhau khi $k \approx (\log_2 n)^2$. Sách viết bias và variance "của $L_i^n$", nhưng theo tôi hiểu variance $1/k$ là của trung bình trên $k$ match, tức của estimator.
-  - *Ví dụ của sách.* Với $N = 2^8 = 256$, window size cân bằng bias/variance là $n \approx 198$, khi đó $k \approx 58$. Bản text ghi "N = 28" vì mất số mũ; trang PDF in $2^8$. Kiểm tra (ngoài sách): $(\log_2 198)^2 \approx 58.2$ và $198 + 58.2 \approx 256$.
+  - *Cân bằng bias và variance.* Bias của $L_i^n$ cỡ $O[1/\log_2[n]]$ và variance của nó cỡ $O[1/k]$. Bias/variance trade-off cân bằng quanh $k \approx \left[\log_2[n]\right]^2$. Tức là có thể chọn $n$ sao cho $N \approx n + \left(\log_2[n]\right)^2$.
+  - *Vì sao cân bằng ở đó (ngoài sách).* Sai số bình phương trung bình của estimator bằng bias bình phương cộng variance, tức cỡ $1/(\log_2 n)^2 + 1/k$. Hai số hạng bằng nhau khi $k \approx (\log_2 n)^2$. Sách viết bias và variance "của $L_i^n$", nhưng variance $1/k$ là của trung bình trên $k$ match, tức của estimator.
+  - *Ví dụ.* Với $N = 2^8 = 256$, window size cân bằng bias/variance là $n \approx 198$, khi đó $k \approx 58$. Bản text ghi "N = 28" vì mất số mũ; trang PDF in $2^8$.
 - **Kontoyiannis [1998] chứng minh estimator hội tụ về Shannon's entropy rate với xác suất 1 khi $n$ tiến ra vô cùng.**
-- **Snippet 18.4 cài các ý của Gao et al. [2008].** Sách viết rằng các ý này cải tiến Kontoyiannis [1997] bằng cách tìm redundancy lớn nhất giữa hai substring cùng kích thước. Theo tôi hiểu, tìm redundancy lớn nhất ở đây chính là tìm match dài nhất $L_i^n$ giữa substring bắt đầu tại $i$ và một substring cùng độ dài trong window. References của sách liệt kê Kontoyiannis [1997] và Kontoyiannis [1998] là hai bài khác nhau. Sách không nói hai bài liên hệ thế nào, và "2013 version" trong docstring của snippet không ứng với bài nào trong References.
+- **Snippet 18.4 cài các ý của Gao et al. [2008].** Các ý này cải tiến Kontoyiannis [1997] bằng cách tìm redundancy lớn nhất giữa hai substring cùng kích thước. Ngoài sách: tìm redundancy lớn nhất ở đây chính là tìm match dài nhất $L_i^n$ giữa substring bắt đầu tại $i$ và một substring cùng độ dài trong window. References của sách liệt kê Kontoyiannis [1997] và Kontoyiannis [1998] là hai bài khác nhau. Sách không nói hai bài liên hệ thế nào, và "2013 version" trong docstring của snippet không ứng với bài nào trong References.
 
   ```python
   # SNIPPET 18.4 IMPLEMENTATION OF ALGORITHMS DISCUSSED IN GAO ET AL. [2008] (as printed, Python 2)
@@ -255,14 +280,14 @@ Ghi chú về phạm vi:
 
   - *Cách đọc code (ngoài sách).* Code cộng dồn $\log_2(i+1)/L$, tức dạng $\tilde H$ không cần Doeblin condition như comment ghi, với $i + 1$ ở chỗ $i$ của công thức. Redundancy `r` chia cho $\log_2$ của độ dài message, không phải $\log_2 \lVert A \rVert$ như định nghĩa ở Section 18.2.
   - *Hai message thử (tính lại, ngoài sách).* Bản Python 3 của tôi cho $h \approx 0.55$ với "101010101010" và $h \approx 0.76$ với "101010010101". Message lặp đều có entropy thấp hơn, đúng trực giác. Nhưng nó không bằng 0 như entropy rate thật của một chuỗi lặp mãi, điều mà caveat thứ nhất bên dưới giải thích.
-- **Caveat thứ nhất: entropy rate được định nghĩa ở giới hạn.** Sách trích lời Kontoyiannis: "we fix a large integer N as the size of our database." Các định lý trong bài của Kontoyiannis chứng minh sự hội tụ tiệm cận, nhưng không chỗ nào khẳng định tính đơn điệu (monotonicity). Với message ngắn, một giải pháp có thể (may be) là lặp lại cùng message nhiều lần. Sách không giải thích vì sao việc lặp giúp ích, và không nói nó có làm lệch ước lượng hay không. Theo tôi hiểu, "không đơn điệu" nghĩa là message dài hơn chưa chắc cho ước lượng gần đáp số hơn.
-- **Caveat thứ hai: message độ dài lẻ mất letter cuối.** Window so khớp phải đối xứng, tức dictionary và substring được so có cùng độ dài. Vì vậy letter cuối chỉ được xét khi độ dài message là số chẵn. Một giải pháp sách nêu là bỏ letter đầu tiên của message có độ dài lẻ. Theo tôi hiểu, dictionary ở câu đầu là phần window đứng trước $i$, không phải LZ dictionary của Snippet 18.2.
+- **Caveat thứ nhất: entropy rate được định nghĩa ở giới hạn.** Kontoyiannis viết: "we fix a large integer N as the size of our database." Các định lý trong bài của Kontoyiannis chứng minh sự hội tụ tiệm cận, nhưng không chỗ nào khẳng định tính đơn điệu (monotonicity). Với message ngắn, một giải pháp có thể là lặp lại cùng message nhiều lần. Sách không giải thích vì sao việc lặp giúp ích, và không nói nó có làm lệch ước lượng hay không. Ngoài sách: "không đơn điệu" nghĩa là message dài hơn chưa chắc cho ước lượng gần đáp số hơn.
+- **Caveat thứ hai: message độ dài lẻ mất letter cuối.** Window so khớp phải đối xứng, tức dictionary và substring được so có cùng độ dài. Vì vậy letter cuối chỉ được xét khi độ dài message là số chẵn. Một giải pháp là bỏ letter đầu tiên của message có độ dài lẻ. Ngoài sách: dictionary ở câu đầu là phần window đứng trước $i$, không phải LZ dictionary của Snippet 18.2.
 - **Caveat thứ ba: vài letter cuối bị bỏ qua khi đứng sau một chuỗi bất thường.** Đây cũng là hệ quả của window so khớp đối xứng.
-  - *Ví dụ của sách.* Entropy rate của "10000111" bằng entropy rate của "10000110". Nghĩa là letter cuối không ảnh hưởng gì, vì chuỗi "11" ở letter thứ sáu và thứ bảy không match được.
+  - *Ví dụ.* Entropy rate của "10000111" bằng entropy rate của "10000110". Nghĩa là letter cuối không ảnh hưởng gì, vì chuỗi "11" ở letter thứ sáu và thứ bảy không match được.
   - *Đi qua ví dụ từng vị trí (tính lại, ngoài sách).* Tôi chạy bản Python 3 của Snippet 18.3 và 18.4 trên hai message. Với $N = 8$ và expanding window, estimator duyệt bốn vị trí $i = 1, \dots, 4$. Ở mỗi vị trí, nó tìm substring dài nhất bắt đầu tại $i$ mà đã xuất hiện ở phần đứng trước. Chỉ vị trí $i = 4$ có thể chạm tới hai letter cuối. Từ vị trí này, code so các substring của bốn letter cuối, là "0111" ở message thứ nhất và "0110" ở message thứ hai. Substring một letter "0" có xuất hiện ở các vị trí trước. Substring hai letter "01" thì không: các cặp letter bắt đầu ở bốn vị trí trước là "10", "00", "00" và "00". Việc tìm match dừng ở letter thứ hai của bốn letter cuối. Các letter đứng sau, kể cả letter cuối, vì vậy không được dùng tới. Cả hai message cho cùng bốn giá trị match length là 1, 3, 3, 2 và cùng $h \approx 0.84$.
   - *Chỗ lệch với lời của sách (ngoài sách).* Sách nói chỗ không match được là "11" ở letter thứ sáu và thứ bảy. Trong lần chạy của tôi, match đã dừng sớm hơn một letter, ở "01" là letter thứ năm và thứ sáu. Kết luận thì giống nhau: letter cuối không ảnh hưởng.
-  - *Cách sửa sách gợi ý.* Khi phần cuối message đặc biệt quan trọng, một giải pháp tốt có thể (may be) là phân tích message đảo ngược. Cách này bảo đảm các letter cuối, thành letter đầu sau khi đảo, được dùng. Sách viết thêm rằng chúng còn có thể (potentially) được dùng để match với mọi letter khác. Theo tôi hiểu, lý do là với expanding window, letter ở đầu message nằm trong window đứng trước của mọi vị trí phía sau. Với sliding window, nó chỉ nằm trong window của $n$ vị trí kế tiếp.
-  - *Kết quả của sách.* Với ví dụ trên, entropy rate của "11100001" là 0.96, còn của "01100001" là 0.84. Hai message đảo ngược giờ cho hai kết quả khác nhau. Bảng 1 đặt các con số này cạnh kết quả tôi tính lại.
+  - *Cách sửa.* Khi phần cuối message đặc biệt quan trọng, một giải pháp tốt có thể là phân tích message đảo ngược. Cách này bảo đảm các letter cuối, thành letter đầu sau khi đảo, được dùng. Chúng còn có thể được dùng để match với mọi letter khác. Ngoài sách: lý do là với expanding window, letter ở đầu message nằm trong window đứng trước của mọi vị trí phía sau. Với sliding window, nó chỉ nằm trong window của $n$ vị trí kế tiếp.
+  - *Kết quả.* Với ví dụ trên, entropy rate của "11100001" là 0.96, còn của "01100001" là 0.84. Hai message đảo ngược giờ cho hai kết quả khác nhau. Bảng 1 đặt các con số này cạnh kết quả tôi tính lại.
 
 | Message | Sách | Tính lại (ngoài sách) |
 |---|---|---|
@@ -276,24 +301,23 @@ Ghi chú về phạm vi:
 ### 18.5 Encoding schemes
 
 - **Ước lượng entropy đòi hỏi phải mã hoá (encode) message.** Section này điểm qua vài encoding scheme dùng trong literature, đều dựa trên returns.
-- **Lời khuyên của sách: mã hoá thông tin từ series được fractionally differentiated.** Dù phần sau không bàn tới, sách khuyên (advisable) nên encode thông tin từ series được fractionally differentiated thay vì integer differentiated, vì chúng còn giữ một phần memory. Integer differentiation là lấy hiệu bậc nguyên, như returns. Fractional differentiation là lấy hiệu bậc phân số. Sơ đồ big picture ở cuối file viết tắt nó là fracdiff. Sách dẫn "Chapter 4" cho ý này, nhưng trong sách này fractional differentiation là Chapter 5 (Fractionally Differentiated Features), còn Chapter 4 là Sample Weights.
-  - *Memory (Chapter 5).* Theo Chapter 5, memory là một lịch sử dài các mức giá trị trước đó, và là nền tảng sức dự báo của model. Sách không nói vì sao memory quan trọng riêng cho việc đo entropy.
+- **Nên mã hoá thông tin từ series được fractionally differentiated.** Dù phần sau không bàn tới, nên encode thông tin từ series được fractionally differentiated thay vì integer differentiated như returns, vì chúng còn giữ một phần memory (Chapter 5). Sách dẫn "Chapter 4" cho ý này, nhưng trong sách này fractional differentiation là Chapter 5 (Fractionally Differentiated Features), còn Chapter 4 là Sample Weights.
 
 #### 18.5.1 Binary encoding
 
 - **Ước lượng entropy rate cần rời rạc hoá một biến liên tục.** Có vậy mỗi giá trị mới được gán một code từ một alphabet hữu hạn.
 - **Binary encoding gán code theo dấu của return.** Return $r_t$ nhận 1 nếu $r_t > 0$ và 0 nếu $r_t < 0$. Các trường hợp $r_t = 0$ bị loại bỏ.
-- **Binary encoding xuất hiện tự nhiên với returns lấy mẫu từ price bars.** Price bars ở đây là các bar chứa giá dao động giữa hai barrier ngang đối xứng, đặt quanh giá lúc bắt đầu bar. Barrier là một mức giá ngưỡng. Theo tôi hiểu, bar đóng lại khi giá chạm một trong hai barrier. Khi đó $\lvert r_t \rvert$ xấp xỉ không đổi. Theo tôi hiểu, vì độ lớn gần như cố định, dấu đã mang gần hết thông tin của return.
-- **Khi $\lvert r_t \rvert$ nhận nhiều giá trị khác nhau, binary encoding bỏ đi thông tin có thể (potentially) hữu ích.** Sách nói điều này đặc biệt đúng với intraday time bars, tức bar lấy mẫu theo khoảng thời gian cố định trong ngày. Chúng bị heteroscedasticity, tức variance thay đổi theo thời gian, do tick data vốn không đồng nhất.
-- **Cách khắc phục một phần: lấy mẫu theo một subordinated stochastic process.** Đó là process mà thời gian được đo bằng một process khác, như số trade hay lượng volume, thay vì đồng hồ. Ví dụ là trade bars và volume bars, chứa một số trade cố định hoặc các trade cho một lượng volume cố định (Chapter 2). Đồng hồ này chạy theo hoạt động của thị trường chứ không theo thời gian lịch. Nó lấy mẫu dày hơn trong giai đoạn sôi động và thưa hơn khi thị trường yên ắng. Sách viết rằng nhờ đó phân phối của $\lvert r_t \rvert$ được làm cho đều đặn (regularize) và nhu cầu dùng alphabet lớn giảm đi.
-  - *Vì sao cần ít code hơn (theo tôi hiểu).* "Đều đặn" ở đây là độ lớn của return ít biến thiên hơn giữa các bar. Khi độ lớn gần như không đổi, ít code hơn đã đủ giữ thông tin của return, như với price bars ở trên.
+- **Binary encoding xuất hiện tự nhiên với returns lấy mẫu từ price bars.** Price bars ở đây là các bar chứa giá dao động giữa hai barrier ngang đối xứng, đặt quanh giá lúc bắt đầu bar. Khi đó $\lvert r_t \rvert$ xấp xỉ không đổi. Ngoài sách: bar đóng lại khi giá chạm một trong hai barrier. Vì độ lớn gần như cố định, dấu đã mang gần hết thông tin của return.
+- **Khi $\lvert r_t \rvert$ nhận nhiều giá trị khác nhau, binary encoding bỏ đi thông tin có thể hữu ích.** Điều này đặc biệt đúng với intraday time bars. Chúng bị heteroscedasticity do tick data vốn không đồng nhất.
+- **Cách khắc phục một phần: lấy mẫu theo một subordinated stochastic process.** Đó là process mà thời gian được đo bằng một process khác, như số trade hay lượng volume, thay vì đồng hồ. Ví dụ là trade bars và volume bars, chứa một số trade cố định hoặc các trade cho một lượng volume cố định (Chapter 2). Đồng hồ này chạy theo hoạt động của thị trường chứ không theo thời gian lịch. Nó lấy mẫu dày hơn trong giai đoạn sôi động và thưa hơn khi thị trường yên ắng. Nhờ đó phân phối của $\lvert r_t \rvert$ được làm cho đều đặn và nhu cầu dùng alphabet lớn giảm đi.
+  - *Vì sao cần ít code hơn (ngoài sách).* "Đều đặn" ở đây là độ lớn của return ít biến thiên hơn giữa các bar. Khi độ lớn gần như không đổi, ít code hơn đã đủ giữ thông tin của return, như với price bars ở trên.
 
 #### 18.5.2 Quantile encoding
 
-- **Trừ khi dùng price bars, khả năng cao (likely) là sẽ cần hơn hai code.**
-- **Quantile encoding gán cho mỗi $r_t$ code của quantile chứa nó.** Ranh giới các quantile được xác định trên một in-sample period, tức training set.
+- **Trừ khi dùng price bars, khả năng cao là sẽ cần hơn hai code.**
+- **Quantile encoding gán cho mỗi $r_t$ code của quantile chứa nó.** Ranh giới các quantile được xác định trên một in-sample period.
 - **Số observation mỗi code bằng nhau in-sample và gần bằng nhau out-of-sample.** Đổi lại, một số code trải trên phần range của $r_t$ rộng hơn các code khác. Nửa trên của Hình 5 cho thấy điều này trên dữ liệu synthetic: code ở hai đuôi rộng hơn nhiều so với code ở giữa.
-- **Quantile encoding có xu hướng (tends to) làm entropy readings cao hơn, tính trung bình.** Lý do sách nêu là phân phối của code đều (in-sample) hoặc gần đều (out-of-sample). Theo tôi hiểu, điều này khớp với Section 18.2: entropy đạt mức tối đa khi mọi letter có cùng xác suất.
+- **Quantile encoding có xu hướng làm entropy readings cao hơn, tính trung bình.** Lý do là phân phối của code đều (in-sample) hoặc gần đều (out-of-sample). Ngoài sách: điều này khớp với Section 18.2: entropy đạt mức tối đa khi mọi letter có cùng xác suất.
 
 #### 18.5.3 Sigma encoding
 
@@ -304,7 +328,7 @@ Ghi chú về phạm vi:
 
   trong đó $\text{ceil}[\cdot]$ là hàm làm tròn lên.
 - **Khác quantile encoding, mỗi code phủ cùng một phần range của $r_t$.**
-- **Entropy readings có xu hướng (will tend to) thấp hơn quantile encoding, tính trung bình, nhưng code hiếm gây spike.** Lý do sách nêu là code không phân phối đều. Mặt trái là sự xuất hiện của một code "hiếm" (rare) sẽ gây spike, tức đột biến, trong entropy readings. Ở nửa dưới của Hình 5, ba code ở đuôi bên phải chỉ có 0 hoặc 1 observation.
+- **Entropy readings có xu hướng thấp hơn quantile encoding, tính trung bình, nhưng code hiếm gây spike.** Lý do là code không phân phối đều. Mặt trái là sự xuất hiện của một code "hiếm" sẽ gây spike trong entropy readings. Ở nửa dưới của Hình 5, ba code ở đuôi bên phải chỉ có 0 hoặc 1 observation.
 
 ![Histogram of synthetic returns with quantile cuts and with sigma cuts](./figures/18-entropy-features/fig-encodings.svg)
 
@@ -320,15 +344,15 @@ Ghi chú về phạm vi:
 
 ### 18.6 Entropy of a Gaussian process
 
-- **Entropy của một IID Normal process có công thức đóng.** IID là independent and identically distributed, tức các observation độc lập và cùng phân phối. Sách dẫn Norwich [2003]:
+- **Entropy của một IID Normal process có công thức đóng.** Công thức lấy từ Norwich [2003]:
 
   $$H = \frac{1}{2} \log\left[2 \pi e \sigma^2\right]$$
 
   Với standard Normal ($\sigma = 1$), $H \approx 1.42$. Kiểm tra (ngoài sách): $\frac{1}{2}\ln(2\pi e) \approx 1.419$, nên log ở đây là log tự nhiên và đơn vị là nat, không phải bit như ở Section 18.2–18.4.
-- **Sách nêu ít nhất hai công dụng của kết quả này.**
+- **Kết quả này có ít nhất hai công dụng.**
 - **Công dụng thứ nhất: benchmark một entropy estimator.** Ta rút mẫu từ phân phối standard Normal, rồi tìm tổ hợp estimator, độ dài message và encoding cho ước lượng $\hat H$ đủ gần giá trị lý thuyết $H$.
-- **Ví dụ của sách: Figure 18.1.** Sách vẽ phân phối bootstrap của các ước lượng entropy với encoding 10, 7, 5 và 2 letter, trên message độ dài 100, bằng Kontoyiannis' method. Bootstrap là lặp lại phép ước lượng trên nhiều mẫu rút lại từ dữ liệu. Mỗi panel có 901 ước lượng, với mean lần lượt 1.43, 1.21, 1.01 và 0.46, so với $H = 1.42$. Sách không nói encoding nào (quantile hay sigma) đã biến các draw liên tục thành 10, 7, 5 hay 2 letter.
-  - *Kết luận của sách.* Với alphabet có ít nhất 10 letter, thuật toán của Snippet 18.4 cho đáp số đúng. Khi alphabet quá nhỏ, thông tin bị bỏ mất và entropy bị ước lượng thấp.
+- **Ví dụ: Figure 18.1.** Figure 18.1 vẽ phân phối bootstrap của các ước lượng entropy với encoding 10, 7, 5 và 2 letter, trên message độ dài 100, bằng Kontoyiannis' method. Mỗi panel có 901 ước lượng, với mean lần lượt 1.43, 1.21, 1.01 và 0.46, so với $H = 1.42$. Sách không nói encoding nào (quantile hay sigma) đã biến các draw liên tục thành 10, 7, 5 hay 2 letter.
+  - *Kết luận.* Với alphabet có ít nhất 10 letter, thuật toán của Snippet 18.4 cho đáp số đúng. Khi alphabet quá nhỏ, thông tin bị bỏ mất và entropy bị ước lượng thấp.
   - *Lỗi in trong Figure 18.1(d).* Bảng thống kê của panel 2 letter in median 1.46, 75% 1.47 và max 1.52. Các số này mâu thuẫn với mean 0.46, min 0.41 và trục ngang từ 0.40 tới 0.54 của chính panel đó. Tôi đọc chúng là 0.46, 0.47 và 0.52 (ngoài sách).
   - *Lưu ý về đơn vị (ngoài sách).* Snippet 18.4 tính bằng $\log_2$, tức bit, còn $H = 1.42$ là nat. Sách không nói encoding hay phép quy đổi nào đặt hai thang này cạnh nhau. Tôi không kiểm chứng câu "cho đáp số đúng" mà chỉ thuật lại nó.
 
@@ -340,17 +364,17 @@ Ghi chú về phạm vi:
 
   $$\sigma_H = \frac{e^{H - 1/2}}{\sqrt{2\pi}}$$
 
-  Sách gọi đây là ước lượng volatility suy ra từ entropy, với điều kiện returns thực sự có phân phối Normal. Kiểm tra (ngoài sách): $H \approx 1.419$ cho $\sigma_H \approx 1$, đúng với standard Normal.
+  Đây là ước lượng volatility suy ra từ entropy, với điều kiện returns thực sự có phân phối Normal.
 
 ### 18.7 Entropy and the generalized mean
 
-- **Sách giới thiệu đây là một cách nghĩ thú vị về entropy.**
+- **Generalized mean cho một cách nghĩ thú vị về entropy.**
 - **Generalized weighted mean.** Cho tập số thực $x = \{x_i\}_{i=1,\dots,n}$ và trọng số $p = \{p_i\}_{i=1,\dots,n}$, với $0 \le p_i \le 1$ và $\sum_{i=1}^n p_i = 1$. Generalized weighted mean của $x$ với trọng số $p$ ở số mũ $q \ne 0$ là
 
   $$M_q[x, p] = \left(\sum_{i=1}^{n} p_i x_i^q\right)^{1/q}$$
 
   Với $q < 0$, ta phải có $x_i > 0$ với mọi $i$.
-- **Nhiều loại trung bình quen thuộc là trường hợp đặc biệt của $M_q$.** Đó là lý do sách gọi nó là generalized mean. Bảng 3 liệt kê các trường hợp sách đưa ra. Theo thứ tự trong bảng, $q$ tăng dần từ $-\infty$ tới $+\infty$.
+- **Nhiều loại trung bình quen thuộc là trường hợp đặc biệt của $M_q$.** Đó là lý do nó được gọi là generalized mean. Bảng 3 liệt kê các trường hợp này.
 
 | Trung bình | $q$ | $M_q[x, p]$ |
 |---|---|---|
@@ -368,29 +392,29 @@ Ghi chú về phạm vi:
 
   $$M_q[p, p] = \left(\sum_{i=1}^{n} p_i p_i^q\right)^{1/q}$$
 
-- **Effective number $N_q[p]$.** Sách định nghĩa, với $q \ne 1$,
+- **Effective number $N_q[p]$.** Với $q \ne 1$, effective number được định nghĩa là
 
   $$N_q[p] = \frac{1}{M_{q-1}[p, p]}$$
 
   Với $q < 1$, ta phải có $p_i > 0$ với mọi $i$.
-- **Ví dụ của sách: trọng số chia đều cho $k$ phần tử.** Nếu $p_i = 1/k$ ở $k$ chỉ số khác nhau, với $k \in [1, n]$, và $p_i = 0$ ở các chỉ số còn lại, thì trọng số được trải đều trên $k$ phần tử, và $N_q[p] = k$ với $q > 1$. Nói cách khác, $N_q[p]$ cho effective number, hay diversity, của các phần tử trong $p$, theo một cách đánh trọng số do $q$ quyết định. Kiểm tra (ngoài sách): $M_{q-1}[p, p] = \left(k \cdot \frac{1}{k} \cdot \left(\frac{1}{k}\right)^{q-1}\right)^{1/(q-1)} = \frac{1}{k}$.
-- **$N_q[p]$ giảm khi $q$ tăng.** Sách viết rằng dùng Jensen's inequality có thể chứng minh $\partial M_q[p, p] / \partial q \ge 0$, nên $\partial N_q[p] / \partial q \le 0$. Jensen's inequality là bất đẳng thức giữa giá trị của một hàm lồi tại trung bình và trung bình của các giá trị của nó.
+- **Ví dụ: trọng số chia đều cho $k$ phần tử.** Nếu $p_i = 1/k$ ở $k$ chỉ số khác nhau, với $k \in [1, n]$, và $p_i = 0$ ở các chỉ số còn lại, thì trọng số được trải đều trên $k$ phần tử, và $N_q[p] = k$ với $q > 1$. Nói cách khác, $N_q[p]$ cho effective number, hay diversity, của các phần tử trong $p$, theo một cách đánh trọng số do $q$ quyết định. Kiểm tra (ngoài sách): $M_{q-1}[p, p] = \left(k \cdot \frac{1}{k} \cdot \left(\frac{1}{k}\right)^{q-1}\right)^{1/(q-1)} = \frac{1}{k}$.
+- **$N_q[p]$ giảm khi $q$ tăng.** Dùng Jensen's inequality có thể chứng minh $\partial M_q[p, p] / \partial q \ge 0$, nên $\partial N_q[p] / \partial q \le 0$.
   - *Ý nghĩa của $q$ nhỏ.* Giá trị $q$ nhỏ đánh trọng số đều hơn cho các phần tử của partition, tức các phần $p_i$ mà xác suất được chia vào, nghĩa là tương đối nhiều trọng số hơn cho các phần tử ít phổ biến.
   - *Giới hạn $q \to 0$.* $\lim_{q \to 0} N_q[p]$ đơn giản là tổng số $p_i$ khác 0.
 - **Shannon's entropy là logarithm của effective number khi $q \to 1$.**
 
   $$H[p] = \sum_{i=1}^{n} -p_i \log[p_i] = -\log\left[\lim_{q \to 0} M_q[p, p]\right] = \log\left[\lim_{q \to 1} N_q[p]\right]$$
 
-  Sách in $M_q[p]$ ở vế giữa; tôi viết $M_q[p, p]$ cho khớp định nghĩa ở trên. Theo tôi đọc, vế giữa đúng vì giới hạn $q \to 0$ của $M_q[p, p]$ là geometric mean $\prod_i p_i^{p_i}$ (Bảng 3), và $-\log$ của nó là $-\sum_i p_i \log p_i$.
-- **Ví dụ của sách: Figure 18.2.** Sách vẽ log effective number của một họ các array $p$ sinh ngẫu nhiên, theo $q$ từ 0 tới 100. Các đường hội tụ về Shannon's entropy khi $q$ tiến về 1, và hành vi của chúng ổn định khi $q$ lớn. Sách không nói các array được sinh thế nào. Hình 7 vẽ lại ý này với array của tôi.
+  Sách in $M_q[p]$ ở vế giữa; tôi viết $M_q[p, p]$ cho khớp định nghĩa ở trên. Ngoài sách: vế giữa đúng vì giới hạn $q \to 0$ của $M_q[p, p]$ là geometric mean $\prod_i p_i^{p_i}$ (Bảng 3), và $-\log$ của nó là $-\sum_i p_i \log p_i$.
+- **Ví dụ: Figure 18.2.** Figure 18.2 vẽ log effective number của một họ các array $p$ sinh ngẫu nhiên, theo $q$ từ 0 tới 100. Các đường hội tụ về Shannon's entropy khi $q$ tiến về 1, và hành vi của chúng ổn định khi $q$ lớn. Sách không nói các array được sinh thế nào. Hình 7 vẽ lại ý này với array của tôi.
 
 ![Log effective number of items against q for synthetic probability arrays](./figures/18-entropy-features/fig-effective-number.svg)
 
 *Hình 7. $\log N_q[p]$ theo $q$ cho 16 array, mỗi array 100 xác suất. Vẽ lại theo ý của Figure 18.2: các array là synthetic do tôi sinh ($p_i$ tỷ lệ với $u_i^a$, $u_i$ phân phối đều, $a$ từ 1 tới 2.2, seed 18), nên đường cong không trùng với của sách (ngoài sách). Chấm xanh là Shannon's entropy của từng array tại $q = 1$. Nhãn $q = 0$ dùng giới hạn của sách: $N_0$ là số $p_i$ khác 0, ở đây là 100.*
 
-- **Trực giác của sách: entropy đo thông tin như mức diversity của một random variable.** Generalized mean hình thức hoá trực giác này.
-- **Hệ quả sách rút ra: Shannon's entropy là một trường hợp đặc biệt của một thước đo diversity.** Sách viết rằng đây là lý do entropy có liên hệ với volatility. Từ đó ta có thể định nghĩa và tính các thước đo diversity khác ngoài entropy, ứng với $q \ne 1$.
-  - *Liên hệ với volatility là gì (ngoài sách).* Theo cách tôi hiểu, cả hai đều đo mức phân tán của một biến ngẫu nhiên. Volatility đo các giá trị trải rộng tới đâu quanh mức trung bình. Diversity đo xác suất được chia cho bao nhiêu giá trị khác nhau. Một biến dồn hết xác suất vào một giá trị thì có volatility bằng 0 và entropy bằng 0, tức effective number bằng 1. Đây là một điểm chung về ý nghĩa, không phải một công thức đổi từ entropy sang volatility.
+- **Trực giác: entropy đo thông tin như mức diversity của một random variable.** Generalized mean hình thức hoá trực giác này.
+- **Hệ quả: Shannon's entropy là một trường hợp đặc biệt của một thước đo diversity.** Theo tác giả, đây là lý do entropy có liên hệ với volatility. Từ đó ta có thể định nghĩa và tính các thước đo diversity khác ngoài entropy, ứng với $q \ne 1$.
+  - *Liên hệ với volatility là gì (ngoài sách).* Cả hai đều đo mức phân tán của một biến ngẫu nhiên. Volatility đo các giá trị trải rộng tới đâu quanh mức trung bình. Diversity đo xác suất được chia cho bao nhiêu giá trị khác nhau. Một biến dồn hết xác suất vào một giá trị thì có volatility bằng 0 và entropy bằng 0, tức effective number bằng 1. Đây là một điểm chung về ý nghĩa, không phải một công thức đổi từ entropy sang volatility.
 
 ### 18.8 A few financial applications of entropy
 
@@ -398,23 +422,23 @@ Ghi chú về phạm vi:
 
 #### 18.8.1 Market efficiency
 
-- **Khi arbitrage khai thác hết mọi cơ hội, giá trở nên không dự đoán được.** Arbitrage là kiếm lời từ chênh lệch giá mà không chịu rủi ro. Khi đó giá phản ánh tức thì toàn bộ thông tin có sẵn và trở thành một martingale, tức chuỗi mà giá trị kỳ vọng kế tiếp bằng giá trị hiện tại, không có pattern nào nhận ra được.
+- **Khi arbitrage khai thác hết mọi cơ hội, giá trở nên không dự đoán được.** Khi đó giá phản ánh tức thì toàn bộ thông tin có sẵn và trở thành một martingale, không có pattern nào nhận ra được.
 - **Khi arbitrage không hoàn hảo, giá chứa thông tin không đầy đủ và sinh ra pattern dự đoán được.** Pattern xuất hiện khi một chuỗi chứa thông tin dư thừa (redundant), và chính sự dư thừa đó cho phép nén chuỗi.
 - **Entropy rate của một chuỗi quyết định compression rate tối ưu của nó.** Entropy càng cao thì redundancy càng thấp và informational content càng lớn.
 - **Vì vậy, theo tác giả, entropy của chuỗi giá cho biết mức market efficiency tại một thời điểm.** Thị trường "decompressed" (không nén được) là thị trường efficient, vì thông tin giá không dư thừa. Thị trường "compressed" (nén được) là thị trường inefficient, vì thông tin giá dư thừa.
-- **Tác giả khẳng định bubble hình thành trong thị trường compressed, tức entropy thấp.** Bubble là giai đoạn giá tăng xa khỏi giá trị cơ bản. Sách không kèm dữ liệu cho khẳng định này trong chương.
+- **Tác giả khẳng định bubble hình thành trong thị trường compressed, tức entropy thấp.** Sách không kèm dữ liệu cho khẳng định này trong chương.
 
 #### 18.8.2 Maximum entropy generation
 
 - **Fiedor đề xuất dùng Kontoyiannis [1997] để ước lượng lượng entropy trong một price series.** Đề xuất nằm trong một loạt bài, Fiedor [2014a, 2014b, 2014c].
-- **Lập luận của Fiedor, theo sách thuật lại.** Trong các outcome tương lai có thể xảy ra, outcome làm entropy lớn nhất có thể (may be) là outcome có lời nhất. Lý do Fiedor đưa ra là nó khó dự đoán nhất đối với các frequentist statistical model, tức model ước lượng xác suất từ tần suất trong dữ liệu quá khứ.
-- **Cơ chế Fiedor nêu: stop loss khuếch đại biến động.** Outcome đó là scenario black swan, tức sự kiện hiếm có tác động lớn, có khả năng cao nhất (most likely) kích hoạt stop loss, tức lệnh cắt lỗ tự động. Việc này tạo ra một feedback mechanism củng cố và khuếch đại biến động. Kết quả là các chuỗi (runs) return cùng dấu liên tiếp trong return time series. Theo tôi hiểu, runs cùng dấu là chuỗi dư thừa, tức entropy thấp, còn outcome ban đầu là outcome làm entropy lớn nhất. Sách không giải thích hai ý này khớp nhau thế nào.
+- **Lập luận của Fiedor.** Trong các outcome tương lai có thể xảy ra, outcome làm entropy lớn nhất có thể là outcome có lời nhất. Lý do Fiedor đưa ra là nó khó dự đoán nhất đối với các frequentist statistical model.
+- **Cơ chế Fiedor nêu: stop loss khuếch đại biến động.** Outcome đó là scenario black swan có khả năng cao nhất kích hoạt stop loss. Việc này tạo ra một feedback mechanism củng cố và khuếch đại biến động. Kết quả là các chuỗi (runs) return cùng dấu liên tiếp trong return time series. Ngoài sách: runs cùng dấu là chuỗi dư thừa, tức entropy thấp, còn outcome ban đầu là outcome làm entropy lớn nhất. Sách không giải thích hai ý này khớp nhau thế nào.
 
 #### 18.8.3 Portfolio concentration
 
 - **Bốn bước để đo concentration của một portfolio.**
   - *Bước 1.* Lấy covariance matrix $V$ kích thước $N \times N$, tính trên returns, và phân rã eigenvalue: $VW = W\Lambda$. Ở đây $W$ chứa các eigenvector và $\Lambda$ là ma trận chéo chứa các eigenvalue.
-  - *Bước 2.* Tính vector factor loadings $f_\omega = W'\omega$, trong đó $\omega$ là vector allocation với $\sum_{n=1}^{N} \omega_n = 1$. Factor loading ở đây là mức portfolio tiếp xúc với từng principal component, tức từng hướng biến động độc lập của dữ liệu. Footnote của sách: cũng có thể làm với vector holdings, tức số đơn vị của mỗi tài sản đang nắm thay vì tỷ trọng giá trị, nếu covariance matrix được tính trên price changes.
+  - *Bước 2.* Tính vector factor loadings $f_\omega = W'\omega$, trong đó $\omega$ là vector allocation với $\sum_{n=1}^{N} \omega_n = 1$. Footnote: cũng có thể làm với vector holdings, tức số đơn vị của mỗi tài sản đang nắm thay vì tỷ trọng giá trị, nếu covariance matrix được tính trên price changes.
   - *Bước 3.* Tính phần risk mà mỗi principal component đóng góp, theo Bailey and López de Prado [2012]:
 
     $$\theta_i = \frac{[f_\omega]_i^2 \Lambda_{i,i}}{\sum_{n=1}^{N} [f_\omega]_n^2 \Lambda_{n,n}}$$
@@ -426,7 +450,7 @@ Ghi chú về phạm vi:
 
     Sách in chỉ số của tổng là $n$ trong khi số hạng dùng $i$; tôi viết $i$ cho thống nhất.
 - **Đọc công thức của Meucci (ngoài sách).** Theo Section 18.7, $e^{-\sum \theta_i \log \theta_i}$ là effective number của các principal component khi $q \to 1$. Nếu risk chia đều, $\theta_i = 1/N$, effective number bằng $N$ và $H = 0$. Nếu toàn bộ risk dồn vào một component, effective number bằng 1 và $H = 1 - 1/N$. Vì vậy $H$ ở đây đo mức tập trung: càng cao thì risk càng dồn vào ít component.
-- **Vì sao một định nghĩa concentration lại gợi tới entropy.** Sách thừa nhận lúc đầu định nghĩa này có thể nghe lạ (striking), vì $\theta_i$ không phải là xác suất. Theo sách, mối liên hệ giữa khái niệm concentration này và entropy đến từ generalized mean ở Section 18.7.
+- **Vì sao một định nghĩa concentration lại gợi tới entropy.** Lúc đầu định nghĩa này có thể nghe lạ, vì $\theta_i$ không phải là xác suất. Mối liên hệ giữa khái niệm concentration này và entropy đến từ generalized mean ở Section 18.7.
 
 #### 18.8.4 Market microstructure
 
@@ -434,28 +458,28 @@ Ghi chú về phạm vi:
 
   $$PIN = \frac{\alpha\mu}{\alpha\mu + 2\varepsilon}$$
 
-  trong đó $\mu$ là tốc độ xuất hiện của informed trader, $\varepsilon$ là tốc độ xuất hiện của uninformed trader, và $\alpha$ là xác suất có một informational event. Informed trader là người giao dịch dựa trên thông tin riêng. PIN có thể hiểu là tỷ lệ lệnh đến từ informed trader trong toàn bộ order flow, tức dòng lệnh đi vào thị trường.
-  - *Vì sao mẫu số có $2\varepsilon$ (ngoài sách).* Theo tôi hiểu model gốc của Easley et al., uninformed trader đến ở cả phía mua và phía bán, mỗi phía với tốc độ $\varepsilon$, nên tổng là $2\varepsilon$. Informed trader chỉ đến khi có informational event, với xác suất $\alpha$, nên tốc độ kỳ vọng của họ là $\alpha\mu$. PIN là phần của informed trader trong tổng $\alpha\mu + 2\varepsilon$.
-- **Trong một volume bar, tick được phân loại thành mua hoặc bán.** Volume bar có kích thước $V$. Việc phân loại dùng một thuật toán như tick rule hoặc Lee-Ready algorithm. Tick rule gán một tick là mua nếu giá tăng so với tick trước, là bán nếu giá giảm. Lee-Ready algorithm phân loại theo vị trí giá khớp so với giá giữa của bid và ask. Gọi $V_\tau^B$ là tổng volume của các tick mua trong volume bar $\tau$, và $V_\tau^S$ là tổng volume của các tick bán.
-- **Dưới volume clock, PIN rút gọn thành VPIN.** Easley et al. [2012a, 2012b] ghi nhận $E[\lvert V_\tau^B - V_\tau^S \rvert] \approx \alpha\mu$ và tổng volume kỳ vọng là $E[V_\tau^B + V_\tau^S] = \alpha\mu + 2\varepsilon$. Dùng volume clock (Easley et al. [2012c]), tức lấy mẫu mỗi khi đủ một lượng volume cố định, ta có thể chọn trước (set exogenously) kích thước bar $V$ bằng đúng tổng volume kỳ vọng: $E[V_\tau^B + V_\tau^S] = \alpha\mu + 2\varepsilon = V$. Khi đó
+  trong đó $\mu$ là tốc độ xuất hiện của informed trader, $\varepsilon$ là tốc độ xuất hiện của uninformed trader, và $\alpha$ là xác suất có một informational event. PIN có thể hiểu là tỷ lệ lệnh đến từ informed trader trong toàn bộ order flow.
+  - *Vì sao mẫu số có $2\varepsilon$ (ngoài sách).* Trong model gốc của Easley et al., uninformed trader đến ở cả phía mua và phía bán, mỗi phía với tốc độ $\varepsilon$, nên tổng là $2\varepsilon$. Informed trader chỉ đến khi có informational event, với xác suất $\alpha$, nên tốc độ kỳ vọng của họ là $\alpha\mu$. PIN là phần của informed trader trong tổng $\alpha\mu + 2\varepsilon$.
+- **Trong một volume bar, tick được phân loại thành mua hoặc bán.** Volume bar có kích thước $V$. Việc phân loại dùng một thuật toán như tick rule hoặc Lee-Ready algorithm. Gọi $V_\tau^B$ là tổng volume của các tick mua trong volume bar $\tau$, và $V_\tau^S$ là tổng volume của các tick bán.
+- **Dưới volume clock, PIN rút gọn thành VPIN.** Easley et al. [2012a, 2012b] ghi nhận $E[\lvert V_\tau^B - V_\tau^S \rvert] \approx \alpha\mu$ và tổng volume kỳ vọng là $E[V_\tau^B + V_\tau^S] = \alpha\mu + 2\varepsilon$. Dùng volume clock (Easley et al. [2012c]), ta có thể chọn trước kích thước bar $V$ bằng đúng tổng volume kỳ vọng: $E[V_\tau^B + V_\tau^S] = \alpha\mu + 2\varepsilon = V$. Khi đó
 
   $$VPIN = \frac{\alpha\mu}{\alpha\mu + 2\varepsilon} = \frac{\alpha\mu}{V} \approx \frac{1}{V} E\left[\left\lvert 2V_\tau^B - V \right\rvert\right] = E\left[\left\lvert 2v_\tau^B - 1 \right\rvert\right]$$
 
   với $v_\tau^B = V_\tau^B / V$ là tỷ lệ volume mua trong bar.
-- **$2v_\tau^B - 1$ là order flow imbalance $OI_\tau$.** Đó là một biến thực bị chặn, $OI_\tau \in [-1, 1]$. Theo sách, VPIN theory vì thế cho một liên kết hình thức giữa PIN và tính dai dẳng (persistency) của order flow imbalance dưới volume clock. Chapter 19 trình bày chi tiết lý thuyết microstructure này. Công thức trên chỉ cho kỳ vọng của $\lvert OI_\tau \rvert$, và sách không giải thích bước từ đó tới tính dai dẳng theo thời gian.
-- **Imbalance dai dẳng là điều kiện cần nhưng chưa đủ cho adverse selection.** Adverse selection ở đây là khi market maker, người liên tục chào mua và chào bán, giao dịch với người biết nhiều hơn mình và chịu lỗ. Để market maker thực sự bị adverse selection, tức lỡ cung cấp liquidity cho informed trader, $\lvert OI_\tau \rvert$ còn phải tương đối khó dự đoán. Liquidity là khả năng mua hay bán ngay mà không đẩy giá đi nhiều, và market maker cung cấp nó bằng cách luôn sẵn sàng làm bên đối ứng. Nói cách khác, market maker không bị adverse selection khi họ dự đoán đúng order flow imbalance, kể cả khi $\lvert OI_\tau \rvert \gg 0$.
+- **$2v_\tau^B - 1$ là order flow imbalance $OI_\tau$.** Đó là một biến thực bị chặn, $OI_\tau \in [-1, 1]$. VPIN theory vì thế cho một liên kết hình thức giữa PIN và tính dai dẳng (persistency) của order flow imbalance dưới volume clock. Chapter 19 trình bày chi tiết lý thuyết microstructure này. Công thức trên chỉ cho kỳ vọng của $\lvert OI_\tau \rvert$, và sách không giải thích bước từ đó tới tính dai dẳng theo thời gian.
+- **Imbalance dai dẳng là điều kiện cần nhưng chưa đủ cho adverse selection.** Để market maker thực sự bị adverse selection, tức lỡ cung cấp liquidity cho informed trader, $\lvert OI_\tau \rvert$ còn phải tương đối khó dự đoán. Nói cách khác, market maker không bị adverse selection khi họ dự đoán đúng order flow imbalance, kể cả khi $\lvert OI_\tau \rvert \gg 0$.
 - **Vì vậy cần đo mức khó dự đoán của order flow imbalance, và information theory làm được việc đó.**
   - *Redundancy và complexity.* Một chuỗi ký hiệu dài chứa ít pattern lặp có mức complexity khiến nó khó mô tả và khó dự đoán. Kolmogorov [1965] đã hình thức hoá liên hệ giữa redundancy và complexity này.
   - *Lossless compression.* Đó là bài toán mô tả hoàn hảo một chuỗi với ít bit nhất có thể. Chuỗi càng chứa nhiều redundancy thì compression rate đạt được càng cao.
-  - *Entropy nối các khái niệm lại.* Theo sách, entropy đặc trưng cho redundancy của một nguồn, và do đó cho Kolmogorov complexity và predictability của nó. Kolmogorov complexity là độ dài của mô tả ngắn nhất sinh ra được chuỗi. Sách dùng liên hệ giữa redundancy của một chuỗi và mức khó dự đoán của nó (đối với market maker) để suy ra xác suất adverse selection.
-- **Quy trình sáu bước của sách để suy ra xác suất adverse selection từ complexity của order flow imbalance.** Hình 8 vẽ quy trình này.
+  - *Entropy nối các khái niệm lại.* Entropy đặc trưng cho redundancy của một nguồn, và do đó cho Kolmogorov complexity và predictability của nó. Kolmogorov complexity là độ dài của mô tả ngắn nhất sinh ra được chuỗi. Liên hệ giữa redundancy của một chuỗi và mức khó dự đoán của nó (đối với market maker) được dùng để suy ra xác suất adverse selection.
+- **Quy trình sáu bước để suy ra xác suất adverse selection từ complexity của order flow imbalance.** Hình 8 vẽ quy trình này.
   - *Bước 1.* Với một chuỗi volume bar $\tau = 1, \dots, N$, mỗi bar kích thước $V$, xác định tỷ lệ volume được phân loại là mua, $v_\tau^B \in [0, 1]$.
   - *Bước 2.* Tính các $q$-quantile trên $\{v_\tau^B\}$. Chúng định nghĩa một tập $K$ gồm $q$ tập con rời nhau, $K = \{K_1, \dots, K_q\}$.
   - *Bước 3.* Lập ánh xạ $f: v_\tau^B \to \{1, \dots, q\}$, với $f[v_\tau^B] = i \Leftrightarrow v_\tau^B \in K_i$.
-  - *Bước 4.* Quantize $\{v_\tau^B\}$ bằng cách gán cho mỗi giá trị chỉ số của tập con chứa nó. Kết quả là message $X = \left[f[v_1^B], f[v_2^B], \dots, f[v_N^B]\right]$. Theo tôi hiểu, đây chính là quantile encoding của Section 18.5.2, áp vào tỷ lệ volume mua thay vì returns.
+  - *Bước 4.* Quantize $\{v_\tau^B\}$ bằng cách gán cho mỗi giá trị chỉ số của tập con chứa nó. Kết quả là message $X = \left[f[v_1^B], f[v_2^B], \dots, f[v_N^B]\right]$. Ngoài sách: đây chính là quantile encoding của Section 18.5.2, áp vào tỷ lệ volume mua thay vì returns.
   - *Bước 5.* Ước lượng entropy $H[X]$ bằng Lempel-Ziv algorithm của Kontoyiannis (Section 18.4).
-  - *Bước 6.* Tính cumulative distribution function $F[H[X]]$, tức xác suất một giá trị entropy không vượt quá $H[X]$. Dùng chuỗi thời gian $\{F[H[X_\tau]]\}_{\tau = 1, \dots, N}$ làm feature để dự đoán adverse selection.
-  - *Sách không định nghĩa $X_\tau$ (ngoài sách).* Bước 4 chỉ tạo một message $X$ cho cả $N$ bar, nên bước 5 chỉ cho một giá trị entropy. Để có một chuỗi thời gian như bước 6 viết, theo cách tôi đọc, entropy phải được tính lại ở mỗi bar $\tau$, trên một message $X_\tau$ gồm các ký hiệu của những bar tính tới $\tau$. $F$ khi đó là phân phối của các giá trị entropy đã tính được. Sách không nói $X_\tau$ dài bao nhiêu bar, và không nói $F$ được ước lượng trên mẫu nào. Chỉ với mô tả của sách thì chưa dựng lại được feature này.
+  - *Bước 6.* Tính cumulative distribution function $F[H[X]]$. Dùng chuỗi thời gian $\{F[H[X_\tau]]\}_{\tau = 1, \dots, N}$ làm feature để dự đoán adverse selection.
+  - *Sách không định nghĩa $X_\tau$ (ngoài sách).* Bước 4 chỉ tạo một message $X$ cho cả $N$ bar, nên bước 5 chỉ cho một giá trị entropy. Một cách đọc là: để có một chuỗi thời gian như bước 6 viết, entropy phải được tính lại ở mỗi bar $\tau$, trên một message $X_\tau$ gồm các ký hiệu của những bar tính tới $\tau$. $F$ khi đó là phân phối của các giá trị entropy đã tính được. Sách không nói $X_\tau$ dài bao nhiêu bar, và không nói $F$ được ước lượng trên mẫu nào. Chỉ với mô tả của sách thì chưa dựng lại được feature này.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
@@ -474,9 +498,7 @@ flowchart TD
 
 ### Exercises
 
-Phần này không có trong sơ đồ big picture ở cuối file. Sách chỉ đặt câu hỏi và không đưa đáp án.
-
-- **Exercise 18.1 so sánh ba encoding và hai estimator trên dữ liệu thật.** Lập dollar bars trên E-mini S&P 500 futures, tức hợp đồng futures cỡ nhỏ trên chỉ số chứng khoán S&P 500. Dollar bar là bar chứa một lượng giá trị giao dịch cố định. Quantize chuỗi returns bằng binary encoding, quantile encoding với 10 letter, và sigma encoding với $\sigma$ là độ lệch chuẩn của mọi bar return. Sau đó tính entropy của ba chuỗi đã mã hoá bằng plug-in method và bằng Kontoyiannis' method với window size 100.
+- **Exercise 18.1 so sánh ba encoding và hai estimator trên dữ liệu thật.** Lập dollar bars (Chapter 2) trên E-mini S&P 500 futures. Quantize chuỗi returns bằng binary encoding, quantile encoding với 10 letter, và sigma encoding với $\sigma$ là độ lệch chuẩn của mọi bar return. Sau đó tính entropy của ba chuỗi đã mã hoá bằng plug-in method và bằng Kontoyiannis' method với window size 100.
 - **Exercise 18.2 so sánh hai estimator trên các đoạn ngắn.** Từ các bar của Exercise 18.1, mã hoá 0 nếu $r_t r_{t-1} < 0$ và 1 nếu $r_t r_{t-1} \ge 0$, tức 1 khi hai return liên tiếp cùng dấu hoặc có một return bằng 0. Chia chuỗi thành 1 nghìn đoạn không chồng nhau, cùng kích thước. Tính entropy của từng đoạn bằng plug-in method và bằng Kontoyiannis' method (window size 100), rồi tính correlation giữa hai kết quả.
 - **Exercise 18.3 và 18.4 dùng phân phối Normal làm benchmark.** Exercise 18.3 rút 1 nghìn observation từ standard Normal, hỏi entropy thật của process, gán nhãn theo 8 quantile, rồi ước lượng entropy bằng plug-in method và bằng Kontoyiannis' method với window size 10 và 100. Exercise 18.4 làm lại các bước đó trên chuỗi $y_t = \rho y_{t-1} + x_t$ với $\rho = 0.5$ và $y_0 = 0$, tức một chuỗi có memory dựng từ chính các draw của Exercise 18.3.
 - **Exercise 18.5 tính portfolio entropy cho một portfolio 10 holding với allocation bằng nhau theo giá trị.**

@@ -6,17 +6,42 @@ chapter: 20
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–739 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 20.1 tới 20.6 (trang 303–317 của sách), Exercises, Reference và Bibliography. Bản text làm hỏng các công thức của Section 20.4.2 và 20.6, làm mất hai figure và làm lệch thụt lề của vài snippet. Những chỗ đó được đọc lại trên ảnh trang PDF trong `pages/` (trang 304–305, 307–309, 311–312, 314–316).
 
+## Insights chính
+
+- **Multiprocessing là thiết yếu với ML (20.1).** Thuật toán ML tốn nhiều tính toán, nên chúng sẽ cần dùng hiệu quả mọi CPU, server và cluster. Cấu trúc chương trình trong chương không phụ thuộc kiến trúc phần cứng: các core của một server, hoặc core rải qua nhiều server như HPC cluster hay cloud.
+- **Vectorization là ví dụ đơn giản nhất của parallelization (20.2).** Nó thay các vòng `for` tường minh bằng phép toán ma trận, compiled iterator hoặc generator. Với `product`, code tự suy số chiều và chạy được 100 chiều mà không phải sửa.
+- **Vì GIL, Python đạt parallelism bằng multiprocessing, không bằng multithreading thật (20.3).** GIL chỉ trao quyền ghi cho một thread mỗi core tại một thời điểm. Các process không dùng chung vùng nhớ nên không có rủi ro ghi đè, nhưng việc chia sẻ object giữa chúng khó hơn. Trên cluster 5 nghìn CPU, thời gian chạy sẽ còn khoảng 1/5000 so với bản single-thread.
+- **Parallelization diễn ra ở cấp molecule (20.4).** Atom là task không chia nhỏ được, molecule là một nhóm atom được một callback function xử lý tuần tự trong một thread.
+- **Với hai vòng lặp lồng nhau, chia tuyến tính không hiệu quả (20.4.1, 20.4.2).** Một số processor phải giải nhiều phép toán hơn hẳn số khác, và thời gian chạy phụ thuộc vào molecule nặng nhất. `nestedParts` chia các hàng của ma trận tam giác sao cho mỗi tập có khoảng $\tfrac{1}{2M}N(N+1)$ atom. Ở Figure 20.2, sáu molecule có khối lượng việc tương tự nhau, dù có task nặng gấp 20 lần task khác.
+- **`expandCall` là mẹo ở lõi engine (20.5.3).** Hàm lấy callback ra khỏi một job dictionary rồi gọi nó với phần còn lại làm keyword argument. Nhờ vậy engine chạy song song được những hàm chưa biết trước, bất kể đối số và cấu trúc output của chúng (20.5).
+- **Khi output tốn nhiều RAM, giữ tất cả trong một list có thể gây memory error (20.5.5).** Gộp output ngay khi chúng về, thay vì đợi molecule cuối cùng xong, tiết kiệm cả bộ nhớ lẫn thời gian.
+- **Lợi ích của parallelization không chỉ là giảm thời gian chạy (20.6).** Nhiều bài toán không thể giải nếu không parallelize, vì giới hạn bộ nhớ, kể cả khi ta sẵn lòng chờ lâu hơn. Trong ví dụ PCA, $P = Z\tilde W$ được tính thành tổng các tích $Z_b \tilde W_b$, mỗi khối cột $Z_b$ là một file.
+
+## Nên làm gì
+
+- **Xây một multiprocessing engine thay vì viết một wrapper song song cho mỗi hàm (20.5).** Viết wrapper riêng cho mỗi hàm là một sai lầm.
+- **Tạo số job là bội số của số processor và xếp molecule nặng lên đầu hàng đợi (20.4.1).** Đây là giải pháp một phần: molecule nhẹ đến tay những processor đã xong molecule nặng, nên mọi CPU bận cho tới khi hàng đợi hết.
+- **Với hai vòng lặp lồng nhau, chia bằng `nestedParts` (20.4.2).** Nếu vòng trong chạy $j = i, \dots, N$ (tam giác trên), phải truyền `upperTriang=True`.
+- **Có thể đặt `mpBatches` lớn hơn 1 để có nhiều molecule hơn số core (20.5.1).** Trong ví dụ của sách, molecule 1 chạy lâu gấp đôi các molecule khác, và `mpBatches=10` mất một nửa thời gian so với `mpBatches=1`.
+- **Debug với `numThreads==1`, rồi mới chạy song song (20.5.1).** Bug khó bắt khi chương trình chạy trên nhiều processor. Khi code đã hết bug, dùng `numThreads > 1`.
+- **Đặt Snippet 20.11 ở đầu thư viện engine (20.5.4).** Multiprocessing phải pickle method để giao cho processor khác, và bound method không pickle được.
+- **Khi output lớn và phải gộp thành một, gộp ngay khi chúng về (20.5.5).** Dùng `processJobsRedux` hoặc `mpJobList` với `redux`, `reduxArgs` và `reduxInPlace`.
+- **Khi dữ liệu không vừa bộ nhớ, chia tập cột thành $B$ file và nạp lần lượt từng file (20.6).** Với $B$ đủ lớn, RAM không bị cạn, và các molecule vẫn chạy song song.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Số chapter và tên chapter khớp nhau. "Advanced Financial Machine Learning" trong yêu cầu là tên sách.
 - Summary đi theo các section và subsection có số của sách, đúng thứ tự của sách. Section 20.x nằm ở `###`, subsection 20.x.y nằm ở `####`. Chú thích 1–4 của sách được đặt ở chỗ chúng được dẫn.
 - Exercises 20.1–20.6 (dòng 703–721) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi, giống summary Chapter 19. Sách không cho đáp án. Reference (dòng 724–726) và Bibliography (dòng 730–739) không được tóm tắt.
-- Chương này gần như toàn là code, nên phần lớn snippet được in lại trong code block, kèm số snippet của sách. Code của sách viết cho Python 2. File này in code như sách, chỉ sửa lỗi in thấy được trên trang PDF: `from itertoolsimport` dính chữ (Snippet 20.2), dòng `jobs=[]    for ...` dính hai lệnh và thân hàm mất thụt lề (Snippet 20.7), và dấu nháy cong trong code. Phần docstring và hàm `reportProgress` được cắt bớt ở chỗ có ghi.
+- Chương này gần như toàn là code, nên phần lớn snippet được in lại trong code block, kèm số snippet của sách. Code của sách viết cho Python 2. File này in code như sách, chỉ sửa lỗi in thấy được trên trang PDF: `from itertoolsimport` dính chữ (Snippet 20.2), dòng `jobs=[]    for ...` dính hai lệnh và thân hàm mất thụt lề (Snippet 20.7), và dấu nháy cong trong code. Phần docstring và hàm `reportProgress` được cắt bớt ở chỗ có ghi. Riêng Snippet 20.13 là code tôi viết lại cho Python 3, giữ tên hàm, tên đối số và logic của sách.
 - Ba lỗi nằm trong chính code của sách, không phải lỗi in: `continue` thay cho `break` (Snippet 20.3), chia theo số hàng nhưng cắt theo cột (Snippet 20.4), và `argList` thay cho `pdObj` (Snippet 20.7). Code block giữ nguyên bản của sách. Phép kiểm tra của tôi nằm ngay dưới snippet, đánh dấu ngoài sách.
 - Ngoài sách: để chạy code này bằng Python 3, cần đổi `xrange` thành `range`, lệnh `print x` thành `print(x)`, `izip` thành `zip`, và `copy_reg` thành `copyreg`. Thuộc tính `im_func`, `im_self` và `im_class` của method không còn trong Python 3. Từ pandas 2.0, `DataFrame.append` và `Series.append` đã bị bỏ, nên phần nối output của Snippet 20.7 cần dùng `pd.concat`. Các phép kiểm tra code trong file này chạy bằng Python 3.12 và numpy, lúc viết file.
 - Sách in hai figure. Hình 2 vẽ lại Figure 20.1 và nửa trên của Hình 3 vẽ lại Figure 20.2. Các điểm chia trong hai hình được tính bằng `linParts` và `nestedParts` của sách, và khớp với vạch chia cùng các cột tổng trên trang PDF. Nửa dưới của Hình 3 có thêm một chuỗi ngoài sách. Hình 1, Hình 4, Hình 6 và Bảng 1–3 được vẽ hoặc tổng hợp từ phần chữ và code của sách. Hình 5 tính từ số của ví dụ trong sách, với lịch chạy do tôi giả định. Mọi hình là hình vẽ lại, không hình nào là bản sao của hình trong sách. Caption của mỗi hình nói rõ nó thuộc loại nào.
-- Phần ngoài sách được đánh dấu theo ba cách, giống summary Chapter 19. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "tôi đã chạy". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Cụm tiếng Việt ngắn trong ngoặc ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "khoảng (about)".
-- Sách không định nghĩa các thuật ngữ sau trong chương này: CPU socket, core, thread, process, memory space, asynchronous, HPC cluster, node, cloud, Cartesian product, brute search, iterator, compiled iterator, generator, mesh, Gaussian process, standard deviation, double barrier, label, callback function, keyword argument, dictionary, tuple, Series, DataFrame, SADF, covariance matrix, bin packing problem, wrapper, joblib, sklearn, pickle, `copy_reg`, bound method, RAM, latency, memory leak, in-place, spectral decomposition, eigenvector, eigenvalue, principal component, sparse matrix, timeit, unit testing, scenario analysis. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách. Sách tự định nghĩa vectorization, multithreading, GIL, atom, molecule, job và Heisenbug.
+- Phần ngoài sách được đánh dấu theo ba cách, giống summary Chapter 19. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "tôi đã chạy". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Cụm tiếng Việt ngắn trong ngoặc ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm.
+- Sách không định nghĩa các thuật ngữ sau trong chương này: CPU socket, core, thread, process, memory space, asynchronous, HPC cluster, node, cloud, Cartesian product, brute search, iterator, compiled iterator, generator, mesh, Gaussian process, standard deviation, double barrier, label, callback function, keyword argument, dictionary, tuple, Series, DataFrame, SADF, covariance matrix, bin packing problem, wrapper, joblib, sklearn, pickle, `copy_reg`, bound method, RAM, latency, memory leak, in-place, spectral decomposition, eigenvector, eigenvalue, principal component, sparse matrix, timeit, unit testing, scenario analysis. Phần lớn được dùng mà không giải nghĩa. Chỗ nào file này giải nghĩa một mệnh đề thì phần đó là ngoài sách. Sách tự định nghĩa vectorization, multithreading, GIL, atom, molecule, job và Heisenbug.
 - "Chapter N" là một chapter khác của cùng sách. Số thập phân viết bằng dấu chấm như sách (0.01, 1.1), vì phần lớn con số nằm trong công thức hay code. Số lớn được viết bằng chữ "nghìn".
 
 **Ký hiệu và thuật ngữ dùng xuyên suốt.** Các ký hiệu là của sách. Vài chữ và vài từ mang nghĩa khác nhau ở các section khác nhau, nên mỗi chỗ dùng có ghi nghĩa.
@@ -32,17 +57,17 @@ Ghi chú về phạm vi:
 
 ### 20.1 Motivation
 
-- **Theo tác giả, multiprocessing là thiết yếu với ML.** Lý do sách nêu là thuật toán ML tốn nhiều tính toán, nên chúng sẽ cần dùng hiệu quả mọi CPU, server và cluster của người dùng. Multiprocessing là chạy nhiều process cùng lúc trên nhiều core.
-- **Vì vậy phần lớn hàm trong sách được thiết kế cho asynchronous multiprocessing.** Asynchronous (bất đồng bộ) nghĩa là các phần việc chạy song song và kết quả được nhận theo thứ tự phần nào xong trước, không phải chờ nhau. Ví dụ sách nêu là `mpPandasObj`, một hàm được dùng nhiều lần ở các chapter trước mà chưa từng được định nghĩa. Chapter này giải thích hàm đó và trình bày chi tiết cách xây một multiprocessing engine, tức một thư viện chạy song song được cả những hàm chưa biết trước (Section 20.5).
-- **Cấu trúc chương trình không phụ thuộc kiến trúc phần cứng.** Theo sách, cấu trúc của các chương trình trình bày trong chương này dùng được trên các core của một server, hoặc trên các core rải qua nhiều server nối mạng. Hai ví dụ sách nêu là một high-performance computing (HPC) cluster và cloud. HPC cluster là một nhóm máy tính nối mạng cùng chạy một việc lớn.
+- **Multiprocessing là thiết yếu với ML.** Thuật toán ML tốn nhiều tính toán, nên chúng sẽ cần dùng hiệu quả mọi CPU, server và cluster của người dùng.
+- **Vì vậy phần lớn hàm trong sách được thiết kế cho asynchronous multiprocessing.** Ví dụ là `mpPandasObj`, một hàm được dùng nhiều lần ở các chapter trước mà chưa từng được định nghĩa. Chapter này giải thích hàm đó và trình bày chi tiết cách xây một multiprocessing engine, tức một thư viện chạy song song được cả những hàm chưa biết trước (Section 20.5).
+- **Cấu trúc chương trình không phụ thuộc kiến trúc phần cứng.** Cấu trúc của các chương trình trình bày trong chương này dùng được trên các core của một server, hoặc trên các core rải qua nhiều server nối mạng. Hai ví dụ là một high-performance computing (HPC) cluster và cloud.
 
 ### 20.2 Vectorization example
 
-- **Vectorization là ví dụ đơn giản nhất của parallelization.** Theo định nghĩa của sách, vectorization, còn gọi là array programming, là áp một phép toán cùng một lúc lên toàn bộ tập giá trị. Parallelization (song song hóa) là chia việc để nhiều phần chạy cùng lúc.
+- **Vectorization là ví dụ đơn giản nhất của parallelization.** Vectorization, còn gọi là array programming, là áp một phép toán cùng một lúc lên toàn bộ tập giá trị.
   - *Ngoài sách: cái gì chạy cùng lúc.* Với phép toán ma trận của numpy, vòng lặp qua các phần tử chạy trong code C đã biên dịch, và CPU có thể xử lý vài giá trị trong một lệnh. `product` của Snippet 20.2 thì vẫn sinh từng tổ hợp một. Lợi ích của nó là vòng sinh tổ hợp bên trong `product` chạy bằng C, và code không phụ thuộc số chiều. Phần dựng dict cho mỗi tổ hợp và lệnh in trong Snippet 20.2 vẫn là vòng lặp Python.
-- **Ví dụ của sách: brute search trong không gian 3 chiều, mỗi chiều 2 node.** Node ở đây là một giá trị được thử trên một chiều. Brute search (tìm vét cạn) là thử mọi tổ hợp giá trị. Tập mọi tổ hợp đó là Cartesian product (tích Descartes) của các danh sách giá trị. Snippet 20.1 làm việc này bằng ba vòng `for` lồng nhau, mỗi vòng một chiều, và in ra $2 \times 2 \times 2 = 8$ tổ hợp (phép nhân ngoài sách).
-- **Sách hỏi: code sẽ ra sao nếu cần tìm trong 100 chiều, hoặc số chiều chỉ biết lúc chạy?** Theo cách viết của Snippet 20.1, mỗi chiều cần một vòng `for` riêng, nên số chiều bị viết cứng vào code.
-- **Bản vectorized thay mọi iterator tường minh, tức vòng lặp viết ra trong code như `for`.** Theo sách, lời giải vectorized thay các vòng `for` bằng phép toán ma trận, hoặc bằng compiled iterator hay generator. Iterator là object trả về lần lượt từng phần tử. Compiled iterator là iterator được cài bằng code đã biên dịch, như C, nên chạy nhanh hơn vòng `for` viết bằng Python (lý do thứ tư bên dưới). Generator là một iterator chỉ tạo phần tử khi được hỏi tới, không dựng sẵn cả danh sách. Snippet 20.2 dùng `product` để sinh mọi tổ hợp và `izip` để ghép tên mỗi chiều với giá trị của nó.
+- **Ví dụ: brute search trong không gian 3 chiều, mỗi chiều 2 node.** Node ở đây là một giá trị được thử trên một chiều. Brute search thử mọi tổ hợp giá trị, tức Cartesian product của các danh sách giá trị. Snippet 20.1 làm việc này bằng ba vòng `for` lồng nhau, mỗi vòng một chiều, và in ra $2 \times 2 \times 2 = 8$ tổ hợp.
+- **Code sẽ ra sao nếu cần tìm trong 100 chiều, hoặc số chiều chỉ biết lúc chạy?** Theo cách viết của Snippet 20.1, mỗi chiều cần một vòng `for` riêng, nên số chiều bị viết cứng vào code.
+- **Bản vectorized thay mọi iterator tường minh, tức vòng lặp viết ra trong code như `for`.** Lời giải vectorized thay các vòng `for` bằng phép toán ma trận, hoặc bằng compiled iterator hay generator. Compiled iterator được cài bằng code đã biên dịch, như C, nên chạy nhanh hơn vòng `for` viết bằng Python (lý do thứ tư bên dưới). Snippet 20.2 dùng `product` để sinh mọi tổ hợp và `izip` để ghép tên mỗi chiều với giá trị của nó.
 
 ```python
 # Snippet 20.1: un-vectorized Cartesian product (book code, Python 2)
@@ -59,19 +84,19 @@ jobs=(dict(izip(dict0,i)) for i in product(*dict0.values()))
 for i in jobs:print i
 ```
 
-- **Bốn lý do sách nêu để chọn bản vectorized.**
+- **Bốn lý do để chọn bản vectorized.**
   - *Tốc độ.* Các vòng `for` lồng nhau chậm được thay bằng iterator nhanh.
-  - *Tự suy số chiều.* Code suy ra số chiều của mesh (lưới các tổ hợp) từ số chiều của `dict0`.
+  - *Tự suy số chiều.* Code suy ra số chiều của mesh từ số chiều của `dict0`.
   - *Không phải sửa code.* Có thể chạy 100 chiều mà không sửa code và không cần 100 vòng `for`.
   - *Chạy bằng C.* Bên dưới, Python có thể chạy các phép toán bằng C hoặc C++.
 
 ### 20.3 Single-thread vs. multithreading vs. multiprocessing
 
-- **Máy tính hiện đại có nhiều tầng phần cứng song song.** Theo sách, một máy có nhiều CPU socket (khe cắm CPU trên bo mạch). Mỗi CPU có nhiều core, mà sách gọi là processor. Mỗi core có vài thread (luồng thực thi).
-- **Multithreading là chạy song song nhiều ứng dụng trên hai thread trở lên của cùng một core.** Đây là định nghĩa của sách. Ưu điểm sách nêu là các ứng dụng dùng chung core nên dùng chung một memory space (vùng nhớ).
+- **Máy tính hiện đại có nhiều tầng phần cứng song song.** Một máy có nhiều CPU socket. Mỗi CPU có nhiều core, còn gọi là processor. Mỗi core có vài thread.
+- **Multithreading là chạy song song nhiều ứng dụng trên hai thread trở lên của cùng một core.** Ưu điểm là các ứng dụng dùng chung core nên dùng chung một memory space (vùng nhớ).
   - *Ngoài sách: vì sao các thread dùng chung vùng nhớ.* Các thread dùng chung vùng nhớ vì chúng thuộc cùng một process, không phải vì chạy trên cùng một core. Các thread của một process có thể chạy trên những core khác nhau mà vẫn dùng chung vùng nhớ đó. Vì vậy "ứng dụng" trong câu của sách nên hiểu là các luồng việc bên trong cùng một chương trình.
 - **Dùng chung vùng nhớ sinh rủi ro ghi đè.** Nhiều ứng dụng có thể ghi vào cùng một chỗ trong bộ nhớ cùng một lúc. Để chặn điều đó, Global Interpreter Lock (GIL) của Python chỉ trao quyền ghi cho một thread mỗi core tại một thời điểm.
-- **Vì GIL, Python đạt parallelism bằng multiprocessing, không bằng multithreading thật.** Theo sách, dưới GIL, multithreading của Python bị giới hạn ở một thread mỗi processor, tức mỗi core. Các process không dùng chung vùng nhớ (sách viết "processors"), nên multiprocessing không có rủi ro ghi đè. Cái giá là việc chia sẻ object giữa các process khó hơn. Bảng 1 đặt ba cách chạy cạnh nhau.
+- **Vì GIL, Python đạt parallelism bằng multiprocessing, không bằng multithreading thật.** Dưới GIL, multithreading của Python bị giới hạn ở một thread mỗi processor, tức mỗi core. Các process không dùng chung vùng nhớ, nên multiprocessing không có rủi ro ghi đè. Cái giá là việc chia sẻ object giữa các process khó hơn. Bảng 1 đặt ba cách chạy cạnh nhau.
   - *Ngoài sách: GIL trong CPython, bản Python thông dụng.* GIL thuộc về mỗi process của trình thông dịch Python, không thuộc về mỗi core. Trong một process, tại mỗi thời điểm chỉ một thread được chạy Python bytecode, dù máy có bao nhiêu core. Thread nhả GIL khi chờ I/O, và một số thư viện viết bằng C cũng nhả nó khi tính toán. Từ Python 3.13 có thêm một bản build tùy chọn không có GIL (free-threaded), chưa phải bản mặc định. Kết luận thực hành của sách vẫn đúng với bản Python thông thường: muốn code Python thuần chạy song song trên nhiều core thì dùng nhiều process.
 
 | Cách chạy | Vùng nhớ | Vấn đề |
@@ -82,10 +107,9 @@ for i in jobs:print i
 
 *Bảng 1. Ba cách chạy code Python mà Section 20.3 so sánh. Tổng hợp từ phần chữ của Section 20.3; cách xếp bảng là của tôi. Nội dung các ô là của sách, kể cả cách sách mô tả GIL theo từng core (xem ghi chú ngoài sách ở bullet trên), trừ ô "một luồng việc, một vùng nhớ" là phần tôi điền.*
 
-- **Code single-thread chỉ dùng một phần sức máy.** Theo sách, hàm Python viết để chạy single-thread chỉ dùng một phần (a fraction) sức của một máy tính, server hay cluster hiện đại.
-- **Ví dụ của sách: lần chạm double barrier của 10 nghìn đường giá.** Double barrier là cặp ngưỡng trên và dưới đối xứng. Snippet 20.3 sinh ma trận return `r` gồm 1 nghìn hàng và 10 nghìn cột. Mỗi phần tử lấy từ phân phối Normal với mean 0 và standard deviation 0.01. Mỗi cột là một Gaussian process dài 1 nghìn bước, tức một chuỗi ngẫu nhiên có mỗi bước theo phân phối Normal. Hàm `barrierTouch` nhân dồn $1 + r$ theo cột rồi lấy log, được đường log giá `p`. Sau đó hàm tìm hàng mà `p` chạm một trong hai barrier $\pm 0.5$, bằng hai vòng `for` lồng nhau qua từng cột và từng hàng, trong một thread duy nhất.
-  - *Liên hệ Chapter 3 (ngoài sách).* Chapter 3 dùng một cặp ngưỡng trên và dưới như vậy, cùng một giới hạn thời gian (vertical barrier), để gán label, tức kết quả mà model phải dự đoán, cho mỗi observation. Label ghi barrier nào bị đường giá chạm trước sau thời điểm quan sát.
-  - *Độ rộng barrier.* Sách nói barrier rộng 50 lần standard deviation. Con số này khớp với code, vì $0.5 / 0.01 = 50$ (phép chia ngoài sách), với standard deviation của một bước.
+- **Code single-thread chỉ dùng một phần sức máy.** Hàm Python viết để chạy single-thread chỉ dùng một phần sức của một máy tính, server hay cluster hiện đại.
+- **Ví dụ: lần chạm double barrier (Chapter 3) của 10 nghìn đường giá.** Snippet 20.3 sinh ma trận return `r` gồm 1 nghìn hàng và 10 nghìn cột. Mỗi phần tử lấy từ phân phối Normal với mean 0 và standard deviation 0.01. Mỗi cột là một Gaussian process dài 1 nghìn bước. Hàm `barrierTouch` nhân dồn $1 + r$ theo cột rồi lấy log, được đường log giá `p`. Sau đó hàm tìm hàng mà `p` chạm một trong hai barrier $\pm 0.5$, bằng hai vòng `for` lồng nhau qua từng cột và từng hàng, trong một thread duy nhất.
+  - *Độ rộng barrier.* Barrier rộng 50 lần standard deviation của một bước.
 
 ```python
 # Snippet 20.3 (part): single-thread search for the barrier touch (book code, Python 2)
@@ -101,7 +125,7 @@ def barrierTouch(r,width=.5):
 ```
 
 - **Ngoài sách: code của Snippet 20.3 trả về lần chạm cuối, không phải lần chạm đầu.** Comment và phần chữ nói hàm tìm lần chạm sớm nhất (earliest). Nhưng `continue` chỉ chuyển sang hàng kế tiếp, không thoát khỏi vòng lặp. Vì vậy `t[j]` bị ghi đè ở mọi hàng sau đó mà đường giá còn nằm ngoài barrier, và hàm trả về hàng cuối cùng nằm ngoài barrier. Muốn có lần chạm sớm nhất thì thay `continue` bằng `break`. Lỗi này không đổi ý của section, vốn là về thời gian chạy.
-- **Bản multiprocessing chia bài toán thành 24 task, mỗi processor một task.** Snippet 20.4 cắt ma trận thành 24 khối cột và mở một `mp.Pool` gồm 24 process. Nó gọi `barrierTouch` trên từng khối qua `pool.imap_unordered`, hàm trả về kết quả của từng khối ngay khi khối đó xong. Theo sách, các task chạy bất đồng bộ và song song trên 24 processor.
+- **Bản multiprocessing chia bài toán thành 24 task, mỗi processor một task.** Snippet 20.4 cắt ma trận thành 24 khối cột và mở một `mp.Pool` gồm 24 process. Nó gọi `barrierTouch` trên từng khối qua `pool.imap_unordered`, hàm trả về kết quả của từng khối ngay khi khối đó xong. Các task chạy bất đồng bộ và song song trên 24 processor.
 
 ```python
 # Snippet 20.4 (part): multiprocessing version (book code, Python 2)
@@ -117,9 +141,9 @@ pool.close();pool.join()
 ```
 
 - **Ngoài sách: code của Snippet 20.4 chỉ xử lý một phần mười số cột.** Các điểm chia được tính từ `r.shape[0]`, tức 1 nghìn hàng, nhưng lại dùng để cắt cột. Tôi đã chạy phần chia này: 24 khối chỉ phủ 1 nghìn cột đầu, còn 9 nghìn cột kia không được xử lý. Muốn xử lý đủ thì chia theo `r.shape[1]`. Ngoài ra, mỗi khối đánh số cột lại từ 0, nên các dict kết quả có key trùng nhau.
-- **Theo sách, trên cluster 5 nghìn CPU, thời gian chạy sẽ còn khoảng 1/5000 so với bản single-thread.** Câu của sách có chữ "khoảng" (about).
+- **Trên cluster 5 nghìn CPU, thời gian chạy sẽ còn khoảng 1/5000 so với bản single-thread.**
   - *Ngoài sách: đây là mức lý tưởng.* Con số này giả định việc chia đều được cho mọi CPU và chi phí khởi động process, gửi dữ liệu và gom kết quả là không đáng kể.
-- **Có thể chồng ba tầng parallelization lên nhau.** Theo sách, có thể multiprocess một hàm đã vectorized, như đã làm với `applyPtSlOnT1` ở Chapter 3, hàm tìm thời điểm đường giá chạm từng barrier sau mỗi thời điểm quan sát. Ở đó các process song song chạy những subroutine chứa pandas object đã vectorized, nên có hai tầng parallelization cùng lúc. Tầng thứ ba là chạy nhiều instance multiprocess của code vectorized trên các node của một HPC cluster, mỗi node là một máy trong cluster. Hình 1 vẽ ba tầng này.
+- **Có thể chồng ba tầng parallelization lên nhau.** Có thể multiprocess một hàm đã vectorized, như đã làm với `applyPtSlOnT1` (Chapter 3). Ở đó các process song song chạy những subroutine chứa pandas object đã vectorized, nên có hai tầng parallelization cùng lúc. Tầng thứ ba là chạy nhiều instance multiprocess của code vectorized trên các node của một HPC cluster. Hình 1 vẽ ba tầng này.
 
 ![Three levels of parallelization: vectorized code inside processes, processes on cores, nodes of an HPC cluster](./figures/20-multiprocessing-and-vectorization/fig-three-levels.svg)
 
@@ -127,8 +151,8 @@ pool.close();pool.join()
 
 ### 20.4 Atoms and molecules
 
-- **Atom là task không chia nhỏ được, molecule là một nhóm atom.** Theo sách, khi chuẩn bị việc để chạy song song, nên phân biệt hai thứ này. Thay vì chạy tuần tự mọi atom trong một thread, ta gom chúng thành molecule để xử lý song song trên nhiều processor.
-- **Trong một molecule, các atom chạy tuần tự.** Mỗi molecule được một callback function xử lý tuần tự, trong một thread duy nhất. Callback function là hàm được truyền vào engine để engine gọi thay ta. Parallelization diễn ra ở cấp molecule, không ở cấp atom.
+- **Atom là task không chia nhỏ được, molecule là một nhóm atom.** Khi chuẩn bị việc để chạy song song, nên phân biệt hai thứ này. Thay vì chạy tuần tự mọi atom trong một thread, ta gom chúng thành molecule để xử lý song song trên nhiều processor.
+- **Trong một molecule, các atom chạy tuần tự.** Mỗi molecule được một callback function xử lý tuần tự, trong một thread duy nhất. Parallelization diễn ra ở cấp molecule, không ở cấp atom.
 
 #### 20.4.1 Linear partitions
 
@@ -143,16 +167,15 @@ def linParts(numAtoms,numThreads):
     return parts
 ```
 
-- **Ví dụ của sách: 20 task có độ phức tạp như nhau, chia thành 6 molecule (Figure 20.1).** Tôi đã chạy `linParts(20, 6)` và được các điểm chia 0, 4, 7, 10, 14, 17 và 20, khớp với vạch chia trên Figure 20.1. Sáu molecule vì thế có 4, 3, 3, 4, 3 và 3 task. Hình 2 vẽ lại hình này.
-  - *Ngoài sách: "cùng kích thước" chỉ là gần đúng.* 20 không chia hết cho 6, nên các tập chênh nhau một atom.
+- **Ví dụ: 20 task có độ phức tạp như nhau, chia thành 6 molecule (Figure 20.1).** Tôi đã chạy `linParts(20, 6)` và được các điểm chia 0, 4, 7, 10, 14, 17 và 20, khớp với vạch chia trên Figure 20.1. Sáu molecule vì thế có 4, 3, 3, 4, 3 và 3 task. Hình 2 vẽ lại hình này.
 
 ![Linear partition of 20 equal tasks into 6 molecules of 4, 3, 3, 4, 3 and 3 tasks](./figures/20-multiprocessing-and-vectorization/fig-linear-partition.svg)
 
 *Hình 2. Linear partition của 20 atom cùng khối lượng việc thành 6 molecule. Vẽ lại theo Figure 20.1 của sách; điểm chia tính bằng `linParts(20, 6)` của Snippet 20.5. Nhãn số task và tên molecule là phần tôi thêm.*
 
-- **Với hai vòng lặp lồng nhau, chia tuyến tính sẽ không hiệu quả.** Theo sách, loại phép tính này hay gặp. Ba ví dụ sách nêu là tính chuỗi SADF (Chapter 17), đánh giá nhiều lần chạm barrier (Chapter 3), và tính covariance matrix trên các chuỗi lệch thời điểm (misaligned). SADF là chuỗi thống kê kiểm định bubble ở Chapter 17. Lý do sách nêu: khi chia đều số atom, một số processor phải giải nhiều phép toán hơn hẳn số khác, và thời gian chạy sẽ phụ thuộc vào molecule nặng nhất.
-  - *Atom ở đây là một hàng (theo cách tôi đọc).* Lý do trên chỉ đúng nếu thứ được chia đều là các vòng của vòng lặp ngoài, tức các hàng, chứ không phải các cặp $(i, j)$. Hàng $i$ cần $i$ phép toán, nên chia đều số hàng không chia đều số phép toán. Phép so sánh ngoài sách ở ví dụ Figure 20.2 bên dưới cho thấy mức chênh. Sách không nói vì sao ba ví dụ trên là hai vòng lặp lồng nhau.
-- **Giải pháp một phần: nhiều job hơn số processor, và xếp molecule nặng lên đầu hàng đợi.** Theo sách, số job nên là bội số của số processor. Khi molecule nặng nằm đầu hàng đợi (front-load), các molecule nhẹ sẽ đến tay những processor đã xong molecule nặng trước. Nhờ vậy mọi CPU bận cho tới khi hàng đợi hết. Sách hứa một giải pháp đầy đủ hơn ở subsection kế tiếp.
+- **Với hai vòng lặp lồng nhau, chia tuyến tính sẽ không hiệu quả.** Loại phép tính này hay gặp. Ba ví dụ là tính chuỗi SADF (Chapter 17), đánh giá nhiều lần chạm barrier (Chapter 3), và tính covariance matrix trên các chuỗi lệch thời điểm (misaligned). Lý do: khi chia đều số atom, một số processor phải giải nhiều phép toán hơn hẳn số khác, và thời gian chạy sẽ phụ thuộc vào molecule nặng nhất.
+  - *Atom ở đây là một hàng (ngoài sách).* Lý do trên chỉ đúng nếu thứ được chia đều là các vòng của vòng lặp ngoài, tức các hàng, chứ không phải các cặp $(i, j)$. Hàng $i$ cần $i$ phép toán, nên chia đều số hàng không chia đều số phép toán. Phép so sánh ngoài sách ở ví dụ Figure 20.2 bên dưới cho thấy mức chênh. Sách không nói vì sao ba ví dụ trên là hai vòng lặp lồng nhau.
+- **Giải pháp một phần: nhiều job hơn số processor, và xếp molecule nặng lên đầu hàng đợi.** Số job nên là bội số của số processor. Khi molecule nặng nằm đầu hàng đợi (front-load), các molecule nhẹ sẽ đến tay những processor đã xong molecule nặng trước. Nhờ vậy mọi CPU bận cho tới khi hàng đợi hết. Giải pháp đầy đủ hơn nằm ở subsection kế tiếp.
 
 #### 20.4.2 Two-nested loops partitions
 
@@ -162,17 +185,17 @@ def linParts(numAtoms,numThreads):
 
   trong đó $\tfrac{1}{2}N(N-1)$ phép nằm ngoài đường chéo và $N$ phép nằm trên đường chéo.
 - **Mục tiêu: chia các hàng thành $M$ tập $\{S_m\}_{m=1,\dots,M}$, mỗi tập khoảng $\tfrac{1}{2M}N(N+1)$ atom.** Mỗi tập là một molecule gồm các hàng liền nhau. Thuật toán dưới đây tìm hàng cuối $r_m$ của mỗi tập.
-- **Tập thứ nhất.** $S_1 = \{1, \dots, r_1\}$ có $\tfrac{1}{2}r_1(r_1 + 1)$ atom. Đặt số này bằng $\tfrac{1}{2M}N(N+1)$ rồi giải theo $r_1$, sách lấy nghiệm dương:
+- **Tập thứ nhất.** $S_1 = \{1, \dots, r_1\}$ có $\tfrac{1}{2}r_1(r_1 + 1)$ atom. Đặt số này bằng $\tfrac{1}{2M}N(N+1)$ rồi giải theo $r_1$, lấy nghiệm dương:
 
   $$r_1 = \frac{-1 + \sqrt{1 + 4N(N+1)M^{-1}}}{2}.$$
 
-- **Tập thứ $m$.** $S_m = \{r_{m-1} + 1, \dots, r_m\}$ có $\tfrac{1}{2}(r_m + r_{m-1} + 1)(r_m - r_{m-1})$ atom. Đặt số này bằng $\tfrac{1}{2M}N(N+1)$ rồi giải theo $r_m$, sách được nghiệm dương
+- **Tập thứ $m$.** $S_m = \{r_{m-1} + 1, \dots, r_m\}$ có $\tfrac{1}{2}(r_m + r_{m-1} + 1)(r_m - r_{m-1})$ atom. Đặt số này bằng $\tfrac{1}{2M}N(N+1)$ rồi giải theo $r_m$, được nghiệm dương
 
   $$r_m = \frac{-1 + \sqrt{1 + 4\left(r_{m-1}^2 + r_{m-1} + N(N+1)M^{-1}\right)}}{2}.$$
 
-  Sách in riêng công thức của $r_2$, đó là công thức trên với $m = 2$. Theo sách, dễ thấy công thức của $r_m$ trở về công thức của $r_1$ khi $r_{m-1} = r_0 = 0$.
+  Công thức của $r_2$ là công thức trên với $m = 2$. Dễ thấy công thức của $r_m$ trở về công thức của $r_1$ khi $r_{m-1} = r_0 = 0$.
   - *Ngoài sách: vì sao tập $S_m$ có số atom như trên.* Các hàng từ $r_{m-1} + 1$ tới $r_m$ có số atom tăng dần đều, nên tổng của chúng bằng số hàng $r_m - r_{m-1}$ nhân với trung bình của hàng đầu và hàng cuối, là $\tfrac{1}{2}(r_{m-1} + 1 + r_m)$.
-- **Số hàng là số nguyên nên kết quả được làm tròn.** Theo sách, $r_m$ được làm tròn về số tự nhiên gần nhất, nên kích thước của một số tập có thể (may) lệch nhẹ khỏi mục tiêu. Snippet 20.6 (`nestedParts`) cài đặt logic này.
+- **Số hàng là số nguyên nên kết quả được làm tròn.** $r_m$ được làm tròn về số tự nhiên gần nhất, nên kích thước của một số tập có thể lệch nhẹ khỏi mục tiêu. Snippet 20.6 (`nestedParts`) cài đặt logic này.
   - *Ngoài sách: đối chiếu với code.* Trong code, `numAtoms` là $N$, tức số hàng, không phải tổng số atom $\tfrac{1}{2}N(N+1)$. `numThreads` là $M$, số tập. Code tính mỗi $r_m$ từ giá trị chưa làm tròn của $r_{m-1}$, rồi làm tròn cả dãy một lần ở cuối.
 
 ```python
@@ -191,10 +214,10 @@ def nestedParts(numAtoms,numThreads,upperTriang=False):
     return parts
 ```
 
-- **Ma trận tam giác trên cần `upperTriang=True`.** Nếu vòng trong chạy $j = i, \dots, N$, các atom xếp thành một ma trận tam giác trên, và hàng đầu là hàng nặng nhất. Khi đó code đảo thứ tự kích thước các tập, để tập ít hàng nhất đứng đầu. Theo sách, đây là một trường hợp đặc biệt của bin packing problem, bài toán xếp các món có kích thước khác nhau vào các thùng có sức chứa giới hạn.
-  - *Bin packing ở chỗ nào.* Câu của sách đứng ngay sau phần tam giác trên, và không nói rõ "đây" chỉ riêng trường hợp này hay cả cách chia hai vòng lồng nhau. Theo cách tôi đọc, mỗi hàng là một món, và mỗi molecule là một thùng chứa khoảng $\tfrac{1}{2M}N(N+1)$ atom.
+- **Ma trận tam giác trên cần `upperTriang=True`.** Nếu vòng trong chạy $j = i, \dots, N$, các atom xếp thành một ma trận tam giác trên, và hàng đầu là hàng nặng nhất. Khi đó code đảo thứ tự kích thước các tập, để tập ít hàng nhất đứng đầu. Đây là một trường hợp đặc biệt của bin packing problem, bài toán xếp các món có kích thước khác nhau vào các thùng có sức chứa giới hạn.
+  - *Bin packing ở chỗ nào (ngoài sách).* Câu của sách đứng ngay sau phần tam giác trên, và không nói rõ "đây" chỉ riêng trường hợp này hay cả cách chia hai vòng lồng nhau. Một cách đọc là mỗi hàng là một món, và mỗi molecule là một thùng chứa khoảng $\tfrac{1}{2M}N(N+1)$ atom.
   - *Ví dụ của tôi (ngoài sách).* Với 20 hàng và 6 tập, `nestedParts(20, 6, upperTriang=True)` cho các điểm chia 0, 2, 4, 6, 9, 12 và 20.
-- **Ví dụ của sách: 20 task có độ nặng tăng dần, chia thành 6 molecule (Figure 20.2).** Ở ví dụ này sách gọi mỗi hàng là một atomic task (xem "Task mang ba nghĩa" ở đầu file): task thứ $i$ là hàng $i$, gồm $i$ cặp $(i, j)$, nên nặng $i$ đơn vị việc. Vì vậy task nặng nhất nặng gấp 20 lần task nhẹ nhất. Đó là ý câu "some atomic tasks are up to 20 times harder than others" của sách. Theo sách, sáu molecule thu được có khối lượng việc tương tự nhau. Tôi đã chạy `nestedParts(20, 6)` và được các điểm chia 0, 8, 11, 14, 16, 18 và 20. Tổng việc của sáu molecule là 36, 30, 39, 31, 35 và 39, khớp với nửa phải của Figure 20.2, quanh mục tiêu $210 / 6 = 35$. Hình 3 vẽ lại hình này.
+- **Ví dụ: 20 task có độ nặng tăng dần, chia thành 6 molecule (Figure 20.2).** Ở ví dụ này mỗi hàng là một atomic task (xem "Task mang ba nghĩa" ở đầu file): task thứ $i$ là hàng $i$, gồm $i$ cặp $(i, j)$, nên nặng $i$ đơn vị việc. Vì vậy task nặng nhất nặng gấp 20 lần task nhẹ nhất. Đó là ý của câu "some atomic tasks are up to 20 times harder than others". Sáu molecule thu được có khối lượng việc tương tự nhau. Tôi đã chạy `nestedParts(20, 6)` và được các điểm chia 0, 8, 11, 14, 16, 18 và 20. Tổng việc của sáu molecule là 36, 30, 39, 31, 35 và 39, khớp với nửa phải của Figure 20.2, quanh mục tiêu $210 / 6 = 35$. Hình 3 vẽ lại hình này.
   - *Ngoài sách: so với chia tuyến tính.* Nếu dùng `linParts(20, 6)` cho cùng 20 task, tổng việc của sáu molecule là 10, 18, 27, 50, 48 và 57. Molecule nặng nhất khi đó gấp $57 / 35 \approx 1.63$ lần mục tiêu, so với $39 / 35 \approx 1.11$ lần khi dùng `nestedParts`. Thời gian chạy theo molecule nặng nhất, nên trong ví dụ này cách chia lồng nhau xong sớm hơn khoảng $57 / 39 \approx 1.46$ lần, nếu bỏ qua mọi chi phí khác.
 
 ![Two-nested-loops partition of 20 tasks of increasing work into 6 molecules, and total work per molecule](./figures/20-multiprocessing-and-vectorization/fig-nested-partition.svg)
@@ -203,8 +226,8 @@ def nestedParts(numAtoms,numThreads,upperTriang=False):
 
 ### 20.5 Multiprocessing engines
 
-- **Theo tác giả, viết một wrapper song song riêng cho mỗi hàm là một sai lầm.** Wrapper là hàm bọc ngoài một hàm khác để thêm chức năng, ở đây là chạy song song. Theo sách, nên xây một thư viện chạy song song được cả những hàm chưa biết trước, bất kể đối số và cấu trúc output của chúng. Đó là mục tiêu của một multiprocessing engine.
-- **Sách trình bày một engine như vậy.** Theo tác giả, hiểu logic của nó rồi thì người đọc sẽ sẵn sàng tự viết engine của mình, với đủ loại tính năng tùy chỉnh. Hình 4 vẽ đường đi của một lần gọi qua các hàm của Section 20.5.
+- **Viết một wrapper song song riêng cho mỗi hàm là một sai lầm.** Nên xây một thư viện chạy song song được cả những hàm chưa biết trước, bất kể đối số và cấu trúc output của chúng. Đó là mục tiêu của một multiprocessing engine.
+- **Chương trình bày một engine như vậy.** Hiểu logic của nó rồi thì người đọc sẽ sẵn sàng tự viết engine của mình, với đủ loại tính năng tùy chỉnh. Hình 4 vẽ đường đi của một lần gọi qua các hàm của Section 20.5.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 380}}}%%
@@ -230,7 +253,7 @@ flowchart TD
 
 #### 20.5.1 Preparing the jobs
 
-- **`mpPandasObj` nhận sáu đối số, bốn trong số đó là tùy chọn.** Bảng 2 liệt kê chúng. Keyword argument là đối số truyền theo tên, như `width=.5`. Tuple là một dãy giá trị cố định, như `('molecule', df0.index)`.
+- **`mpPandasObj` nhận sáu đối số, bốn trong số đó là tùy chọn.** Bảng 2 liệt kê chúng.
 
 | Đối số | Nghĩa | Mặc định |
 |---|---|---|
@@ -244,9 +267,9 @@ flowchart TD
 *Bảng 2. Sáu đối số của `mpPandasObj`. Cột "Nghĩa" lấy từ danh sách của Section 20.5.1; cột "Mặc định" đọc từ chữ ký hàm trong Snippet 20.7.*
 
 - **Bước 1: gom atom thành molecule.** Code dùng `linParts`, cho mỗi molecule cùng số atom, hoặc `nestedParts`, phân bố atom theo cấu trúc tam giác dưới. Số molecule là `numThreads*mpBatches`, nên khi `mpBatches` lớn hơn 1 thì có nhiều molecule hơn số core.
-- **Ví dụ của sách: vì sao cần `mpBatches`.**
+- **Ví dụ: vì sao cần `mpBatches`.**
   - *Tình huống.* Một việc được chia thành 10 molecule, trong đó molecule 1 chạy lâu gấp đôi mỗi molecule còn lại. Chạy trên 10 core thì 9 core sẽ ngồi không trong nửa thời gian chạy, để chờ core đầu tiên xử lý xong molecule 1.
-  - *Cách sửa.* Đặt `mpBatches=10` để chia việc thành 100 molecule. Theo sách, khi đó mọi core nhận khối lượng việc bằng nhau, dù 10 molecule đầu tốn thời gian bằng 20 molecule kế tiếp (con số này được tính lại ở "Phép tính của tôi" bên dưới). Cơ chế cân bằng là cơ chế hàng đợi mà sách đã mô tả ở Section 20.4.1: processor nào xong molecule của mình thì nhận molecule kế tiếp trong hàng đợi, nên không core nào ngồi không lâu.
+  - *Cách sửa.* Đặt `mpBatches=10` để chia việc thành 100 molecule. Khi đó mọi core nhận khối lượng việc bằng nhau, dù 10 molecule đầu tốn thời gian bằng 20 molecule kế tiếp. Cơ chế cân bằng là cơ chế hàng đợi của Section 20.4.1: processor nào xong molecule của mình thì nhận molecule kế tiếp trong hàng đợi, nên không core nào ngồi không lâu.
   - *Kết quả theo sách.* Trong ví dụ này, chạy với `mpBatches=10` sẽ mất một nửa thời gian so với `mpBatches=1`.
   - *Phép tính của tôi (ngoài sách).* Gọi thời gian của một molecule thường là 1 đơn vị. Với `mpBatches=1`, lần chạy kéo dài 2 đơn vị, bằng thời gian của molecule 1. Với `mpBatches=10`, molecule 1 thành 10 phần, mỗi phần 0.2 đơn vị, còn mỗi molecule khác thành 10 phần, mỗi phần 0.1 đơn vị. Vì vậy 10 molecule mới đầu tiên tốn tổng cộng 2 đơn vị, bằng 20 molecule kế tiếp. Tổng việc là $2 + 9 \times 1 = 11$ đơn vị, chia đều cho 10 core thì mỗi core làm $1.1$ đơn vị. Tỷ lệ là $1.1 / 2 = 0.55$, tức hơi hơn một nửa, và chỉ đạt được khi bỏ qua chi phí chạy thêm 90 job. Hình 5 vẽ hai lịch chạy này.
   - *Liên hệ do tôi suy ra (ngoài sách).* `mpBatches` thực hiện vế đầu của "giải pháp một phần" ở Section 20.4.1, là tạo nhiều job hơn số processor. Vế sau, xếp molecule nặng lên đầu hàng đợi, không có trong `mpPandasObj`, vì hàm giữ nguyên thứ tự atom. Trong ví dụ này, 10 molecule nặng tình cờ đứng đầu hàng đợi, vì chúng là 10 phần của molecule 1.
@@ -255,10 +278,10 @@ flowchart TD
 
 *Hình 5. Lịch chạy của ví dụ `mpBatches` trên 10 core. Số liệu của sách: molecule 1 tốn 2 đơn vị thời gian, chín molecule kia tốn 1 đơn vị, và `mpBatches=10` chia mỗi molecule thành 10 phần. Lịch chạy là giả định của tôi, ngoài sách: các job được giao theo thứ tự trong hàng đợi, và không có chi phí khởi động hay gửi dữ liệu. Mốc kết thúc 1.1 là phép tính của tôi; sách nói "một nửa thời gian".*
 
-- **Bước 2: lập danh sách job.** Theo sách, một job là một dictionary chứa mọi thông tin cần để xử lý một molecule: callback function, các keyword argument của nó, và tập atom tạo thành molecule. Dictionary là cấu trúc dữ liệu của Python gồm các cặp key và value.
+- **Bước 2: lập danh sách job.** Một job là một dictionary chứa mọi thông tin cần để xử lý một molecule: callback function, các keyword argument của nó, và tập atom tạo thành molecule.
 - **Bước 3: chạy tuần tự nếu `numThreads==1`, chạy song song trong trường hợp còn lại.** Bản tuần tự là `processJobs_` (Snippet 20.8). Bản song song là `processJobs` (Section 20.5.2).
-- **Bản tuần tự có để debug.** Theo sách, không dễ bắt bug khi chương trình chạy trên nhiều processor. Chú thích 1 của sách gọi chúng là Heisenbug, đặt theo nguyên lý bất định của Heisenberg: bug đổi hành vi khi bị soi xét, và bug của multiprocessing là ví dụ điển hình. Khi code đã hết bug, ta sẽ muốn dùng `numThreads > 1`.
-- **Bước 4: nối output của mọi molecule thành một list, Series hoặc DataFrame.** Nếu output đầu tiên là DataFrame hoặc Series, code nối mọi output lại rồi sắp theo index. Nếu không, code trả về nguyên list. Series và DataFrame là hai kiểu dữ liệu có index của pandas, một chiều và hai chiều.
+- **Bản tuần tự có để debug.** Không dễ bắt bug khi chương trình chạy trên nhiều processor. Chú thích 1 gọi chúng là Heisenbug, đặt theo nguyên lý bất định của Heisenberg: bug đổi hành vi khi bị soi xét, và bug của multiprocessing là ví dụ điển hình. Khi code đã hết bug, ta sẽ muốn dùng `numThreads > 1`.
+- **Bước 4: nối output của mọi molecule thành một list, Series hoặc DataFrame.** Nếu output đầu tiên là DataFrame hoặc Series, code nối mọi output lại rồi sắp theo index. Nếu không, code trả về nguyên list.
 
 ```python
 # Snippet 20.7: mpPandasObj (book code, Python 2; docstring shortened,
@@ -299,9 +322,9 @@ def processJobs_(jobs):
 
 #### 20.5.2 Asynchronous calls
 
-- **Thư viện `multiprocessing` của Python là nền của các engine như joblib.** Theo sách, joblib là engine mà nhiều thuật toán của sklearn (scikit-learn, thư viện ML phổ biến của Python) dùng. Chú thích 2 và 3 của sách dẫn tới trang của joblib và trang tài liệu của scikit-learn.
+- **Thư viện `multiprocessing` của Python là nền của các engine như joblib.** joblib là engine mà nhiều thuật toán của sklearn dùng. Chú thích 2 và 3 dẫn tới trang của joblib và trang tài liệu của scikit-learn.
 - **Snippet 20.9 gọi bất đồng bộ qua `pool.imap_unordered`.** Hàm `processJobs` mở một `mp.Pool` với `numThreads` process. Nó đưa từng job vào `expandCall` và nhận output theo thứ tự job nào xong trước. Mỗi khi một job xong, `reportProgress` in ra phần trăm job đã xong, số phút đã chạy và số phút ước tính còn lại.
-- **Cuối cùng `pool.close()` và `pool.join()` đóng pool.** Comment trong code của sách nói bước này cần để tránh memory leak (bộ nhớ bị giữ mà không được trả lại).
+- **Cuối cùng `pool.close()` và `pool.join()` đóng pool.** Comment trong code ghi rằng bước này cần để tránh memory leak.
 
 ```python
 # Snippet 20.9 (part): processJobs, the parallel counterpart of processJobs_ (book code;
@@ -324,8 +347,8 @@ def processJobs(jobs,task=None,numThreads=24):
 
 #### 20.5.3 Unwrapping the callback
 
-- **`expandCall` là mẹo nằm ở lõi engine.** Trong Snippet 20.9, `pool.imap_unordered()` chạy song song `expandCall`, mỗi job (một molecule) trong một thread. `expandCall` (Snippet 20.10) lấy callback ra khỏi dictionary, xóa key `'func'`, rồi gọi callback với phần còn lại của dictionary làm keyword argument. Theo sách, hàm nhỏ này biến một dictionary thành một task. Ngoài sách: thread ở đây là thread của một trong các worker process của `mp.Pool`, nên các job thực ra chạy song song trên nhiều process.
-- **Theo tác giả, hiểu vai trò của nó là đủ để tự phát triển engine.**
+- **`expandCall` là mẹo nằm ở lõi engine.** Trong Snippet 20.9, `pool.imap_unordered()` chạy song song `expandCall`, mỗi job (một molecule) trong một thread. `expandCall` (Snippet 20.10) lấy callback ra khỏi dictionary, xóa key `'func'`, rồi gọi callback với phần còn lại của dictionary làm keyword argument. Hàm nhỏ này biến một dictionary thành một task. Ngoài sách: thread ở đây là thread của một trong các worker process của `mp.Pool`, nên các job thực ra chạy song song trên nhiều process.
+- **Hiểu vai trò của nó là đủ để tự phát triển engine.**
   - *Ngoài sách: vì sao mẹo này làm engine tổng quát.* Engine không cần biết tên hay số đối số của callback, vì mọi thứ callback cần đều nằm trong dictionary. Cú pháp `func(**kargs)` trải dictionary thành các keyword argument. Vì vậy cùng một engine chạy được mọi hàm nhận molecule qua một đối số có tên.
 
 ```python
@@ -340,10 +363,10 @@ def expandCall(kargs):
 
 #### 20.5.4 Pickle/unpickle objects
 
-- **Multiprocessing phải pickle method để giao chúng cho các processor khác.** Pickle là chuyển một object Python thành chuỗi byte để gửi sang process khác, rồi dựng lại object ở đó (unpickle).
-- **Theo sách, vấn đề là bound method không pickle được.** Bound method là method gắn với một object cụ thể, như `obj.f`. Chú thích 4 của sách dẫn một câu hỏi trên StackOverflow về lỗi này.
-- **Cách sách xử lý: thêm vào engine một đoạn code chỉ cách pickle loại object này.** `copy_reg` là module của Python 2 dùng để đăng ký cách pickle một kiểu object. Snippet 20.11 đăng ký với nó một cặp hàm. `_pickle_method` tách method thành tên hàm, object và class. `_unpickle_method` tìm lại hàm theo tên trong class và các class cha (`mro()`), rồi gắn nó vào object. Sách bảo đặt đoạn code này ở đầu thư viện engine. Ai muốn biết chính xác vì sao cần nó có thể đọc Ascher et al. [2005], Section 7.5.
-  - *Library nào.* Sách viết đoạn code này "tells the library" cách xử lý loại object đó. Theo cách tôi đọc, đó là cơ chế pickle mà `multiprocessing` dùng để gửi object sang process khác.
+- **Multiprocessing phải pickle method để giao chúng cho các processor khác.**
+- **Vấn đề là bound method, như `obj.f`, không pickle được.** Chú thích 4 dẫn một câu hỏi trên StackOverflow về lỗi này.
+- **Cách xử lý: thêm vào engine một đoạn code chỉ cách pickle loại object này.** `copy_reg` là module của Python 2 dùng để đăng ký cách pickle một kiểu object. Snippet 20.11 đăng ký với nó một cặp hàm. `_pickle_method` tách method thành tên hàm, object và class. `_unpickle_method` tìm lại hàm theo tên trong class và các class cha (`mro()`), rồi gắn nó vào object. Đoạn code này phải đặt ở đầu thư viện engine. Ai muốn biết chính xác vì sao cần nó có thể đọc Ascher et al. [2005], Section 7.5.
+  - *Library nào.* Sách viết đoạn code này "tells the library" cách xử lý loại object đó. Ngoài sách: đó là cơ chế pickle mà `multiprocessing` dùng để gửi object sang process khác.
 
 ```python
 # Snippet 20.11: place this code at the beginning of your engine (book code, Python 2)
@@ -368,10 +391,10 @@ copy_reg.pickle(types.MethodType,_pickle_method,_unpickle_method)
 
 #### 20.5.5 Output reduction
 
-- **`processJobs` giữ mọi output trong một list.** Ví dụ của sách: chia một việc thành 24 molecule, để engine giao mỗi molecule cho một core rảnh. `processJobs` gom 24 output và lưu chúng trong một list. Theo sách, cách này hiệu quả với những bài toán không có output lớn.
-- **Gộp output sau cùng thêm một bước hậu xử lý.** Nếu các output phải được gộp thành một, ta đợi molecule cuối cùng xong rồi mới xử lý list. Theo sách, latency (độ trễ) mà bước hậu xử lý này thêm vào không nên (should not be) đáng kể, miễn là output nhỏ cả về kích thước lẫn số lượng.
-- **Khi output tốn nhiều RAM, giữ tất cả trong list có thể (may) gây memory error.** Đó là trường hợp output lớn mà vẫn phải gộp thành một. Theo sách, tốt hơn là gộp output ngay khi `func` trả từng kết quả về một cách bất đồng bộ, thay vì đợi molecule cuối cùng xong.
-- **`processJobsRedux` thêm ba đối số quy định cách gộp.** Bảng 3 liệt kê chúng cùng các ví dụ của sách. In-place nghĩa là phép gộp sửa trực tiếp object đang có, thay vì trả về một object mới.
+- **`processJobs` giữ mọi output trong một list.** Ví dụ: chia một việc thành 24 molecule, để engine giao mỗi molecule cho một core rảnh. `processJobs` gom 24 output và lưu chúng trong một list. Cách này hiệu quả với những bài toán không có output lớn.
+- **Gộp output sau cùng thêm một bước hậu xử lý.** Nếu các output phải được gộp thành một, ta đợi molecule cuối cùng xong rồi mới xử lý list. Latency mà bước hậu xử lý này thêm vào lẽ ra không đáng kể, miễn là output nhỏ cả về kích thước lẫn số lượng.
+- **Khi output tốn nhiều RAM, giữ tất cả trong list có thể gây memory error.** Đó là trường hợp output lớn mà vẫn phải gộp thành một. Tốt hơn là gộp output ngay khi `func` trả từng kết quả về một cách bất đồng bộ, thay vì đợi molecule cuối cùng xong.
+- **`processJobsRedux` thêm ba đối số quy định cách gộp.** Bảng 3 liệt kê chúng cùng các ví dụ.
 
 | Đối số | Vai trò | Ví dụ của sách |
 |---|---|---|
@@ -405,28 +428,47 @@ def processJobsRedux(jobs,task=None,numThreads=24,redux=None,reduxArgs={},
     return out
 ```
 
-- **`mpJobList` (Snippet 20.13) là `mpPandasObj` có thêm ba đối số gộp.** Hàm chia molecule và lập job giống `mpPandasObj`, rồi truyền `redux`, `reduxArgs` và `reduxInPlace` cho `processJobsRedux`. Theo sách, như vậy không còn phải xử lý một list output như `mpPandasObj` đã làm, nên tiết kiệm cả bộ nhớ lẫn thời gian.
+- **`mpJobList` (Snippet 20.13) là `mpPandasObj` có thêm ba đối số gộp.** Hàm chia molecule và lập job giống `mpPandasObj`, rồi truyền `redux`, `reduxArgs` và `reduxInPlace` cho `processJobsRedux`. Như vậy không còn phải xử lý một list output như `mpPandasObj` đã làm, nên tiết kiệm cả bộ nhớ lẫn thời gian.
   - *Ngoài sách: một khác biệt nhỏ.* `mpJobList` luôn gọi `processJobsRedux`, kể cả khi `numThreads` bằng 1. Nó không có nhánh chạy tuần tự `processJobs_` để debug như `mpPandasObj`.
+
+Bản viết lại dưới đây đã chạy thử cùng `getPCs` của Snippet 20.14 trên dữ liệu giả.
+
+```python
+# Snippet 20.13: mpJobList, mpPandasObj with on-the-fly output reduction
+# (rewritten for Python 3; linParts, nestedParts: Snippets 20.5-20.6;
+# processJobsRedux: Snippet 20.12)
+def mpJobList(func, argList, numThreads=24, mpBatches=1, linMols=True,
+              redux=None, reduxArgs={}, reduxInPlace=False, **kargs):
+    name, atoms = argList  # e.g. ('molecules', fileNames)
+    partition = linParts if linMols else nestedParts
+    parts = partition(len(atoms), numThreads * mpBatches)
+    jobs = []
+    for i in range(1, len(parts)):
+        job = {name: atoms[parts[i - 1]:parts[i]], 'func': func}
+        job.update(kargs)
+        jobs.append(job)
+    return processJobsRedux(jobs, redux=redux, reduxArgs=reduxArgs,
+                            reduxInPlace=reduxInPlace, numThreads=numThreads)
+```
 
 ### 20.6 Multiprocessing example
 
-- **Theo sách, những gì chương trình bày tới đây có thể tăng tốc nhiều phép toán dài và lớn lên vài bậc độ lớn (several orders of magnitude).** Section này minh họa thêm một động lực khác cho multiprocessing: quản lý bộ nhớ.
-- **Bối cảnh: principal component từ spectral decomposition của $Z'Z$.** Như ở Chapter 8, Section 8.4.2, ma trận $Z$ có cỡ $T \times N$. Spectral decomposition (phân rã phổ) của covariance matrix $Z'Z$ cho ma trận eigenvector $W$ và ma trận eigenvalue $\Lambda$, sao cho $Z'ZW = W\Lambda$. Eigenvector là một hướng trong không gian các cột, và eigenvalue tương ứng đo variance của dữ liệu theo hướng đó. Principal component là chuỗi có được khi chiếu dữ liệu lên một eigenvector.
-  - *Z chứa gì (theo Chapter 8).* Ở Chapter 8, $Z$ là ma trận feature đã standardize, tức mỗi cột đã trừ mean và chia cho standard deviation. Ngoài sách: vì các cột đã trừ mean, $Z'Z$ bằng một hằng số lần covariance matrix của $Z$, nên gọi nó là covariance matrix là đúng tới một hằng số.
-- **Mục tiêu: giữ những principal component trực giao giải thích một tỷ lệ tổng variance do người dùng chọn, $0 \le \tau \le 1$.** Theo sách, ta tính $P = Z\tilde W$, trong đó $\tilde W$ gồm $M \le N$ cột đầu của $W$, sao cho
+- **Những gì chương trình bày tới đây có thể tăng tốc nhiều phép toán dài và lớn lên vài bậc độ lớn.** Section này minh họa thêm một động lực khác cho multiprocessing: quản lý bộ nhớ.
+- **Bối cảnh: principal component từ spectral decomposition của $Z'Z$.** Như ở Chapter 8, Section 8.4.2, ma trận $Z$ có cỡ $T \times N$. Spectral decomposition của covariance matrix $Z'Z$ cho ma trận eigenvector $W$ và ma trận eigenvalue $\Lambda$, sao cho $Z'ZW = W\Lambda$. Ngoài sách: ở Chapter 8, $Z$ là ma trận feature đã standardize, nên $Z'Z$ bằng covariance matrix nhân với một hằng số.
+- **Mục tiêu: giữ những principal component trực giao giải thích một tỷ lệ tổng variance do người dùng chọn, $0 \le \tau \le 1$.** Ta tính $P = Z\tilde W$, trong đó $\tilde W$ gồm $M \le N$ cột đầu của $W$, sao cho
 
   $$\left(\sum_{m=1}^{M} \Lambda_{m,m}\right)\left(\sum_{n=1}^{N} \Lambda_{n,n}\right)^{-1} \ge \tau.$$
 
   $\Lambda_{m,m}$ là phần tử thứ $m$ trên đường chéo của $\Lambda$, tức eigenvalue thứ $m$.
-  - *Vì sao lấy $M$ cột đầu.* Ở Chapter 8, các eigenvalue trên đường chéo của $\Lambda$ được xếp giảm dần. Ngoài sách: cột $m$ của $W$ đi với eigenvalue $\Lambda_{m,m}$, nên $M$ cột đầu là $M$ hướng có variance lớn nhất.
+  - *Vì sao lấy $M$ cột đầu.* Các eigenvalue trên đường chéo của $\Lambda$ được xếp giảm dần (Chapter 8). Ngoài sách: cột $m$ của $W$ đi với eigenvalue $\Lambda_{m,m}$, nên $M$ cột đầu là $M$ hướng có variance lớn nhất.
 
-- **Phép nhân $P = Z\tilde W$ chạy song song được, vì nó tách được theo khối cột.** Theo sách,
+- **Phép nhân $P = Z\tilde W$ chạy song song được, vì nó tách được theo khối cột.** Cụ thể,
 
   $$P = Z\tilde W = \sum_{b=1}^{B} Z_b \tilde W_b,$$
 
   trong đó $Z_b$ là ma trận thưa (sparse) cỡ $T \times N$ chỉ có $T \times N_b$ phần tử, các ô còn lại trống. $\tilde W_b$ là ma trận cỡ $N \times M$ chỉ có $N_b \times M$ phần tử, và $\sum_{b=1}^{B} N_b = N$. Độ thưa này có được bằng cách chia tập cột thành $B$ tập con, và chỉ nạp vào $Z_b$ tập cột thứ $b$. Hình 6 vẽ cách chia này.
   - *Ngoài sách: vì sao tổng này bằng $Z\tilde W$.* Mỗi phần tử của $P$ là một tổng chạy qua mọi cột của $Z$. Tổng đó có thể tính riêng cho từng nhóm cột rồi cộng các kết quả lại. Đó là phép nhân ma trận theo khối. Đẳng thức chỉ đúng nếu các ô "trống" (empty) của $Z_b$ và $\tilde W_b$ được hiểu là bằng 0. $Z_b$ được coi là cỡ $T \times N$, thay vì $T \times N_b$, để mọi $Z_b$ cùng cỡ với $Z$ và nhân được với $\tilde W_b$ cỡ $N \times M$.
-- **Theo sách, khái niệm độ thưa này có thể nghe hơi phức tạp lúc đầu, nhưng pandas cài nó một cách liền mạch.** Hàm `getPCs` (Snippet 20.14) nhận $\tilde W$ qua đối số `eVec`. Đối số `molecules` chứa một tập con của danh sách tên file `fileNames`, mỗi file là một $Z_b$. Theo sách, ý then chốt là tính tích của $Z_b$ với các hàng của $\tilde W$ ứng với các cột trong $Z_b$, và gộp kết quả của các molecule ngay khi chúng về, bằng `redux=pd.DataFrame.add`.
+- **Khái niệm độ thưa này có thể nghe hơi phức tạp lúc đầu, nhưng pandas cài nó một cách liền mạch.** Hàm `getPCs` (Snippet 20.14) nhận $\tilde W$ qua đối số `eVec`. Đối số `molecules` chứa một tập con của danh sách tên file `fileNames`, mỗi file là một $Z_b$. Ý then chốt là tính tích của $Z_b$ với các hàng của $\tilde W$ ứng với các cột trong $Z_b$, và gộp kết quả của các molecule ngay khi chúng về, bằng `redux=pd.DataFrame.add`.
   - *Ngoài sách: độ thưa nằm ở đâu trong code.* Lệnh `eVec.loc[df0.columns]` chọn đúng các hàng của $\tilde W$ có tên trùng với tên cột của file đang nạp. Vì vậy code không phải dựng $Z_b$ cỡ $T \times N$ đầy số 0, mà chỉ nhân phần khác 0 của nó.
   - *Ngoài sách: hai lần cộng.* Trong một molecule, `getPCs` cộng dồn tích của các file thuộc molecule đó (`pcs+=`). Giữa các molecule, `processJobsRedux` cộng các kết quả bằng `pd.DataFrame.add`.
 
@@ -450,19 +492,17 @@ def getPCs(path,molecules,eVec):
 
 *Hình 6. Tính $P = Z\tilde W$ theo từng khối cột, với $B = 3$. Mỗi khối cột $Z_b$ là một file, nhân với đúng các hàng của $\tilde W$ ứng với các cột của nó; tổng của $B$ tích là $P$. Sơ đồ vẽ từ phần chữ và công thức của Section 20.6 và Snippet 20.14; $B = 3$ và độ rộng các khối là tùy ý.*
 
-- **Hai lợi ích sách nêu.**
+- **Hai lợi ích.**
   - *Bộ nhớ.* `getPCs` nạp các $Z_b$ lần lượt từng cái, nên với $B$ đủ lớn, RAM không bị cạn.
   - *Tốc độ.* `mpJobList` chạy các molecule song song, nên phép tính nhanh hơn.
   - *Ngoài sách: bộ nhớ lúc cao nhất.* Với 24 process chạy song song, có thể có tới 24 file $Z_b$ nằm trong RAM cùng lúc, cộng với các kết quả cục bộ cỡ $T \times M$. $B$ lớn làm mỗi file nhỏ lại, nên tổng này vẫn vừa RAM.
-- **Theo tác giả, trong các ứng dụng ML thực tế, ta thường gặp dataset mà $Z$ chứa hàng tỷ data point.** Theo sách, ví dụ này cho thấy lợi ích của parallelization không chỉ là giảm thời gian chạy.
-- **Theo tác giả, nhiều bài toán không thể giải nếu không parallelize, vì giới hạn bộ nhớ, kể cả khi ta sẵn lòng chờ lâu hơn.** Đây là câu kết của chương.
+- **Trong các ứng dụng ML thực tế, ta thường gặp dataset mà $Z$ chứa hàng tỷ data point.** Ví dụ này cho thấy lợi ích của parallelization không chỉ là giảm thời gian chạy.
+- **Nhiều bài toán không thể giải nếu không parallelize, vì giới hạn bộ nhớ, kể cả khi ta sẵn lòng chờ lâu hơn.** Đây là câu kết của chương.
 
 ### Exercises
 
-Sách không cho đáp án. Dưới đây chỉ là nội dung câu hỏi.
-
-- **20.1. Đo thời gian Snippet 20.1 và 20.2.** Chạy cả hai bằng `timeit` (module đo thời gian chạy của Python), 10 batch, mỗi batch 100 lần chạy, và ghi thời gian nhỏ nhất của mỗi snippet.
-- **20.2. Các lệnh của Snippet 20.2 còn xuất hiện ở đâu?** Theo sách, chúng rất hữu ích cho unit testing (kiểm thử từng hàm nhỏ), brute force search và scenario analysis (phân tích kịch bản). Bài tập hỏi người đọc đã gặp chúng ở đâu khác trong sách, và chúng còn có thể dùng ở đâu.
+- **20.1. Đo thời gian Snippet 20.1 và 20.2.** Chạy cả hai bằng `timeit`, 10 batch, mỗi batch 100 lần chạy, và ghi thời gian nhỏ nhất của mỗi snippet.
+- **20.2. Các lệnh của Snippet 20.2 còn xuất hiện ở đâu?** Chúng rất hữu ích cho unit testing, brute force search và scenario analysis. Bài tập hỏi người đọc đã gặp chúng ở đâu khác trong sách, và chúng còn có thể dùng ở đâu.
 - **20.3. Sửa Snippet 20.4 để gom molecule theo kiểu hai vòng lồng nhau, thay vì tuyến tính.**
 - **20.4. So sánh bằng `timeit`.** Đo Snippet 20.4 và bản sửa từ bài 20.3, mỗi bản 10 batch, mỗi batch 100 lần chạy, rồi ghi thời gian nhỏ nhất của mỗi bản.
 - **20.5. Rút gọn Snippet 20.4 bằng `mpPandasObj`.**

@@ -6,14 +6,39 @@ chapter: 14
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–749 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 14.1 tới 14.9, Exercises, References và Bibliography. Bản text làm mất dấu gạch ngang, dấu ngã và dấu mũ trong công thức và không có hình, nên mọi công thức, Figure 14.1–14.3 và Table 14.1 được đọc lại trên trang PDF (trang 198–207 của sách).
 
+## Insights chính
+
+- **Paradigm backtest nào cũng phải được báo cáo bằng một bộ statistic để investor so sánh strategy (14.1–14.2).** GIPS có vài statistic trong số đó, nhưng một phân tích performance toàn diện cần metric riêng cho ML strategy. Các statistic nên giúp phát hiện những điểm có thể có vấn đề, ví dụ risk bất đối xứng lớn hoặc capacity thấp.
+- **Số bet luôn nhỏ hơn số trade (14.3).** Bet kết thúc khi vị thế bị flatten hoặc flip, nên đếm trade sẽ đánh giá quá cao số cơ hội độc lập mà strategy tìm được.
+- **Trên một mức AUM tối thiểu, performance sẽ giảm khi AUM tăng (14.3).** Lý do là transaction cost cao hơn và turnover thấp hơn. Capacity có thể đo bằng mức AUM cao nhất vẫn đạt một target risk-adjusted performance.
+- **Return của strategy hiếm khi IID, nên có run, và run làm tăng downside risk (14.5).** Concentration $h^+$, $h^-$ và $h[t]$ lấy cảm hứng từ HHI và nằm giữa 0 và 1. Nó bằng 0 khi các return đều nhau và bằng 1 khi chỉ có một return khác 0. DD và TuW đo khoản lỗ và thời gian giữa các high-watermark.
+- **Strategy thường thất bại vì giả định sai về execution cost (14.6).** Chi phí này được đo theo mỗi lần turnover: phí broker, slippage, và dollar performance trên mỗi turnover.
+- **SR thật không thể biết chắc, và PSR sửa hiệu ứng thổi phồng của series ngắn, lệch hoặc đuôi dày (14.7.1–14.7.2).** PSR ước lượng xác suất $\widehat{SR}$ lớn hơn một benchmark $SR^*$. Nó tăng theo $\widehat{SR}$, theo độ dài track record và theo skewness, và giảm khi kurtosis tăng.
+- **SR lớn nhất qua nhiều trial lớn hơn 0 ngay cả khi SR thật bằng 0 (14.7.3).** Dưới $H_0: SR = 0$, giá trị lớn nhất kỳ vọng được ước lượng bằng $SR^*$, và nó tăng nhanh theo số trial độc lập $N$ và theo variance $V[\{\widehat{SR}_n\}]$. DSR là PSR dùng $SR^*$ này làm ngưỡng bác bỏ.
+- **Accuracy có thể không phải classification score thích hợp cho meta-labeling (14.8).** Khi negative nhiều hơn hẳn positive, classifier đoán mọi trường hợp là negative có accuracy cao dù recall bằng 0.
+
+## Nên làm gì
+
+- **Chọn giai đoạn test đủ dài để bao gồm một số lượng regime đầy đủ (14.3).** Nếu có dùng leverage thì phải gán chi phí cho nó.
+- **Tác giả ưu tiên strategy có vị thế tối đa gần AUM trung bình (14.3).** Vị thế như vậy cho thấy strategy không dựa vào các sự kiện cực đoan. Với strategy long-short market neutral, ratio of longs lý tưởng là gần 0.5.
+- **Báo cáo run bằng năm statistic hữu ích (14.5.3).** Đó là $h^+$, $h^-$, $h[t]$, 95-percentile DD và 95-percentile TuW, tính bằng Snippet 14.3 và 14.4.
+- **Return on execution costs nên là một bội số lớn (14.6).** Bội số lớn bảo đảm strategy sống sót khi execution tệ hơn dự kiến.
+- **PSR và DSR đều nên vượt 0.95, ở mức significance chuẩn 5% (14.7.4).**
+- **Báo cáo mọi kết quả backtest cùng với tất cả các trial đã dùng để tạo ra nó (14.7.3).** Đây là third law of backtesting. Thiếu thông tin đó thì không thể đánh giá xác suất kết quả là một false discovery.
+- **Khi negative chiếm đa số, chấm overlay bằng F1 (14.8).** F1 là harmonic mean của precision và recall, với trọng số bằng nhau. Trong trường hợp hiếm khi positive chiếm đa số, một cách xử lý là đổi định nghĩa positive và negative rồi chấm bằng F1.
+- **Phân bổ PnL giữa các category trong mỗi risk class theo bốn bước (14.9).** Các risk class không trực giao, nên tổng các PnL được phân bổ theo risk class sẽ không khớp tổng PnL. Bốn bước là: chia universe thành các category rời nhau, lập index theo trọng số portfolio, lập lại index theo trọng số universe, rồi tính performance metric trên return và excess return của các index.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Lệnh gọi ghi "chapter 14: Advanced Financial Machine Learning". Đó là tên cuốn sách. Chapter 14 của sách có tên "Backtest Statistics", và đó là chapter được tóm tắt ở đây.
 - Summary đi theo chín section có số của sách, đúng thứ tự của sách. Subsection như 14.4.1 nằm ở tiêu đề cấp dưới.
 - Exercises 14.1–14.7 (dòng 623–662) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi. Sách không cho đáp án. References và Bibliography (dòng 663–749) không được tóm tắt. Ba footnote của chapter được đưa vào bullet nơi chúng được dẫn.
 - Sách in ba figure và một table. Figure 14.1 là giá thật nên không vẽ lại được bằng dữ liệu của sách; Hình 4 vẽ lại ý của nó trên dữ liệu synthetic. Figure 14.2 và 14.3 là heatmap; Hình 5 và Hình 6 tính lại từ công thức của sách, với tham số và khoảng trục của hai figure đó, và vẽ thành đường. Table 14.1 được chép lại thành Bảng 2. Bảng 1 tổng hợp từ phần chữ. Hình 1, Hình 2, Hình 3 và Bảng 3 là ví dụ ngoài sách. Caption của mỗi hình và bảng nói nội dung lấy từ đâu.
 - Sách in năm snippet. Snippet 14.1–14.4 là code: tôi viết lại cho Python 3 (pandas 3.1, numpy 2.5), giữ tên hàm và logic của sách, và chạy thử. Code gốc của sách không chạy được trên bản pandas và numpy này ở hai chỗ (`pd.TimeGrouper` và đơn vị `'Y'`). Chỗ tôi đổi được ghi ngay dưới mỗi khối code. Snippet 14.5 không phải code mà là một câu phát biểu của tác giả, được diễn đạt lại.
-- Định nghĩa một mệnh đề đi kèm thuật ngữ ở lần dùng đầu là của tôi dù không ghi, trừ khi câu đó dẫn một chapter của sách hoặc nói "sách định nghĩa". "Ngoài sách:" hoặc "Ngoài sách, …" ở đầu một câu đánh dấu phần tôi thêm, kéo dài tới hết bullet hoặc sub-bullet chứa nó. "(ngoài sách)" chỉ đánh dấu câu chứa nó, trừ khi nó nằm trong nhãn in nghiêng của một sub-bullet: khi đó cả sub-bullet là ngoài sách. Một bullet hoặc sub-bullet có nhãn "Ví dụ ngoài sách" hoặc "Chỗ tôi đổi" cũng là ngoài sách toàn bộ. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "hiếm khi (rarely)".
+- Định nghĩa một mệnh đề đi kèm thuật ngữ ở lần dùng đầu có thể là của tôi dù không ghi, trừ khi nó là một công thức của sách hoặc dẫn một chapter của sách. "Ngoài sách:" hoặc "Ngoài sách, …" ở đầu một câu đánh dấu phần tôi thêm, kéo dài tới hết bullet hoặc sub-bullet chứa nó. "(ngoài sách)" chỉ đánh dấu câu chứa nó, trừ khi nó nằm trong nhãn in nghiêng của một sub-bullet: khi đó cả sub-bullet là ngoài sách. Một bullet hoặc sub-bullet có nhãn "Ví dụ ngoài sách" hoặc "Chỗ tôi đổi" cũng là ngoài sách toàn bộ.
 - "Chapter N" là chapter khác của cùng sách, ví dụ Chapter 3 (Labeling) và Chapter 10 (Bet Sizing).
 - Số viết theo kiểu của sách: dấu chấm thập phân (0.95, 1.5), vì phần lớn con số nằm trong công thức và code.
 
@@ -33,14 +58,14 @@ Ghi chú về phạm vi:
 
 ### 14.1 Motivation
 
-- **Ba paradigm backtest đã học.** Backtest là đánh giá một investment strategy bằng dữ liệu quá khứ. Paradigm thứ nhất là historical simulation, tức walk-forward method (Chapter 11 và 12). Paradigm thứ hai là scenario simulation, tức mô phỏng cả những scenario đã không xảy ra trong quá khứ, bằng CV (cross-validation) và CPCV (Chapter 12). CPCV là combinatorial purged cross-validation, cách của Chapter 12 tạo nhiều path backtest từ các tổ hợp training/testing set. Paradigm thứ ba là simulation trên synthetic data (Chapter 13).
-- **Dù chọn paradigm nào, kết quả vẫn phải được báo cáo bằng một bộ statistic.** Lý do sách đưa ra là investor dùng các statistic này để so sánh và đánh giá strategy với đối thủ. Chương này bàn một số statistic được dùng phổ biến nhất.
-- **GIPS phủ một phần, còn ML strategy cần thêm metric riêng.** GIPS (Global Investment Performance Standards) là bộ chuẩn báo cáo performance của ngành quản lý quỹ. Footnote 1 dẫn tới trang gipsstandards.org. Sách nói vài statistic trong chương có trong GIPS, nhưng một phân tích performance toàn diện cần metric riêng cho các ML strategy đang được xem xét.
+- **Ba paradigm backtest đã học.** Paradigm thứ nhất là historical simulation, tức walk-forward method (Chapter 11 và 12). Paradigm thứ hai là scenario simulation, tức mô phỏng cả những scenario đã không xảy ra trong quá khứ, bằng CV và CPCV (combinatorial purged cross-validation, Chapter 12). Paradigm thứ ba là simulation trên synthetic data (Chapter 13).
+- **Dù chọn paradigm nào, kết quả vẫn phải được báo cáo bằng một bộ statistic.** Lý do là investor dùng các statistic này để so sánh và đánh giá strategy với đối thủ. Chương này bàn một số statistic được dùng phổ biến nhất.
+- **GIPS phủ một phần, còn ML strategy cần thêm metric riêng.** GIPS (Global Investment Performance Standards) là bộ chuẩn báo cáo performance của ngành quản lý quỹ. Footnote 1 dẫn tới trang gipsstandards.org. Vài statistic trong chương có trong GIPS, nhưng một phân tích performance toàn diện cần metric riêng cho các ML strategy đang được xem xét.
 
 ### 14.2 Types of backtest statistics
 
-- **Backtest statistics là metric để investor đánh giá và so sánh strategy.** Theo sách, chúng nên giúp phát hiện những điểm có thể có vấn đề của strategy, ví dụ risk bất đối xứng lớn, tức khoản lỗ có thể lớn hơn hẳn khoản lãi, hoặc capacity thấp (định nghĩa ở Section 14.3 bên dưới).
-- **Bảy nhóm statistic.** Sách chia chúng thành general characteristics, performance, runs và drawdown, implementation shortfall, return/risk efficiency, classification scores, và attribution. Mỗi nhóm là một section từ 14.3 tới 14.9, tổng hợp ở Bảng 1.
+- **Backtest statistics là metric để investor đánh giá và so sánh strategy.** Chúng nên giúp phát hiện những điểm có thể có vấn đề của strategy, ví dụ risk bất đối xứng lớn hoặc capacity thấp (Section 14.3).
+- **Bảy nhóm statistic.** Các statistic chia thành general characteristics, performance, runs và drawdown, implementation shortfall, return/risk efficiency, classification scores, và attribution. Mỗi nhóm là một section từ 14.3 tới 14.9, tổng hợp ở Bảng 1.
 
 | Nhóm (section) | Câu hỏi | Ví dụ |
 |---|---|---|
@@ -58,11 +83,11 @@ Ghi chú về phạm vi:
 
 Các statistic dưới đây mô tả đặc điểm chung của backtest.
 
-- **Time range là ngày bắt đầu và ngày kết thúc.** Theo sách, giai đoạn test nên đủ dài để bao gồm một số lượng regime đầy đủ (Bailey và López de Prado 2012). Regime là một trạng thái thị trường kéo dài, ví dụ giai đoạn tăng giá hay khủng hoảng.
-- **Average AUM là giá trị dollar trung bình của tài sản đang quản lý.** AUM là assets under management. Khi tính trung bình này, vị thế long và vị thế short đều được tính là số dương. Long là mua để hưởng lợi khi giá lên, short là bán khống để hưởng lợi khi giá xuống.
-- **Capacity có thể đo bằng mức AUM cao nhất vẫn đạt một target risk-adjusted performance.** Risk-adjusted performance là performance đã tính tới risk phải chịu. Một ví dụ về target là một mức Sharpe ratio tối thiểu, statistic của Section 14.7 (ngoài sách).
-  - *Cần một mức AUM tối thiểu.* Sách nói mức tối thiểu này cần để bảo đảm bet sizing đúng (Chapter 10) và đa dạng hoá risk (Chapter 16). Bet sizing là việc chọn độ lớn của mỗi bet. Sách không giải thích vì sao AUM quá nhỏ thì không làm được hai việc này.
-  - *Trên mức tối thiểu, performance giảm.* Tác giả viết rằng performance sẽ giảm khi AUM tăng, vì transaction cost cao hơn và turnover thấp hơn. Turnover là lượng giao dịch so với quy mô portfolio (định nghĩa của sách ở bullet annualized turnover bên dưới).
+- **Time range là ngày bắt đầu và ngày kết thúc.** Giai đoạn test nên đủ dài để bao gồm một số lượng regime đầy đủ (Bailey và López de Prado 2012).
+- **Average AUM (assets under management) là giá trị dollar trung bình của tài sản đang quản lý.** Khi tính trung bình này, vị thế long và vị thế short đều được tính là số dương.
+- **Capacity có thể đo bằng mức AUM cao nhất vẫn đạt một target risk-adjusted performance.** Một ví dụ về target là một mức Sharpe ratio tối thiểu, statistic của Section 14.7 (ngoài sách).
+  - *Cần một mức AUM tối thiểu.* Mức tối thiểu này cần để bảo đảm bet sizing đúng (Chapter 10) và đa dạng hoá risk (Chapter 16). Sách không giải thích vì sao AUM quá nhỏ thì không làm được hai việc này.
+  - *Trên mức tối thiểu, performance giảm.* Performance sẽ giảm khi AUM tăng, vì transaction cost cao hơn và turnover thấp hơn.
     - *Vì sao transaction cost tăng (ngoài sách).* Lệnh càng lớn thì càng đẩy giá đi xa khi khớp, nên chi phí trên mỗi dollar giao dịch tăng theo AUM. Sách không nói vì sao turnover thấp hơn làm performance giảm.
   - *Đọc capacity trên hình.* Hình 1 vẽ ý này: capacity là chỗ đường performance cắt mức target.
 
@@ -70,21 +95,21 @@ Các statistic dưới đây mô tả đặc điểm chung của backtest.
 
 *Hình 1. Capacity là mức AUM cao nhất mà risk-adjusted performance vẫn đạt target. Sơ đồ ngoài sách, không có số liệu: hình dạng đường cong và vị trí các mốc là giả định của tôi. Phần chữ trên hình (mức AUM tối thiểu, performance giảm vì transaction cost cao hơn và turnover thấp hơn) lấy từ bullet capacity của Section 14.3. Sách không nói performance thay đổi thế nào dưới mức tối thiểu, nên hình không vẽ đường ở đó.*
 
-- **Leverage đo lượng vốn vay cần để đạt performance được báo cáo.** Sách nói nếu có dùng leverage thì phải gán chi phí cho nó. Một cách đo leverage là tỷ số giữa quy mô vị thế dollar trung bình và AUM trung bình.
-- **Maximum dollar position size cho biết strategy có lúc nào giữ vị thế vượt xa AUM trung bình không.** Nhìn chung tác giả ưu tiên strategy có vị thế tối đa gần AUM trung bình. Lý do là vị thế tối đa gần AUM trung bình cho thấy strategy không dựa vào việc xảy ra các sự kiện cực đoan. Sách nói các sự kiện đó có thể (possibly) là outlier. Sách không giải thích thêm vì sao vị thế vượt xa AUM trung bình gắn với sự kiện cực đoan.
-- **Ratio of longs là tỷ lệ bet là vị thế long.** Với strategy long-short market neutral, giá trị này lý tưởng là gần 0.5. Market neutral là strategy cân long và short để ít chịu ảnh hưởng của hướng đi chung của thị trường. Nếu tỷ lệ không gần 0.5, theo sách strategy có thể có position bias, hoặc giai đoạn backtest có thể quá ngắn và không đại diện cho điều kiện thị trường tương lai.
+- **Leverage đo lượng vốn vay cần để đạt performance được báo cáo.** Nếu có dùng leverage thì phải gán chi phí cho nó. Một cách đo leverage là tỷ số giữa quy mô vị thế dollar trung bình và AUM trung bình.
+- **Maximum dollar position size cho biết strategy có lúc nào giữ vị thế vượt xa AUM trung bình không.** Nhìn chung tác giả ưu tiên strategy có vị thế tối đa gần AUM trung bình. Lý do là vị thế tối đa gần AUM trung bình cho thấy strategy không dựa vào việc xảy ra các sự kiện cực đoan. Các sự kiện đó có thể là outlier. Sách không giải thích thêm vì sao vị thế vượt xa AUM trung bình gắn với sự kiện cực đoan.
+- **Ratio of longs là tỷ lệ bet là vị thế long.** Với strategy long-short market neutral, giá trị này lý tưởng là gần 0.5. Nếu tỷ lệ không gần 0.5, strategy có thể có position bias, hoặc giai đoạn backtest có thể quá ngắn và không đại diện cho điều kiện thị trường tương lai.
 - **Frequency of bets là số bet mỗi năm trong backtest.**
   - *Bet khác trade.* Một chuỗi vị thế cùng chiều được tính là cùng một bet. Bet kết thúc khi vị thế được đóng về 0 (flatten) hoặc đảo sang chiều ngược lại (flip). Trade là một lần đổi vị thế.
-  - *Theo tác giả, số bet luôn nhỏ hơn số trade.* Đếm trade sẽ đánh giá quá cao số cơ hội độc lập mà strategy tìm được, vì nhiều trade thuộc cùng một bet.
+  - *Số bet luôn nhỏ hơn số trade.* Đếm trade sẽ đánh giá quá cao số cơ hội độc lập mà strategy tìm được, vì nhiều trade thuộc cùng một bet.
   - *Ví dụ ngoài sách.* Hình 2 có 11 trade nhưng chỉ 4 bet.
 - **Average holding period là số ngày trung bình một bet được giữ.**
-  - *Khoảng giá trị.* Theo sách, strategy high-frequency có thể giữ vị thế một phần của giây, còn strategy low-frequency có thể giữ hàng tháng hoặc thậm chí hàng năm.
+  - *Khoảng giá trị.* Strategy high-frequency có thể giữ vị thế một phần của giây, còn strategy low-frequency có thể giữ hàng tháng hoặc thậm chí hàng năm.
   - *Holding period ngắn có thể giới hạn capacity của strategy.*
-  - *Liên quan nhưng khác frequency of bets.* Ví dụ của sách: một strategy có thể đặt bet mỗi tháng một lần, quanh thời điểm công bố số liệu nonfarm payrolls (báo cáo việc làm hằng tháng của Mỹ), nhưng mỗi bet chỉ giữ vài phút. Strategy này có ít bet mỗi năm mà mỗi bet vẫn được giữ trong thời gian ngắn.
-- **Annualized turnover là tỷ số giữa lượng dollar giao dịch trung bình mỗi năm và AUM trung bình hằng năm.** Sách nêu hai cách turnover cao xuất hiện mà không cần nhiều bet hay nhiều trade.
+  - *Liên quan nhưng khác frequency of bets.* Ví dụ: một strategy có thể đặt bet mỗi tháng một lần, quanh thời điểm công bố số liệu nonfarm payrolls, nhưng mỗi bet chỉ giữ vài phút. Strategy này có ít bet mỗi năm mà mỗi bet vẫn được giữ trong thời gian ngắn.
+- **Annualized turnover là tỷ số giữa lượng dollar giao dịch trung bình mỗi năm và AUM trung bình hằng năm.** Có hai cách turnover cao xuất hiện mà không cần nhiều bet hay nhiều trade.
   - *Ít bet.* Turnover có thể cao dù số bet thấp, vì strategy có thể cần điều chỉnh vị thế liên tục.
   - *Ít trade.* Turnover cũng có thể cao dù số trade thấp, nếu mỗi trade đảo vị thế giữa mức long tối đa và mức short tối đa.
-- **Correlation to underlying là correlation giữa return của strategy và return của investment universe.** Investment universe là tập tài sản mà strategy được phép giao dịch. Theo sách, khi correlation dương hoặc âm một cách đáng kể, strategy về cơ bản đang giữ hoặc bán khống universe đó, mà không thêm được nhiều giá trị.
+- **Correlation to underlying là correlation giữa return của strategy và return của investment universe.** Khi correlation dương hoặc âm một cách đáng kể, strategy về cơ bản đang giữ hoặc bán khống universe đó, mà không thêm được nhiều giá trị.
 - **Snippet 14.1 tìm thời điểm kết thúc của từng bet.** Từ series target position `tPos`, nó lấy các thời điểm vị thế bị flatten hoặc flip. Số thời điểm đó là số bet.
 
   ```python
@@ -98,7 +123,7 @@ Các statistic dưới đây mô tả đặc điểm chung của backtest.
   ```
 
   - *Chỗ tôi đổi.* Code của sách so `tPos.shift(1)` với 0 mà không điền giá trị đầu. Giá trị đầu đó là NaN, và NaN được coi là khác 0, nên khi series bắt đầu bằng vị thế 0 thì thời điểm đầu tiên bị đếm như một lần flatten. Trên series của Hình 2, code gốc cho 5 thời điểm kết thúc thay vì 4. `fillna(0)` coi vị thế trước thời điểm đầu là 0 (ngoài sách).
-- **Snippet 14.2 ước lượng average holding period từ `tPos`.** Comment trong code của sách gọi cách làm là "avg entry time pairing algo": mỗi lần giảm vị thế được ghép với thời điểm vào lệnh trung bình của phần vị thế đang giữ.
+- **Snippet 14.2 ước lượng average holding period từ `tPos`.** Comment trong code gọi cách làm là "avg entry time pairing algo": mỗi lần giảm vị thế được ghép với thời điểm vào lệnh trung bình của phần vị thế đang giữ.
 
   ```python
   def getHoldingPeriod(tPos):
@@ -136,20 +161,20 @@ Các statistic dưới đây mô tả đặc điểm chung của backtest.
 
 ### 14.4 Performance
 
-Performance statistics là các con số dollar và return chưa điều chỉnh theo risk. Sách liệt kê sáu statistic hữu ích.
+Performance statistics là các con số dollar và return chưa điều chỉnh theo risk. Có sáu statistic hữu ích.
 
-- **PnL là tổng số dollar strategy tạo ra trong toàn bộ backtest.** PnL (profit and loss) tính bằng dollar hoặc đồng tiền tương đương. Nó bao gồm cả liquidation cost của vị thế cuối, tức chi phí đóng vị thế còn lại khi backtest kết thúc.
-- **PnL from long positions là phần PnL chỉ do vị thế long tạo ra.** Sách nói con số này đáng chú ý khi đánh giá bias của strategy long-short market neutral.
+- **PnL là tổng số dollar strategy tạo ra trong toàn bộ backtest.** PnL tính bằng dollar hoặc đồng tiền tương đương. Nó bao gồm cả liquidation cost của vị thế cuối, tức chi phí đóng vị thế còn lại khi backtest kết thúc.
+- **PnL from long positions là phần PnL chỉ do vị thế long tạo ra.** Con số này đáng chú ý khi đánh giá bias của strategy long-short market neutral.
 - **Annualized rate of return là tỷ suất tổng return trung bình hằng năm, có trọng số thời gian.** Nó gồm dividend, coupon, chi phí và các khoản tương tự. Cách tính nằm ở Section 14.4.1.
 - **Hit ratio là tỷ lệ bet có PnL dương.**
 - **Average return from hits và from misses.** Average return from hits là return trung bình của các bet có lãi. Average return from misses là return trung bình của các bet bị lỗ.
 
 #### 14.4.1 Time-weighted rate of return
 
-- **Total return gồm lãi lỗ đã và chưa thực hiện, cộng lãi tích luỹ, coupon và dividend trong kỳ đo.** Lãi tích luỹ (accrued interest) là tiền lãi của trái phiếu đã phát sinh kể từ lần trả coupon trước nhưng chưa được trả.
+- **Total return gồm lãi lỗ đã và chưa thực hiện, cộng lãi tích luỹ (accrued interest), coupon và dividend trong kỳ đo.**
 - **GIPS dùng time-weighted rate of return (TWRR), điều chỉnh cho external cash flow.** External cash flow là tài sản (tiền mặt hoặc khoản đầu tư) đi vào hoặc rời khỏi portfolio. Footnote 2 nói thêm rằng dividend và tiền lãi không được tính là external cash flow. Return theo kỳ và theo kỳ con được nối với nhau theo kiểu hình học (nhân dồn).
   - *Vì sao phải điều chỉnh (ngoài sách).* Tiền nạp thêm làm giá trị portfolio tăng mà không phải lãi, nên return tính thẳng từ giá trị đầu và cuối sẽ lẫn dòng tiền vào kết quả. TWRR tính return riêng cho từng khoảng giữa hai lần có dòng tiền rồi nhân dồn, nên kết quả không phụ thuộc vào lúc nào tiền được nạp hay rút.
-- **Từ ngày 1/1/2005, GIPS bắt buộc điều chỉnh cho external cash flow theo trọng số ngày.** Trọng số ngày (daily-weighted) nghĩa là mỗi dòng tiền được tính theo số ngày nó thật sự nằm trong portfolio trong kỳ. Sách viết đây là quy định cho các kỳ bắt đầu từ ngày đó trở đi.
+- **Từ ngày 1/1/2005, GIPS bắt buộc điều chỉnh cho external cash flow theo trọng số ngày.** Trọng số ngày (daily-weighted) nghĩa là mỗi dòng tiền được tính theo số ngày nó thật sự nằm trong portfolio trong kỳ. Đây là quy định cho các kỳ bắt đầu từ ngày đó trở đi.
 - **TWRR được tính bằng cách xác định giá trị portfolio tại mỗi lần có external cash flow.** TWRR của portfolio $i$ trong subperiod $[t-1, t]$ là $r_{i,t}$:
 
   $$r_{i,t} = \frac{\pi_{i,t}}{K_{i,t}}$$
@@ -158,11 +183,11 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
 
   $$\begin{aligned}K_{i,t} = {} & \sum_{j=1}^{J}\tilde P_{j,t-1}\,\theta_{i,j,t-1} \\ & + \max\Big\{0,\ \sum_{j=1}^{J}\overline{\tilde P}_{j,t}\,\Delta\theta_{i,j,t}\Big\}\end{aligned}$$
 
-  - *$\pi_{i,t}$ là mark-to-market profit or loss của portfolio $i$ tại $t$.* Mark-to-market là định giá theo giá thị trường hiện tại.
-  - *$K_{i,t}$ là giá trị thị trường của tài sản mà portfolio $i$ quản lý qua subperiod $t$.* Theo sách, số hạng $\max\{\cdot\}$ có mặt để tài trợ cho các lần mua thêm (ramp-up). Theo cách tôi đọc, mua thêm cần vốn mới nên làm tăng $K_{i,t}$, còn bán bớt không cần vốn mới nên phần âm bị cắt ở 0 (ngoài sách).
-  - *Giá và lượng nắm giữ.* $P_{j,t}$ là clean price của chứng khoán $j$ tại $t$, tức giá chưa gồm lãi tích luỹ. $\tilde P_{j,t}$ là dirty price, tức giá đã gồm lãi tích luỹ. Hai giá này chỉ khác nhau với chứng khoán trả lãi như trái phiếu, còn với cổ phiếu chúng trùng nhau (ngoài sách). $\Delta$ là thay đổi từ $t-1$ tới $t$, ví dụ $\Delta P_{j,t} = P_{j,t} - P_{j,t-1}$ (ngoài sách). $\overline{P}_{j,t}$ và $\overline{\tilde P}_{j,t}$ là clean price và dirty price giao dịch trung bình của portfolio $i$ trên chứng khoán $j$ trong subperiod $t$. $A_{j,t}$ là lãi tích luỹ hoặc dividend trả cho một đơn vị chứng khoán $j$ tại $t$. $\theta_{i,j,t}$ là lượng chứng khoán $j$ mà portfolio $i$ nắm giữ tại $t$. Tôi hiểu $J$ là số chứng khoán (ngoài sách).
-  - *Cách tôi đọc $\pi_{i,t}$ (ngoài sách).* Số hạng đầu là lãi lỗ trên lượng nắm giữ mang sang từ $t-1$: thay đổi giá cộng lãi hoặc dividend, nhân với lượng nắm giữ. Số hạng sau là lãi lỗ trên phần vừa giao dịch trong kỳ, tính từ giá giao dịch trung bình tới giá hiện tại.
-  - *Cash flow nằm ở đâu (ngoài sách).* Công thức không có số hạng riêng cho external cash flow. Theo cách tôi đọc, mỗi lần có cash flow là một ranh giới subperiod, nên dòng tiền chỉ đổi lượng nắm giữ và vốn $K_{i,t}$ của subperiod sau.
+  - *$\pi_{i,t}$ là mark-to-market profit or loss của portfolio $i$ tại $t$.*
+  - *$K_{i,t}$ là giá trị thị trường của tài sản mà portfolio $i$ quản lý qua subperiod $t$.* Số hạng $\max\{\cdot\}$ có mặt để tài trợ cho các lần mua thêm (ramp-up). Mua thêm cần vốn mới nên làm tăng $K_{i,t}$, còn bán bớt không cần vốn mới nên phần âm bị cắt ở 0 (ngoài sách).
+  - *Giá và lượng nắm giữ.* $P_{j,t}$ là clean price của chứng khoán $j$ tại $t$, tức giá chưa gồm lãi tích luỹ. $\tilde P_{j,t}$ là dirty price, tức giá đã gồm lãi tích luỹ. $\Delta$ là thay đổi từ $t-1$ tới $t$, ví dụ $\Delta P_{j,t} = P_{j,t} - P_{j,t-1}$ (ngoài sách). $\overline{P}_{j,t}$ và $\overline{\tilde P}_{j,t}$ là clean price và dirty price giao dịch trung bình của portfolio $i$ trên chứng khoán $j$ trong subperiod $t$. $A_{j,t}$ là lãi tích luỹ hoặc dividend trả cho một đơn vị chứng khoán $j$ tại $t$. $\theta_{i,j,t}$ là lượng chứng khoán $j$ mà portfolio $i$ nắm giữ tại $t$. $J$ là số chứng khoán (ngoài sách).
+  - *Hai số hạng của $\pi_{i,t}$ (ngoài sách).* Số hạng đầu là lãi lỗ trên lượng nắm giữ mang sang từ $t-1$: thay đổi giá cộng lãi hoặc dividend, nhân với lượng nắm giữ. Số hạng sau là lãi lỗ trên phần vừa giao dịch trong kỳ, tính từ giá giao dịch trung bình tới giá hiện tại.
+  - *Cash flow nằm ở đâu (ngoài sách).* Công thức không có số hạng riêng cho external cash flow. Mỗi lần có cash flow là một ranh giới subperiod, nên dòng tiền chỉ đổi lượng nắm giữ và vốn $K_{i,t}$ của subperiod sau.
   - *Một chỗ ký hiệu không khớp (ngoài sách).* Trong công thức của $\pi_{i,t}$, sách in $\overline{P}_{j,t-1}$, còn danh sách ký hiệu chỉ định nghĩa $\overline{P}_{j,t}$ là giá giao dịch trung bình "over subperiod $t$". Tôi chép đúng như sách in.
 - **Giả định về thời điểm của dòng tiền.** Tiền vào được giả định xảy ra đầu ngày, tiền ra được giả định xảy ra cuối ngày.
 - **Các return theo subperiod được nối theo kiểu hình học.** $\varphi_{i,T}$ là performance của một dollar đầu tư vào portfolio $i$ trong suốt vòng đời $t = 1, \dots, T$:
@@ -170,18 +195,18 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
   $$\varphi_{i,T} = \prod_{t=1}^{T}\left(1 + r_{i,t}\right)$$
 
 - **Annualized rate of return, và một lỗi in có lẽ có trong số mũ.** Sách in $R_i = (\varphi_{i,T})^{-y_i} - 1$, với $y_i$ là số năm giữa $r_{i,1}$ và $r_{i,T}$.
-  - *Vì sao tôi nghĩ đây là lỗi in (ngoài sách).* Lấy hai năm với return $+10\%$ rồi $-5\%$: $\varphi = 1.10 \times 0.95 = 1.045$, tức lãi 4.5% sau hai năm. Công thức như in cho $1.045^{-2} - 1 \approx -8.4\%$, một con số âm cho một khoản đầu tư có lãi. Với số mũ $1/y_i$ thì $1.045^{1/2} - 1 \approx 2.2\%$ mỗi năm, khớp với ý "annualized".
+  - *Vì sao đây có lẽ là lỗi in (ngoài sách).* Lấy hai năm với return $+10\%$ rồi $-5\%$: $\varphi = 1.10 \times 0.95 = 1.045$, tức lãi 4.5% sau hai năm. Công thức như in cho $1.045^{-2} - 1 \approx -8.4\%$, một con số âm cho một khoản đầu tư có lãi. Với số mũ $1/y_i$ thì $1.045^{1/2} - 1 \approx 2.2\%$ mỗi năm, khớp với ý "annualized".
   - *Cách đọc tôi dùng (ngoài sách).* $R_i = (\varphi_{i,T})^{1/y_i} - 1$.
 
 ### 14.5 Runs
 
-- **Theo sách, return của strategy hiếm khi (rarely) đến từ một process IID.** IID (independent and identically distributed) nghĩa là các return độc lập với nhau và cùng một phân phối.
-- **Không có tính chất IID, series return có nhiều run.** Run là một chuỗi liên tục các return cùng dấu. Sách kết luận rằng run làm tăng downside risk, tức risk thua lỗ, và risk này cần được đo bằng metric phù hợp. Section 14.5.1 và 14.5.2 đưa ra các metric đó.
+- **Return của strategy hiếm khi đến từ một process IID.**
+- **Không có tính chất IID, series return có nhiều run.** Run là một chuỗi liên tục các return cùng dấu. Run làm tăng downside risk, và risk này cần được đo bằng metric phù hợp. Section 14.5.1 và 14.5.2 đưa ra các metric đó.
   - *Một ví dụ về cơ chế (ngoài sách).* Một trường hợp không IID là return có autocorrelation dương, tức một kỳ lỗ dễ kéo theo một kỳ lỗ tiếp. Khi đó các return cùng dấu dồn thành chuỗi dài, và một chuỗi lỗ liên tiếp cộng dồn thành khoản sụt lớn hơn so với khi các kỳ lỗ nằm rải rác.
 
 #### 14.5.1 Returns concentration
 
-- **Tách return của bet thành hai phần theo dấu.** Cho series return của các bet $\{r_t\}_{t=1,\dots,T}$, sách lấy phần không âm và phần âm:
+- **Tách return của bet thành hai phần theo dấu.** Cho series return của các bet $\{r_t\}_{t=1,\dots,T}$, lấy phần không âm và phần âm:
 
   $$\begin{aligned} r^+ &= \{r_t \mid r_t \ge 0\}_{t=1,\dots,T} \\ r^- &= \{r_t \mid r_t < 0\}_{t=1,\dots,T}\end{aligned}$$
 
@@ -189,12 +214,12 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
 
   $$\begin{aligned} w^+ &= \Big\{r_t^+ \Big(\sum_t r_t^+\Big)^{-1}\Big\}_{t=1,\dots,T} \\ w^- &= \Big\{r_t^- \Big(\sum_t r_t^-\Big)^{-1}\Big\}_{t=1,\dots,T}\end{aligned}$$
 
-- **Concentration $h^+$ lấy cảm hứng từ Herfindahl-Hirschman Index (HHI).** HHI là chỉ số đo mức tập trung, gốc dùng để đo thị phần của các công ty trong một ngành (ngoài sách). Với $\|w^+\| > 1$, sách định nghĩa concentration của return dương là:
+- **Concentration $h^+$ lấy cảm hứng từ Herfindahl-Hirschman Index (HHI).** Với $\|w^+\| > 1$, concentration của return dương được định nghĩa là:
 
   $$\begin{aligned} h^+ &\equiv \frac{\sum_t (w_t^+)^2 - \|w^+\|^{-1}}{1 - \|w^+\|^{-1}} \\ &= \left(\frac{E\big[(r_t^+)^2\big]}{E\big[r_t^+\big]^2} - 1\right)\left(\|r^+\| - 1\right)^{-1}\end{aligned}$$
 
   $h^-$ cho return âm được định nghĩa tương tự, với $\|w^-\| > 1$.
-- **$h^+$ nằm giữa 0 và 1.** Theo Jensen's inequality, $E[r_t^+]^2 \le E[(r_t^+)^2]$. Jensen's inequality nói rằng với hàm lồi như bình phương, bình phương của trung bình không lớn hơn trung bình của bình phương. Sách dùng thêm $E[(r_t^+)^2]/E[r_t^+]^2 \le \|r^+\|$ để có $E[r_t^+]^2 \le E[(r_t^+)^2] \le E[r_t^+]^2\,\|r^+\|$. Return âm có cận tương tự.
+- **$h^+$ nằm giữa 0 và 1.** Theo Jensen's inequality, $E[r_t^+]^2 \le E[(r_t^+)^2]$. Thêm $E[(r_t^+)^2]/E[r_t^+]^2 \le \|r^+\|$ thì có $E[r_t^+]^2 \le E[(r_t^+)^2] \le E[r_t^+]^2\,\|r^+\|$. Return âm có cận tương tự.
   - *Các bước sách bỏ qua (ngoài sách).* Với $n = \|r^+\|$ bet, $E[(r_t^+)^2]/E[r_t^+]^2 = n \sum_t (w_t^+)^2$. Các $w_t^+$ không âm và cộng lại bằng 1, nên $\sum_t (w_t^+)^2 \le 1$, tức tỷ số trên không vượt $n$, đúng cận trên mà sách dùng. Cận dưới của Jensen, tỷ số không nhỏ hơn 1, cho $\sum_t (w_t^+)^2 \ge 1/n$. Hai cận cho $1/n \le \sum_t (w_t^+)^2 \le 1$. Thay vào định nghĩa của $h^+$, tử số nằm giữa 0 và mẫu số $1 - 1/n$, nên $0 \le h^+ \le 1$.
 - **Ba tính chất của $h^+$.**
   - *Khoảng giá trị.* $0 \le h^+ \le 1$.
@@ -206,13 +231,13 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
 
 *Hình 3. Trọng số $w^+$ và concentration $h^+$ của ba bộ năm return dương, mỗi bộ có tổng 10%. Các con số return là ví dụ ngoài sách. $h^+$ được tính bằng bản viết lại của `getHHI` (Snippet 14.3), và khớp với dạng kỳ vọng của công thức trong Section 14.5.1.*
 
-- **Concentration của bet theo tháng, $h[t]$.** Sách nói dễ suy ra một biểu thức tương tự cho mức tập trung của bet qua các tháng. Snippet 14.3 tính nó bằng cách đếm số bet mỗi tháng rồi đưa vào cùng hàm.
-- **Bet return lý tưởng.** Theo sách, lý tưởng (ideally) là strategy có bet return với sáu đặc điểm:
+- **Concentration của bet theo tháng, $h[t]$.** Dễ suy ra một biểu thức tương tự cho mức tập trung của bet qua các tháng. Snippet 14.3 tính nó bằng cách đếm số bet mỗi tháng rồi đưa vào cùng hàm.
+- **Bet return lý tưởng.** Lý tưởng là strategy có bet return với sáu đặc điểm:
   - *Sharpe ratio cao* (Section 14.7.1).
-  - *Nhiều bet mỗi năm*, với $\|r^+\| + \|r^-\| = T$. Theo cách tôi đọc, đẳng thức này chỉ nhắc rằng số bet có return không âm cộng số bet có return âm bằng tổng số bet $T$ (ngoài sách).
+  - *Nhiều bet mỗi năm*, với $\|r^+\| + \|r^-\| = T$.
   - *Hit ratio cao*, tức $\|r^-\|$ tương đối thấp.
-  - *$h^+$ thấp*, tức không có fat tail bên phải. Fat tail là đuôi phân phối dày hơn Normal, nghĩa là giá trị cực đoan xảy ra thường hơn.
-    - *Vì sao (ngoài sách).* $h^+$ cao nghĩa là phần lớn lãi đến từ vài bet rất lớn, giống một phân phối có đuôi phải dày. Theo cách tôi đọc, lãi như vậy phụ thuộc vào vài sự kiện hiếm, nên khó tin rằng nó sẽ lặp lại.
+  - *$h^+$ thấp*, tức không có fat tail bên phải.
+    - *Vì sao (ngoài sách).* $h^+$ cao nghĩa là phần lớn lãi đến từ vài bet rất lớn, giống một phân phối có đuôi phải dày. Lãi như vậy phụ thuộc vào vài sự kiện hiếm, nên khó tin rằng nó sẽ lặp lại.
   - *$h^-$ thấp*, tức không có fat tail bên trái.
   - *$h[t]$ thấp*, tức bet không dồn vào một khoảng thời gian.
 - **Snippet 14.3 tính ba concentration bằng một hàm `getHHI`.**
@@ -231,15 +256,15 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
   tHHI = getHHI(ret.groupby(pd.Grouper(freq='ME')).count())   # h[t]: number of bets per month
   ```
 
-  - *`ret` là gì.* Sách không định nghĩa `ret`. Theo comment của sách ("per bet"), đó là series return của từng bet. Dòng `groupby` theo tháng cần series này có DatetimeIndex (ngoài sách).
+  - *`ret` là gì.* Sách không định nghĩa `ret`. Theo comment trong code ("per bet"), đó là series return của từng bet. Dòng `groupby` theo tháng cần series này có DatetimeIndex (ngoài sách).
   - *Chỗ tôi đổi.* `pd.TimeGrouper` đã bị bỏ khỏi pandas, nên tôi dùng `pd.Grouper`. Từ pandas 2.2, tần suất cuối tháng viết là `'ME'` thay vì `'M'`. Hàm `getHHI` giữ nguyên phép tính.
   - *Hàm chặt hơn công thức (ngoài sách).* Công thức chỉ cần $\|w^+\| > 1$, tức từ hai bet. Hàm trả về NaN khi có hai bet trở xuống, nên cần ít nhất ba bet.
 
 #### 14.5.2 Drawdown and time under water
 
-- **Drawdown (DD) là khoản lỗ lớn nhất giữa hai high-watermark liên tiếp.** High-watermark (HWM) là mức cao nhất mà PnL hoặc giá trị portfolio từng đạt tới thời điểm đó. Sách gọi đây là định nghĩa trực giác (intuitively).
+- **Nói một cách trực giác, drawdown (DD) là khoản lỗ lớn nhất giữa hai high-watermark (HWM) liên tiếp.**
 - **Time under water (TuW) là thời gian từ một HWM tới lúc PnL vượt mức cao nhất trước đó.**
-- **Theo sách, hai khái niệm này dễ hiểu nhất khi đọc Snippet 14.4.** Code cho ra cả series DD lẫn series TuW, từ series mà sách gọi là "series of returns" (`dollars=False`) hoặc từ series dollar performance (`dollars=True`). Figure 14.1 của sách là một ví dụ trên giá đóng cửa, và Hình 4 vẽ lại ý đó.
+- **Hai khái niệm này dễ hiểu nhất khi đọc Snippet 14.4.** Code cho ra cả series DD lẫn series TuW, từ series mà sách gọi là "series of returns" (`dollars=False`) hoặc từ series dollar performance (`dollars=True`). Figure 14.1 là một ví dụ trên giá đóng cửa, và Hình 4 vẽ lại ý đó.
 
   ```python
   def computeDD_TuW(series, dollars=False):
@@ -268,7 +293,7 @@ Performance statistics là các con số dollar và return chưa điều chỉnh
 
 #### 14.5.3 Runs statistics for performance evaluation
 
-Sách liệt kê năm statistic về run, đều lấy từ Snippet 14.3 và 14.4.
+Có năm statistic về run, đều lấy từ Snippet 14.3 và 14.4.
 
 - **HHI index on positive returns.** Đây là `getHHI(ret[ret >= 0])`, tức $h^+$.
 - **HHI index on negative returns.** Đây là `getHHI(ret[ret < 0])`, tức $h^-$.
@@ -278,11 +303,11 @@ Sách liệt kê năm statistic về run, đều lấy từ Snippet 14.3 và 14.
 
 ### 14.6 Implementation shortfall
 
-- **Theo sách, strategy thường (often) thất bại vì giả định sai về execution cost.** Execution cost là chi phí để thực hiện giao dịch. Sách nêu bốn statistic quan trọng để đo nó.
+- **Strategy thường thất bại vì giả định sai về execution cost.** Có bốn statistic quan trọng để đo chi phí này.
 - **Broker fees per turnover là phí trả cho broker cho mỗi lần xoay vòng portfolio, kể cả phí sàn.** Một lần turnover là giao dịch một lượng bằng quy mô portfolio.
-- **Average slippage per turnover là execution cost của một lần turnover, không tính phí broker.** Ví dụ của sách: khoản lỗ khi mua một chứng khoán ở fill price cao hơn mid-price tại thời điểm lệnh được gửi tới execution broker. Fill price là giá khớp lệnh thực tế. Mid-price là trung điểm giữa giá mua và giá bán tốt nhất.
+- **Average slippage per turnover là execution cost của một lần turnover, không tính phí broker.** Ví dụ: khoản lỗ khi mua một chứng khoán ở fill price cao hơn mid-price tại thời điểm lệnh được gửi tới execution broker.
 - **Dollar performance per turnover cho biết execution có thể đắt thêm bao nhiêu trước khi strategy hoà vốn.** Nó là tỷ số giữa dollar performance (đã trừ phí broker và slippage) và tổng số lần turnover.
-- **Return on execution costs nên là một bội số lớn.** Nó là tỷ số giữa dollar performance (đã trừ phí broker và slippage) và tổng execution cost. Theo sách, bội số lớn bảo đảm strategy sống sót khi execution tệ hơn dự kiến.
+- **Return on execution costs nên là một bội số lớn.** Nó là tỷ số giữa dollar performance (đã trừ phí broker và slippage) và tổng execution cost. Bội số lớn bảo đảm strategy sống sót khi execution tệ hơn dự kiến.
 
 ### 14.7 Efficiency
 
@@ -290,22 +315,22 @@ Sách liệt kê năm statistic về run, đều lấy từ Snippet 14.3 và 14.
 
 #### 14.7.1 The Sharpe ratio
 
-- **Sharpe ratio (SR) là mean chia cho standard deviation của excess return.** Excess return là return vượt risk-free rate, tức lãi suất của tài sản coi như không rủi ro. Sách định nghĩa SR với giả định excess return $\{r_t\}_{t=1,\dots,T}$ là IID Gaussian với mean $\mu$ và variance $\sigma^2$:
+- **Sharpe ratio (SR) là mean chia cho standard deviation của excess return.** Excess return là return vượt risk-free rate. SR được định nghĩa với giả định excess return $\{r_t\}_{t=1,\dots,T}$ là IID Gaussian với mean $\mu$ và variance $\sigma^2$:
 
   $$SR = \frac{\mu}{\sigma}$$
 
 - **Mục đích của SR là đánh giá kỹ năng của một strategy hay một investor.**
-- **SR thật không thể biết chắc.** Lý do là $\mu$ và $\sigma$ thường không được biết. Hệ quả mà sách gọi là không tránh khỏi: các phép tính SR có thể (may) chịu sai số ước lượng đáng kể.
+- **SR thật không thể biết chắc.** Lý do là $\mu$ và $\sigma$ thường không được biết. Hệ quả không tránh khỏi là các phép tính SR có thể chịu sai số ước lượng đáng kể.
 
 #### 14.7.2 The probabilistic Sharpe ratio
 
-- **PSR là một ước lượng SR đã điều chỉnh.** Theo sách, nó loại bỏ hiệu ứng thổi phồng SR gây ra bởi series ngắn có return lệch và/hoặc có fat tail. Sub-bullet "Cách đọc công thức" bên dưới cho thấy các yếu tố này đi vào sai số ước lượng của $\widehat{SR}$ ra sao (ngoài sách).
+- **PSR là một ước lượng SR đã điều chỉnh.** Nó loại bỏ hiệu ứng thổi phồng SR gây ra bởi series ngắn có return lệch và/hoặc có fat tail.
 - **PSR ước lượng xác suất $\widehat{SR}$ lớn hơn một $SR^*$ giả định.** $SR^*$ là benchmark Sharpe ratio do người dùng chọn. Footnote 3 nói có thể đặt mặc định $SR^* = 0$, tức so với việc không có kỹ năng đầu tư. Theo Bailey và López de Prado (2012), PSR có thể ước lượng bằng:
 
   $$\widehat{PSR}[SR^*] = Z\left[\frac{\left(\widehat{SR} - SR^*\right)\sqrt{T-1}}{\sqrt{1 - \hat\gamma_3\,\widehat{SR} + \dfrac{\hat\gamma_4 - 1}{4}\,\widehat{SR}^2}}\right]$$
 
-  Với return Gaussian, $\hat\gamma_4 = 3$, nên $\hat\gamma_4$ ở đây là kurtosis thường, không phải excess kurtosis (kurtosis trừ 3). Ngoài sách, `.kurt()` của pandas trả excess kurtosis, nên phải cộng thêm 3 trước khi đưa vào công thức.
-  - *Xác suất của cái gì (ngoài sách).* Câu của sách đọc theo nghĩa đen thì lạ, vì $\widehat{SR}$ là một con số đã quan sát được, nó hoặc lớn hơn $SR^*$ hoặc không. Theo cách tôi đọc công thức, thứ không chắc chắn là Sharpe ratio thật của strategy. $\widehat{SR}$ chỉ là một ước lượng của nó từ $T$ return, nên có sai số. PSR là mức tin rằng Sharpe ratio thật lớn hơn $SR^*$, khi đã thấy $\widehat{SR}$.
+  Với return Gaussian, $\hat\gamma_4 = 3$, nên $\hat\gamma_4$ ở đây là kurtosis thường, không phải excess kurtosis. Ngoài sách, `.kurt()` của pandas trả excess kurtosis, nên phải cộng thêm 3 trước khi đưa vào công thức.
+  - *Xác suất của cái gì (ngoài sách).* Câu của sách đọc theo nghĩa đen thì lạ, vì $\widehat{SR}$ là một con số đã quan sát được, nó hoặc lớn hơn $SR^*$ hoặc không. Trong công thức, thứ không chắc chắn là Sharpe ratio thật của strategy. $\widehat{SR}$ chỉ là một ước lượng của nó từ $T$ return, nên có sai số. PSR là mức tin rằng Sharpe ratio thật lớn hơn $SR^*$, khi đã thấy $\widehat{SR}$.
   - *Cách đọc công thức (ngoài sách).* Tử số là khoảng cách từ $\widehat{SR}$ tới $SR^*$. Mẫu số chia cho $\sqrt{T-1}$ là sai số chuẩn của $\widehat{SR}$, và nó lớn hơn khi return có đuôi dày. Khi $\widehat{SR}$ dương, nó cũng lớn hơn khi return lệch âm. Tỷ số cho biết $\widehat{SR}$ cách $SR^*$ bao nhiêu lần sai số chuẩn. $Z[\cdot]$ đổi tỷ số đó thành một xác suất.
 - **PSR thay đổi theo bốn yếu tố, với $SR^*$ cho trước.**
   - *Tăng theo $\widehat{SR}$.* $\widehat{SR}$ ở đây tính theo tần suất lấy mẫu gốc, tức chưa annualize.
@@ -327,9 +352,9 @@ Sách liệt kê năm statistic về run, đều lấy từ Snippet 14.3 và 14.
   $$\begin{aligned} SR^* = \sqrt{V\big[\{\widehat{SR}_n\}\big]}\,\Big(&(1-\gamma)\,Z^{-1}\Big[1 - \frac{1}{N}\Big] \\ &+ \gamma\,Z^{-1}\Big[1 - \frac{1}{N}e^{-1}\Big]\Big)\end{aligned}$$
 
   $V[\{\widehat{SR}_n\}]$ là variance của các SR ước lượng qua các trial, $N$ là số trial độc lập, $\gamma$ là hằng số Euler-Mascheroni.
-  - *Ngưỡng bác bỏ là gì (ngoài sách).* Theo cách tôi đọc, ngưỡng bác bỏ (rejection threshold) ở đây là $SR^*$ trong công thức PSR: $\widehat{SR}$ phải vượt nó đủ xa thì mới bác bỏ được giả thuyết rằng Sharpe ratio thật không vượt mức đó.
-- **Lý do của DSR: SR lớn nhất trong nhiều trial dương ngay cả khi không có kỹ năng.** Cho một tập SR ước lượng $\{\widehat{SR}_n\}$, giá trị lớn nhất kỳ vọng của chúng lớn hơn 0 ngay cả khi SR thật bằng 0. Dưới null hypothesis $H_0: SR = 0$, tức giả thuyết rằng SR thật bằng 0, sách nói giá trị lớn nhất kỳ vọng của $\widehat{SR}$ có thể ước lượng bằng $SR^*$.
-- **$SR^*$ tăng nhanh theo số trial và theo variance của trial.** Sách viết $SR^*$ tăng nhanh khi thử nhiều trial độc lập hơn ($N$), hoặc khi các trial có variance lớn hơn ($V[\{\widehat{SR}_n\}]$). Figure 14.3 vẽ $SR^*$ theo hai biến này, và Hình 6 tính lại.
+  - *Ngưỡng bác bỏ là gì (ngoài sách).* Ngưỡng bác bỏ (rejection threshold) ở đây là $SR^*$ trong công thức PSR: $\widehat{SR}$ phải vượt nó đủ xa thì mới bác bỏ được giả thuyết rằng Sharpe ratio thật không vượt mức đó.
+- **Lý do của DSR: SR lớn nhất trong nhiều trial dương ngay cả khi không có kỹ năng.** Cho một tập SR ước lượng $\{\widehat{SR}_n\}$, giá trị lớn nhất kỳ vọng của chúng lớn hơn 0 ngay cả khi SR thật bằng 0. Dưới null hypothesis $H_0: SR = 0$, giá trị lớn nhất kỳ vọng của $\widehat{SR}$ có thể ước lượng bằng $SR^*$.
+- **$SR^*$ tăng nhanh theo số trial và theo variance của trial.** Cụ thể, $SR^*$ tăng nhanh khi thử nhiều trial độc lập hơn ($N$), hoặc khi các trial có variance lớn hơn ($V[\{\widehat{SR}_n\}]$). Figure 14.3 vẽ $SR^*$ theo hai biến này, và Hình 6 tính lại.
 - **Ngoài sách: DSR dùng $SR^*$ này làm benchmark trong PSR.** Một strategy chỉ qua được DSR khi $\widehat{SR}$ của nó vượt đáng kể mức SR lớn nhất mà riêng may rủi trong $N$ trial đã có thể tạo ra.
 
 ![SR* against the number of independent trials N for three variances of the trials' Sharpe ratios](./figures/14-backtest-statistics/fig-sr-star.svg)
@@ -337,21 +362,21 @@ Sách liệt kê năm statistic về run, đều lấy từ Snippet 14.3 và 14.
 *Hình 6. $SR^*$ theo số trial độc lập $N$, với ba mức variance $V[\{\widehat{SR}_n\}]$. Tính từ công thức của Section 14.7.3 trên khoảng trục của Figure 14.3 ($N$ từ 5 tới 30, $V$ từ 0.1 tới 1.0). Sách vẽ heatmap; ở đây tôi chọn ba mức $V$ và vẽ thành đường. Theo công thức, $SR^*$ chạy từ khoảng 0.38 ($V = 0.1$, $N = 5$) tới khoảng 2.07 ($V = 1$, $N = 30$). Thang màu của Figure 14.3 trong sách chỉ chạy từ khoảng 0.3 tới khoảng 1.4. Tôi ghi nhận chênh lệch này mà không rõ nguyên nhân (ngoài sách).*
 
 - **Từ đó tác giả rút ra "third law of backtesting".** Snippet 14.5 đặt tên nó là "Marcos' third law of backtesting", với lời nói thêm rằng phần lớn khám phá trong tài chính sai vì vi phạm luật này.
-  - *Nội dung, diễn đạt lại.* Mọi kết quả backtest phải được báo cáo cùng với tất cả các trial đã dùng để tạo ra nó. Theo tác giả, thiếu thông tin đó thì không thể đánh giá xác suất kết quả là một false discovery, tức một phát hiện sai.
+  - *Nội dung, diễn đạt lại.* Mọi kết quả backtest phải được báo cáo cùng với tất cả các trial đã dùng để tạo ra nó. Thiếu thông tin đó thì không thể đánh giá xác suất kết quả là một false discovery.
   - *Liên hệ với DSR (ngoài sách).* $SR^*$ cần $N$ và $V[\{\widehat{SR}_n\}]$, và cả hai chỉ có được khi mọi trial được báo cáo.
 
 #### 14.7.4 Efficiency statistics
 
-Sách liệt kê bốn efficiency statistic hữu ích.
+Có bốn efficiency statistic hữu ích.
 
-- **Annualized Sharpe ratio là SR nhân với $\sqrt{a}$.** $a$ là số return quan sát được trung bình mỗi năm. Sách nói cách annualize thông dụng này dựa trên giả định return là IID.
-- **Information ratio là bản tương đương SR của một portfolio đo performance so với benchmark.** Sách định nghĩa nó là tỷ số annualize giữa excess return trung bình và tracking error. Excess return ở đây là return của portfolio vượt return của benchmark. Tracking error được ước lượng bằng standard deviation của các excess return đó.
-- **PSR nên vượt 0.95, ở mức significance chuẩn 5%.** PSR sửa SR cho hiệu ứng thổi phồng do return không Normal hoặc do độ dài track record. Theo sách, nó có thể tính trên return tuyệt đối hoặc return tương đối.
-- **DSR cũng nên vượt 0.95, ở mức significance 5%.** DSR sửa SR cho hiệu ứng thổi phồng do return không Normal, độ dài track record, và multiple testing/selection bias. Multiple testing là thử nhiều cấu hình rồi chọn cái tốt nhất. Selection bias là sai lệch sinh ra từ việc chọn đó. Theo sách, DSR cũng có thể tính trên return tuyệt đối hoặc tương đối.
+- **Annualized Sharpe ratio là SR nhân với $\sqrt{a}$.** $a$ là số return quan sát được trung bình mỗi năm. Cách annualize thông dụng này dựa trên giả định return là IID.
+- **Information ratio là bản tương đương SR của một portfolio đo performance so với benchmark.** Nó là tỷ số annualize giữa excess return trung bình và tracking error. Excess return ở đây là return của portfolio vượt return của benchmark. Tracking error được ước lượng bằng standard deviation của các excess return đó.
+- **PSR nên vượt 0.95, ở mức significance chuẩn 5%.** PSR sửa SR cho hiệu ứng thổi phồng do return không Normal hoặc do độ dài track record. Nó có thể tính trên return tuyệt đối hoặc return tương đối.
+- **DSR cũng nên vượt 0.95, ở mức significance 5%.** DSR sửa SR cho hiệu ứng thổi phồng do return không Normal, độ dài track record, và multiple testing/selection bias. DSR cũng có thể tính trên return tuyệt đối hoặc tương đối.
 
 ### 14.8 Classification scores
 
-- **Classification scores đo riêng performance của ML overlay trong meta-labeling strategy (Chapter 3, Section 3.6).** Sách nhắc lại: primary algorithm tìm cơ hội, còn secondary (overlay) algorithm quyết định theo cơ hội đó hay bỏ qua. Sách nêu năm statistic hữu ích.
+- **Classification scores đo riêng performance của ML overlay trong meta-labeling strategy (Chapter 3, Section 3.6).** Primary algorithm tìm cơ hội, còn secondary (overlay) algorithm quyết định theo cơ hội đó hay bỏ qua. Có năm statistic hữu ích.
 - **Accuracy là tỷ lệ cơ hội mà overlay gán label đúng.**
 
   $$\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
@@ -364,21 +389,21 @@ Sách liệt kê bốn efficiency statistic hữu ích.
 
   $$\text{recall} = \frac{TP}{TP + FN}$$
 
-- **Theo sách, accuracy có thể không phải classification score thích hợp cho meta-labeling.**
-  - *Vấn đề.* Giả sử sau meta-labeling có nhiều trường hợp negative (label 0) hơn hẳn positive (label 1). Trong meta-labeling, label quan sát bằng 1 khi bet mà primary algorithm đề xuất có lãi, và bằng 0 khi bet đó không có lãi. Overlay học dự đoán label này: dự đoán 1 nghĩa là theo cơ hội, dự đoán 0 nghĩa là bỏ qua (Chapter 3). Một classifier dự đoán mọi trường hợp là negative sẽ có accuracy cao, dù recall bằng 0 và precision không xác định.
+- **Accuracy có thể không phải classification score thích hợp cho meta-labeling.**
+  - *Vấn đề.* Giả sử sau meta-labeling có nhiều trường hợp negative (label 0) hơn hẳn positive (label 1). Một classifier dự đoán mọi trường hợp là negative sẽ có accuracy cao, dù recall bằng 0 và precision không xác định.
   - *Ví dụ ngoài sách.* Với 90 trường hợp label 0 và 10 trường hợp label 1, classifier "luôn đoán 0" có $TN = 90$, $FN = 10$, $TP = FP = 0$. Accuracy là $90/100 = 0.90$, recall là $0/10 = 0$, còn precision là $0/0$, không xác định.
-  - *Cách sửa của sách: F1.* F1 đánh giá classifier bằng harmonic mean (trung bình điều hoà) của precision và recall, với trọng số bằng nhau:
+  - *Cách sửa: F1.* F1 đánh giá classifier bằng harmonic mean của precision và recall, với trọng số bằng nhau:
 
     $$F_1 = 2\,\frac{\text{precision}\cdot\text{recall}}{\text{precision} + \text{recall}}$$
 
 - **Trường hợp ngược lại, hiếm gặp: positive nhiều hơn hẳn negative.**
-  - *Vấn đề.* Một classifier dự đoán mọi trường hợp là positive có $TN = 0$ và $FN = 0$, nên accuracy bằng precision và recall bằng 1. Theo sách, accuracy sẽ cao và F1 sẽ không nhỏ hơn accuracy, dù classifier không phân biệt được các mẫu.
+  - *Vấn đề.* Một classifier dự đoán mọi trường hợp là positive có $TN = 0$ và $FN = 0$, nên accuracy bằng precision và recall bằng 1. Accuracy sẽ cao và F1 sẽ không nhỏ hơn accuracy, dù classifier không phân biệt được các mẫu.
   - *Ví dụ ngoài sách.* Với 90 positive và 10 negative, classifier "luôn đoán 1" có accuracy bằng precision bằng 0.90, recall bằng 1, và $F_1 = 2 \times 0.9 \times 1/(0.9 + 1) \approx 0.95$.
-  - *Một cách xử lý sách đề xuất.* Đổi định nghĩa positive và negative để negative chiếm đa số, rồi chấm điểm bằng F1.
+  - *Một cách xử lý được đề xuất.* Đổi định nghĩa positive và negative để negative chiếm đa số, rồi chấm điểm bằng F1.
     - *Vì sao cách này giúp (ngoài sách).* F1 chỉ dùng precision và recall của lớp positive, nên sau khi đổi nhãn nó chấm vào lớp thiểu số. Trong ví dụ 90 positive và 10 negative ngay trên, sau khi đổi, classifier "luôn đoán 1" thành "luôn đoán 0": $TP = 0$, recall bằng 0, và F1 không xác định, ứng với hàng "Predicted all 0s" của Bảng 2 bên dưới. Scikit-learn khi đó đặt F1 bằng 0, nên classifier vô dụng này bị lộ.
-- **Negative log-loss tính cả xác suất của dự đoán.** Nó được giới thiệu ở Chapter 9, Section 9.4, trong bối cảnh hyper-parameter tuning. Theo sách, khác biệt khái niệm chính so với accuracy là negative log-loss xét cả việc dự đoán đúng hay sai lẫn xác suất mà model gán cho các dự đoán đó.
+- **Negative log-loss (Chapter 9, Section 9.4) tính cả xác suất của dự đoán.** Khác biệt khái niệm chính so với accuracy là negative log-loss xét cả việc dự đoán đúng hay sai lẫn xác suất mà model gán cho các dự đoán đó.
 - **Chapter 3, Section 3.7 có hình minh hoạ precision, recall và accuracy.**
-- **Table 14.1 mô tả bốn trường hợp suy biến của binary classification.** Suy biến ở đây nghĩa là mọi label quan sát hoặc mọi label dự đoán chỉ thuộc một lớp. F1 không xác định ở hai trong bốn trường hợp. Vì vậy, theo sách, khi Scikit-learn được yêu cầu tính F1 trên một mẫu không có label 1 quan sát được hoặc không có label 1 được dự đoán, nó in cảnh báo `UndefinedMetricWarning` và đặt F1 bằng 0.
+- **Table 14.1 mô tả bốn trường hợp suy biến của binary classification.** Suy biến ở đây nghĩa là mọi label quan sát hoặc mọi label dự đoán chỉ thuộc một lớp. F1 không xác định ở hai trong bốn trường hợp. Vì vậy, khi Scikit-learn được yêu cầu tính F1 trên một mẫu không có label 1 quan sát được hoặc không có label 1 được dự đoán, nó in cảnh báo `UndefinedMetricWarning` và đặt F1 bằng 0.
 
 | Trường hợp | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
@@ -399,12 +424,12 @@ Sách liệt kê bốn efficiency statistic hữu ích.
 
 ### 14.9 Attribution
 
-- **Performance attribution phân rã PnL theo risk class.** Risk class là một loại rủi ro mà portfolio chịu. Ví dụ của sách: một người quản lý portfolio trái phiếu doanh nghiệp thường muốn biết bao nhiêu performance đến từ exposure với các risk class như duration, credit, liquidity, economic sector, currency, sovereign và issuer. Duration là độ nhạy của giá trái phiếu với lãi suất, credit là rủi ro tín dụng của bên phát hành. Các câu hỏi sách nêu: bet về duration có sinh lời không, người đó giỏi ở phân khúc credit nào, hay nên tập trung vào kỹ năng chọn issuer.
-- **Theo sách, các risk class không trực giao, nên luôn có phần chồng lấn giữa chúng.** Ví dụ của sách: trái phiếu thanh khoản cao có xu hướng (tend to) có duration ngắn và xếp hạng tín dụng cao, và thường (normally) được phát hành bởi các tổ chức lớn, với lượng lưu hành lớn, bằng USD.
-- **Hệ quả: tổng các PnL được phân bổ sẽ không khớp tổng PnL.** Theo sách, đó là hệ quả của phần chồng lấn. Đổi lại, ít nhất vẫn tính được Sharpe ratio (hoặc information ratio) cho từng risk class. Sách không nói SR của một risk class được tính trên series return nào. Bốn bước ở cuối section là cách làm cho các category bên trong một risk class, không phải định nghĩa của SR này.
-- **Có lẽ (perhaps) ví dụ phổ biến nhất của cách làm này là multi-factor method của Barra.** Barra là một công ty làm risk model, và multi-factor method của nó giải thích return của portfolio bằng exposure với nhiều factor rủi ro (ngoài sách). Sách dẫn Barra (1998, 2013) và Zhang và Rachev (2004) cho chi tiết.
-- **Phân bổ PnL giữa các category trong mỗi risk class cũng đáng quan tâm như vậy.** Ví dụ của sách: risk class duration có thể chia thành duration ngắn (dưới 5 năm), trung bình (5 tới 10 năm) và dài (trên 10 năm).
-- **Bốn bước của sách để phân bổ PnL theo category.**
+- **Performance attribution phân rã PnL theo risk class.** Risk class là một loại rủi ro mà portfolio chịu. Ví dụ: một người quản lý portfolio trái phiếu doanh nghiệp thường muốn biết bao nhiêu performance đến từ exposure với các risk class như duration, credit, liquidity, economic sector, currency, sovereign và issuer. Các câu hỏi là: bet về duration có sinh lời không, người đó giỏi ở phân khúc credit nào, hay nên tập trung vào kỹ năng chọn issuer.
+- **Các risk class không trực giao, nên luôn có phần chồng lấn giữa chúng.** Ví dụ: trái phiếu thanh khoản cao có xu hướng có duration ngắn và xếp hạng tín dụng cao, và thường được phát hành bởi các tổ chức lớn, với lượng lưu hành lớn, bằng USD.
+- **Hệ quả: tổng các PnL được phân bổ sẽ không khớp tổng PnL.** Đó là do phần chồng lấn. Đổi lại, ít nhất vẫn tính được Sharpe ratio (hoặc information ratio) cho từng risk class. Sách không nói SR của một risk class được tính trên series return nào. Bốn bước ở cuối section là cách làm cho các category bên trong một risk class, không phải định nghĩa của SR này.
+- **Có lẽ ví dụ phổ biến nhất của cách làm này là multi-factor method của Barra.** Chi tiết ở Barra (1998, 2013) và Zhang và Rachev (2004).
+- **Phân bổ PnL giữa các category trong mỗi risk class cũng đáng quan tâm như vậy.** Ví dụ: risk class duration có thể chia thành duration ngắn (dưới 5 năm), trung bình (5 tới 10 năm) và dài (trên 10 năm).
+- **Bốn bước để phân bổ PnL theo category.**
   - *Bước 1: chia universe thành các phần rời nhau.* Để tránh chồng lấn, mỗi thành viên của investment universe phải thuộc đúng một category của mỗi risk class tại mọi thời điểm.
   - *Bước 2: lập một index theo trọng số portfolio cho mỗi category.* Ví dụ: một index trái phiếu duration ngắn, một index duration trung bình, một index duration dài. Trọng số của mỗi index là trọng số của portfolio đầu tư, được scale lại để cộng lại bằng 1.
   - *Bước 3: lập lại các index đó theo trọng số universe.* Trọng số lấy từ investment universe, ví dụ Markit iBoxx Investment Grade (một họ index trái phiếu doanh nghiệp), cũng được scale lại để cộng lại bằng 1.
@@ -424,7 +449,7 @@ Sách liệt kê bốn efficiency statistic hữu ích.
 Sách có bảy exercise và không cho đáp án. Tóm tắt ngắn phần câu hỏi:
 
 - **14.1: đọc tính chất strategy từ statistic.** Một strategy có turnover cao, leverage cao, nhiều bet, holding period ngắn, return on execution costs thấp và Sharpe ratio cao. Nó có nhiều khả năng có capacity lớn không, và đó là loại strategy gì?
-- **14.2: tính đủ bộ statistic trên dữ liệu thật.** Trên dataset dollar bar của E-mini S&P 500 futures, tính các statistic sau. Dollar bar là bar lấy mẫu mỗi khi đủ một giá trị dollar định trước được giao dịch (Chapter 2). E-mini S&P 500 futures là hợp đồng futures trên chỉ số S&P 500. Cần tính HHI của return dương, return âm và thời gian giữa các bar, 95-percentile DD và TuW, annualized average return, average return từ hits và misses, annualized SR, information ratio với benchmark là risk-free rate, PSR, và DSR với giả định 100 trial và variance của SR qua các trial bằng 0.5.
+- **14.2: tính đủ bộ statistic trên dữ liệu thật.** Trên dataset dollar bar (Chapter 2) của E-mini S&P 500 futures, cần tính HHI của return dương, return âm và thời gian giữa các bar, 95-percentile DD và TuW, annualized average return, average return từ hits và misses, annualized SR, information ratio với benchmark là risk-free rate, PSR, và DSR với giả định 100 trial và variance của SR qua các trial bằng 0.5.
 - **14.3: một strategy cố định.** Strategy long một hợp đồng futures vào năm chẵn và short một hợp đồng vào năm lẻ. Lặp lại các phép tính của exercise 2, và tính correlation to underlying.
 - **14.4: SR từ return tháng.** Backtest 2 năm có return tháng với mean 3.6% và standard deviation 0.079%. Tính SR và annualized SR. Ngoài sách: với các số như in, SR tháng là $3.6/0.079 \approx 45.6$, một mức bất thường.
 - **14.5: PSR với skewness và kurtosis.** Tính PSR khi skewness 0, kurtosis 3, và khi skewness −2.448, kurtosis 10.164. Đề in "Following on exercise 1". Theo tôi đề này nối tiếp exercise 4, vì nó thêm skewness và kurtosis cho chính các return đó (ngoài sách).

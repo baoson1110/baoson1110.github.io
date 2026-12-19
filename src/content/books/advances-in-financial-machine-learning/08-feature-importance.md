@@ -6,14 +6,42 @@ chapter: 8
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–651 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 8.1 tới 8.6, Exercises và References. Bốn figure của sách được đọc lại trên trang PDF (trang 120, 125 và 126 của sách).
 
+## Insights chính
+
+- **Lặp backtest tới khi có kết quả đẹp nhiều khả năng dẫn tới false discovery (8.1).** Ở significance level 5%, thường mất khoảng 20 lần lặp như vậy để "tìm ra" một investment strategy giả. Dùng walk-forward out-of-sample cũng không đổi được điều này, vì vấn đề nằm ở việc lặp một phép test trên cùng data.
+- **Feature importance là công cụ nghiên cứu, còn backtest thì không (8.2).** Đây là Marcos' First Law of Backtesting. Feature importance là một trong những phân tích phải làm trước mọi backtest.
+- **Substitution effect làm méo cả MDI và MDA (8.3).** Substitution effect là việc importance ước lượng của một feature bị giảm vì có feature liên quan cùng có mặt. Với hai feature giống hệt nhau, MDI chia đôi importance của mỗi cái. MDA thì làm cả hai trông hoàn toàn irrelevant, kể cả khi chúng critical.
+- **SFI không bị substitution effects nhưng mất joint effects (8.4.1).** Hai nhóm method bị ảnh hưởng bởi hai loại vấn đề khác nhau. Vì vậy SFI hữu ích như phần bổ sung cho MDI và MDA (8.6).
+- **PCA cho một phép kiểm overfit không dùng label (8.4.2).** PCA xếp hạng feature mà không biết label. Khi bảng xếp hạng importance chọn cùng những feature mà PCA coi là principal, đó là bằng chứng xác nhận pattern tìm được không hoàn toàn overfit.
+- **Trên cả investment universe, tác giả thường ưa features stacking (8.5).** Features stacking là gộp dataset của mọi instrument thành một rồi fit một lần. Cách này giảm khả năng overfit một estimator vào một instrument cụ thể hoặc một dataset nhỏ.
+- **Trên synthetic data, MDI làm rất tốt, MDA làm tốt và SFI làm ở mức khá (8.6).** Mọi informative và redundant feature vượt ngưỡng 1/40 của MDI, trừ R_5. Chúng cũng đều xếp trên noise theo MDA, trừ R_6. SFI để sáu feature như vậy xếp dưới noise.
+
+Bảng 2 ở Section 8.6 đặt MDI, MDA và SFI cạnh nhau.
+
+## Nên làm gì
+
+Các việc dưới đây là cách làm của sách, xếp theo thứ tự dùng.
+
+- **Phân tích feature importance trước khi backtest (8.2).** Fit classifier trên $(X, y)$ và ước lượng generalization error bằng purged k-fold CV (Chapter 7). Khi performance tốt, hỏi feature nào tạo ra nó. Từ đó có thể thêm feature củng cố signal và bỏ feature chỉ thêm noise.
+- **Với MDI, đặt `max_features=1` và đổi số 0 thành NaN (8.3.1).** Cách đặt này tránh masking effects. Số 0 chỉ có nghĩa là feature không được chọn ngẫu nhiên trong cây đó, nên không được đưa vào trung bình.
+- **Với MDA, dùng CV purged và embargoed (8.3.2).** Lý do nằm ở Chapter 7. Nếu standard deviation của importance cao, có thể tăng số fold, ví dụ từ 10 lên 100. Cái giá là thời gian tính gấp 10 khi không parallelize (8.6).
+- **SFI có thể là phần bổ sung tốt cho MDI và MDA (8.4).** SFI không bị substitution effects. Điều đó có ích khi mục tiêu là hiểu, cải thiện hoặc đơn giản hoá model.
+- **Orthogonalize features bằng PCA trước khi chạy MDI và MDA là một giải pháp một phần (8.4.2).** Nó không chặn được mọi substitution effect, nhưng ít nhất nên làm dịu linear substitution effects.
+- **Tác giả thấy hữu ích khi so importance với PCA rank bằng weighted Kendall's tau (8.4.2).** Giá trị càng gần 1 thì hai bảng xếp hạng càng nhất quán.
+- **Với nhiều instrument, tác giả thường dùng features stacking (8.5).** Biến đổi từng dataset cho phân phối phần nào đồng nhất, ví dụ standardize trên rolling trailing window, rồi gộp lại. Cách này có thể tốn nhiều memory, và đó là chỗ cần HPC (Chapter 20–22).
+- **Khi đã biết feature nào quan trọng, có thể học thêm bằng thí nghiệm (8.2).** Hỏi feature đó quan trọng mọi lúc hay chỉ trong một số môi trường. Hỏi nó có còn relevant với instrument và asset class khác không.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc.
 - Số chapter và tên chapter khớp nhau.
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. "Part" được hiểu là section của sách. Phần cuối của Section 8.4.2, bàn việc bảng xếp hạng importance có bị overfit không, không có heading riêng trong sách nên vẫn nằm dưới heading 8.4.2.
 - Exercises 8.1–8.5 (dòng 599–629) được tóm tắt ngắn ở cuối, như gợi ý việc nên thử tiếp. References (dòng 632–651) không được tóm tắt. Footnote duy nhất của chapter (dòng 134) là đường dẫn tới một bài blog về chọn feature bằng random forest, nên cũng không được tóm tắt.
-- Sách in bốn figure, đều là kết quả chạy code. Figure 8.1 là scatter plot log-log trên một data mà sách không nêu tên. Tôi không vẽ lại nó: phần chữ tả hình dạng đám điểm, và Bảng 1 chép bốn con số in ở tiêu đề hình. Figure 8.2–8.4 là bar chart của MDI, MDA và SFI trên synthetic data; Hình 2 vẽ lại thứ hạng của 40 feature trong cả ba hình. Hình 1 là sơ đồ tôi vẽ từ phần chữ của Section 8.5. Bảng 2 do tôi gom từ phần chữ. Caption của mỗi hình và bảng nói nội dung lấy từ đâu.
-- Sách in mười snippet. Snippet 8.1 là một câu châm ngôn, được trích nguyên văn. Snippet 8.6 được viết lại thành script và chạy thử. Tám snippet còn lại được kể bằng lời. Công thức mà lập luận dựa vào, như cách Snippet 8.3 tính importance, được viết bằng LaTeX.
-- Định nghĩa một mệnh đề đi kèm thuật ngữ ở lần dùng đầu là của tôi dù không ghi, trừ khi câu đó dẫn một chapter của sách. "Ngoài sách:" hoặc "Ngoài sách, …" ở đầu một câu đánh dấu phần tôi thêm, kéo dài tới hết bullet hoặc sub-bullet chứa nó. "(định nghĩa ngoài sách)" và "(ngoài sách: …)" chỉ đánh dấu câu hoặc ngoặc chứa chúng. Con số in sẵn trên hình của sách, như các score ở tiêu đề của Figure 8.1–8.4, là của sách và được ghi là chép từ hình. Điều tôi tự đọc ra từ hình, như hình dạng đám điểm, độ dài một thanh hay thứ hạng đếm được, được ghi "ngoài sách, đọc từ hình". Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "có thể (may)".
+- Sách in bốn figure, đều là kết quả chạy code. Figure 8.1 là scatter plot log-log trên một data mà sách không nêu tên. Sách không công bố các điểm của hình, nên Hình 1 chỉ là sơ đồ vẽ lại hình dạng đám điểm, còn Bảng 1 chép bốn con số in ở tiêu đề hình. Figure 8.2–8.4 là bar chart của MDI, MDA và SFI trên synthetic data; Hình 3 vẽ lại thứ hạng của 40 feature trong cả ba hình. Hình 2 là sơ đồ tôi vẽ từ phần chữ của Section 8.5. Bảng 2 do tôi gom từ phần chữ. Caption của mỗi hình và bảng nói nội dung lấy từ đâu.
+- Sách in mười snippet. Snippet 8.1 là một câu châm ngôn, được trích nguyên văn. Snippet 8.6 được viết lại thành script và chạy thử. Tám snippet còn lại được viết lại cho Python 3, giữ tên hàm và logic của sách, và đặt ngay sau bullet bàn về chúng. Chúng đã được chạy thử trên dữ liệu giả của Snippet 8.7. Bullet của từng snippet chỉ ghi chỗ khác với bản in và kết quả chạy đáng nói. Mọi sub-bullet *Code* nói về bản viết lại này, nên toàn bộ là ngoài sách và không ghi dấu riêng. Snippet 8.10 chỉ là code vẽ hình nên được rút gọn. Công thức mà lập luận dựa vào, như cách Snippet 8.3 tính importance, được viết bằng LaTeX.
+- Định nghĩa một mệnh đề đi kèm thuật ngữ ở lần dùng đầu là của tôi dù không ghi, trừ khi câu đó dẫn một chapter của sách. "Ngoài sách:" hoặc "Ngoài sách, …" ở đầu một câu đánh dấu phần tôi thêm, kéo dài tới hết bullet hoặc sub-bullet chứa nó. "(ngoài sách: …)" chỉ đánh dấu ngoặc chứa nó. Con số in sẵn trên hình của sách, như các score ở tiêu đề của Figure 8.1–8.4, là của sách và được ghi là chép từ hình. Điều tôi tự đọc ra từ hình, như hình dạng đám điểm, độ dài một thanh hay thứ hạng đếm được, được ghi "ngoài sách, đọc từ hình". Câu được đánh dấu ngoài sách là cách tôi đọc hoặc điều tôi thêm, không phải khẳng định của sách.
 - "Chapter N" là chapter khác của cùng sách, ví dụ Chapter 7 (Cross-Validation in Finance).
 - Số viết theo kiểu của sách: dấu chấm thập phân (0.8491) và dấu phẩy ngăn hàng nghìn (10,000). Lý do là chapter đầy tham số code (`varThres=.95`, `max_features=1.`) và score như 0.8133. Viết khác nhau giữa chữ và code sẽ dễ nhầm hơn.
 
@@ -21,71 +49,78 @@ Ghi chú về phạm vi:
 
 - **$X$ và $y$.** $X$ là features matrix, mỗi cột một feature, và $y$ là labels (Section 8.2). Ở Section 8.5, $(X_i, y_i)$ là dataset của instrument thứ $i$, còn $(X, y)$ là dataset gộp sau khi stack.
 - **$T$ và $N$ ở Section 8.4.2.** $t = 1, \dots, T$ đánh số observation, $n = 1, \dots, N$ đánh số feature. $N$ ở đây không liên quan tới tiền tố `N_` của noise feature ở Section 8.6.
-- **$\Lambda$ có hai nghĩa.** Ở Section 8.4.2, $\Lambda$ là ma trận chéo chứa các eigenvalue. Ở Section 8.5, $\Lambda_{j,k}$ là importance tổng hợp của feature $j$ theo criterion $k$ trên cả investment universe, tức tập mọi instrument mà ta có thể giao dịch (ngoài sách: tôi hiểu criterion là cách đo importance, ví dụ MDI, MDA hoặc SFI).
+- **$\Lambda$ có hai nghĩa.** Ở Section 8.4.2, $\Lambda$ là ma trận chéo chứa các eigenvalue. Ở Section 8.5, $\Lambda_{j,k}$ là importance tổng hợp của feature $j$ theo criterion $k$ trên cả investment universe (ngoài sách: criterion ở đây là cách đo importance, ví dụ MDI, MDA hoặc SFI).
 - **$I$ và $k$ ở Section 8.5.** $i = 1, \dots, I$ đánh số security trong investment universe, và $k$ đánh số criterion. $I$ không liên quan tới tiền tố `I_` của informative feature ở Section 8.6. $k$ cũng không phải $k$ trong "k-fold CV", là số fold.
 
 ## Insights theo từng section
 
 ### 8.1 Motivation
 
-- **Sai lầm mà chương này nhắm tới là vòng lặp backtest.** Backtest là việc chạy thử một strategy trên data lịch sử để xem nó lẽ ra đã lời lỗ thế nào. Vòng lặp gồm bốn bước: lấy một bộ data, cho nó chạy qua một thuật toán ML, backtest các dự đoán, rồi lặp lại cả chuỗi cho tới khi có một backtest trông đẹp.
-- **Lặp một phép test nhiều lần trên cùng data nhiều khả năng dẫn tới false discovery.** False discovery là một phát hiện trông có ý nghĩa thống kê nhưng thật ra chỉ do may rủi. Sách dùng chữ "likely", không nói là chắc chắn.
-- **Con số của sách: khoảng 20 lần lặp.** Sách viết rằng thường mất khoảng 20 lần lặp như vậy để "tìm ra" một investment strategy giả, nếu dùng significance level chuẩn 5%. Significance level ở đây là false positive rate, tức xác suất một phép test báo "có hiệu ứng" khi thật ra không có gì. Ngoài sách: 5% nghĩa là trung bình cứ 20 phép test trên thứ không có gì thì 1 phép báo nhầm, nên con số 20 khớp với $1/0.05 = 20$.
-- **Walk-forward out-of-sample cũng không cứu được.** Walk-forward out-of-sample là kiểu backtest chỉ fit trên data quá khứ rồi kiểm tra trên giai đoạn kế tiếp. Sách nói backtest có thuộc kiểu này hay không cũng không quan trọng, vì nguồn gốc vấn đề là việc lặp lại phép test trên cùng data.
-- **Theo tác giả, đây là một trong những sai lầm phổ biến nhất (most pervasive) của financial research.** Sách viết các academic journal đầy những phát hiện giả kiểu này, và ngay cả các hedge fund lớn cũng liên tục mắc. Giới thống kê coi đây là scientific fraud. American Statistical Association cảnh báo về nó trong ethical guidelines năm 2016.
-- **Lời hứa của chương.** Chương giải thích vì sao cách làm trên tốn thời gian và tiền bạc, và feature importance là lối thay thế như thế nào. Feature importance là phép đo mỗi feature đóng góp bao nhiêu vào kết quả của model (định nghĩa ngoài sách).
-  - *Ghi chú (ngoài sách).* Theo cách tôi đọc, chương không quay lại chuyện thời gian và tiền bạc. Lý do chương thật sự nêu là ở các bullet trên: vòng lặp này nhiều khả năng (likely) dẫn tới false discovery.
+- **Sai lầm mà chương này nhắm tới là vòng lặp backtest.** Vòng lặp gồm bốn bước: lấy một bộ data, cho nó chạy qua một thuật toán ML, backtest các dự đoán, rồi lặp lại cả chuỗi cho tới khi có một backtest trông đẹp.
+- **Lặp một phép test nhiều lần trên cùng data nhiều khả năng dẫn tới false discovery.** Với significance level chuẩn 5%, thường mất khoảng 20 lần lặp như vậy để "tìm ra" một investment strategy giả.
+- **Walk-forward out-of-sample cũng không cứu được.** Backtest có thuộc kiểu này hay không cũng không quan trọng, vì nguồn gốc vấn đề là việc lặp lại phép test trên cùng data.
+- **Tác giả coi đây là một trong những sai lầm phổ biến nhất của financial research.** Các academic journal đầy những phát hiện giả kiểu này, và ngay cả các hedge fund lớn cũng liên tục mắc. Giới thống kê coi đây là scientific fraud. American Statistical Association cảnh báo về nó trong ethical guidelines năm 2016.
+- **Lời hứa của chương.** Chương giải thích vì sao cách làm trên tốn thời gian và tiền bạc, và feature importance là lối thay thế như thế nào.
 
 ### 8.2 The importance of feature importance
 
-- **Phạm vi chương: một phân tích phải làm trước mọi backtest.** Sách nhận xét rằng rất nhiều portfolio manager dày dạn, kể cả người có nền quantitative, không nhận ra việc overfit một backtest dễ tới mức nào. Overfit nghĩa là model khớp với nhiễu của data cũ nên kết quả không lặp lại trên data mới. Cách backtest đúng thuộc Chapter 11–15, không thuộc chương này. Chương này nói về "một trong những phân tích" phải làm trước khi backtest.
-- **Điểm xuất phát: classifier đã cho performance tốt trong CV.** Ta có cặp ma trận $(X, y)$, trong đó $X$ chứa features và $y$ chứa labels của một financial instrument. Ta fit một classifier trên $(X, y)$ và ước lượng generalization error bằng purged k-fold cross-validation của Chapter 7. Generalization error là sai số của model trên data nó chưa thấy. K-fold CV chia data thành k phần, lần lượt giữ một phần làm test set và fit trên các phần còn lại. Purged k-fold CV là k-fold CV có loại khỏi training set những observation có label chồng thời gian với test set, để thông tin của test set không rò vào training set.
-  - *Vì sao label chồng thời gian được.* Lý do là trong sách mỗi label thường được đo trên một khoảng thời gian sau thời điểm quan sát (Chapter 3), nên label của các observation gần nhau có thể chồng lên nhau.
-- **Câu hỏi tự nhiên tiếp theo: feature nào tạo ra performance đó?** Trả lời được thì có thể (maybe) có hai hướng hành động. Hướng thứ nhất là thêm những feature củng cố signal đang tạo ra predictive power. Hướng thứ hai là bỏ những feature chỉ thêm noise.
-- **Feature importance cho phép nhìn vào bên trong model.** ML thường bị chê là "black box", tức model mà ta không biết nó dựa vào đâu để dự đoán. Sách cho rằng lời chê này phần nào bị nói quá. Thuật toán đúng là tự học mà không cần ta chỉ dẫn. Điều đó không có nghĩa ta không thể, hay không nên, xem nó đã tìm ra gì. Khi biết nguồn thông tin nào là không thể thiếu với classifier, ta hiểu được pattern nó đã nhận ra. Sách minh hoạ bằng một câu hỏi tu từ về người đi săn và con chó săn mang đồ về cho họ. Theo cách tôi đọc, người đi săn là người nghiên cứu, chó săn là thuật toán, và ý của hình ảnh đó là ta không nên dùng mù quáng mọi pattern model tìm ra mà nên xem xét trước.
-- **Sau đó ta có thể học thêm bằng thí nghiệm trên feature importance.** Khi đã biết feature nào quan trọng, sách liệt kê các câu hỏi để thí nghiệm:
-  - *Theo thời gian.* Feature quan trọng mọi lúc hay chỉ trong một số môi trường cụ thể? Điều gì làm importance thay đổi theo thời gian? Có dự đoán được những lần chuyển regime đó không? Regime là một trạng thái của thị trường kéo dài một giai đoạn.
+- **Phạm vi chương: một phân tích phải làm trước mọi backtest.** Rất nhiều portfolio manager dày dạn, kể cả người có nền quantitative, không nhận ra việc overfit một backtest dễ tới mức nào. Cách backtest đúng thuộc Chapter 11–15, không thuộc chương này. Chương này nói về "một trong những phân tích" phải làm trước khi backtest.
+- **Điểm xuất phát: classifier đã cho performance tốt trong CV.** Ta có cặp ma trận $(X, y)$, trong đó $X$ chứa features và $y$ chứa labels của một financial instrument. Ta fit một classifier trên $(X, y)$ và ước lượng generalization error bằng purged k-fold CV (Chapter 7).
+- **Câu hỏi tự nhiên tiếp theo: feature nào tạo ra performance đó?** Trả lời được thì có thể có hai hướng hành động. Hướng thứ nhất là thêm những feature củng cố signal đang tạo ra predictive power. Hướng thứ hai là bỏ những feature chỉ thêm noise.
+- **Feature importance cho phép nhìn vào bên trong model.** ML thường bị chê là "black box". Lời chê này phần nào bị nói quá. Thuật toán đúng là tự học mà không cần ta chỉ dẫn. Điều đó không có nghĩa ta không thể, hay không nên, xem nó đã tìm ra gì. Khi biết nguồn thông tin nào là không thể thiếu với classifier, ta hiểu được pattern nó đã nhận ra. Ta không nên dùng mù quáng mọi pattern thuật toán tìm ra mà nên xem xét chúng trước.
+- **Sau đó ta có thể học thêm bằng thí nghiệm trên feature importance.** Khi đã biết feature nào quan trọng, có thể thí nghiệm với các câu hỏi sau:
+  - *Theo thời gian.* Feature quan trọng mọi lúc hay chỉ trong một số môi trường cụ thể? Điều gì làm importance thay đổi theo thời gian? Có dự đoán được những lần chuyển regime đó không?
   - *Theo instrument.* Những feature đó có còn relevant với các instrument liên quan không? Có relevant với asset class khác không?
-  - *Trên toàn universe.* Feature nào relevant nhất trên mọi financial instrument? Subset feature nào có rank correlation cao nhất trên toàn investment universe? Rank correlation là mức giống nhau về thứ hạng giữa hai bảng xếp hạng. Theo cách tôi đọc, hai bảng được so là bảng xếp hạng importance của cùng các feature trên những instrument khác nhau.
-- **Marcos' First Law of Backtesting (Snippet 8.1).** Nguyên văn: "Backtesting is not a research tool. Feature importance is." Sách gọi cách nghiên cứu bằng feature importance là tốt hơn nhiều so với vòng lặp backtest. Sách coi câu này là một trong những bài học quan trọng nhất của cả cuốn.
+  - *Trên toàn universe.* Feature nào relevant nhất trên mọi financial instrument? Subset feature nào có rank correlation cao nhất trên toàn investment universe? Ngoài sách: rank correlation ở đây so bảng xếp hạng importance của cùng các feature trên những instrument khác nhau.
+- **Marcos' First Law of Backtesting (Snippet 8.1).** Nguyên văn: "Backtesting is not a research tool. Feature importance is." Nghiên cứu bằng feature importance tốt hơn nhiều so với vòng lặp backtest. Tác giả coi đây là một trong những bài học quan trọng nhất của cả cuốn.
 
 ### 8.3 Feature importance with substitution effects
 
-- **Substitution effect là tiêu chí sách dùng để chia các method.** Substitution effect xảy ra khi importance ước lượng của một feature bị giảm đi vì có những feature liên quan khác cùng có mặt. Sách gọi nó là bản ML của "multi-collinearity" trong thống kê và econometrics. Multicollinearity là tình trạng các biến giải thích tương quan mạnh với nhau, khiến không tách được đóng góp riêng của từng biến (định nghĩa ngoài sách).
-- **Một cách xử lý linear substitution effects: PCA.** Linear substitution effect là substitution effect sinh ra từ quan hệ tuyến tính giữa các feature. PCA, viết tắt của principal components analysis, là phép đổi features sang các trục mới không tương quan với nhau. Sách đề nghị chạy PCA trên features gốc rồi phân tích importance trên các orthogonal features. Chi tiết nằm ở Section 8.4.2.
+- **Substitution effect là tiêu chí chia các method.** Substitution effect xảy ra khi importance ước lượng của một feature bị giảm đi vì có những feature liên quan khác cùng có mặt. Nó là bản ML của "multi-collinearity" trong thống kê và econometrics.
+- **Một cách xử lý linear substitution effects: PCA (principal components analysis).** Cách làm là chạy PCA trên features gốc rồi phân tích importance trên các orthogonal features. Chi tiết nằm ở Section 8.4.2.
 
 #### 8.3.1 Mean decrease impurity
 
-- **MDI là method in-sample, nhanh, chỉ dùng cho tree-based classifier.** MDI viết tắt của mean decrease impurity. Sách xếp nó vào loại explanatory importance, tức importance đo trên chính data đã dùng để fit (in-sample, viết tắt IS). Decision tree là model chia data bằng một chuỗi câu hỏi dạng "feature này lớn hơn hay nhỏ hơn một ngưỡng". Tree-based classifier là model xây từ decision tree, ví dụ random forest (RF). RF là tập nhiều decision tree, mỗi cây fit trên một bootstrap sample, tức một mẫu rút ngẫu nhiên có hoàn lại từ training set.
-- **Cách tính.** Impurity là mức lẫn lộn label trong một node của cây (ngoài sách: hai hàm đo thường gặp là Gini và entropy). Tại mỗi node, feature được chọn sẽ chia tập observation nó nhận được sao cho impurity giảm. Nhờ vậy với mỗi cây, ta tính được bao nhiêu phần của tổng mức giảm impurity thuộc về từng feature. Sau đó lấy trung bình các giá trị này qua mọi cây trong forest và xếp hạng features theo trung bình đó.
-- **Sáu điểm phải nhớ khi dùng MDI.** Sách liệt kê sáu điểm. Điểm đầu tiên được tách thành hai dòng ở đây.
+- **MDI (mean decrease impurity) là method in-sample, nhanh, chỉ dùng cho tree-based classifier như random forest (RF).** Nó thuộc loại explanatory importance, đo in-sample (IS).
+- **Cách tính.** Tại mỗi node, feature được chọn sẽ chia tập observation nó nhận được sao cho impurity giảm. Nhờ vậy với mỗi cây, ta tính được bao nhiêu phần của tổng mức giảm impurity thuộc về từng feature. Sau đó lấy trung bình các giá trị này qua mọi cây trong forest và xếp hạng features theo trung bình đó.
+- **Sáu điểm phải nhớ khi dùng MDI.**
   - *Masking effects.* Masking effect xảy ra khi tree-based classifier bỏ qua một số feature một cách có hệ thống để ưu tiên feature khác. Cách tránh là đặt `max_features=int(1)` trong class RF của sklearn, để mỗi level chỉ xét một feature ngẫu nhiên. Khi đó mọi feature đều có cơ hội giảm impurity ở vài level ngẫu nhiên của vài cây ngẫu nhiên.
     - *Vì sao cây bỏ qua feature (ngoài sách).* Ở mỗi node, cây chọn split giảm impurity nhiều nhất trong các feature được xét. Một feature hơi yếu hơn, hoặc tương quan với một feature mạnh hơn, vì thế hiếm khi được chọn. Khi mỗi node chỉ xét một feature ngẫu nhiên, feature đó không còn phải cạnh tranh.
   - *Số 0 phải thành NaN.* Với `max_features=1`, một feature có importance bằng 0 trong một cây chỉ vì nó không được chọn ngẫu nhiên trong cây đó. Số 0 này không được đưa vào trung bình. Thay nó bằng `np.nan`.
-  - *In-sample.* Mọi feature đều có một ít importance, kể cả khi nó không có predictive power nào. Lý do sách nêu chỉ là MDI hiển nhiên (obviously) là IS. Ngoài sách: cây được fit trên chính data này, nên nó vẫn tìm được những split trên noise feature làm impurity giảm một chút nhờ may rủi. Phần giảm đó được tính thành importance.
+  - *In-sample.* Mọi feature đều có một ít importance, kể cả khi nó không có predictive power nào. Lý do là thủ tục này hiển nhiên là IS. Ngoài sách: cây được fit trên chính data này, nên nó vẫn tìm được những split trên noise feature làm impurity giảm một chút nhờ may rủi. Phần giảm đó được tính thành importance.
   - *Chỉ cho cây.* MDI không mở rộng được sang classifier không dựa trên cây.
   - *Tổng bằng 1.* Theo cách xây dựng, các importance cộng lại bằng 1 và mỗi giá trị nằm giữa 0 và 1.
-  - *Substitution effects.* MDI không xử lý substitution effects khi có các feature tương quan. Nó làm loãng importance của những feature thay thế được cho nhau. Ví dụ của sách: hai feature giống hệt nhau thì importance của mỗi cái bị chia đôi, vì chúng được chọn ngẫu nhiên với xác suất bằng nhau.
+  - *Substitution effects.* MDI không xử lý substitution effects khi có các feature tương quan. Nó làm loãng importance của những feature thay thế được cho nhau. Ví dụ: hai feature giống hệt nhau thì importance của mỗi cái bị chia đôi, vì chúng được chọn ngẫu nhiên với xác suất bằng nhau.
   - *Bias.* Strobl et al. [2007] cho thấy bằng thực nghiệm rằng MDI bias về phía một số predictor. White and Liu [1994] lập luận rằng với single decision tree, bias này đến từ việc các impurity function phổ biến ưu ái predictor có nhiều category. Sách không đưa cách sửa cho điểm này.
-- **MDI là importance score mặc định của sklearn RF.** Sách đoán rằng lựa chọn này nhiều khả năng do MDI tính được ngay trong lúc fit với chi phí tính toán tối thiểu.
-- **Snippet 8.2, hàm `featImpMDI`.** Hàm nhận một forest đã fit và tên các feature.
-  - *Bước 1.* Lấy `feature_importances_` của từng cây và xếp thành một bảng, mỗi dòng là một cây.
-  - *Bước 2.* Thay mọi số 0 bằng NaN, vì forest được fit với `max_features=1`.
-  - *Bước 3.* Với mỗi feature, tính mean qua các cây và standard deviation của mean đó. Giá trị thứ hai bằng std giữa các cây nhân với $n^{-1/2}$, với $n$ là số cây.
-  - *Bước 4.* Chia cả hai cột cho tổng các mean, để các mean cộng lại bằng 1.
+- **MDI là importance score mặc định của sklearn RF.** Lựa chọn này nhiều khả năng do MDI tính được ngay trong lúc fit với chi phí tính toán tối thiểu.
+- **Snippet 8.2, hàm `featImpMDI`.** Hàm nhận một forest đã fit và tên các feature, rồi xếp `feature_importances_` của từng cây thành một bảng, mỗi dòng một cây. Số 0 được thay bằng NaN trước khi lấy trung bình, vì forest được fit với `max_features=1`. Cột `std` là standard deviation của mean, bằng std giữa các cây nhân với $n^{-1/2}$, với $n$ là số cây. Cuối cùng cả hai cột được chia cho tổng các mean, để các mean cộng lại bằng 1.
+
+  ```python
+  import numpy as np
+  import pandas as pd
+
+  def featImpMDI(fit, featNames):
+      # in-sample importance: share of impurity reduction, averaged over trees
+      df0 = pd.DataFrame([tree.feature_importances_ for tree in fit.estimators_],
+                         columns=featNames)
+      df0 = df0.replace(0, np.nan)  # max_features=1: a 0 only means "never drawn"
+      imp = pd.concat({'mean': df0.mean(), 'std': df0.std() * df0.shape[0] ** -.5}, axis=1)
+      imp /= imp['mean'].sum()
+      return imp
+  ```
 
 #### 8.3.2 Mean decrease accuracy
 
-- **MDA là method out-of-sample, chậm.** MDA viết tắt của mean decrease accuracy. Sách xếp nó vào loại predictive importance, tức importance đo trên data model chưa thấy khi fit (out-of-sample, viết tắt OOS).
-- **Ba bước.** Bước một là fit một classifier. Bước hai là tính performance OOS của nó theo một performance score, ví dụ accuracy hoặc negative log-loss. Accuracy là tỷ lệ dự đoán đúng. Log-loss phạt nặng những dự đoán xác suất tự tin mà sai, và negative log-loss là log-loss đổi dấu, nên giá trị tốt nhất của nó là 0. Bước ba là permute từng cột của features matrix $X$, mỗi lần một cột, và tính lại performance OOS sau mỗi lần. Permute một cột nghĩa là xáo trộn ngẫu nhiên thứ tự các giá trị trong cột đó. Importance của một feature là một hàm của mức performance mất đi khi cột của nó bị permute.
-- **Năm điểm cần lưu ý khi dùng MDA.** Sách liệt kê năm điểm. Điểm thứ hai được tách thành hai dòng ở đây.
+- **MDA (mean decrease accuracy) là method out-of-sample, chậm.** Nó thuộc loại predictive importance, đo out-of-sample (OOS).
+- **Ba bước.** Bước một là fit một classifier. Bước hai là tính performance OOS của nó theo một performance score, ví dụ accuracy hoặc negative log-loss. Bước ba là permute từng cột của features matrix $X$, mỗi lần một cột, và tính lại performance OOS sau mỗi lần. Importance của một feature là một hàm của mức performance mất đi khi cột của nó bị permute.
+- **Năm điểm cần lưu ý khi dùng MDA.**
   - *Mọi classifier.* MDA dùng được cho mọi classifier, không riêng tree-based.
-  - *Mọi score.* MDA không bị giới hạn ở accuracy. Ví dụ của sách là meta-labeling, nơi ta có thể muốn chấm classifier bằng F1 thay vì accuracy (Chapter 14, Section 14.8). Meta-labeling là kỹ thuật dùng một model thứ hai để quyết định có đặt cược theo tín hiệu của model thứ nhất hay không. F1 là trung bình điều hoà của precision và recall (định nghĩa ngoài sách). Sách nói việc MDA không chỉ dùng accuracy là một lý do (one reason) khiến "permutation importance" lẽ ra là cái tên mô tả đúng hơn. Theo cách tôi đọc, chữ "accuracy" trong tên mean decrease accuracy gợi ý rằng chỉ dùng được accuracy, còn chữ "permutation" nói đúng việc method làm.
-  - *Khi nào dùng như ranking.* Khi scoring function không tương ứng với một metric space, tức một không gian có khái niệm khoảng cách (định nghĩa ngoài sách), kết quả MDA nên (should) được dùng như một bảng xếp hạng. Ngoài sách, tôi hiểu ý này là khi độ lớn của chênh lệch score không so sánh được với nhau thì chỉ thứ tự mới có nghĩa.
-  - *Substitution effects.* Giống MDI, MDA cũng bị substitution effects khi có feature tương quan. Ví dụ của sách: với hai feature giống hệt nhau, MDA luôn coi một cái là redundant so với cái kia. Hệ quả là cả hai trông như hoàn toàn irrelevant, kể cả khi chúng critical. Ngoài sách, cơ chế là khi một cột bị permute, model vẫn đọc được cùng thông tin từ cột sinh đôi, nên score giảm ít.
+  - *Mọi score.* MDA không bị giới hạn ở accuracy. Ví dụ là meta-labeling, nơi ta có thể muốn chấm classifier bằng F1 thay vì accuracy (Chapter 14, Section 14.8). Việc MDA không bị giới hạn ở accuracy là một lý do khiến "permutation importance" lẽ ra là cái tên mô tả đúng hơn.
+  - *Khi nào dùng như ranking.* Khi scoring function không tương ứng với một metric space, kết quả MDA nên được dùng như một bảng xếp hạng. Ngoài sách: khi độ lớn của chênh lệch score không so sánh được với nhau thì chỉ thứ tự mới có nghĩa.
+  - *Substitution effects.* Giống MDI, MDA cũng bị substitution effects khi có feature tương quan. Ví dụ: với hai feature giống hệt nhau, MDA luôn coi một cái là redundant so với cái kia. Hệ quả là cả hai trông như hoàn toàn irrelevant, kể cả khi chúng critical. Ngoài sách: khi một cột bị permute, model vẫn đọc được cùng thông tin từ cột sinh đôi, nên score giảm ít.
   - *Có thể kết luận không feature nào quan trọng.* Khác MDI, MDA có thể kết luận mọi feature đều không quan trọng, vì nó dựa trên performance OOS.
-  - *CV phải purged và embargoed.* Sách dẫn lý do sang Chapter 7. Lý do của purging đã nêu ở Section 8.2: label chồng thời gian có thể làm thông tin của test set rò vào training set. Embargo là việc bỏ thêm khỏi training set một khoảng observation nằm ngay sau test set. Lý do Chapter 7 nêu là financial features thường chứa các chuỗi có serial correlation, tức giá trị kỳ này gần giống giá trị kỳ trước.
-- **Snippet 8.3, hàm `featImpMDA`.** Hàm dùng sample weights, purged k-fold CV, và score là negative log-loss hoặc accuracy. Sample weight là trọng số của mỗi observation khi fit và khi chấm điểm (Chapter 4).
+  - *CV phải purged và embargoed.* Lý do nằm ở Chapter 7.
+- **Snippet 8.3, hàm `featImpMDA`.** Hàm dùng sample weights (Chapter 4), purged k-fold CV, và score là negative log-loss hoặc accuracy.
   - *Trong mỗi fold.* Fit classifier trên training set rồi tính score `scr0` trên test fold. Sau đó với từng feature j, xáo cột j của test fold, giữ nguyên model đã fit, và tính lại score `scr1`.
   - *Công thức importance.* Với negative log-loss, importance của feature $j$ trong một fold là:
 
@@ -97,56 +132,122 @@ Ghi chú về phạm vi:
 
     Tử số là mức cải thiện khi không permute so với khi permute. Mẫu số là khoảng cách từ score lúc permute tới score tối đa có thể, tức negative log-loss bằng 0 hoặc accuracy bằng 1.
   - *Kết quả trả về.* Mean và standard deviation của mean qua các fold cho từng feature, cùng với mean của `scr0`.
-  - *Giá trị âm.* Trong vài trường hợp, mức cải thiện có thể (may) là số âm. Khi đó feature thực ra đang làm hại forecasting power của thuật toán.
+  - *Giá trị âm.* Trong vài trường hợp, mức cải thiện có thể là số âm. Khi đó feature thực ra đang làm hại forecasting power của thuật toán.
+  - *Code.* Hàm cần `PurgedKFold` (Chapter 7). Bản in xáo cột bằng `np.random.shuffle` trực tiếp trên `.values`, nhưng với copy-on-write của pandas 3 cách đó không còn sửa được DataFrame, nên bản dưới gán lại cột bằng `np.random.permutation`. Hai nhánh tính score được gom vào một hàm nhỏ `score`.
+
+    ```python
+    from sklearn.metrics import log_loss, accuracy_score
+
+    def featImpMDA(clf, X, y, cv, sample_weight, t1, pctEmbargo, scoring='neg_log_loss'):
+        # out-of-sample importance: score lost when one test column is permuted
+        if scoring not in ['neg_log_loss', 'accuracy']:
+            raise ValueError('wrong scoring method.')
+
+        def score(fit, X1, y1, w1):
+            if scoring == 'neg_log_loss':
+                return -log_loss(y1, fit.predict_proba(X1), sample_weight=w1,
+                                 labels=clf.classes_)
+            return accuracy_score(y1, fit.predict(X1), sample_weight=w1)
+
+        cvGen = PurgedKFold(n_splits=cv, t1=t1, pctEmbargo=pctEmbargo)  # Chapter 7
+        scr0, scr1 = pd.Series(dtype=float), pd.DataFrame(columns=X.columns, dtype=float)
+        for i, (train, test) in enumerate(cvGen.split(X=X)):
+            X0, y0, w0 = X.iloc[train], y.iloc[train], sample_weight.iloc[train].values
+            X1, y1, w1 = X.iloc[test], y.iloc[test], sample_weight.iloc[test].values
+            fit = clf.fit(X=X0, y=y0, sample_weight=w0)
+            scr0.loc[i] = score(fit, X1, y1, w1)
+            for j in X.columns:
+                X1_ = X1.copy()
+                X1_[j] = np.random.permutation(X1_[j].values)  # shuffle one column only
+                scr1.loc[i, j] = score(fit, X1_, y1, w1)
+        imp = (-scr1).add(scr0, axis=0)
+        imp = imp / -scr1 if scoring == 'neg_log_loss' else imp / (1. - scr1)
+        imp = pd.concat({'mean': imp.mean(), 'std': imp.std() * imp.shape[0] ** -.5}, axis=1)
+        return imp, scr0.mean()
+    ```
 
 ### 8.4 Feature importance without substitution effects
 
-- **Vì sao substitution effects đáng lo.** Chúng có thể khiến ta bỏ những feature quan trọng mà tình cờ lại redundant. Sách nói điều này nhìn chung không phải vấn đề khi mục tiêu là prediction. Nó có thể dẫn tới kết luận sai khi ta muốn hiểu, cải thiện hoặc đơn giản hoá model. Vì thế sách giới thiệu SFI, một method có thể (can) là phần bổ sung tốt cho MDI và MDA.
-  - *Vì sao không phải vấn đề với prediction (ngoài sách).* Theo cách tôi hiểu, thông tin của feature bị bỏ vẫn còn trong model qua feature thay thế nó, nên khả năng dự đoán không mất.
+- **Vì sao substitution effects đáng lo.** Chúng có thể khiến ta bỏ những feature quan trọng mà tình cờ lại redundant. Điều này nhìn chung không phải vấn đề khi mục tiêu là prediction. Nó có thể dẫn tới kết luận sai khi ta muốn hiểu, cải thiện hoặc đơn giản hoá model. Vì thế chương giới thiệu SFI, một method có thể là phần bổ sung tốt cho MDI và MDA.
+  - *Vì sao không phải vấn đề với prediction (ngoài sách).* Thông tin của feature bị bỏ vẫn còn trong model qua feature thay thế nó, nên khả năng dự đoán không mất.
 
 #### 8.4.1 Single feature importance
 
-- **SFI chấm từng feature đứng một mình.** SFI viết tắt của single feature importance. Sách xếp nó vào loại predictive importance (OOS), như MDA. Nó tính performance score OOS của từng feature khi classifier chỉ được dùng riêng feature đó.
+- **SFI (single feature importance) chấm từng feature đứng một mình.** Nó thuộc loại predictive importance (OOS), như MDA. Nó tính performance score OOS của từng feature khi classifier chỉ được dùng riêng feature đó.
 - **Bốn tính chất.**
   - *Mọi classifier.* SFI dùng được cho mọi classifier, không riêng tree-based.
   - *Mọi score.* SFI không bị giới hạn ở accuracy.
   - *Không có substitution effects.* Mỗi lần chỉ xét một feature, nên không có feature nào khác để thay thế nó.
   - *Có thể kết luận không feature nào quan trọng.* Giống MDA, vì performance được đánh giá bằng CV OOS.
-- **Giới hạn chính: mất joint effects và hierarchical importance.** Một classifier có hai feature có thể làm tốt hơn việc bagging hai classifier mỗi cái một feature. Bagging là việc fit nhiều classifier riêng rẽ rồi gộp dự đoán của chúng (Chapter 6). Sách nêu hai ví dụ. Ví dụ thứ nhất: feature B có thể (may) chỉ hữu ích khi kết hợp với feature A, đây là joint effect. Ví dụ thứ hai: feature B có thể hữu ích trong việc giải thích các split từ feature A dù riêng B thì không chính xác, đây là hierarchical importance.
-  - *Joint effect (ngoài sách).* Theo cách tôi đọc, đây là trường hợp label phụ thuộc vào tổ hợp của A và B. Ví dụ label là 1 khi A và B cùng dấu. Chỉ nhìn A, hoặc chỉ nhìn B, thì không đoán được gì. Một classifier thấy cả hai thì đoán được.
-  - *Hierarchical importance (ngoài sách).* Theo cách tôi đọc, đây là trường hợp B chỉ có ích sau khi cây đã tách theo A. Split là một lần decision tree chia dữ liệu thành hai nhánh theo ngưỡng của một feature. Ví dụ cây tách theo A trước, rồi trong nhánh A cao, B tách tiếp được các observation thành hai nhóm khác label. Ở nhánh A thấp, B không tách được gì. Khi đứng một mình, B phải dự đoán trên cả hai nhánh, nên nó không chính xác.
-  - *Vì sao SFI mất cả hai (ngoài sách).* SFI chấm mỗi feature bằng một classifier chỉ thấy feature đó. Classifier của B không bao giờ thấy A, nên cả hai trường hợp trên đều không lộ ra.
-- **Sách không có cách sửa trọn vẹn.** Một lựa chọn là tính score OOS cho các subset của features. Phép tính này trở nên intractable, tức không tính nổi trong thời gian hợp lý, khi số feature tăng. Ngoài sách: $N$ feature có $2^N - 1$ subset khác rỗng.
-- **Snippet 8.4, hàm `auxFeatImpSFI`.** Hàm lặp qua từng feature. Với mỗi feature, nó gọi `cvScore` của Chapter 7 trên $X$ chỉ gồm một cột đó, rồi ghi lại mean và standard deviation của mean qua các fold. Ngoài sách: giá trị SFI là chính score OOS, không phải mức giảm so với một baseline, nên thang đo của nó khác MDI và MDA.
+- **Giới hạn chính: mất joint effects và hierarchical importance.** Một classifier có hai feature có thể làm tốt hơn việc bagging hai classifier mỗi cái một feature. Có hai ví dụ. Ví dụ thứ nhất: feature B có thể chỉ hữu ích khi kết hợp với feature A, đây là joint effect. Ví dụ thứ hai: feature B có thể hữu ích trong việc giải thích các split từ feature A dù riêng B thì không chính xác, đây là hierarchical importance.
+  - *Joint effect (ngoài sách).* Đây là trường hợp label phụ thuộc vào tổ hợp của A và B. Ví dụ label là 1 khi A và B cùng dấu. Chỉ nhìn A, hoặc chỉ nhìn B, thì không đoán được gì. Một classifier thấy cả hai thì đoán được.
+  - *Hierarchical importance (ngoài sách).* Đây là trường hợp B chỉ có ích sau khi cây đã tách theo A. Ví dụ cây tách theo A trước, rồi trong nhánh A cao, B tách tiếp được các observation thành hai nhóm khác label. Ở nhánh A thấp, B không tách được gì. Khi đứng một mình, B phải dự đoán trên cả hai nhánh, nên nó không chính xác.
+- **Lối thay thế: tính score OOS cho các subset của features.** Phép tính này trở nên intractable khi số feature tăng.
+- **Snippet 8.4, hàm `auxFeatImpSFI`.** Hàm lặp qua từng feature. Với mỗi feature, nó gọi `cvScore` (Chapter 7) trên $X$ chỉ gồm một cột đó, rồi ghi lại mean và standard deviation của mean qua các fold. `cont` là bảng label của Snippet 8.7, với cột `bin` là label và cột `w` là sample weight. Ngoài sách: giá trị SFI là chính score OOS, không phải mức giảm so với một baseline, nên thang đo của nó khác MDI và MDA.
+
+  ```python
+  def auxFeatImpSFI(featNames, clf, trnsX, cont, scoring, cvGen):
+      imp = pd.DataFrame(columns=['mean', 'std'], dtype=float)
+      for featName in featNames:
+          df0 = cvScore(clf, X=trnsX[[featName]], y=cont['bin'], sample_weight=cont['w'],
+                        scoring=scoring, cvGen=cvGen)  # OOS score with one feature only
+          imp.loc[featName, 'mean'] = df0.mean()
+          imp.loc[featName, 'std'] = df0.std() * df0.shape[0] ** -.5
+      return imp
+  ```
 
 #### 8.4.2 Orthogonal features
 
-- **Orthogonalize trước khi chạy MDI và MDA là một giải pháp một phần.** Sách nhắc lại rằng substitution effects làm loãng importance đo bằng MDI và làm importance đo bằng MDA bị đánh giá thấp đáng kể. Một phép orthogonalization như PCA không chặn được mọi substitution effect. Sách kỳ vọng ít nhất nó làm dịu tác động của linear substitution effects.
-- **Ba bước tính.** Xét ma trận features $\{X_{t,n}\}$ gồm các feature stationary, với $T$ observation và $N$ biến. Stationary nghĩa là các đặc tính thống kê của chuỗi không đổi theo thời gian.
+- **Orthogonalize trước khi chạy MDI và MDA là một giải pháp một phần.** Substitution effects làm loãng importance đo bằng MDI và làm importance đo bằng MDA bị đánh giá thấp đáng kể. Một phép orthogonalization như PCA không chặn được mọi substitution effect. Ít nhất nó nên làm dịu tác động của linear substitution effects.
+- **Ba bước tính.** Xét ma trận features $\{X_{t,n}\}$ gồm các feature stationary, với $T$ observation và $N$ biến.
   - *Bước 1: standardize.* $Z_{t,n} = \sigma_n^{-1}(X_{t,n} - \mu_n)$, với $\mu_n$ là mean và $\sigma_n$ là standard deviation của cột $n$, tính trên $t = 1, \dots, T$.
-  - *Bước 2: eigen-decomposition.* Tìm eigenvalues $\Lambda$ và eigenvectors $W$ sao cho $Z'ZW = W\Lambda$. Dấu phẩy trên, như trong $Z'$, là transpose. Mỗi eigenvector là một hướng trong không gian features. Eigenvalue đi kèm đo lượng variance của data dọc theo hướng đó. $\Lambda$ là ma trận chéo $N \times N$ có các phần tử trên đường chéo xếp giảm dần. $W$ là ma trận orthonormal $N \times N$, tức các cột của nó vuông góc với nhau và có độ dài 1. Ngoài sách: vì các cột của $Z$ đã standardize, $Z'Z$ tỷ lệ với correlation matrix của $X$.
-  - *Bước 3: orthogonal features.* $P = ZW$. Mỗi cột của $P$ là một principal component, tức data chiếu lên một eigenvector.
-  - *Kiểm tra.* Sách viết:
+  - *Bước 2: eigen-decomposition.* Tìm eigenvalues $\Lambda$ và eigenvectors $W$ sao cho $Z'ZW = W\Lambda$. $\Lambda$ là ma trận chéo $N \times N$ có các phần tử trên đường chéo xếp giảm dần. $W$ là ma trận orthonormal $N \times N$.
+  - *Bước 3: orthogonal features.* $P = ZW$. Mỗi cột của $P$ là một principal component.
+  - *Kiểm tra.* Ta có:
 
     $$P'P = W'Z'ZW = W'W\Lambda W'W = \Lambda$$
 
-    $\Lambda$ là ma trận chéo, nên các cột của $P$ không tương quan với nhau. Ngoài sách: bước giữa dùng hai điều. Thứ nhất, nhân bên phải hai vế của $Z'ZW = W\Lambda$ với $W'$ và dùng $WW' = I$ thì được $Z'Z = W\Lambda W'$. Thứ hai, $W'W = I$ vì $W$ orthonormal, nên hai thừa số $W'W$ ở hai đầu biến mất.
+    $\Lambda$ là ma trận chéo, nên các cột của $P$ không tương quan với nhau.
 - **Vì sao diagonalize $Z$ chứ không phải $X$.**
-  - *Centering.* Trừ mean đảm bảo principal component đầu tiên hướng đúng theo chiều chính của các observation. Sách nói việc này tương đương với thêm intercept trong một linear regression. Ngoài sách: nếu không trừ mean, phép eigen-decomposition đo độ phân tán quanh gốc 0 chứ không quanh tâm của data, nên component đầu có thể chỉ về phía mean thay vì theo chiều data trải rộng nhất. Intercept trong regression có vai trò tương tự, vì nó cho đường hồi quy không bị buộc đi qua gốc 0.
+  - *Centering.* Trừ mean đảm bảo principal component đầu tiên hướng đúng theo chiều chính của các observation. Việc này tương đương với thêm intercept trong một linear regression. Ngoài sách: nếu không trừ mean, phép eigen-decomposition đo độ phân tán quanh gốc 0 chứ không quanh tâm của data, nên component đầu có thể chỉ về phía mean thay vì theo chiều data trải rộng nhất. Intercept trong regression có vai trò tương tự, vì nó cho đường hồi quy không bị buộc đi qua gốc 0.
   - *Re-scaling.* Chia cho $\sigma_n$ làm PCA tập trung giải thích correlation thay vì variance. Nếu không re-scale, các principal component đầu sẽ bị chi phối bởi những cột của $X$ có variance lớn nhất. Khi đó ta không học được nhiều về cấu trúc hay quan hệ giữa các biến.
-- **Snippet 8.5, hàm `orthoFeats`.** Hàm standardize dfX thành dfZ, tính $Z'Z$, rồi gọi `get_eVec`. Hàm `get_eVec` dùng `np.linalg.eigh`, xếp eigenvalues giảm dần, và tính tỷ lệ variance tích luỹ. Nó giữ lại số orthogonal feature nhỏ nhất giải thích ít nhất 95% variance của $Z$ (tham số `varThres=.95`). Kết quả trả về là dfP, bằng dfZ nhân với các eigenvector được giữ.
+- **Snippet 8.5, hàm `orthoFeats`.** Hàm làm đúng ba bước trên, với `get_eVec` lo bước 2. Bước không hiển nhiên là cắt chiều: `get_eVec` giữ lại số orthogonal feature nhỏ nhất giải thích ít nhất 95% variance của $Z$ (tham số `varThres=.95`). Ngoài sách: chạy thử trên dữ liệu giả của Snippet 8.7, các cột của dfP trả về không tương quan với nhau.
+
+  ```python
+  def get_eVec(dot, varThres):
+      eVal, eVec = np.linalg.eigh(dot)
+      idx = eVal.argsort()[::-1]  # sort eigenvalues in descending order
+      eVal, eVec = eVal[idx], eVec[:, idx]
+      eVal = pd.Series(eVal, index=['PC_' + str(i + 1) for i in range(eVal.shape[0])])
+      eVec = pd.DataFrame(eVec, index=dot.index, columns=eVal.index)
+      cumVar = eVal.cumsum() / eVal.sum()
+      dim = cumVar.values.searchsorted(varThres)  # first PC reaching varThres
+      return eVal.iloc[:dim + 1], eVec.iloc[:, :dim + 1]
+
+  def orthoFeats(dfX, varThres=.95):
+      dfZ = dfX.sub(dfX.mean(), axis=1).div(dfX.std(), axis=1)  # standardize
+      dot = pd.DataFrame(np.dot(dfZ.T, dfZ), index=dfX.columns, columns=dfX.columns)
+      eVal, eVec = get_eVec(dot, varThres)
+      dfP = np.dot(dfZ, eVec)
+      return dfP
+  ```
 - **Hai lợi ích thêm của orthogonal features.**
-  - *Giảm dimensionality.* Có thể bỏ những feature gắn với eigenvalue nhỏ. Sách nói việc này thường làm các thuật toán ML hội tụ nhanh hơn.
-  - *Features mô tả cấu trúc data.* Phân tích được làm trên các feature được thiết kế để giải thích cấu trúc của data. Sách viết rằng muốn nhấn mạnh riêng lợi ích này, và giải thích nó ở ba bullet tiếp theo: PCA xếp hạng feature mà không dùng label.
-- **Mối lo xuyên suốt cuốn sách là overfitting.** Theo tác giả, thuật toán ML luôn (always) tìm ra một pattern, kể cả khi pattern đó chỉ là một trùng hợp thống kê. Sách khuyên luôn hoài nghi các feature được cho là quan trọng, bất kể method nào chỉ ra chúng, kể cả MDI, MDA và SFI.
-- **PCA xếp hạng features mà không dùng label.** PCA là unsupervised learning, tức học không cần label. Ở đây sách giả sử ta đã tạo orthogonal features bằng PCA, nên "feature" là các cột của $P$. PCA xác định feature nào "principal" hơn feature nào mà không biết gì về labels. Vì vậy bảng xếp hạng của PCA không thể overfit theo nghĩa classification. Ngoài sách: importance cũng được tính trên chính các cột đó, như Figure 8.1 bên dưới ghép eigenvalue với MDI của feature gắn với eigenvector đó.
-- **Trùng khớp giữa hai bảng xếp hạng là confirmatory evidence.** MDI, MDA và SFI chọn feature quan trọng bằng thông tin từ label. PCA chọn feature principal mà không dùng label. Khi hai bên chọn cùng những feature, sách coi đó là bằng chứng xác nhận rằng pattern thuật toán tìm ra không hoàn toàn overfit. Lập luận ngược lại của sách: nếu features hoàn toàn random, PCA ranking sẽ không tương ứng gì với importance ranking.
-- **Ví dụ của sách: Figure 8.1.** Đây là một scatter plot theo thang log-log. Trục x là eigenvalue gắn với mỗi eigenvector. Trục y là MDI của feature gắn với eigenvector đó. Pearson correlation đo mức quan hệ tuyến tính giữa hai biến, từ −1 tới 1. P-value là xác suất thấy một correlation mạnh như vậy nếu thật ra hai biến không liên quan. Pearson correlation giữa hai trục là 0.8491, với p-value dưới 1E-150. Sách đọc con số này là bằng chứng PCA đã nhận ra các feature informative và xếp hạng chúng đúng mà không overfit. Sách không nói data của figure này là data nào.
-- **Hình dạng đám điểm của Figure 8.1.** Ngoài sách, đọc từ hình: trục x chạy từ khoảng $6 \times 10^4$ tới $7 \times 10^6$, trục y từ $6 \times 10^{-4}$ tới khoảng $1.4 \times 10^{-3}$. Phần lớn điểm nằm thành một dải gần như ngang quanh MDI $7 \times 10^{-4}$, bắt đầu đi lên từ eigenvalue khoảng $3 \times 10^5$ và dốc hơn sau $10^6$. Vì MDI cộng lại bằng 1 mà phần lớn điểm nằm quanh $7 \times 10^{-4}$, hình có cỡ hơn một nghìn feature, nên đây không phải dataset 40 feature của Section 8.6.
-- **Thước đo sách đề xuất: weighted Kendall's tau.** Kendall's tau là hệ số đo mức đồng thuận về thứ hạng giữa hai dãy, bằng 1 khi hai dãy xếp cùng thứ tự (định nghĩa ngoài sách). Tác giả tính nó giữa feature importances và eigenvalues tương ứng, hoặc tương đương là inverse PCA rank, tức 1 chia cho PCA rank. Giá trị càng gần 1 thì PCA ranking và importance ranking càng nhất quán. Ngoài sách: hai cách cho cùng kết quả vì weighted Kendall's tau chỉ phụ thuộc thứ tự, mà eigenvalue và inverse PCA rank xếp các feature theo cùng thứ tự.
-  - *Một lý lẽ cho bản weighted.* Sách nêu một lý lẽ (one argument): ta muốn ưu tiên sự đồng thuận thứ hạng giữa các feature quan trọng nhất. Ta không quan tâm nhiều tới thứ hạng giữa các feature irrelevant, vốn nhiều khả năng là noise.
+  - *Giảm dimensionality.* Có thể bỏ những feature gắn với eigenvalue nhỏ. Việc này thường làm các thuật toán ML hội tụ nhanh hơn.
+  - *Features mô tả cấu trúc data.* Phân tích được làm trên các feature được thiết kế để giải thích cấu trúc của data. Đây là lợi ích tác giả muốn nhấn mạnh riêng.
+- **Mối lo xuyên suốt cuốn sách là overfitting.** Thuật toán ML luôn tìm ra một pattern, kể cả khi pattern đó chỉ là một trùng hợp thống kê. Vì vậy nên luôn hoài nghi các feature được cho là quan trọng, bất kể method nào chỉ ra chúng, kể cả MDI, MDA và SFI.
+- **PCA xếp hạng features mà không dùng label.** PCA là unsupervised learning. Ở đây giả sử ta đã tạo orthogonal features bằng PCA, nên "feature" là các cột của $P$. PCA xác định feature nào "principal" hơn feature nào mà không biết gì về labels. Vì vậy bảng xếp hạng của PCA không thể overfit theo nghĩa classification. Ngoài sách: importance cũng được tính trên chính các cột đó, như Figure 8.1 bên dưới ghép eigenvalue với MDI của feature gắn với eigenvector đó.
+- **Trùng khớp giữa hai bảng xếp hạng là confirmatory evidence.** MDI, MDA và SFI chọn feature quan trọng bằng thông tin từ label. PCA chọn feature principal mà không dùng label. Khi hai bên chọn cùng những feature, đó là bằng chứng xác nhận rằng pattern thuật toán tìm ra không hoàn toàn overfit. Lập luận ngược lại: nếu features hoàn toàn random, PCA ranking sẽ không tương ứng gì với importance ranking.
+- **Ví dụ: Figure 8.1.** Đây là một scatter plot theo thang log-log. Trục x là eigenvalue gắn với mỗi eigenvector. Trục y là MDI của feature gắn với eigenvector đó. Pearson correlation giữa hai trục là 0.8491, với p-value dưới 1E-150. Con số này là bằng chứng PCA đã nhận ra các feature informative và xếp hạng chúng đúng mà không overfit. Sách không nói data của figure này là data nào.
+- **Hình dạng đám điểm của Figure 8.1.** Hình 1 vẽ lại hình dạng này. Ngoài sách, đọc từ hình: trục x chạy từ khoảng $6 \times 10^4$ tới $7 \times 10^6$, trục y từ $6 \times 10^{-4}$ tới khoảng $1.4 \times 10^{-3}$. Phần lớn điểm nằm thành một dải gần như ngang quanh MDI $7 \times 10^{-4}$, bắt đầu đi lên từ eigenvalue khoảng $3 \times 10^5$ và dốc hơn sau $10^6$. Vì MDI cộng lại bằng 1 mà phần lớn điểm nằm quanh $7 \times 10^{-4}$, hình có cỡ hơn một nghìn feature, nên đây không phải dataset 40 feature của Section 8.6.
+
+![Schematic of Figure 8.1: MDI against eigenvalue on log-log axes](./figures/08-feature-importance/fig-eig-vs-mdi.svg)
+
+*Hình 1. Sơ đồ vẽ lại Figure 8.1 của sách (trang 120). Mỗi chấm là một feature sau PCA: trục ngang là eigenvalue của eigenvector gắn với nó, trục dọc là MDI của nó, cả hai theo thang log. Ngoài sách: sách không công bố dữ liệu của hình, nên các chấm ở đây do tôi sinh ra để theo đúng hình dạng đọc từ hình in, không phải điểm thật, và số chấm ít hơn hình gốc nhiều. Chỉ khoảng giá trị trên hai trục, hình dạng đám điểm và hai con số ở góc phải (chép từ tiêu đề hình) là theo hình của sách. Hình dùng để thấy vì sao sách đọc đây là dấu hiệu tốt: feature có eigenvalue lớn, tức "principal" hơn theo PCA, cũng là feature có MDI cao.*
+
+- **Thước đo đề xuất: weighted Kendall's tau.** Nó được tính giữa feature importances và eigenvalues tương ứng, hoặc tương đương là inverse PCA rank. Giá trị càng gần 1 thì PCA ranking và importance ranking càng nhất quán. Ngoài sách: hai cách cho cùng kết quả vì weighted Kendall's tau chỉ phụ thuộc thứ tự, mà eigenvalue và inverse PCA rank xếp các feature theo cùng thứ tự.
+  - *Một lý lẽ cho bản weighted.* Ta muốn ưu tiên sự đồng thuận thứ hạng giữa các feature quan trọng nhất. Ta không quan tâm nhiều tới thứ hạng giữa các feature irrelevant, vốn nhiều khả năng là noise.
   - *Con số của Figure 8.1.* Hyperbolic-weighted Kendall's tau cho sample trong Figure 8.1 là 0.8206. Ngoài sách: hyperbolic weighting cho mỗi phần tử một trọng số tỷ lệ nghịch với thứ hạng của nó, nên các phần tử đứng đầu nặng ký nhất.
-- **Tiêu đề của Figure 8.1 in thêm hai thước đo mà phần chữ không nhắc.** Đó là Kendall's tau thường, bằng 0.4821, và Spearman correlation, bằng 0.664. Spearman correlation là Pearson correlation tính trên thứ hạng thay vì trên giá trị. Bảng 1 xếp bốn thước đo của cùng sample cạnh nhau. Ngoài sách: Kendall's tau thường thấp hơn nhiều so với bản weighted, 0.4821 so với 0.8206. Cách đọc của tôi là thứ hạng giữa các feature quan trọng nhất khá khớp với PCA rank, còn thứ hạng giữa phần đông feature còn lại thì không. Điều này hợp với lý lẽ của sách cho bản weighted.
+- **Tiêu đề của Figure 8.1 in thêm hai thước đo mà phần chữ không nhắc.** Đó là Kendall's tau thường, bằng 0.4821, và Spearman correlation, bằng 0.664. Bảng 1 xếp bốn thước đo của cùng sample cạnh nhau. Ngoài sách: Kendall's tau thường thấp hơn nhiều so với bản weighted, 0.4821 so với 0.8206. Một cách đọc là thứ hạng giữa các feature quan trọng nhất khá khớp với PCA rank, còn thứ hạng giữa phần đông feature còn lại thì không. Điều này hợp với lý lẽ cho bản weighted ở trên.
 
 | Thước đo | Giá trị | Phần chữ có nhắc |
 |---|---|---|
@@ -157,7 +258,7 @@ Ghi chú về phạm vi:
 
 *Bảng 1. Bốn thước đo quan hệ giữa eigenvalue và MDI cho cùng một sample, in ở tiêu đề của Figure 8.1 (trang 120 của sách). Giá trị chép từ tiêu đề hình, nơi chúng mang nhãn kendall, spearman, pearson và wKendall. Cột cuối là tôi đối chiếu với phần chữ của Section 8.4.2.*
 
-- **Ví dụ của sách: Snippet 8.6.** Có bốn feature với importance lần lượt là 0.55, 0.33, 0.07 và 0.05. PCA rank tương ứng của chúng là 1, 2, 4 và 3. Khi xếp features theo importance giảm dần, dãy PCA rank rất gần một dãy tăng dần, chỉ hai feature cuối đổi chỗ cho nhau. Hàm `weightedtau` của Scipy cho trọng số cao hơn cho giá trị cao hơn. Vì vậy ta đưa vào inverse PCA rank, viết là `pcRank**-1`, để feature có rank 1 mang giá trị lớn nhất. Kết quả là 0.8133, sách gọi là tương đối cao. Ngoài sách: sách in snippet dưới dạng một phiên Python tương tác, không kèm output. Bản dưới đây viết lại thành script, giữ tên biến của sách. Tôi chạy nó với scipy 1.18.1 và được 0.8133333333333331, khớp con số của sách.
+- **Ví dụ: Snippet 8.6.** Có bốn feature với importance lần lượt là 0.55, 0.33, 0.07 và 0.05. PCA rank tương ứng của chúng là 1, 2, 4 và 3. Khi xếp features theo importance giảm dần, dãy PCA rank rất gần một dãy tăng dần, chỉ hai feature cuối đổi chỗ cho nhau. Hàm `weightedtau` của Scipy cho trọng số cao hơn cho giá trị cao hơn. Vì vậy ta đưa vào inverse PCA rank, viết là `pcRank**-1`, để feature có rank 1 mang giá trị lớn nhất. Kết quả là 0.8133, tương đối cao. Ngoài sách: bản in là một phiên Python tương tác, không kèm output. Bản dưới đây viết lại thành script, giữ tên biến. Chạy với scipy 1.18.1 cho 0.8133333333333331, khớp con số trên.
 
   ```python
   # Snippet 8.6 as a script (the book shows it as an interactive session)
@@ -172,23 +273,23 @@ Ghi chú về phạm vi:
 
 ### 8.5 Parallelized vs. stacked feature importance
 
-- **Hai cách.** Sách nói có ít nhất hai cách nghiên cứu feature importance trên một investment universe. Hình 1 đặt hai cách cạnh nhau.
+- **Hai cách.** Có ít nhất hai cách nghiên cứu feature importance trên một investment universe. Hình 2 đặt hai cách cạnh nhau.
 - **Cách 1: parallelized.** Với mỗi security $i$ trong universe gồm $I$ security, ta lập một dataset $(X_i, y_i)$ và tính feature importance song song. Ký hiệu $\lambda_{i,j,k}$ là importance của feature $j$ trên instrument $i$ theo criterion $k$. Sau đó gộp kết quả của toàn universe thành $\Lambda_{j,k}$, là importance tổng hợp của feature $j$ theo criterion $k$.
-  - *Cách đọc kết quả.* Feature quan trọng trên nhiều loại instrument thì có khả năng cao hơn là gắn với một hiện tượng nền (underlying phenomenon). Điều này càng đúng khi các importance có rank correlation cao giữa các criterion. Sách gợi ý có thể đáng nghiên cứu sâu cơ chế lý thuyết khiến những feature đó predictive.
+  - *Cách đọc kết quả.* Feature quan trọng trên nhiều loại instrument thì có khả năng cao hơn là gắn với một hiện tượng nền (underlying phenomenon). Điều này càng đúng khi các importance có rank correlation cao giữa các criterion. Khi đó có thể đáng nghiên cứu sâu cơ chế lý thuyết khiến những feature đó predictive.
   - *Ưu điểm.* Tính nhanh, vì song song hoá được.
-  - *Nhược điểm.* Do substitution effects, các feature quan trọng có thể (may) đổi rank giữa các instrument. Điều đó làm tăng variance của $\lambda_{i,j,k}$ ước lượng được. Theo cách tôi đọc, cơ chế là trong một nhóm feature thay thế được cho nhau, feature nào nhận phần lớn importance có thể khác nhau tuỳ instrument.
+  - *Nhược điểm.* Do substitution effects, các feature quan trọng có thể đổi rank giữa các instrument. Điều đó làm tăng variance của $\lambda_{i,j,k}$ ước lượng được. Ngoài sách: trong một nhóm feature thay thế được cho nhau, feature nào nhận phần lớn importance có thể khác nhau tuỳ instrument.
   - *Mức độ của nhược điểm.* Nhược điểm này trở nên tương đối nhỏ nếu ta lấy trung bình $\lambda_{i,j,k}$ qua các instrument của một universe đủ lớn.
-- **Cách 2: features stacking.** Tên này do tác giả đặt. Ta xếp chồng mọi dataset $\{(\tilde X_i, y_i)\}_{i=1,\dots,I}$ thành một dataset gộp $(X, y)$. $\tilde X_i$ là bản đã biến đổi của $X_i$, ví dụ standardize trên một rolling trailing window. Mục đích của phép biến đổi là đảm bảo các $\tilde X_i$ có phân phối phần nào đồng nhất (some distributional homogeneity), sách viết là $\tilde X_i \sim X$. Với cách này, classifier phải học feature nào quan trọng hơn trên mọi instrument cùng lúc, như thể cả universe là một instrument duy nhất.
+- **Cách 2: features stacking.** Tên này do tác giả đặt. Ta xếp chồng mọi dataset $\{(\tilde X_i, y_i)\}_{i=1,\dots,I}$ thành một dataset gộp $(X, y)$. $\tilde X_i$ là bản đã biến đổi của $X_i$, ví dụ standardize trên một rolling trailing window. Mục đích của phép biến đổi là đảm bảo các $\tilde X_i$ có phân phối phần nào đồng nhất, viết là $\tilde X_i \sim X$. Với cách này, classifier phải học feature nào quan trọng hơn trên mọi instrument cùng lúc, như thể cả universe là một instrument duy nhất.
   - *Ưu điểm 1.* Classifier được fit trên một dataset lớn hơn nhiều so với cách parallelized.
   - *Ưu điểm 2.* Importance được tính trực tiếp, không cần weighting scheme để gộp kết quả.
-  - *Ưu điểm 3.* Kết luận tổng quát hơn, và ít bị bias bởi outlier hay overfitting hơn. Theo cách tôi đọc, điểm này dựa vào dataset lớn hơn của Ưu điểm 1 (xem thêm bullet "Lựa chọn của tác giả" bên dưới).
-  - *Ưu điểm 4.* Importance score không bị lấy trung bình qua các instrument. Theo sách, vì vậy substitution effects không làm các score đó bị kéo thấp xuống.
-    - *Vì sao không mâu thuẫn với cách 1 (ngoài sách).* Ở cách 1, sách nói lấy trung bình làm nhược điểm nhỏ đi. Ở đây sách nói không lấy trung bình là ưu điểm. Theo cách tôi đọc, hai câu nói về hai thứ khác nhau. Câu ở cách 1 nói về variance: importance của một feature nhảy lên xuống giữa các instrument, và trung bình qua nhiều instrument thì ổn định hơn. Câu ở đây nói về độ lớn của score sau khi lấy trung bình. Giả sử hai feature thay thế được cho nhau, và ở mỗi instrument chỉ một trong hai nhận phần lớn importance. Trung bình qua các instrument khi đó cho mỗi feature một score thấp hơn score nó có ở những instrument nó thắng. Sách không nói vì sao một classifier fit trên dataset gộp tránh được substitution effects giữa hai feature như vậy.
-  - *Nhược điểm.* Stacking có thể tốn nhiều memory và tài nguyên. Sách nói đây là chỗ kiến thức về HPC, tức high-performance computing, ở Chapter 20–22 phát huy tác dụng.
+  - *Ưu điểm 3.* Kết luận tổng quát hơn, và ít bị bias bởi outlier hay overfitting hơn.
+  - *Ưu điểm 4.* Importance score không bị lấy trung bình qua các instrument. Vì vậy substitution effects không làm các score đó bị kéo thấp xuống.
+    - *Vì sao không mâu thuẫn với cách 1 (ngoài sách).* Ở cách 1, lấy trung bình làm nhược điểm nhỏ đi. Ở đây, không lấy trung bình là ưu điểm. Hai câu nói về hai thứ khác nhau. Câu ở cách 1 nói về variance: importance của một feature nhảy lên xuống giữa các instrument, và trung bình qua nhiều instrument thì ổn định hơn. Câu ở đây nói về độ lớn của score sau khi lấy trung bình. Giả sử hai feature thay thế được cho nhau, và ở mỗi instrument chỉ một trong hai nhận phần lớn importance. Trung bình qua các instrument khi đó cho mỗi feature một score thấp hơn score nó có ở những instrument nó thắng. Sách không nói vì sao một classifier fit trên dataset gộp tránh được substitution effects giữa hai feature như vậy.
+  - *Nhược điểm.* Stacking có thể tốn nhiều memory và tài nguyên. Đây là chỗ kiến thức về HPC (high-performance computing, Chapter 20–22) phát huy tác dụng.
 
 ![Parallelized feature importance against features stacking](./figures/08-feature-importance/fig-parallel-vs-stacked.svg)
 
-*Hình 1. Hai cách nghiên cứu feature importance trên một investment universe gồm $I$ instrument. Ở cách parallelized, mỗi instrument được fit riêng rồi importance mới được gộp lại. Ở features stacking, các dataset đã biến đổi được xếp chồng rồi fit một lần. Sơ đồ do tôi vẽ từ phần chữ của Section 8.5; sách không in hình cho section này.*
+*Hình 2. Hai cách nghiên cứu feature importance trên một investment universe gồm $I$ instrument. Ở cách parallelized, mỗi instrument được fit riêng rồi importance mới được gộp lại. Ở features stacking, các dataset đã biến đổi được xếp chồng rồi fit một lần. Sơ đồ do tôi vẽ từ phần chữ của Section 8.5; sách không in hình cho section này.*
 
 - **Lựa chọn của tác giả.** Tác giả thường ưa features stacking. Ông dùng nó không chỉ cho feature importance mà bất cứ khi nào một classifier fit được trên một tập instrument, kể cả cho mục đích prediction. Lý do là cách này giảm khả năng overfit một estimator vào một instrument cụ thể hoặc một dataset nhỏ.
 
@@ -201,28 +302,128 @@ Ghi chú về phạm vi:
   - *Noise.* Những feature không liên quan gì tới việc xác định label.
 - **Dataset (Snippet 8.7, hàm `getTestData`).** Dataset có 40 feature trên 10,000 observation. Trong đó 10 feature là informative, 10 là redundant và 20 là noise. Data được sinh bằng `make_classification` của sklearn với `random_state=0` và `shuffle=False`. Các cột được đặt tên I_0 tới I_9, R_0 tới R_9 và N_0 tới N_19. Index là các business day. Mọi observation có sample weight bằng nhau, và `t1` của mỗi observation là chính thời điểm của nó.
   - *`t1`.* `t1` là Series ghi thời điểm kết thúc label của mỗi observation, dùng cho purged k-fold CV (Chapter 7). Ngoài sách: vì vậy label ở đây không chồng nhau, và purging gần như không bỏ observation nào.
-- **Classifier (Snippet 8.8, hàm `featImportance`).** Classifier mặc định là bagged decision trees của Chapter 6, tức nhiều decision tree fit trên các bootstrap sample rồi gộp dự đoán.
-  - *Base estimator.* `DecisionTreeClassifier` với `criterion='entropy'`, `max_features=1` để chặn masking effects, và `class_weight='balanced'`. Tham số cuối cân lại trọng số để các class có tổng trọng số bằng nhau.
+  - *Code.* `pd.datetime` và cách gọi `pd.DatetimeIndex(periods=..., end=...)` của bản in đã bị bỏ khỏi pandas, nên bản dưới dùng `pd.date_range`. Sample weight được đặt bằng 1 thay vì 1/10,000 của sách. Mọi weight vẫn bằng nhau, nhưng tổng weight không còn bằng 1, nên tránh được lỗi `max_samples` ghi ở Snippet 8.8 bên dưới.
+
+    ```python
+    def getTestData(n_features=40, n_informative=10, n_redundant=10, n_samples=10000):
+        from sklearn.datasets import make_classification
+        trnsX, cont = make_classification(n_samples=n_samples, n_features=n_features,
+                                          n_informative=n_informative,
+                                          n_redundant=n_redundant, random_state=0,
+                                          shuffle=False)
+        df0 = pd.date_range(end=pd.Timestamp.today().normalize(), periods=n_samples,
+                            freq=pd.offsets.BDay())
+        trnsX = pd.DataFrame(trnsX, index=df0)
+        cont = pd.Series(cont, index=df0).to_frame('bin')
+        df0 = ['I_' + str(i) for i in range(n_informative)] + \
+              ['R_' + str(i) for i in range(n_redundant)]
+        df0 += ['N_' + str(i) for i in range(n_features - len(df0))]
+        trnsX.columns = df0
+        cont['w'] = 1.  # book: 1./n_samples, see the max_samples note under Snippet 8.8
+        cont['t1'] = pd.Series(cont.index, index=cont.index)  # label ends where it starts
+        return trnsX, cont
+    ```
+- **Classifier (Snippet 8.8, hàm `featImportance`).** Classifier mặc định là bagged decision trees (Chapter 6).
+  - *Base estimator.* `DecisionTreeClassifier` với `criterion='entropy'`, `max_features=1` để chặn masking effects, và `class_weight='balanced'`.
   - *Ensemble.* `BaggingClassifier` với 1,000 estimator và `oob_score=True`.
-  - *Kết quả trả về.* Bảng importance theo method được chọn, OOB score, và OOS score từ purged k-fold CV với 10 fold. OOB, viết tắt của out-of-bag, là score tính trên những observation không được rút vào bootstrap sample của từng cây.
+  - *Kết quả trả về.* Bảng importance theo method được chọn, OOB (out-of-bag) score, và OOS score từ purged k-fold CV với 10 fold.
   - *Chạy lại với sklearn mới.* Ngoài sách: tôi thử hai điểm của cấu hình này với sklearn 1.9.1. Thứ nhất, `BaggingClassifier` không còn nhận tham số `base_estimator` (báo lỗi TypeError), tên mới là `estimator`. Thứ hai, sample weight của mỗi observation là 1/10,000 nên tổng weight bằng 1. `max_samples` là tham số của `BaggingClassifier` quy định cỡ mẫu rút cho mỗi cây, và số thực `1.` vốn nghĩa là rút bằng 100% số observation. Với tổng weight bằng 1 và `max_samples=1.`, sklearn 1.9.1 cảnh báo rằng `max_samples` dạng số thực được tính theo tổng sample weight, nên mỗi cây chỉ rút được một observation, và OOB score trong các lần tôi thử chỉ khoảng 0.5. Vì mọi weight bằng nhau, bỏ `sample_weight` hoặc truyền `max_samples` là số nguyên thì tránh được lỗi này.
+  - *Code.* Hàm cần `featImpMDI`, `featImpMDA`, `auxFeatImpSFI` ở trên, `cvScore` và `PurgedKFold` (Chapter 7), và `mpPandasObj` (Chapter 20), hàm chạy `auxFeatImpSFI` song song theo từng nhóm feature. Bản dưới viết cho sklearn 1.10 và đã chạy thử trên dữ liệu của Snippet 8.7 với số cây, số observation và số fold nhỏ hơn. `base_estimator` đổi thành `estimator`. Với weight bằng 1 ở `getTestData` bên trên, OOB score lên khoảng 0.85 trong lần chạy nhỏ đó, thay vì khoảng 0.5.
+
+    ```python
+    def featImportance(trnsX, cont, n_estimators=1000, cv=10, max_samples=1., numThreads=24,
+                       pctEmbargo=0, scoring='accuracy', method='SFI', minWLeaf=0., **kargs):
+        from sklearn.tree import DecisionTreeClassifier
+        from sklearn.ensemble import BaggingClassifier
+        n_jobs = (-1 if numThreads > 1 else 1)
+        # max_features=1 in each tree prevents masking
+        clf = DecisionTreeClassifier(criterion='entropy', max_features=1,
+                                     class_weight='balanced', min_weight_fraction_leaf=minWLeaf)
+        clf = BaggingClassifier(estimator=clf, n_estimators=n_estimators, max_features=1.,
+                                max_samples=max_samples, oob_score=True, n_jobs=n_jobs)
+        fit = clf.fit(X=trnsX, y=cont['bin'], sample_weight=cont['w'].values)
+        oob = fit.oob_score_
+        if method == 'MDI':
+            imp = featImpMDI(fit, featNames=trnsX.columns)
+            oos = cvScore(clf, X=trnsX, y=cont['bin'], cv=cv, sample_weight=cont['w'],
+                          t1=cont['t1'], pctEmbargo=pctEmbargo, scoring=scoring).mean()
+        elif method == 'MDA':
+            imp, oos = featImpMDA(clf, X=trnsX, y=cont['bin'], cv=cv, sample_weight=cont['w'],
+                                  t1=cont['t1'], pctEmbargo=pctEmbargo, scoring=scoring)
+        elif method == 'SFI':
+            cvGen = PurgedKFold(n_splits=cv, t1=cont['t1'], pctEmbargo=pctEmbargo)
+            oos = cvScore(clf, X=trnsX, y=cont['bin'], sample_weight=cont['w'],
+                          scoring=scoring, cvGen=cvGen).mean()
+            clf.n_jobs = 1  # parallelize over features instead of over trees
+            imp = mpPandasObj(auxFeatImpSFI, ('featNames', trnsX.columns), numThreads,
+                              clf=clf, trnsX=trnsX, cont=cont, scoring=scoring, cvGen=cvGen)
+        return imp, oob, oos
+    ```
 - **Cách chạy (Snippet 8.9 và 8.10).** Hàm `testFunc` chạy lần lượt MDI, MDA và SFI với scoring là accuracy, `minWLeaf=0` và `max_samples=1.`. `minWLeaf` được truyền vào tham số `min_weight_fraction_leaf` của decision tree, là tỷ lệ tối thiểu của tổng weight mà một leaf node phải chứa (Chapter 6), nên giá trị 0 nghĩa là không đặt giới hạn này. Với mỗi method, nó cộng importance theo ba loại I, R, N rồi ghi cùng OOB và OOS score ra file `stats.csv`. Hàm `plotFeatImportance` vẽ mỗi feature thành một thanh ngang cho mean, kèm một vạch cho standard deviation của mean. Riêng với MDI, hàm vẽ thêm một đường dọc chấm tại 1 chia cho số feature.
-- **Tiêu đề mỗi hình ghi OOB và OOS score của lần chạy.** Hàm `plotFeatImportance` ghi hai score này vào tiêu đề hình. Figure 8.2 (MDI) ghi oob=0.9261 và oos=0.8316. Figure 8.3 (MDA) ghi oob=0.927 và oos=0.8309. Figure 8.4 (SFI) ghi oob=0.927 và oos=0.8329. Phần chữ của sách không bàn các số này.
+  - *Code của `testFunc` (Snippet 8.9).* Bản dưới đã chạy thử với 100 cây, 2,000 observation và 3 fold. `izip` và `print` kiểu Python 2 được đổi sang `zip` và `print()`. Dòng chọn cột cuối của bản in thiếu một cặp ngoặc vuông nên báo KeyError, bản dưới đã sửa. Thư mục `./testFunc/` phải có sẵn trước khi chạy.
+
+    ```python
+    from itertools import product
+
+    def testFunc(n_features=40, n_informative=10, n_redundant=10, n_estimators=1000,
+                 n_samples=10000, cv=10):
+        trnsX, cont = getTestData(n_features, n_informative, n_redundant, n_samples)
+        dict0 = {'minWLeaf': [0.], 'scoring': ['accuracy'], 'method': ['MDI', 'MDA', 'SFI'],
+                 'max_samples': [1.]}
+        jobs = (dict(zip(dict0, i)) for i in product(*dict0.values()))
+        kargs = {'pathOut': './testFunc/', 'n_estimators': n_estimators, 'tag': 'testFunc',
+                 'cv': cv}
+        out = []
+        for job in jobs:
+            job['simNum'] = (job['method'] + '_' + job['scoring'] + '_' +
+                             '%.2f' % job['minWLeaf'] + '_' + str(job['max_samples']))
+            print(job['simNum'])
+            kargs.update(job)
+            imp, oob, oos = featImportance(trnsX=trnsX, cont=cont, **kargs)
+            plotFeatImportance(imp=imp, oob=oob, oos=oos, **kargs)
+            df0 = imp[['mean']] / imp['mean'].abs().sum()
+            df0['type'] = [i[0] for i in df0.index]  # I, R or N
+            df0 = df0.groupby('type')['mean'].sum().to_dict()
+            df0.update({'oob': oob, 'oos': oos})
+            df0.update(job)
+            out.append(df0)
+        out = pd.DataFrame(out).sort_values(['method', 'scoring', 'minWLeaf', 'max_samples'])
+        out = out[['method', 'scoring', 'minWLeaf', 'max_samples', 'I', 'R', 'N', 'oob', 'oos']]
+        out.to_csv(kargs['pathOut'] + 'stats.csv')
+    ```
+
+  - *Code của `plotFeatImportance` (Snippet 8.10).* Bản dưới chỉ giữ phần vẽ thanh, vạch standard deviation, đường 1/40 và tiêu đề, đã chạy thử cùng `testFunc`. Phần đặt giới hạn trục x cho MDI, phần ẩn trục y và phần ghi tên feature lên giữa từng thanh của bản in bị lược.
+
+    ```python
+    import matplotlib.pyplot as mpl
+
+    def plotFeatImportance(pathOut, imp, oob, oos, method, tag=0, simNum=0, **kargs):
+        mpl.figure(figsize=(10, imp.shape[0] / 5.))
+        imp = imp.sort_values('mean', ascending=True)
+        imp['mean'].plot(kind='barh', color='b', alpha=.25, xerr=imp['std'],
+                         error_kw={'ecolor': 'r'})
+        if method == 'MDI':
+            mpl.axvline(1. / imp.shape[0], linewidth=1, color='r', linestyle='dotted')
+        mpl.title(f'tag={tag} | simNum={simNum} | oob={oob:.4f} | oos={oos:.4f}')
+        mpl.savefig(pathOut + 'featImportance_' + str(simNum) + '.png', dpi=100)
+        mpl.close()
+    ```
+- **Tiêu đề mỗi hình ghi OOB và OOS score của lần chạy.** Hàm `plotFeatImportance` ghi hai score này vào tiêu đề hình. Figure 8.2 (MDI) ghi oob=0.9261 và oos=0.8316. Figure 8.3 (MDA) ghi oob=0.927 và oos=0.8309. Figure 8.4 (SFI) ghi oob=0.927 và oos=0.8329. Phần chữ không bàn các số này.
   - *Chênh lệch OOB và OOS (ngoài sách).* Ở cả ba lần chạy, OOB score cao hơn OOS score khoảng 0.09 tới 0.10. Sách không nói chênh lệch này cho thấy gì, chẳng hạn có phải dấu hiệu leakage hay overfit không, và tôi không có lời giải thích chắc chắn. Cơ chế làm OOB bị inflated ở Chapter 6 dựa vào label chồng nhau, nên không áp dụng thẳng ở đây, vì label của data này không chồng nhau.
-- **Kết quả MDI (Figure 8.2).** Các MDI importance cộng lại bằng 1. Nếu 40 feature quan trọng như nhau thì mỗi feature có importance 1/40 (ngoài sách: tức 0.025). Đường dọc chấm đánh dấu ngưỡng 1/40 đó. Hàng trên của Hình 2 vẽ lại thứ hạng của Figure 8.2.
-  - *Điều MDI làm được.* Sách đánh giá MDI làm rất tốt: mọi informative và redundant feature đều nằm trên ngưỡng, trừ R_5 hụt một khoảng nhỏ. Sách không nêu nguyên nhân riêng cho R_5.
-  - *Dấu vết của substitution effects.* Substitution effects khiến một số informative hoặc redundant feature xếp hạng cao hơn những cái khác. Sách nói điều này đã được dự đoán trước. Theo cách tôi đọc, đây là cùng hiện tượng ở Section 8.3.1: importance của các feature thay thế được cho nhau bị chia ra giữa chúng, và phần chia không nhất thiết đều, nên có feature xếp trên, có feature xếp dưới.
-- **Kết quả MDA (Figure 8.3).** Sách đánh giá MDA cũng làm tốt. Kết quả nhất quán với MDI theo nghĩa mọi informative và redundant feature đều xếp trên noise, trừ R_6. Sách cho rằng R_6 nhiều khả năng do một substitution effect. Hàng giữa của Hình 2 vẽ lại thứ hạng của Figure 8.3.
+- **Kết quả MDI (Figure 8.2).** Các MDI importance cộng lại bằng 1. Nếu 40 feature quan trọng như nhau thì mỗi feature có importance 1/40. Đường dọc chấm đánh dấu ngưỡng 1/40 đó. Hàng trên của Hình 3 vẽ lại thứ hạng của Figure 8.2.
+  - *Điều MDI làm được.* MDI làm rất tốt: mọi informative và redundant feature đều nằm trên ngưỡng, trừ R_5 hụt một khoảng nhỏ. Sách không nêu nguyên nhân riêng cho R_5.
+  - *Dấu vết của substitution effects.* Substitution effects khiến một số informative hoặc redundant feature xếp hạng cao hơn những cái khác. Điều này đúng như dự đoán.
+- **Kết quả MDA (Figure 8.3).** MDA cũng làm tốt. Kết quả nhất quán với MDI theo nghĩa mọi informative và redundant feature đều xếp trên noise, trừ R_6. R_6 nhiều khả năng do một substitution effect. Hàng giữa của Hình 3 vẽ lại thứ hạng của Figure 8.3.
   - *Điểm chưa tốt.* Standard deviation của các mean cao hơn phần nào so với MDI.
-  - *Cách xử lý.* Sách nói điều này có thể (could) được xử lý bằng cách tăng số partition của purged k-fold CV, ví dụ (say) từ 10 lên 100. Cái giá là thời gian tính gấp 10 lần nếu không parallelize.
+  - *Cách xử lý.* Điều này có thể được xử lý bằng cách tăng số partition của purged k-fold CV, ví dụ từ 10 lên 100. Cái giá là thời gian tính gấp 10 lần nếu không parallelize.
   - *Vị trí của R_6.* Ngoài sách, đọc từ hình: R_6 đứng hạng 34 trên 40, dưới 14 noise feature.
-- **Kết quả SFI (Figure 8.4).** Sách đánh giá SFI làm ở mức khá. Tuy vậy vài feature quan trọng xếp dưới noise: I_6, I_2, I_9, I_1, I_3 và R_5. Sách cho rằng nguyên nhân nhiều khả năng là joint effects. Label là một hàm của tổ hợp nhiều feature, nên dự báo label bằng từng feature riêng lẻ bỏ sót joint effects. Hàng dưới của Hình 2 vẽ lại thứ hạng của Figure 8.4. Ngoài sách, đọc từ hình: R_5, I_3 và I_1 đứng hạng 20 tới 22, ngay dưới năm noise feature, còn I_9, I_2 và I_6 đứng hạng 37, 39 và 40.
+- **Kết quả SFI (Figure 8.4).** SFI làm ở mức khá. Tuy vậy vài feature quan trọng xếp dưới noise: I_6, I_2, I_9, I_1, I_3 và R_5. Nguyên nhân nhiều khả năng là joint effects. Label là một hàm của tổ hợp nhiều feature, nên dự báo label bằng từng feature riêng lẻ bỏ sót joint effects. Hàng dưới của Hình 3 vẽ lại thứ hạng của Figure 8.4. Ngoài sách, đọc từ hình: R_5, I_3 và I_1 đứng hạng 20 tới 22, ngay dưới năm noise feature, còn I_9, I_2 và I_6 đứng hạng 37, 39 và 40.
 
 ![Rank order of 40 synthetic features under MDI, MDA and SFI, coloured by kind](./figures/08-feature-importance/fig-rank-strips.svg)
 
-*Hình 2. Thứ hạng của 40 feature theo MDI, MDA và SFI trên synthetic dataset của Section 8.6, từ quan trọng nhất (trái) tới kém nhất (phải). Vẽ lại theo Figure 8.2, 8.3 và 8.4 của sách: thứ tự và loại (I, R, N) của từng feature đọc từ nhãn trên các hình đó, còn độ dài thanh và vạch standard deviation bị bỏ. Vạch đứt ở hàng MDI là ngưỡng 1/40 của sách, nằm giữa hạng 19 (I_1) và hạng 20 (R_5). Viền đỏ là các feature mà phần chữ của sách gọi tên là ngoại lệ. Số oob và oos chép từ tiêu đề của từng hình. Ngoài sách, đọc từ hình và chỉ gần đúng: MDI chạy từ khoảng 0.017 (mọi noise feature) tới 0.049 (R_1), MDA từ khoảng −0.01 tới 0.09, còn SFI là accuracy OOS, từ khoảng 0.42 tới 0.52.*
+*Hình 3. Thứ hạng của 40 feature theo MDI, MDA và SFI trên synthetic dataset của Section 8.6, từ quan trọng nhất (trái) tới kém nhất (phải). Vẽ lại theo Figure 8.2, 8.3 và 8.4 của sách: thứ tự và loại (I, R, N) của từng feature đọc từ nhãn trên các hình đó, còn độ dài thanh và vạch standard deviation bị bỏ. Vạch đứt ở hàng MDI là ngưỡng 1/40 của sách, nằm giữa hạng 19 (I_1) và hạng 20 (R_5). Viền đỏ là các feature mà phần chữ của sách gọi tên là ngoại lệ. Số oob và oos chép từ tiêu đề của từng hình. Ngoài sách, đọc từ hình và chỉ gần đúng: MDI chạy từ khoảng 0.017 (mọi noise feature) tới 0.049 (R_1), MDA từ khoảng −0.01 tới 0.09, còn SFI là accuracy OOS, từ khoảng 0.42 tới 0.52.*
 
-- **Kết luận của section.** SFI vẫn hữu ích như một phần bổ sung cho MDI và MDA. Lý do là hai loại phân tích này bị ảnh hưởng bởi hai loại vấn đề khác nhau. Theo cách tôi ghép từ Section 8.3 và 8.4.1, MDI và MDA bị substitution effects nhưng thấy được joint effects, còn SFI không bị substitution effects nhưng mất joint effects.
+- **Kết luận của section.** SFI vẫn hữu ích như một phần bổ sung cho MDI và MDA. Lý do là hai loại phân tích này bị ảnh hưởng bởi hai loại vấn đề khác nhau.
 - **Bảng 2 đặt ba method cạnh nhau.** Bảng gom các điểm khác nhau từ Section 8.3 tới 8.6.
 
 | Khía cạnh | MDI | MDA | SFI |
@@ -240,6 +441,6 @@ Ghi chú về phạm vi:
 
 ### Exercises
 
-- **Exercise 8.1 tới 8.3: PCA rồi ba method.** Sách yêu cầu chạy MDI, MDA và SFI trên features đã qua PCA, rồi trên feature union của features gốc và features PCA, rồi sau khi bỏ các feature quan trọng nhất. Câu hỏi mỗi lần là ba method có đồng ý với nhau không và ranking thay đổi thế nào.
+- **Exercise 8.1 tới 8.3: PCA rồi ba method.** Chạy MDI, MDA và SFI trên features đã qua PCA, rồi trên feature union của features gốc và features PCA, rồi sau khi bỏ các feature quan trọng nhất. Câu hỏi mỗi lần là ba method có đồng ý với nhau không và ranking thay đổi thế nào.
 - **Exercise 8.4: parallelized so với stacked.** Sinh 1E6 observation với 5 informative, 5 redundant và 10 noise feature, rồi chia thành 10 dataset mỗi cái 1E5 observation. Tính importance theo cả hai cách của Section 8.5. Câu hỏi là điều gì gây ra chênh lệch và cách nào đáng tin hơn.
 - **Exercise 8.5: cho phép masking effects.** Lặp lại các phép tính MDI nhưng không đặt `max_features=int(1)`, rồi xem kết quả khác đi thế nào.

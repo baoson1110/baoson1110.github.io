@@ -6,15 +6,37 @@ chapter: 3
 
 Nguồn: `source.txt` trong cùng folder, dòng 11–532 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 3.1 tới 3.9 và footnote 1. Figure 3.1 và Figure 3.2 được đọc lại trên trang PDF (trang 47 và 52 của sách).
 
+## Insights chính
+
+- **Fixed-time horizon labeling nên tránh trong hầu hết trường hợp, dù gần như mọi paper ML trong finance dùng nó (3.2).** Time bar có tính chất thống kê kém. Cùng một ngưỡng $\tau$ được áp bất kể volatility, nên với $\tau = 10^{-2}$ và $\sigma_{t_{i,0}} = 10^{-4}$ trong phiên đêm, đại đa số label sẽ là 0, kể cả khi return dự đoán được.
+- **Cả hai cải tiến (ngưỡng theo volatility, volume hoặc dollar bar) vẫn bỏ sót đường đi của giá (3.2).** Mọi strategy đều có giới hạn stop-loss, nên một strategy kiếm lời từ những vị thế lẽ ra đã bị stopped-out là không thực tế. Gần như không publication nào tính tới điều này khi gán label.
+- **Triple-barrier method gán label theo barrier bị chạm đầu tiên (3.4).** Hai barrier ngang là profit taking và stop-loss, với độ rộng là hàm động của volatility ước lượng. Barrier dọc là giới hạn hết hạn tính bằng số bar. Phương pháp này path-dependent, và cấu hình [0,0,1] tương đương fixed-time horizon method.
+- **Khi chưa biết side, hai barrier ngang phải đối xứng hoặc không có (3.5).** Không biết side thì không phân biệt được barrier profit taking với barrier stop-loss. Label `bin` khi đó nằm trong $\{-1, 0, 1\}$ theo dấu của return tại barrier chạm đầu tiên.
+- **Meta-labeling tách side khỏi size (3.6).** Primary model ngoại sinh đặt side. Secondary ML model học size, kể cả size 0, trên label $\{0, 1\}$: 1 nếu bet có lời, 0 nếu không. Khi dự đoán là 1, xác suất của nó dùng để suy ra bet size (Chapter 10).
+- **Meta-labeling tăng F1 bằng cách lọc bỏ false positive (3.7).** Vai trò của secondary model không phải tìm cơ hội bet mà là quyết định hành động hay bỏ qua cơ hội đã được đưa tới. Tác hại của overfitting bị giới hạn vì ML không quyết định side.
+- **Theo kinh nghiệm của tác giả, model meta-labeling có thể cho kết quả vững và đáng tin hơn standard labeling (3.7).** Tác giả cũng dự báo mọi discretionary hedge fund sẽ thành firm quantamental trong tương lai gần, với meta-labeling là con đường chuyển đổi (3.8).
+
+## Nên làm gì
+
+- **Gán label theo ngưỡng thay đổi với volatility, hoặc dùng volume và dollar bar (3.2, 3.3).** Ước lượng ngưỡng bằng EW standard deviation của daily return (`getDailyVol`, `span0` mặc định 100). Output này có thể làm mức mặc định cho profit taking và stop-loss.
+- **Dùng triple-barrier method, với cấu hình [1,1,1] là setup chuẩn (3.4).** Khi barrier dọc bị chạm trước, tác giả ưa lấy dấu của return. Người đọc nên tự thử xem label 0 có hợp hơn với bài toán của mình không.
+- **Chạy việc dò barrier song song (3.5).** Với $I = 10^6$ quan sát và $h = 10^3$ bar, số điều kiện lên tới một tỷ trên một instrument. `mpPandasObj` (Chapter 20) chạy `applyPtSlOnT1` song song.
+- **Khi đã có model đặt side, dùng meta-labeling để học size (3.6).** Truyền `side` vào `getEvents`. Hai barrier ngang khi đó không cần đối xứng.
+- **Xây primary model có recall cao trước, rồi dùng meta-labeling sửa precision (3.7).** Áp meta-labeling lên các positive mà primary model dự đoán, kể cả khi precision ban đầu không cao lắm.
+- **Có thể thêm một lớp meta-labeling lên bất kỳ primary model nào, kể cả lệnh của một discretionary PM (3.8).** Feature của secondary model có thể trải từ thông tin thị trường tới số liệu sinh trắc và đánh giá tâm lý.
+- **Bỏ các label cực hiếm khi class quá mất cân bằng (3.9).** `dropLabels` loại dần class xuất hiện ít hơn `minPct` cho tới khi chỉ còn hai class. Việc này cũng tránh một bug đã biết của sklearn (issue 8566).
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Lệnh gọi ghi "chapter 3: Advanced Financial Machine Learning". Tôi hiểu phần sau dấu hai chấm là tên cuốn sách (Advances in Financial Machine Learning), không phải tên chapter. Chapter 3 của sách có tên "Labeling".
 - Summary đi theo chín section có số của sách (3.1 tới 3.9), đúng thứ tự của sách. Chapter không có subsection.
 - Phần không tóm tắt: Exercises 3.1–3.5 và Bibliography (dòng 535–671). Bibliography chỉ được nhắc ở chỗ Section 3.2 dẫn Dixon et al. [2016]. Footnote 1 được tóm tắt ở Section 3.8, nơi sách dẫn tới nó.
 - Sách in hai figure. Cả hai là hình vẽ mà bản text trích ra bị mất, nên tôi đọc chúng trên PDF. Figure 3.1 được vẽ lại thành Hình 2 trên dữ liệu giả lập. Figure 3.2 được vẽ lại thành Hình 5. Mọi hình và bảng ở đây do tôi làm. Caption của mỗi hình nói nội dung lấy từ đâu: vẽ lại theo figure của sách, gom từ phần chữ của một section, hoặc ngoài sách.
 - Chapter có tám snippet Python (Snippet 3.1–3.8). Summary chép lại những dòng mà lập luận của chapter dựa vào, kèm số snippet, và nói dòng nào bị lược. Ba chỗ bản in có lỗi (một ký tự sai, một biến chưa định nghĩa, một tên tham số gõ sai) được sửa trong code, và bullet đi kèm nói bản in viết gì.
 - "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm, ghi chú về phiên bản thư viện, hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet. Mọi câu đứng trước nó lấy từ sách, trừ ghi chú về bản in (xem dưới). Khối thuật ngữ ngay dưới đây có quy ước riêng, ghi ở đầu khối.
-- Từ tiếng Anh trong ngoặc sau một từ rào đón hoặc một từ tuyệt đối là từ sách dùng, ví dụ "gần như mọi (virtually all)".
 - Số trong văn xuôi viết theo kiểu tiếng Việt, với dấu phẩy thập phân ("0,30"). Công thức LaTeX và code giữ dấu chấm. Sách viết số dạng 1E−2. Văn xuôi và công thức ở đây viết $10^{-2}$. Chữ trong Hình 1 và trong chapter map giữ dạng 1E−2 của sách.
 - Các câu nói "bản in" hoặc "bản text" viết gì là ghi chú của tôi về nguồn: chúng chép đúng chữ của sách nhưng nhận xét lỗi in là của tôi. Chúng có thể đứng trước "Ngoài sách:" trong một bullet.
 
@@ -32,7 +54,7 @@ Ghi chú về phạm vi:
 **Tên trong code.** Các tên này do sách định nghĩa, ở Section 3.4 tới 3.6.
 
 - **`close`.** Pandas series chứa giá.
-- **`tEvents`.** Các timestamp làm điểm khởi đầu cho mỗi bộ ba barrier. Đây là các timestamp do sampling của Chapter 2, Section 2.5 chọn ra. Ngoài sách: đó là một tập con các bar, không phải mọi bar (xem dòng $X$ ở trên).
+- **`tEvents`.** Các timestamp làm điểm khởi đầu cho mỗi bộ ba barrier. Đây là các timestamp do sampling của Chapter 2, Section 2.5 chọn ra.
 - **`trgt`.** Độ rộng đơn vị của hai barrier ngang, tính bằng return tuyệt đối. Ngoài sách: trong Snippet 3.2, `trgt` được so trực tiếp với return của đường giá, nên `trgt` bằng 0,01 nghĩa là độ rộng đơn vị là 1% của giá vào lệnh.
 - **`ptSl`.** Hệ số nhân với `trgt` để ra độ rộng barrier. `ptSl[0]` cho barrier trên, `ptSl[1]` cho barrier dưới. Giá trị 0 tắt barrier tương ứng. Ở Snippet 3.3, `ptSl` là một số float dùng cho cả hai barrier. Ở Snippet 3.2 và 3.6, nó là list hai số.
 - **`t1`: hai nghĩa.** Khi là đầu vào, `t1` là timestamp của barrier dọc. Trong output của `getEvents`, `t1` là timestamp barrier đầu tiên bị chạm.
@@ -44,11 +66,7 @@ Ghi chú về phạm vi:
 **Thuật ngữ sách dùng mà không định nghĩa.** Các định nghĩa dưới đây là ngoài sách, trừ câu nào ghi "theo sách".
 
 - **Bar.** Một dòng dữ liệu giá đã gom lại, ví dụ giá mở cửa, cao nhất, thấp nhất và đóng cửa của một khoảng. Time bar gom theo khoảng thời gian cố định. Volume bar, dollar bar và information-driven bar gom mỗi khi đủ một lượng khối lượng, giá trị giao dịch hoặc thông tin. Các loại bar được bàn ở Chapter 2.
-- **Volatility.** Độ lệch chuẩn của return, đo mức giá dao động.
-- **Exponentially weighted (EW) standard deviation.** Độ lệch chuẩn trong đó quan sát gần đây có trọng số lớn hơn quan sát cũ. Tham số span quyết định trọng số giảm nhanh hay chậm.
-- **Long, short, side và size.** Long là mua để hưởng lợi khi giá tăng. Short là bán để hưởng lợi khi giá giảm. Theo sách, side là chiều của bet (long hoặc short, tức dấu của vị thế), còn size là bet lớn bao nhiêu, kể cả size 0 là không bet.
-- **Profit taking và stop-loss.** Profit taking là đóng vị thế khi lời đạt mục tiêu. Stop-loss là đóng vị thế khi lỗ chạm giới hạn. Bị "stopped-out" là bị đóng vị thế vì chạm stop-loss.
-- **Margin call.** Yêu cầu của broker buộc nộp thêm ký quỹ. Nếu không nộp, vị thế bị đóng.
+- **Side và size.** Theo sách, side là chiều của bet (long hoặc short, tức dấu của vị thế), còn size là bet lớn bao nhiêu, kể cả size 0 là không bet.
 - **Primary model và secondary model.** Theo sách (Section 3.6), primary model là model ngoại sinh (exogenous) quyết định side. Secondary model là model ML học cách dùng primary model đó.
 - **Discretionary PM và quantamental.** Theo sách (Chapter 1), discretionary PM (portfolio manager) ra quyết định đầu tư không theo một theory cụ thể nào. Theo sách (Section 3.8), quantamental là cách kết hợp chuyên môn của con người với phương pháp định lượng.
 
@@ -56,13 +74,13 @@ Ghi chú về phạm vi:
 
 ### 3.1 Motivation
 
-- **Chapter 2 tạo ra feature matrix $X$; chapter này tạo label $y$.** Chapter 2 bàn cách biến một dataset không có cấu trúc thành ma trận feature $X$. Thuật toán unsupervised learning (học không giám sát) có thể học pattern trực tiếp từ $X$, ví dụ xem $X$ có chứa các cluster phân cấp hay không.
-- **Supervised learning cần mỗi hàng của $X$ đi kèm một label.** Thuật toán supervised learning (học có giám sát) cần mỗi hàng của $X$ gắn với một label hoặc một giá trị trong mảng $y$. Nhờ vậy, model học được cách dự đoán label hoặc giá trị đó cho những mẫu feature chưa từng thấy. Chapter này bàn các cách gán label cho dữ liệu tài chính.
+- **Chapter 2 tạo ra feature matrix $X$; chapter này tạo label $y$.** Chapter 2 bàn cách biến một dataset không có cấu trúc thành ma trận feature $X$. Thuật toán unsupervised learning có thể học pattern trực tiếp từ $X$, ví dụ xem $X$ có chứa các cluster phân cấp hay không.
+- **Supervised learning cần mỗi hàng của $X$ đi kèm một label.** Thuật toán supervised learning cần mỗi hàng của $X$ gắn với một label hoặc một giá trị trong mảng $y$. Nhờ vậy, model học được cách dự đoán label hoặc giá trị đó cho những mẫu feature chưa từng thấy. Chapter này bàn các cách gán label cho dữ liệu tài chính.
 
 ### 3.2 The fixed-time horizon method
 
-- **Gần như mọi (virtually all) paper ML trong finance dùng fixed-time horizon method.** Sách lấy Dixon et al. [2016] làm một ví dụ gần đây. Phần bibliography của chapter liệt kê nhiều nghiên cứu ML khác.
-- **Cách gán label: so return sau $h$ bar với một ngưỡng cố định.** Mỗi quan sát $X_i$ nhận một label $y_i \in \{-1, 0, 1\}$. Label dựa trên return của giá trong $h$ bar, tính từ bar ngay sau $X_i$. Return lớn hơn $\tau$ cho label 1. Return nhỏ hơn $-\tau$ cho label −1. Return nằm trong khoảng $\pm\tau$ cho label 0. Công thức của sách:
+- **Gần như mọi paper ML trong finance dùng fixed-time horizon method.** Dixon et al. [2016] là một ví dụ gần đây. Phần bibliography của chapter liệt kê nhiều nghiên cứu ML khác.
+- **Cách gán label: so return sau $h$ bar với một ngưỡng cố định.** Mỗi quan sát $X_i$ nhận một label $y_i \in \{-1, 0, 1\}$. Label dựa trên return của giá trong $h$ bar, tính từ bar ngay sau $X_i$. Return lớn hơn $\tau$ cho label 1. Return nhỏ hơn $-\tau$ cho label −1. Return nằm trong khoảng $\pm\tau$ cho label 0. Công thức:
 
   $$
   y_i = \begin{cases} -1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} < -\tau \\ \phantom{-}0 & \text{if } \lvert r_{t_{i,0},\,t_{i,0}+h} \rvert \le \tau \\ \phantom{-}1 & \text{if } r_{t_{i,0},\,t_{i,0}+h} > \tau \end{cases}
@@ -72,29 +90,28 @@ Ghi chú về phạm vi:
   r_{t_{i,0},\,t_{i,0}+h} = \frac{p_{t_{i,0}+h}}{p_{t_{i,0}}} - 1
   $$
 
-- **Tên "fixed-time" đến từ time bar.** Theo sách, literature gần như luôn (almost always) dùng time bar. Khi mỗi bar là một khoảng thời gian cố định, horizon $h$ bar cũng là một khoảng thời gian cố định.
-- **Tác giả khuyên tránh phương pháp này trong hầu hết trường hợp (in most cases), dù nó phổ biến.** Sách nêu hai lý do đầu tiên.
-  - *Time bar có tính chất thống kê kém.* Chapter 2 đã cho thấy điều này. Theo Chapter 2, chuỗi lấy mẫu theo thời gian thường (often) có serial correlation (return tương quan với các return trước nó), heteroscedasticity (phương sai thay đổi theo thời gian) và return không có phân phối normal.
-  - *Cùng một ngưỡng $\tau$ được dùng bất kể volatility đang cao hay thấp.* Ví dụ ngay dưới đây cho thấy hậu quả.
-- **Ví dụ của sách: $\tau = 10^{-2}$ ở hai mức volatility.** Đặt $\tau = 10^{-2}$, tức 1%. Có lúc ta gắn label $y_i = 1$ cho một quan sát khi realized volatility của bar là $\sigma_{t_{i,0}} = 10^{-4}$, ví dụ trong phiên đêm. Có lúc volatility là $\sigma_{t_{i,0}} = 10^{-2}$, ví dụ quanh giờ mở cửa. Sách kết luận rằng với một ngưỡng cố định như vậy, đại đa số (the large majority) label sẽ là 0, kể cả khi return dự đoán được và có ý nghĩa thống kê. Hình 1 vẽ ý này.
-  - *Realized volatility và phiên đêm.* Theo Chapter 2, giờ quanh nửa đêm với futures ít sôi động hơn nhiều so với giờ đầu sau khi mở cửa. Ngoài sách: realized volatility là volatility tính từ giá đã xảy ra. Theo cách tôi đọc, vì ít giao dịch hơn nên giá phiên đêm dao động ít hơn, khớp với $\sigma = 10^{-4}$ của ví dụ.
-  - *Label 0 chiếm đa số ở cả hai lúc, nhất là lúc volatility thấp (ngoài sách).* Theo cách tôi đọc, ý của ví dụ là cùng một ngưỡng 1% bị áp cho hai lúc rất khác nhau. Ở phiên đêm, ngưỡng lớn gấp 100 lần volatility của bar. Một return vượt ngưỡng ở đó là chuyện cực hiếm, nên label gần như luôn là 0. Câu "gắn label 1 trong phiên đêm" của sách vì vậy tả một trường hợp có thể xảy ra, không phải trường hợp thường gặp. Quanh giờ mở cửa, ngưỡng ngang với volatility của bar. Nếu return có phân phối normal quanh 0 (giả định của tôi, cũng là giả định của Hình 1), khoảng 68% return vẫn nằm trong ngưỡng. Label 0 ở đó vẫn chiếm đa số, nhưng ít áp đảo hơn nhiều.
+- **Tên "fixed-time" đến từ time bar.** Literature gần như luôn dùng time bar. Khi mỗi bar là một khoảng thời gian cố định, horizon $h$ bar cũng là một khoảng thời gian cố định.
+- **Tác giả khuyên tránh phương pháp này trong hầu hết trường hợp, dù nó phổ biến.** Có hai lý do đầu tiên.
+  - *Time bar có tính chất thống kê kém (Chapter 2).* Chuỗi lấy mẫu theo thời gian thường có serial correlation, heteroscedasticity và return không có phân phối normal.
+  - *Cùng một ngưỡng $\tau$ được dùng bất kể volatility đang cao hay thấp.*
+- **Ví dụ: $\tau = 10^{-2}$ ở hai mức volatility.** Đặt $\tau = 10^{-2}$, tức 1%. Có lúc ta gắn label $y_i = 1$ cho một quan sát khi realized volatility của bar là $\sigma_{t_{i,0}} = 10^{-4}$, ví dụ trong phiên đêm. Có lúc volatility là $\sigma_{t_{i,0}} = 10^{-2}$, ví dụ quanh giờ mở cửa. Với một ngưỡng cố định như vậy, đại đa số label sẽ là 0, kể cả khi return dự đoán được và có ý nghĩa thống kê. Hình 1 vẽ ý này.
+  - *Label 0 chiếm đa số ở cả hai lúc, nhất là lúc volatility thấp (ngoài sách).* Ở phiên đêm, ngưỡng lớn gấp 100 lần volatility của bar. Một return vượt ngưỡng ở đó là chuyện cực hiếm, nên label gần như luôn là 0. Câu "gắn label 1 trong phiên đêm" của sách vì vậy tả một trường hợp có thể xảy ra, không phải trường hợp thường gặp. Quanh giờ mở cửa, ngưỡng ngang với volatility của bar. Nếu return có phân phối normal quanh 0 (giả định của tôi, cũng là giả định của Hình 1), khoảng 68% return vẫn nằm trong ngưỡng. Label 0 ở đó vẫn chiếm đa số, nhưng ít áp đảo hơn nhiều.
 
 ![Fixed threshold tau against two volatility levels, with the share of labels equal to zero](./figures/03-labeling/fig-fixed-threshold.svg)
 
 *Hình 1. Ví dụ của Section 3.2: cùng một ngưỡng $\tau = 10^{-2}$ ở hai mức volatility. Panel trên: $\sigma = 10^{-4}$, phiên đêm. Panel dưới: $\sigma = 10^{-2}$, quanh giờ mở cửa. Giá trị của $\tau$ và $\sigma$ lấy từ sách. Phần còn lại là ngoài sách: tôi giả định return trên horizon có phân phối normal với độ lệch chuẩn bằng $\sigma$, mỗi đường cong được co cho vừa chiều cao panel của nó, và tỷ lệ label 0 ghi trên hình là phép tính của tôi dưới giả định đó: gần như 100% ở panel trên và khoảng 68% ở panel dưới.*
 
-- **Theo tác giả, gán label bằng ngưỡng cố định trên time bar là một lỗi rất phổ biến (very common error).** Sách đưa ra hai cách làm tốt hơn.
+- **Gán label bằng ngưỡng cố định trên time bar là một lỗi rất phổ biến.** Có hai cách làm tốt hơn.
   - *Ngưỡng thay đổi theo volatility.* Gán label theo ngưỡng $\sigma_{t_{i,0}}$, ước lượng bằng rolling exponentially weighted standard deviation của return. Section 3.3 cho code của bước này.
-  - *Dùng volume bar hoặc dollar bar.* Theo sách, volatility của chúng gần hằng số hơn nhiều. Tính chất này gọi là homoscedasticity, tức phương sai không đổi. Theo Chapter 2, time bar lấy mẫu quá dày khi thị trường ít hoạt động và quá thưa khi thị trường sôi động. Cũng theo Chapter 2, heteroscedasticity gắn với việc lấy mẫu sai như vậy, và dựng bar theo hoạt động giao dịch thì tránh được vấn đề này ngay từ đầu.
-- **Cả hai cải tiến vẫn bỏ sót một lỗi chính (key flaw): đường đi của giá.** Theo tác giả, mọi (every) investment strategy đều có giới hạn stop-loss. Giới hạn đó có thể do portfolio manager tự đặt, do bộ phận risk áp đặt, hoặc do margin call kích hoạt. Tác giả cho rằng xây một strategy kiếm lời từ những vị thế lẽ ra đã bị sàn đóng vì chạm stop-loss là đơn giản không thực tế (simply unrealistic). Ngoài sách: công thức ở trên chỉ dùng giá ở hai đầu $t_{i,0}$ và $t_{i,0}+h$, nên nó không biết giá có chạm stop-loss ở giữa hay không.
-  - *Ai đóng vị thế (ngoài sách).* Chữ "sàn" (exchange) là chữ của sách. Theo cách tôi đọc, ý là vị thế lẽ ra đã bị đóng vì chạm một trong các giới hạn stop-loss vừa kể, dù ai đặt ra giới hạn đó.
-- **Tác giả: gần như không (virtually no) publication nào tính tới điều này khi gán label.** Ông viết rằng việc đó cho thấy một điều về tình trạng hiện nay của investment literature. Ngoài sách: theo cách tôi đọc, ông ngụ ý literature còn xa thực tế giao dịch.
+  - *Dùng volume bar hoặc dollar bar.* Lý do là volatility của chúng gần hằng số hơn nhiều (homoscedasticity).
+- **Cả hai cải tiến vẫn bỏ sót một lỗi chính: đường đi của giá.** Mọi investment strategy đều có giới hạn stop-loss. Giới hạn đó có thể do portfolio manager tự đặt, do bộ phận risk áp đặt, hoặc do margin call kích hoạt. Xây một strategy kiếm lời từ những vị thế lẽ ra đã bị sàn đóng vì chạm stop-loss là đơn giản không thực tế. Ngoài sách: công thức ở trên chỉ dùng giá ở hai đầu $t_{i,0}$ và $t_{i,0}+h$, nên nó không biết giá có chạm stop-loss ở giữa hay không.
+  - *Ai đóng vị thế (ngoài sách).* Chữ "sàn" (exchange) là chữ của sách. Ý là vị thế lẽ ra đã bị đóng vì chạm một trong các giới hạn stop-loss vừa kể, dù ai đặt ra giới hạn đó.
+- **Gần như không publication nào tính tới điều này khi gán label.** Tác giả cho rằng việc đó cho thấy một điều về tình trạng hiện nay của investment literature. Ngoài sách: ông ngụ ý literature còn xa thực tế giao dịch.
 
 ### 3.3 Computing dynamic thresholds
 
-- **Giới hạn profit taking và stop-loss nên là hàm của rủi ro của bet.** Theo sách, trong thực tế ta muốn đặt hai giới hạn này theo rủi ro mà bet gánh. Nếu dùng một $\tau$ cố định, so với volatility đang có thì có lúc ta đặt mục tiêu quá cao ($\tau \gg \sigma_{t_{i,0}}$), có lúc quá thấp ($\tau \ll \sigma_{t_{i,0}}$).
-- **Snippet 3.1 (`getDailyVol`) ước lượng daily volatility tại các điểm trong ngày.** Theo sách, hàm tính daily volatility, tức volatility của return trên khoảng một ngày, tại từng timestamp trong ngày (intraday) của chuỗi giá. Cách tính là exponentially weighted moving standard deviation với span `span0` ngày, mặc định 100, qua hàm `pandas.Series.ewm`. Bản in (cả text layer của PDF) viết `close.index[df0–1]` với dấu gạch ngang dài, Python cần dấu trừ, nên code dưới đây đã sửa. Ngoài sách: với mỗi timestamp, code tìm bar cách đó khoảng một ngày bằng `searchsorted`, tính return trên khoảng một ngày đó, rồi lấy EW standard deviation của chuỗi return này.
+- **Giới hạn profit taking và stop-loss nên là hàm của rủi ro của bet.** Trong thực tế ta muốn đặt hai giới hạn này theo rủi ro mà bet gánh. Nếu dùng một $\tau$ cố định, so với volatility đang có thì có lúc ta đặt mục tiêu quá cao ($\tau \gg \sigma_{t_{i,0}}$), có lúc quá thấp ($\tau \ll \sigma_{t_{i,0}}$).
+- **Snippet 3.1 (`getDailyVol`) ước lượng daily volatility tại các điểm trong ngày.** Hàm tính daily volatility tại từng timestamp intraday của chuỗi giá. Cách tính là exponentially weighted moving standard deviation với span `span0` ngày, mặc định 100, qua hàm `pandas.Series.ewm`. Bản in (cả text layer của PDF) viết `close.index[df0–1]` với dấu gạch ngang dài, Python cần dấu trừ, nên code dưới đây đã sửa. Ngoài sách: với mỗi timestamp, code tìm bar cách đó khoảng một ngày bằng `searchsorted`, tính return trên khoảng một ngày đó, rồi lấy EW standard deviation của chuỗi return này.
   - *Span đếm dòng, không đếm ngày (ngoài sách).* Sách nói span tính bằng ngày, nhưng `ewm(span=...)` của pandas đếm số dòng của chuỗi, không đếm ngày. Hai cách hiểu chỉ trùng nhau khi chuỗi có một dòng mỗi ngày.
 
 ```python
@@ -108,17 +125,17 @@ def getDailyVol(close,span0=100):
     return df0
 ```
 
-- **Theo sách, có thể (can) dùng output của hàm làm mức mặc định cho giới hạn profit taking và stop-loss trong phần còn lại của chapter.** Ngoài sách: trong code của các section sau, output này đi vào tham số `trgt`. Phần Exercises của sách cũng dùng output của Snippet 3.1 làm `trgt`.
+- **Có thể dùng output của hàm làm mức mặc định cho giới hạn profit taking và stop-loss trong phần còn lại của chapter.** Ngoài sách: trong code của các section sau, output này đi vào tham số `trgt`. Phần Exercises của sách cũng dùng output của Snippet 3.1 làm `trgt`.
 
 ### 3.4 The triple-barrier method
 
-- **Một phương pháp mà tác giả chưa thấy trong literature.** Tác giả nghĩ (I think) một người làm đầu tư chuyên nghiệp sẽ đồng ý rằng phương pháp này hợp lý hơn. Ông gọi nó là triple-barrier method, vì nó gán label cho một quan sát theo barrier (rào chắn) bị chạm đầu tiên trong ba barrier.
+- **Một phương pháp mà tác giả chưa thấy trong literature.** Ông nghĩ một người làm đầu tư chuyên nghiệp sẽ đồng ý rằng phương pháp này hợp lý hơn. Tên của nó là triple-barrier method, vì nó gán label cho một quan sát theo barrier bị chạm đầu tiên trong ba barrier.
 - **Ba barrier: hai ngang và một dọc.**
-  - *Hai barrier ngang.* Đó là giới hạn profit taking và giới hạn stop-loss. Độ rộng của chúng là hàm động của volatility ước lượng, realized hoặc implied. Ngoài sách: implied volatility là volatility suy ra từ giá option.
+  - *Hai barrier ngang.* Đó là giới hạn profit taking và giới hạn stop-loss. Độ rộng của chúng là hàm động của volatility ước lượng, realized hoặc implied.
   - *Barrier dọc.* Đó là giới hạn hết hạn (expiration limit), tính bằng số bar trôi qua kể từ khi mở vị thế.
-- **Label theo barrier chạm trước.** Chạm barrier trên trước thì label là 1. Chạm barrier dưới trước thì label là −1. Chạm barrier dọc trước thì có hai lựa chọn: lấy dấu của return, hoặc gán 0. Tác giả thích lựa chọn thứ nhất, vì nó ứng với việc hiện thực hoá một khoản lời hoặc lỗ trong giới hạn. Ông khuyên người đọc tự thử xem label 0 có hợp hơn với bài toán của mình không.
-  - *Vì sao lấy dấu của return (ngoài sách).* Theo cách tôi đọc, khi hết hạn thì vị thế được đóng ở giá lúc đó, nên nó vẫn mang một khoản lời hoặc lỗ thật. "Trong giới hạn" là khoản đó nằm giữa hai barrier ngang.
-- **Phương pháp phụ thuộc đường đi (path-dependent).** Để gán label, phải xét toàn bộ đường giá trong $[t_{i,0},\, t_{i,0}+h]$, với $h$ xác định barrier dọc. Gọi $t_{i,1}$ là thời điểm barrier đầu tiên bị chạm. Return dùng để gán label cho quan sát $X_i$ là $r_{t_{i,0},\,t_{i,1}}$, tức return từ lúc vào lệnh tới lúc chạm barrier đầu tiên. Sách lưu ý hai điều: $t_{i,1} \le t_{i,0}+h$, và hai barrier ngang không nhất thiết đối xứng.
+- **Label theo barrier chạm trước.** Chạm barrier trên trước thì label là 1. Chạm barrier dưới trước thì label là −1. Chạm barrier dọc trước thì có hai lựa chọn: lấy dấu của return, hoặc gán 0. Tác giả thích lựa chọn thứ nhất, vì nó ứng với việc hiện thực hoá một khoản lời hoặc lỗ trong giới hạn. Người đọc nên tự thử xem label 0 có hợp hơn với bài toán của mình không.
+  - *Vì sao lấy dấu của return (ngoài sách).* Khi hết hạn thì vị thế được đóng ở giá lúc đó, nên nó vẫn mang một khoản lời hoặc lỗ thật. "Trong giới hạn" là khoản đó nằm giữa hai barrier ngang.
+- **Phương pháp phụ thuộc đường đi (path-dependent).** Để gán label, phải xét toàn bộ đường giá trong $[t_{i,0},\, t_{i,0}+h]$, với $h$ xác định barrier dọc. Gọi $t_{i,1}$ là thời điểm barrier đầu tiên bị chạm. Return dùng để gán label cho quan sát $X_i$ là $r_{t_{i,0},\,t_{i,1}}$, tức return từ lúc vào lệnh tới lúc chạm barrier đầu tiên. Lưu ý hai điều: $t_{i,1} \le t_{i,0}+h$, và hai barrier ngang không nhất thiết đối xứng.
 - **Snippet 3.2 (`applyPtSlOnT1`) tìm thời điểm chạm từng barrier.** Hàm nhận bốn tham số: `close`, `events` (dataframe có cột `t1` và `trgt`), `ptSl` và `molecule`. Nếu `t1` là NaN thì không có barrier dọc. Với mỗi event, hàm lấy đường giá từ lúc vào lệnh tới `t1`, đổi thành return theo `side`, rồi ghi thời điểm sớm nhất return xuống dưới mức stop-loss và lên trên mức profit taking. Output là dataframe chứa timestamp (nếu có) mà mỗi barrier bị chạm. Bản text trích ra mất thụt đầu dòng sau chỗ ngắt trang, code dưới đây đã thụt lại. Bản in còn đọc cột `side` của `events`, dù danh sách tham số chỉ nêu `t1` và `trgt`. Cột này được thêm ở Snippet 3.3. Ngoài sách: `.iteritems()` đã bị bỏ ở pandas 2.0, bản mới dùng `.items()`.
 
 ```python
@@ -138,7 +155,7 @@ def applyPtSlOnT1(close,events,ptSl,molecule):
     return out
 ```
 
-- **Tám cấu hình barrier.** Mỗi barrier có thể bị tắt. Sách ký hiệu một cấu hình bằng bộ ba [pt,sl,t1], với 1 là barrier bật và 0 là barrier tắt. Tám cấu hình chia thành ba nhóm: ba cấu hình hữu ích, ba cấu hình kém thực tế và hai cấu hình phi logic (Bảng 1). Sách không giải thích vì sao cấu hình [0,0,1] vẫn có thể hữu ích với volume, dollar hoặc information-driven bar khi nhiều forecast được cập nhật trong horizon.
+- **Tám cấu hình barrier.** Mỗi barrier có thể bị tắt. Một cấu hình được ký hiệu bằng bộ ba [pt,sl,t1], với 1 là barrier bật và 0 là barrier tắt. Tám cấu hình chia thành ba nhóm: ba cấu hình hữu ích, ba cấu hình kém thực tế và hai cấu hình phi logic (Bảng 1). Sách không giải thích vì sao cấu hình [0,0,1] vẫn có thể hữu ích với volume, dollar hoặc information-driven bar khi nhiều forecast được cập nhật trong horizon.
 
 | Cấu hình | Nhóm | Ý nghĩa theo sách |
 |---|---|---|
@@ -153,7 +170,7 @@ def applyPtSlOnT1(close,events,ptSl,molecule):
 
 *Bảng 1. Tám cấu hình barrier [pt,sl,t1], với 1 là bật và 0 là tắt. Bảng do tôi gom từ phần chữ của Section 3.4. Cách xếp bảng là của tôi, nội dung từng ô là của sách.*
 
-- **Figure 3.1 của sách: hai cấu hình trên đường giá thật.** Panel (a) dùng cấu hình [1,1,0], và barrier ngang dưới bị chạm trước. Panel (b) dùng cấu hình [1,1,1], và barrier dọc bị chạm trước. Phần chữ của sách nói "bên trái" và "bên phải", nhưng trang in xếp panel (a) ở trên panel (b). Hình 2 vẽ lại ý đó trên dữ liệu giả lập. Ngoài sách: Figure 3.1 không nêu tên chuỗi giá. Đọc bằng mắt, trong cả hai panel hai barrier ngang nằm gần đối xứng quanh giá lúc vào lệnh, và ở panel (a) khung barrier kéo tới mép phải vì không có barrier dọc.
+- **Figure 3.1: hai cấu hình trên đường giá thật.** Panel (a) dùng cấu hình [1,1,0], và barrier ngang dưới bị chạm trước. Panel (b) dùng cấu hình [1,1,1], và barrier dọc bị chạm trước. Phần chữ của sách nói "bên trái" và "bên phải", nhưng trang in xếp panel (a) ở trên panel (b). Hình 2 vẽ lại ý đó trên dữ liệu giả lập. Ngoài sách: Figure 3.1 không nêu tên chuỗi giá. Đọc bằng mắt, trong cả hai panel hai barrier ngang nằm gần đối xứng quanh giá lúc vào lệnh, và ở panel (a) khung barrier kéo tới mép phải vì không có barrier dọc.
 
 ![Two synthetic price paths with three barriers each; the lower barrier is touched first in the first, the vertical barrier in the second](./figures/03-labeling/fig-triple-barrier.svg)
 
@@ -162,7 +179,7 @@ def applyPtSlOnT1(close,events,ptSl,molecule):
 ### 3.5 Learning side and size
 
 - **Mục tiêu: gán label sao cho thuật toán ML học được cả side và size của bet.** Ta muốn học side khi không có model nền nào đặt dấu (long hay short) cho vị thế.
-- **Không biết side thì không phân biệt được barrier profit taking với barrier stop-loss.** Lý do là việc phân biệt đó cần biết side. Vì vậy, theo sách, học side đòi hỏi hoặc không có barrier ngang, hoặc hai barrier ngang phải đối xứng. Ngoài sách: với vị thế long, barrier trên là chốt lời và barrier dưới là cắt lỗ. Với vị thế short thì ngược lại. Vì không biết barrier nào là chốt lời, ta không thể cho barrier chốt lời và barrier cắt lỗ hai độ rộng khác nhau.
+- **Không biết side thì không phân biệt được barrier profit taking với barrier stop-loss.** Lý do là việc phân biệt đó cần biết side. Vì vậy, học side đòi hỏi hoặc không có barrier ngang, hoặc hai barrier ngang phải đối xứng. Ngoài sách: với vị thế long, barrier trên là chốt lời và barrier dưới là cắt lỗ. Với vị thế short thì ngược lại. Vì không biết barrier nào là chốt lời, ta không thể cho barrier chốt lời và barrier cắt lỗ hai độ rộng khác nhau.
 - **Snippet 3.3 (`getEvents`) tìm thời điểm chạm barrier đầu tiên.** Hàm nhận `close`, `tEvents`, `ptSl` (một số float đặt độ rộng cho cả hai barrier), `t1` (truyền `False` để tắt barrier dọc), `trgt`, `minRet` và `numThreads`. Theo các comment trong code, hàm làm ba bước. Bước 1 lấy `trgt` tại các `tEvents` và giữ những event có `trgt` lớn hơn `minRet`. Bước 2 lấy `t1`, tức thời gian giữ tối đa. Bước 3 dựng bảng `events` rồi gọi `applyPtSlOnT1` cho từng event.
 
 ```python
@@ -183,10 +200,10 @@ def getEvents(close,tEvents,ptSl,trgt,minRet,numThreads,t1=False):
     return events
 ```
 
-- **Thời điểm chạm đầu tiên là thời điểm sớm nhất trong ba thời điểm.** `applyPtSlOnT1` trả về thời điểm mỗi barrier bị chạm, nếu có. Thời điểm chạm đầu tiên là thời điểm sớm nhất trong số đó. Output của `getEvents` có hai cột: `t1` là timestamp barrier đầu tiên bị chạm, `trgt` là target đã dùng để dựng hai barrier ngang.
-- **Side được gán bằng 1 một cách tuỳ ý.** Vì phải học side, sách truyền `ptSl=[ptSl,ptSl]` và gán side luôn là long. Theo sách, hai barrier ngang đối xứng nên side không ảnh hưởng tới thời điểm chạm đầu tiên.
-- **Chi phí tính toán: tới một tỷ điều kiện trên một instrument.** Sách đưa ví dụ $I = 10^6$ quan sát và $h = 10^3$ bar. Khi đó số điều kiện cần xét lên tới một tỷ trên một instrument. Theo sách, nhiều tác vụ ML tốn kém về tính toán nếu không quen multi-threading, và đây là một trong số đó. Hàm `mpPandasObj` gọi một multiprocessing engine, được giải thích kỹ ở Chapter 20. Ở đây chỉ cần biết hàm này chạy `applyPtSlOnT1` song song. Ngoài sách: một tỷ là tích $10^6 \times 10^3 = 10^9$, vì mỗi quan sát phải dò tối đa $h$ bar.
-- **Snippet 3.4 tạo barrier dọc.** Với mỗi index trong `tEvents`, code tìm timestamp của bar giá kế tiếp, tại hoặc ngay sau `numDays` ngày. Barrier dọc này được truyền vào `getEvents` qua tham số tuỳ chọn `t1`. Dòng cuối có comment "NaNs at end". Ngoài sách: tôi đọc comment đó là các event ở cuối chuỗi, khi không còn bar nào sau `numDays` ngày, sẽ không có barrier dọc (NaN). Ở Section 3.4 sách định nghĩa barrier dọc bằng số bar, còn snippet này đo bằng số ngày.
+- **Thời điểm chạm đầu tiên là thời điểm sớm nhất trong ba thời điểm.** `applyPtSlOnT1` trả về thời điểm mỗi barrier bị chạm, nếu có. Output của `getEvents` có hai cột: `t1` là timestamp barrier đầu tiên bị chạm, `trgt` là target đã dùng để dựng hai barrier ngang.
+- **Side được gán bằng 1 một cách tuỳ ý.** Vì phải học side, code truyền `ptSl=[ptSl,ptSl]` và gán side luôn là long. Hai barrier ngang đối xứng nên side không ảnh hưởng tới thời điểm chạm đầu tiên.
+- **Chi phí tính toán: tới một tỷ điều kiện trên một instrument.** Với $I = 10^6$ quan sát và $h = 10^3$ bar, số điều kiện cần xét lên tới một tỷ trên một instrument. Nhiều tác vụ ML tốn kém về tính toán nếu không quen multi-threading, và đây là một trong số đó. Hàm `mpPandasObj` gọi một multiprocessing engine (Chapter 20) để chạy `applyPtSlOnT1` song song.
+- **Snippet 3.4 tạo barrier dọc.** Với mỗi index trong `tEvents`, code tìm timestamp của bar giá kế tiếp, tại hoặc ngay sau `numDays` ngày. Barrier dọc này được truyền vào `getEvents` qua tham số tuỳ chọn `t1`. Dòng cuối có comment "NaNs at end". Ngoài sách: comment đó nghĩa là các event ở cuối chuỗi, khi không còn bar nào sau `numDays` ngày, sẽ không có barrier dọc (NaN). Ở Section 3.4 sách định nghĩa barrier dọc bằng số bar, còn snippet này đo bằng số ngày.
 
 ```python
 t1=close.index.searchsorted(tEvents+pd.Timedelta(days=numDays))
@@ -194,7 +211,7 @@ t1=t1[t1<close.shape[0]]
 t1=pd.Series(close.index[t1],index=tEvents[:t1.shape[0]]) # NaNs at end
 ```
 
-- **Snippet 3.5 (`getBins`) gán label.** Hàm nhận bảng `events` vừa nói và chuỗi giá `close`. Output có hai cột. `ret` là return thực hiện tại barrier đầu tiên bị chạm. `bin` là label trong $\{-1, 0, 1\}$, lấy theo dấu của kết quả. Theo sách, có thể dễ dàng chỉnh hàm để gán label 0 cho các event mà barrier dọc bị chạm trước, và sách để việc này làm bài tập. Code của hàm được chép ở Section 3.6, dưới dạng bản mở rộng Snippet 3.7. Ngoài sách: `np.sign` chỉ cho 0 khi return đúng bằng 0, nên với giá liên tục thì bản gốc gần như chỉ cho label −1 và 1.
+- **Snippet 3.5 (`getBins`) gán label.** Hàm nhận bảng `events` vừa nói và chuỗi giá `close`. Output có hai cột. `ret` là return thực hiện tại barrier đầu tiên bị chạm. `bin` là label trong $\{-1, 0, 1\}$, lấy theo dấu của kết quả. Có thể dễ dàng chỉnh hàm để gán label 0 cho các event mà barrier dọc bị chạm trước, và việc này được để làm bài tập. Code của hàm được chép ở Section 3.6, dưới dạng bản mở rộng Snippet 3.7. Ngoài sách: `np.sign` chỉ cho 0 khi return đúng bằng 0, nên với giá liên tục thì bản gốc gần như chỉ cho label −1 và 1.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
@@ -215,8 +232,8 @@ flowchart TD
 
 ### 3.6 Meta-labeling
 
-- **Bài toán: đã có model đặt side, chỉ cần học size.** Size ở đây bao gồm cả khả năng không bet, tức size 0. Theo sách, người làm nghề gặp tình huống này thường xuyên (regularly). Ta thường biết mình muốn mua hay bán một sản phẩm, và câu hỏi duy nhất còn lại là nên mạo hiểm bao nhiêu tiền cho bet đó. Ta không muốn thuật toán ML học side, chỉ muốn nó cho biết size phù hợp.
-- **Tác giả: tới nay chưa sách hay paper nào bàn bài toán phổ biến này.** Ông gọi bài toán là meta-labeling, vì ta muốn xây một model ML thứ cấp (secondary) học cách dùng một model sơ cấp (primary) ngoại sinh (exogenous). Ngoài sách: "ngoại sinh" ở đây nghĩa là primary model được xây bên ngoài hệ ML đang huấn luyện. Theo cách tôi đọc, "học cách dùng" nghĩa là secondary model học khi nào nên theo bet mà primary model đề xuất và với size bao nhiêu, như các bullet dưới đây nói rõ.
+- **Bài toán: đã có model đặt side, chỉ cần học size.** Size ở đây bao gồm cả khả năng không bet, tức size 0. Người làm nghề gặp tình huống này thường xuyên. Ta thường biết mình muốn mua hay bán một sản phẩm, và câu hỏi duy nhất còn lại là nên mạo hiểm bao nhiêu tiền cho bet đó. Ta không muốn thuật toán ML học side, chỉ muốn nó cho biết size phù hợp.
+- **Tới nay chưa sách hay paper nào bàn bài toán phổ biến này.** Tác giả gọi bài toán là meta-labeling, vì ta muốn xây một model ML thứ cấp (secondary) học cách dùng một model sơ cấp (primary) ngoại sinh (exogenous).
 - **Thay đổi thứ nhất ở `getEvents` (Snippet 3.6): thêm tham số `side`.** Tham số này tuỳ chọn, mặc định là `None`, và chứa side của các bet do primary model quyết định. Khi `side` khác `None`, hàm hiểu là đang meta-labeling.
 - **Thay đổi thứ hai: hai barrier ngang không cần đối xứng.** Vì đã biết side, ta phân biệt được profit taking với stop-loss. `ptSl` giờ là list hai số không âm. `ptSl[0]` nhân với `trgt` cho độ rộng barrier trên. `ptSl[1]` nhân với `trgt` cho độ rộng barrier dưới. Số nào bằng 0 thì barrier tương ứng bị tắt. Code dưới đây chỉ chép các dòng khác với Snippet 3.3. Bản in truyền `close=inst['Close']`, trong khi `inst` không được định nghĩa ở đâu trong chapter, nên code dưới đây dùng `close`.
 
@@ -247,7 +264,7 @@ $$
 \text{bin}_i = \begin{cases} 1 & \text{if } \text{side}_i \cdot \text{ret}_i > 0 \\ 0 & \text{otherwise} \end{cases}
 $$
 
-- **Label giờ chỉ còn hai giá trị: nhận bet hay bỏ qua.** Giá trị của `out['bin']` giờ là $\{0, 1\}$ thay vì $\{-1, 0, 1\}$ như trước. Thuật toán ML được huấn luyện để quyết định nhận bet hay bỏ qua, một dự đoán nhị phân thuần tuý. Khi label dự đoán là 1, xác suất của dự đoán thứ cấp này được dùng để suy ra size của bet. Chapter 10 (Section 10.3) chỉ cách đổi xác suất đó thành bet size. Side, tức dấu của vị thế, đã do primary model đặt. Bảng 2 đặt hai cách gán label cạnh nhau, và Hình 4 vẽ cả hệ thống. Ngoài sách: công thức ngay trên là cách tôi viết lại hai dòng code có comment "meta-labeling". Theo công thức của Chapter 10, xác suất càng cao hơn 1/2 thì bet càng lớn.
+- **Label giờ chỉ còn hai giá trị: nhận bet hay bỏ qua.** Giá trị của `out['bin']` giờ là $\{0, 1\}$ thay vì $\{-1, 0, 1\}$ như trước. Thuật toán ML được huấn luyện để quyết định nhận bet hay bỏ qua, một dự đoán nhị phân thuần tuý. Khi label dự đoán là 1, xác suất của dự đoán thứ cấp này được dùng để suy ra size của bet. Chapter 10 (Section 10.3) chỉ cách đổi xác suất đó thành bet size. Side, tức dấu của vị thế, đã do primary model đặt. Bảng 2 đặt hai cách gán label cạnh nhau, và Hình 4 vẽ cả hệ thống. Ngoài sách: công thức ngay trên là cách tôi viết lại hai dòng code có comment "meta-labeling".
   - *`ret` trong công thức và trong code (ngoài sách).* Trong công thức, $\text{ret}_i$ là return của giá ở dòng code đầu tiên, trước khi nhân với side. Sau dòng code thứ hai, cột `ret` trong code đã chứa tích side × return.
 
 | | Learning side and size (3.5) | Meta-labeling (3.6) |
@@ -278,14 +295,14 @@ flowchart TD
 
 ### 3.7 How to use meta-labeling
 
-- **Phân loại nhị phân có đánh đổi giữa hai loại lỗi.** Hai loại lỗi là type-I error (false positive, báo có mà thực ra không) và type-II error (false negative, báo không mà thực ra có). Nhìn chung (in general), tăng true positive rate của một binary classifier có xu hướng (will tend to) làm tăng false positive rate của nó. ROC curve (receiver operating characteristic) của một binary classifier đo cái giá của việc tăng true positive rate, tính bằng việc phải chấp nhận false positive rate cao hơn.
+- **Phân loại nhị phân có đánh đổi giữa hai loại lỗi.** Hai loại lỗi là type-I error (false positive) và type-II error (false negative). Nhìn chung, tăng true positive rate của một binary classifier có xu hướng làm tăng false positive rate của nó. ROC curve (receiver operating characteristic) của một binary classifier đo cái giá của việc tăng true positive rate, tính bằng việc phải chấp nhận false positive rate cao hơn.
 - **Figure 3.2 vẽ confusion matrix bằng diện tích.** Hình vuông là toàn bộ tập quan sát. Hình chữ nhật bên trái chứa các quan sát có điều kiện cần tìm (positives). Hình chữ nhật bên phải chứa các quan sát không có điều kiện đó (negatives). Ellipse chứa các quan sát mà classifier dự đoán là có điều kiện. Vùng TP chứa các true positive và vùng TN chứa các true negative. Hai loại lỗi là false positive (FP) và false negative (FN). Hình 5 vẽ lại figure này.
 
 ![Confusion matrix as areas: a square split into positives and negatives, with an ellipse of predicted positives](./figures/03-labeling/fig-confusion.svg)
 
 *Hình 5. Confusion matrix dưới dạng diện tích. Vẽ lại theo Figure 3.2 của sách: giữ bố cục hình vuông chia đôi, ellipse ở giữa và bốn vùng TP, FN, TN, FP. Phần tôi thêm: tô đỏ nhạt hai vùng lỗi (sách tô xám), tên đầy đủ của bốn vùng, và bốn dòng ở dưới hình về ellipse, precision, recall và accuracy, viết theo phần chữ của sách.*
 
-- **Precision, recall và accuracy là tỷ lệ diện tích.** Precision là diện tích TP chia diện tích ellipse. Recall là diện tích TP chia diện tích hình chữ nhật bên trái. Recall còn gọi là true positive rate. Theo sách, trong bài toán phân loại nó tương tự "power" trong kiểm định giả thuyết. Accuracy là tổng diện tích TP và TN chia diện tích cả hình vuông. Ngoài sách: viết bằng số quan sát, ba định nghĩa đó là
+- **Precision, recall và accuracy là tỷ lệ diện tích.** Precision là diện tích TP chia diện tích ellipse. Recall là diện tích TP chia diện tích hình chữ nhật bên trái. Recall còn gọi là true positive rate. Trong bài toán phân loại, nó tương tự "power" trong kiểm định giả thuyết. Accuracy là tổng diện tích TP và TN chia diện tích cả hình vuông. Ngoài sách: viết bằng số quan sát, ba định nghĩa đó là
 
   $$
   \begin{gathered}
@@ -295,12 +312,12 @@ flowchart TD
   \end{gathered}
   $$
 
-- **Precision cao hơn thường đi kèm recall thấp hơn.** Theo sách, nhìn chung (in general) giảm vùng FP phải trả giá bằng việc tăng vùng FN. Lý do là precision cao hơn thường (typically) nghĩa là ít lần gọi positive hơn, nên recall thấp hơn.
-- **F1-score đo hiệu quả tổng thể bằng trung bình điều hoà của precision và recall.** Theo sách, vẫn có một tổ hợp precision và recall nào đó tối đa hoá hiệu quả tổng thể của classifier. F1-score đo hiệu quả đó bằng trung bình điều hoà (harmonic average) của precision và recall. Chapter 14 bàn thêm. Ngoài sách: công thức là $F_1 = \dfrac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$.
-- **Cách dùng: model có recall cao trước, meta-labeling sửa precision sau.** Theo sách, meta-labeling đặc biệt (particularly) hữu ích khi muốn F1 cao hơn.
+- **Precision cao hơn thường đi kèm recall thấp hơn.** Nhìn chung, giảm vùng FP phải trả giá bằng việc tăng vùng FN. Lý do là precision cao hơn thường nghĩa là ít lần gọi positive hơn, nên recall thấp hơn.
+- **F1-score đo hiệu quả tổng thể bằng trung bình điều hoà của precision và recall.** Vẫn có một tổ hợp precision và recall nào đó tối đa hoá hiệu quả tổng thể của classifier. F1-score đo hiệu quả đó bằng trung bình điều hoà (harmonic average) của precision và recall. Chapter 14 bàn thêm. Ngoài sách: công thức là $F_1 = \dfrac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$.
+- **Cách dùng: model có recall cao trước, meta-labeling sửa precision sau.** Meta-labeling đặc biệt hữu ích khi muốn F1 cao hơn.
   - *Bước 1.* Xây một model đạt recall cao, kể cả khi precision không cao lắm.
   - *Bước 2.* Sửa precision thấp bằng cách áp meta-labeling lên các positive mà primary model dự đoán.
-- **Meta-labeling tăng F1 bằng cách lọc bỏ false positive.** Theo sách, meta-labeling sẽ tăng F1 bằng cách lọc bỏ false positive, trong bối cảnh phần lớn positive đã được primary model tìm ra. Nói cách khác, vai trò của secondary model là xác định một positive của primary model là thật hay giả. Mục đích của nó không phải tìm ra cơ hội bet. Mục đích của nó là quyết định nên hành động hay bỏ qua cơ hội đã được đưa tới. Ngoài sách: Bảng 3 là một ví dụ số, trong đó primary model gọi 300 positive và trúng 90 trong 100 positive thật. Secondary model giữ lại 120 lần gọi, trong đó 80 lần trúng. Precision tăng từ 0,30 lên khoảng 0,67, recall giảm từ 0,90 xuống 0,80, và F1 tăng từ 0,45 lên khoảng 0,73:
+- **Meta-labeling tăng F1 bằng cách lọc bỏ false positive.** Bối cảnh là phần lớn positive đã được primary model tìm ra. Nói cách khác, vai trò của secondary model là xác định một positive của primary model là thật hay giả. Mục đích của nó không phải tìm ra cơ hội bet. Mục đích của nó là quyết định nên hành động hay bỏ qua cơ hội đã được đưa tới. Ngoài sách: Bảng 3 là một ví dụ số, trong đó primary model gọi 300 positive và trúng 90 trong 100 positive thật. Secondary model giữ lại 120 lần gọi, trong đó 80 lần trúng. Precision tăng từ 0,30 lên khoảng 0,67, recall giảm từ 0,90 xuống 0,80, và F1 tăng từ 0,45 lên khoảng 0,73:
 
   $$
   \begin{gathered}
@@ -318,32 +335,32 @@ flowchart TD
 
 *Bảng 3. Ví dụ số về cách meta-labeling nâng F1 khi lọc bỏ false positive. Toàn bộ là ngoài sách: một tập giả định 1.000 quan sát, trong đó 100 positive. Mọi con số trong bảng là giả định và phép tính của tôi.*
 
-- **Bốn lý do khác khiến tác giả gọi meta-labeling là một công cụ rất mạnh (very powerful).**
-  - *Thứ nhất: xây ML trên nền một white box.* Thuật toán ML thường bị chê là black box (Chapter 1). Meta-labeling cho phép xây một hệ ML trên nền một white box, ví dụ một fundamental model dựa trên lý thuyết kinh tế. Theo tác giả, khả năng biến một fundamental model thành ML model nên (should) khiến meta-labeling đặc biệt hữu ích cho các firm "quantamental". Ngoài sách: black box là thứ cho ra kết quả mà người dùng không thấy được vì sao, white box là thứ người dùng đọc và kiểm tra được. Fundamental model là model dựa trên số liệu kinh doanh và kinh tế, như doanh thu hay lợi nhuận của công ty, thay vì chỉ dựa trên chuỗi giá.
-  - *Thứ hai: tác hại của overfitting bị giới hạn (limited).* Lý do là ML không quyết định side của bet, chỉ quyết định size. Ngoài sách: overfitting là khi model khớp cả phần nhiễu của dữ liệu huấn luyện, nên chạy kém trên dữ liệu mới. Theo cách tôi đọc, một secondary model bị overfit tệ nhất chỉ chọn sai size hoặc bỏ qua một bet tốt, chứ không đặt ngược chiều với primary model.
-  - *Thứ ba: tách side khỏi size cho phép những cấu trúc strategy tinh vi.* Ví dụ của sách: các feature dẫn dắt một đợt tăng giá có thể khác các feature dẫn dắt một đợt bán tháo. Khi đó có thể xây một ML strategy chỉ cho vị thế long, dựa trên khuyến nghị mua của một primary model. Song song là một ML strategy chỉ cho vị thế short, dựa trên khuyến nghị bán của một primary model hoàn toàn khác.
-  - *Thứ tư: size quan trọng ngang việc tìm ra cơ hội.* Theo tác giả, đạt accuracy cao ở các bet nhỏ và accuracy thấp ở các bet lớn sẽ làm bạn phá sản. Định size cho đúng quan trọng ngang việc tìm ra cơ hội tốt. Vì vậy, theo tác giả, hợp lý khi xây một thuật toán ML chỉ tập trung làm đúng quyết định then chốt đó. Chapter 10 quay lại điểm này.
-- **Theo kinh nghiệm của tác giả, model meta-labeling có thể (can) cho kết quả vững và đáng tin hơn model dùng standard labeling.** Chapter 4 dùng tên này cho label theo dấu của return, trong $\{-1, 1\}$, đối lại với label $\{0, 1\}$ của meta-labeling. Ngoài sách: theo cách tôi đọc, trong chapter này đó là label của Section 3.5, nơi ML học cả side.
+- **Bốn lý do khác khiến tác giả gọi meta-labeling là một công cụ rất mạnh.**
+  - *Thứ nhất: xây ML trên nền một white box.* Thuật toán ML thường bị chê là black box (Chapter 1). Meta-labeling cho phép xây một hệ ML trên nền một white box, ví dụ một fundamental model dựa trên lý thuyết kinh tế. Khả năng biến một fundamental model thành ML model hẳn sẽ khiến meta-labeling đặc biệt hữu ích cho các firm "quantamental".
+  - *Thứ hai: tác hại của overfitting bị giới hạn.* Lý do là ML không quyết định side của bet, chỉ quyết định size. Ngoài sách: một secondary model bị overfit tệ nhất chỉ chọn sai size hoặc bỏ qua một bet tốt, chứ không đặt ngược chiều với primary model.
+  - *Thứ ba: tách side khỏi size cho phép những cấu trúc strategy tinh vi.* Ví dụ: các feature dẫn dắt một đợt tăng giá có thể khác các feature dẫn dắt một đợt bán tháo. Khi đó có thể xây một ML strategy chỉ cho vị thế long, dựa trên khuyến nghị mua của một primary model. Song song là một ML strategy chỉ cho vị thế short, dựa trên khuyến nghị bán của một primary model hoàn toàn khác.
+  - *Thứ tư: size quan trọng ngang việc tìm ra cơ hội.* Đạt accuracy cao ở các bet nhỏ và accuracy thấp ở các bet lớn sẽ làm bạn phá sản. Định size cho đúng quan trọng ngang việc tìm ra cơ hội tốt. Vì vậy, hợp lý khi xây một thuật toán ML chỉ tập trung làm đúng quyết định then chốt đó. Chapter 10 quay lại điểm này.
+- **Theo kinh nghiệm của tác giả, model meta-labeling có thể cho kết quả vững và đáng tin hơn model dùng standard labeling.** Chapter 4 dùng tên này cho label theo dấu của return, trong $\{-1, 1\}$, đối lại với label $\{0, 1\}$ của meta-labeling. Ngoài sách: trong chapter này đó là label của Section 3.5, nơi ML học cả side.
 
 ### 3.8 The quantamental way
 
-- **Bối cảnh: nhiều hedge fund đang chuyển sang hướng quantamental.** Theo sách, báo chí đưa tin nhiều hedge fund, kể cả một số quỹ truyền thống nhất, đang đầu tư hàng chục triệu USD vào công nghệ kết hợp chuyên môn của con người với phương pháp định lượng. Theo tác giả, meta-labeling chính là (exactly) thứ những người này đang chờ.
-- **Ví dụ của sách: có feature nhưng chưa có model.** Giả sử bạn có một loạt feature mà bạn tin là dự báo được giá, nhưng không biết bằng cách nào. Vì không có model đặt side cho từng bet, bạn phải học cả side và size. Cách của Section 3.5 là tạo label bằng triple-barrier method với hai barrier ngang đối xứng, fit thuật toán trên training set, rồi đánh giá accuracy của forecast trên testing set. Sách đưa ra một cách thay thế gồm ba bước.
+- **Bối cảnh: nhiều hedge fund đang chuyển sang hướng quantamental.** Báo chí đưa tin nhiều hedge fund, kể cả một số quỹ truyền thống nhất, đang đầu tư hàng chục triệu USD vào công nghệ kết hợp chuyên môn của con người với phương pháp định lượng. Tác giả cho rằng meta-labeling chính là thứ những người này đang chờ.
+- **Ví dụ: có feature nhưng chưa có model.** Giả sử bạn có một loạt feature mà bạn tin là dự báo được giá, nhưng không biết bằng cách nào. Vì không có model đặt side cho từng bet, bạn phải học cả side và size. Cách của Section 3.5 là tạo label bằng triple-barrier method với hai barrier ngang đối xứng, fit thuật toán trên training set, rồi đánh giá accuracy của forecast trên testing set. Cách thay thế gồm ba bước.
   - *Bước 1.* Dùng forecast của primary model để tạo meta-label. Ở bước này, hai barrier ngang không cần đối xứng.
   - *Bước 2.* Fit model lại trên cùng training set, lần này dùng meta-label vừa tạo.
   - *Bước 3.* Kết hợp side từ ML model thứ nhất với size từ ML model thứ hai.
-  - *Ba tên, hai model (ngoài sách).* Sách viết "fit your model again", nên chữ của sách không tách rõ hai model. Theo cách tôi đọc, primary model ở Bước 1 là "ML model thứ nhất" ở Bước 3, tức model đã fit để học side. Model fit lại ở Bước 2 là "ML model thứ hai", tức secondary model, học trên meta-label.
-- **Theo tác giả, luôn (always) có thể thêm một lớp meta-labeling lên bất kỳ primary model nào.** Primary model có thể là một thuật toán ML, một phương trình kinh tế lượng, một technical trading rule, một phân tích fundamental, và những thứ khác. Nó có thể là forecast do một con người đưa ra chỉ dựa trên trực giác. Khi đó, meta-labeling giúp ta biết khi nào nên theo và khi nào nên bỏ qua lệnh (call) của một discretionary PM.
-- **Feature của secondary model về PM có thể trải từ thông tin thị trường tới số liệu sinh trắc và đánh giá tâm lý.** Sách nêu ba khả năng. Đây là các khả năng ("could find", "may find"), không phải kết quả đã có.
-  - *Structural break.* Thuật toán có thể phát hiện rằng discretionary PM có xu hướng (tend to) ra quyết định đặc biệt tốt khi có structural break (Chapter 17). Lý do sách nêu là họ có thể (may) nắm bắt nhanh hơn việc thị trường đổi regime. Ngoài sách: structural break là một thay đổi đột ngột trong hành vi của chuỗi giá. Regime là một giai đoạn mà thị trường có hành vi tương đối ổn định, ví dụ một giai đoạn tăng đều hay một giai đoạn biến động mạnh.
-  - *Stress.* Ngược lại, thuật toán có thể phát hiện rằng PM đang bị stress có xu hướng dự đoán không chính xác. Stress thể hiện qua ngủ ít giờ hơn, mệt mỏi, thay đổi cân nặng và những dấu hiệu khác. Footnote 1 của sách viết rằng có lẽ (probably) người đọc biết ít nhất một hedge fund lớn theo dõi trạng thái cảm xúc của research analyst hằng ngày.
+  - *Ba tên, hai model (ngoài sách).* Sách viết "fit your model again", nên chữ của sách không tách rõ hai model. Primary model ở Bước 1 là "ML model thứ nhất" ở Bước 3, tức model đã fit để học side. Model fit lại ở Bước 2 là "ML model thứ hai", tức secondary model, học trên meta-label.
+- **Luôn có thể thêm một lớp meta-labeling lên bất kỳ primary model nào.** Primary model có thể là một thuật toán ML, một phương trình kinh tế lượng, một technical trading rule, một phân tích fundamental, và những thứ khác. Nó có thể là forecast do một con người đưa ra chỉ dựa trên trực giác. Khi đó, meta-labeling giúp ta biết khi nào nên theo và khi nào nên bỏ qua lệnh (call) của một discretionary PM.
+- **Feature của secondary model về PM có thể trải từ thông tin thị trường tới số liệu sinh trắc và đánh giá tâm lý.** Có ba khả năng.
+  - *Structural break.* Thuật toán có thể phát hiện rằng discretionary PM có xu hướng ra quyết định đặc biệt tốt khi có structural break (Chapter 17). Lý do là họ có thể nắm bắt nhanh hơn việc thị trường đổi regime.
+  - *Stress.* Ngược lại, thuật toán có thể phát hiện rằng PM đang bị stress có xu hướng dự đoán không chính xác. Stress thể hiện qua ngủ ít giờ hơn, mệt mỏi, thay đổi cân nặng và những dấu hiệu khác. Footnote 1 viết rằng có lẽ người đọc biết ít nhất một hedge fund lớn theo dõi trạng thái cảm xúc của research analyst hằng ngày.
   - *Kiểm tra tâm lý định kỳ.* Nhiều nghề yêu cầu kiểm tra tâm lý định kỳ. Thuật toán meta-labeling có thể thấy điểm số của các lần kiểm tra đó cũng liên quan tới mức tin tưởng hiện tại mà ta nên đặt vào dự đoán của một PM.
-- **Tác giả đoán rằng cảm xúc có ảnh hưởng tới PM.** Có lẽ (perhaps) không yếu tố nào trong số trên ảnh hưởng tới discretionary PM, và não họ hoạt động độc lập với cảm xúc, như những cỗ máy tính toán lạnh lùng. Tác giả đoán (my guess) rằng không phải vậy. Từ đó ông kết luận meta-labeling nên (should) trở thành một kỹ thuật ML thiết yếu cho mọi discretionary hedge fund.
-- **Tác giả dự báo mọi (every) discretionary hedge fund sẽ thành một firm quantamental trong tương lai gần.** Theo ông, meta-labeling cho họ một con đường rõ ràng để chuyển đổi.
+- **Tác giả đoán rằng cảm xúc có ảnh hưởng tới PM.** Có lẽ không yếu tố nào trong số trên ảnh hưởng tới discretionary PM, và não họ hoạt động độc lập với cảm xúc, như những cỗ máy tính toán lạnh lùng. Ông đoán rằng không phải vậy. Vì vậy, meta-labeling nên trở thành một kỹ thuật ML thiết yếu cho mọi discretionary hedge fund.
+- **Tác giả dự báo mọi discretionary hedge fund sẽ thành một firm quantamental trong tương lai gần.** Meta-labeling cho họ một con đường rõ ràng để chuyển đổi.
 
 ### 3.9 Dropping unnecessary labels
 
-- **Một số classifier chạy không tốt khi các class quá mất cân bằng.** Trong những trường hợp đó, theo sách, nên (preferable) bỏ các label cực hiếm và tập trung vào những kết quả phổ biến hơn. Ngoài sách: class mất cân bằng (class imbalance) là khi một label chiếm phần rất nhỏ trong dữ liệu.
+- **Một số classifier chạy không tốt khi các class quá mất cân bằng.** Trong những trường hợp đó, nên bỏ các label cực hiếm và tập trung vào những kết quả phổ biến hơn.
 - **Snippet 3.8 (`dropLabels`) bỏ dần các label hiếm.** Hàm lặp lại việc loại các quan sát thuộc class xuất hiện ít hơn tỷ lệ `minPct` của tổng số, trừ khi chỉ còn hai class. Bản in khai tham số là `minPtc=.05` nhưng thân hàm dùng `minPct`, nên code dưới đây dùng một tên `minPct`. Ngoài sách: đọc code thì ở mỗi vòng, hàm tính tỷ lệ của từng label. Nếu label hiếm nhất vẫn trên `minPct`, hoặc chỉ còn dưới ba class, hàm dừng. Nếu không, hàm bỏ label hiếm nhất rồi lặp lại. `print` ở đây viết theo cú pháp Python 2. Ở pandas hiện nay, `argmin()` của một Series trả về vị trí chứ không phải tên label, nên cần `idxmin()`.
 
 ```python
@@ -357,8 +374,8 @@ def dropLabels(events,minPct=.05):
     return events
 ```
 
-- **Lý do thứ hai để bỏ label: một bug đã biết của sklearn.** Sách dẫn issue số 8566 trên GitHub của scikit-learn. Theo tác giả, loại bug này là hệ quả của những giả định rất nền tảng trong cách sklearn được viết, và sửa chúng không hề đơn giản. Ở trường hợp này, lỗi bắt nguồn từ việc sklearn chọn làm việc với numpy array chuẩn thay vì structured array hay pandas object. Tác giả cho là khó (unlikely) có bản sửa vào lúc người đọc đọc chapter này, hay trong tương lai gần. Các chapter sau sẽ học cách lách những lỗi kiểu này bằng cách tự viết class và mở rộng chức năng của sklearn.
+- **Lý do thứ hai để bỏ label: một bug đã biết của sklearn.** Đó là issue số 8566 trên GitHub của scikit-learn. Loại bug này là hệ quả của những giả định rất nền tảng trong cách sklearn được viết, và sửa chúng không hề đơn giản. Ở trường hợp này, lỗi bắt nguồn từ việc sklearn chọn làm việc với numpy array chuẩn thay vì structured array hay pandas object. Tác giả cho là khó có bản sửa vào lúc người đọc đọc chapter này, hay trong tương lai gần. Các chapter sau sẽ học cách lách những lỗi kiểu này bằng cách tự viết class và mở rộng chức năng của sklearn.
   - *Sách không tả triệu chứng của bug.* Sách chỉ dẫn link tới issue và nêu nguyên nhân chung ở trên. Ba sub-bullet dưới đây lấy từ trang issue 8566 trên GitHub, đọc ngày 2026-12-17, ngoài sách.
   - *Triệu chứng (ngoài sách).* Issue có tên "BaggingClassifier.predict() fails when one case is sufficiently rare". `BaggingClassifier` train nhiều classifier con, mỗi cái trên một mẫu rút ngẫu nhiên từ training set. Khi một class rất hiếm, một số mẫu rút không chứa class đó. Vài classifier con khi đó biết ba class, vài cái chỉ biết hai. Lúc `predict()` cộng các mảng xác suất của chúng, các mảng có số cột khác nhau, và hàm báo `ValueError`.
-  - *Vì sao bỏ label hiếm thì tránh được (ngoài sách).* Khi không còn class nào quá hiếm, mỗi mẫu rút gần như chắc chắn chứa đủ mọi class, nên các mảng xác suất có cùng số cột. Theo cách tôi đọc, đây cũng là chỗ nguyên nhân của sách khớp vào: một numpy array chuẩn không ghi cột nào thuộc class nào, nên sklearn không tự ghép được các mảng lệch cột.
+  - *Vì sao bỏ label hiếm thì tránh được (ngoài sách).* Khi không còn class nào quá hiếm, mỗi mẫu rút gần như chắc chắn chứa đủ mọi class, nên các mảng xác suất có cùng số cột. Đây cũng là chỗ nguyên nhân của sách khớp vào: một numpy array chuẩn không ghi cột nào thuộc class nào, nên sklearn không tự ghép được các mảng lệch cột.
   - *Trạng thái của issue (ngoài sách).* Trang issue ghi nó đã được đóng vào tháng 3 năm 2017, là bản trùng của issue 8409. Trang không nêu bản sửa nào. Tôi không kiểm tra các bản sklearn hiện tại còn lỗi này hay không.

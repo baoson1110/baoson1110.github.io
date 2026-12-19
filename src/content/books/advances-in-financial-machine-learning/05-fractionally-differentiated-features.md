@@ -6,13 +6,35 @@ chapter: 5
 
 Nguồn: `source.txt` trong cùng folder, dòng 3–752 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 5.1 tới 5.7, Exercises, References và Bibliography. Năm figure và Table 5.1 được đọc lại trên trang PDF (trang 78–87 của sách).
 
+## Insights chính
+
+- **Integer differentiation làm signal vốn yếu của financial series yếu thêm, vì nó xoá memory (5.1).** Arbitrage forces để lại signal-to-noise ratio thấp. Returns có memory cut-off, và áp kỹ thuật phức tạp lên series đã mất memory nhiều khả năng dẫn tới false discoveries.
+- **Stationarity là điều kiện cần, không phải điều kiện đủ, cho predictive power (5.2).** Supervised learning thường cần features stationary để map một observation mới vào các ví dụ đã có label. Nhưng memory là nền tảng sức dự báo của model, nên hiếm khi ta muốn xoá hết nó.
+- **Returns chỉ là một kiểu biến đổi giá trong nhiều kiểu, và trong phần lớn trường hợp là kiểu không tối ưu (5.2).** Zero differentiation cũng tuỳ tiện như 1-step differentiation. Giữa d = 0 và d = 1 có một vùng rộng, và fractional differentiation cho phép khám phá vùng đó.
+- **Với d thực, $(1-B)^d$ cho một chuỗi trọng số vô hạn hội tụ về 0 (5.4).** Công thức lặp là $\omega_0 = 1$, $\omega_k = -\omega_{k-1}\,\frac{d-k+1}{k}$. Khi d là số nguyên dương, mọi trọng số với k > d bằng 0, nên memory bị cắt. Với d ∈ (0, 1), $-1 < \omega_k < 0$ với mọi k > 0.
+- **Expanding window tạo negative drift (5.5.1).** Các điểm đầu dùng ít trọng số hơn các điểm cuối, và drift đến từ các trọng số âm được cộng thêm khi cửa sổ mở rộng. Bỏ các điểm đầu có weight-loss λ vượt τ làm drift vừa phải hơn phần nào, nhưng nó vẫn đáng kể.
+- **FFD dùng cùng một vector trọng số cho mọi điểm, nên không có drift đó (5.5.2).** FFD bỏ các trọng số khi $\lvert\omega_k\rvert$ rơi xuống dưới ngưỡng τ. Kết quả là một hỗn hợp không drift của level cộng noise, không còn Gaussian nhưng stationary.
+- **E-mini S&P 500 stationary ở vùng lân cận d = 0.35 mà vẫn giữ correlation 0.995 với series gốc (5.6).** Đó là nơi ADF statistic vượt critical value −2.8623 ở mức tin cậy 95%. Correlation giữa series gốc và returns chỉ là 0.03.
+- **Với d = 1, mọi hợp đồng trong Table 5.1 đều bị over-differentiated (5.6).** Trên 87 futures thanh khoản nhất, mọi trường hợp đạt stationarity với d < 0.6, và đại đa số stationary ở d < 0.3. Vì vậy phần lớn nghiên cứu, vốn dùng d = 1, đã xoá nhiều memory hơn hẳn mức cần để thoả các giả định econometric chuẩn.
+
+## Nên làm gì
+
+- **Tác giả gợi ý thử quy trình bốn bước cho features (5.7).** Tính cumulative sum của chuỗi thời gian, để bảo đảm cần một bậc differentiation nào đó. Tính FFD(d) với nhiều giá trị d ∈ [0, 1]. Tìm d nhỏ nhất sao cho p-value của ADF statistic trên FFD(d) dưới 5%. Dùng series FFD(d) đó làm predictive feature.
+- **Sửa drift bằng fixed-width window thay cho expanding window (5.5.1, 5.5.2).** Snippet 5.3 cài đặt cách này trong `fracDiff_FFD`, với ngưỡng mặc định `thres=1e-5`.
+- **Nếu dùng expanding window, bỏ các điểm đầu có weight-loss vượt ngưỡng τ (5.5.1).** Ví dụ của sách là τ = 0.01. Khi d tiến về 0, phải bỏ một phần lớn hơn các điểm đầu.
+- **Khi tìm d\*, ghi cả ADF statistic lẫn correlation với series gốc ở từng d (5.6).** Snippet 5.4 làm vậy với 11 giá trị d cách đều từ 0 tới 1, trên log-price lấy mẫu lại theo ngày. Correlation cho biết lượng memory còn giữ.
+- **Với ML forecasting, không cần cointegration trick để giữ memory (5.7).** FFD cho stationarity mà không phải bỏ hết memory, còn số biến cointegrated có hạn và các cointegrating vector nổi tiếng là không ổn định.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Số chapter và tên chapter khớp nhau.
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. Subsection 5.4.x và 5.5.x nằm ở cấp heading dưới section của chúng.
 - Phần không tóm tắt: Exercises 5.1–5.6, References và Bibliography (dòng 672–752). Danh sách References và Bibliography chỉ được dùng để đối chiếu câu "tám bài báo, chín tác giả" ở Section 5.3.
-- Figure 5.1–5.5 là hình vẽ, file chữ không có chúng, nên tôi đọc chúng trên PDF. Table 5.1 được lấy từ file chữ và đối chiếu với trang PDF ở các ô gần critical value. Figure 5.1 và 5.2 được tính lại từ công thức của sách (Hình 1). Đường ADF của Figure 5.5 được vẽ lại từ dòng ES1 Index của Table 5.1 (Hình 4). Figure 5.3 và 5.4 dùng dữ liệu E-mini mà tôi không có, nên chỉ được mô tả bằng chữ. Table 5.1 rộng 11 cột nên không được chép lại: nó được tóm thành Hình 5, bằng phép đếm của tôi. Mọi hình ở đây do tôi vẽ. Caption của mỗi hình nói nội dung lấy từ đâu: tính từ số hoặc công thức của sách, vẽ từ phần chữ của một section, hoặc schematic ngoài sách.
-- Code: các khối code ở đây được viết lại theo snippet của sách, không chép nguyên văn. Chúng giữ tên hàm và tham số của sách, bỏ phần xử lý NaN và vòng lặp qua nhiều cột. Comment trong code viết bằng tiếng Anh. Snippet 5.3 gọi một hàm mà chapter không in. Phiên bản tôi viết cho hàm đó được đánh dấu ngoài sách. Code đã được chạy thử trên một chuỗi giả lập.
+- Figure 5.1–5.5 là hình vẽ, file chữ không có chúng, nên tôi đọc chúng trên PDF. Table 5.1 được lấy từ file chữ và đối chiếu với trang PDF ở các ô gần critical value. Figure 5.1 và 5.2 được tính lại từ công thức của sách (Hình 1). Đường ADF của Figure 5.5 được vẽ lại từ dòng ES1 Index của Table 5.1 (Hình 6). Figure 5.3 và 5.4 dùng dữ liệu E-mini mà tôi không có, nên chúng được vẽ lại thành sơ đồ (Hình 3 và Hình 5): giữ trục, khoảng giá trị và hình dạng đọc từ trang 81 và 83 của sách, còn các đường do tôi sinh ra. Table 5.1 rộng 11 cột nên không được chép lại: nó được tóm thành Hình 7, bằng phép đếm của tôi. Mọi hình ở đây do tôi vẽ. Caption của mỗi hình nói nội dung lấy từ đâu: tính từ số hoặc công thức của sách, vẽ từ phần chữ của một section, hoặc schematic ngoài sách.
+- Code: các khối code ở đây được viết lại theo snippet của sách, không chép nguyên văn. Chúng giữ tên hàm và tham số của sách, bỏ phần xử lý NaN và vòng lặp qua nhiều cột. Comment trong code viết bằng tiếng Anh. Snippet 5.3 gọi một hàm mà chapter không in. Phiên bản tôi viết cho hàm đó được đánh dấu ngoài sách. Snippet 5.4 được rút lại còn vòng lặp ADF, không đọc file và không vẽ hình. Code đã được chạy thử trên một chuỗi giả lập.
 - Chỗ nguồn in sai hoặc lệch nhau được ghi ngay ở bullet liên quan, kèm cách đọc tôi chọn.
 - "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet. Mọi câu đứng trước nó lấy từ sách. Riêng khối thuật ngữ ngay dưới đây có quy ước ngược lại, ghi ở đầu khối.
 - Số được viết theo kiểu của sách, với dấu chấm thập phân ("0.35", "−2.8623", "1E−5"), vì chapter dày đặc số thập phân và giá trị ngưỡng. Trong cả file không có dấu phẩy thập phân.
@@ -37,42 +59,42 @@ Ghi chú về phạm vi:
 
 ### 5.1 Motivation
 
-- **Financial series có signal-to-noise ratio thấp.** Sách nói đây là điều đã được biết, và là hệ quả của arbitrage forces (López de Prado [2015]). Ngoài sách: signal-to-noise ratio là tỷ lệ giữa phần thông tin dự báo được và phần nhiễu. Arbitrage forces là việc trader khai thác mọi pattern kiếm được tiền, nên pattern nào cũng bị làm mờ đi.
-- **Integer differentiation làm signal yếu thêm, vì nó xoá memory.** Sách gọi integer differentiation là một standard stationarity transformation, tức cách biến đổi chuẩn để có series stationary. Theo sách, cách này còn giảm tiếp phần signal vốn đã ít.
+- **Financial series có signal-to-noise ratio thấp.** Đây là điều đã được biết, và là hệ quả của arbitrage forces (López de Prado [2015]).
+- **Integer differentiation làm signal yếu thêm, vì nó xoá memory.** Integer differentiation là standard stationarity transformation, nhưng nó còn giảm tiếp phần signal vốn đã ít.
 - **Prices có memory, returns thì không.** Price series có memory vì mỗi giá trị phụ thuộc vào một lịch sử dài các mức giá trước đó. Ngược lại, series đã integer differentiated như returns có memory cut-off: lịch sử bị bỏ hoàn toàn sau một cửa sổ mẫu hữu hạn. Ngoài sách: với returns, cửa sổ đó chỉ dài một bước, vì Section 5.4.1 cho thấy d = 1 dùng trọng số $\omega = \{1, -1, 0, 0, \dots\}$, nên mỗi giá trị chỉ dùng $X_t$ và $X_{t-1}$.
-- **Xoá memory rồi cố lấy phần signal còn sót có lẽ dẫn tới false discoveries.** Khi biến đổi đã xoá hết memory, các nhà thống kê quay sang dùng kỹ thuật toán phức tạp để lấy phần signal còn sót. Sách nói không có gì ngạc nhiên khi áp các kỹ thuật này trên series đã mất memory có lẽ (likely) dẫn tới false discoveries. Ngoài sách: false discovery là một pattern trông có thật trong dữ liệu nhưng thực ra do may rủi.
-- **Mục tiêu của chapter.** Sách giới thiệu một phương pháp biến đổi dữ liệu bảo đảm (ensures) dữ liệu stationary, đồng thời giữ được nhiều memory nhất có thể.
+- **Xoá memory rồi cố lấy phần signal còn sót có lẽ dẫn tới false discoveries.** Khi biến đổi đã xoá hết memory, các nhà thống kê quay sang dùng kỹ thuật toán phức tạp để lấy phần signal còn sót. Áp các kỹ thuật này trên series đã mất memory có lẽ dẫn tới false discoveries, và điều đó không có gì đáng ngạc nhiên.
+- **Mục tiêu của chapter.** Chapter giới thiệu một phương pháp biến đổi dữ liệu bảo đảm dữ liệu stationary, đồng thời giữ được nhiều memory nhất có thể.
 
 ### 5.2 The stationarity vs. memory dilemma
 
-- **Non-stationary là chuyện thường gặp trong finance, và nguyên nhân là memory.** Theo sách, thứ làm các series này non-stationary chính là memory: lịch sử dài các mức trước đó làm mean của series dịch chuyển theo thời gian.
-- **Inference cần invariant process.** Để làm inferential analysis, researcher cần làm việc với invariant processes, ví dụ returns on prices (hoặc changes in log-prices), changes in yield, changes in volatility. Các biến đổi này làm series stationary, đổi lại xoá toàn bộ memory của series gốc (Alexander [2001], chapter 11). Ngoài sách: inferential analysis là suy luận thống kê (ước lượng, kiểm định) từ một mẫu. Invariant process là process có phân phối không đổi theo thời gian.
-- **Stationarity là cần thiết, nhưng hiếm khi ta muốn xoá hết memory.** Sách nói stationarity là thuộc tính cần cho mục đích inference. Nhưng trong signal processing hiếm khi (rarely) ta muốn xoá toàn bộ memory, vì memory là nền tảng sức dự báo của model.
-- **Ví dụ của sách: equilibrium model.** Một equilibrium (stationary) model cần một ít memory để đánh giá price process đã trôi xa giá trị kỳ vọng dài hạn bao nhiêu, rồi mới đưa ra forecast. Ngoài sách: equilibrium model là model coi giá dao động quanh một mức cân bằng dài hạn và có xu hướng quay về mức đó. Khoảng cách giữa giá hiện tại và mức cân bằng chỉ đo được khi series còn "nhớ" mức giá. Returns không còn thông tin đó.
-- **Thế lưỡng nan.** Returns stationary nhưng không có memory. Prices có memory nhưng không stationary. Câu hỏi sách đặt ra: lượng differentiation nhỏ nhất làm price series stationary mà vẫn giữ nhiều memory nhất là bao nhiêu?
-- **Returns chỉ là một trường hợp riêng.** Sách muốn tổng quát hoá khái niệm returns thành các stationary series không bị xoá hết memory. Trong khung này, returns chỉ là một kiểu biến đổi giá trong nhiều kiểu có thể, và trong phần lớn trường hợp (in most cases) là kiểu không tối ưu (suboptimal).
-- **Zero differentiation cũng tuỳ tiện như 1-step differentiation.** Sách nói một phần tầm quan trọng của cointegration methods là khả năng model series có memory. Tác giả hỏi vì sao trường hợp riêng zero differentiation (d = 0) lại phải cho kết quả tốt nhất. Theo ông, giữa hai cực d = 0 và d = 1 có một vùng rộng, và fractional differentiation cho phép khám phá vùng đó để xây một ML model có sức dự báo cao. Ngoài sách: cointegration là khi một tổ hợp tuyến tính của vài series non-stationary lại stationary. Nhờ vậy có thể regress trực tiếp trên mức giá (d = 0) mà không lấy sai phân. Câu hỏi về zero differentiation của sách mở đầu bằng "But" ngay sau câu về cointegration, nên tôi đọc là cointegration methods làm việc trên series không lấy sai phân (d = 0).
-- **Vì sao supervised learning cần stationary features.** Sách nói supervised learning algorithms thường (typically) cần features stationary. Lý do là model phải map một observation mới, chưa có label, vào một tập ví dụ đã có label, rồi suy ra label cho observation mới từ các ví dụ đó. Nếu features không stationary, observation mới không map được vào nhiều ví dụ đã biết. Ngoài sách: ví dụ một feature là mức giá thô. Giá hôm nay có thể cao hơn mọi mức trong training set, nên model không có ví dụ cũ nào ở gần nó.
-- **Stationarity là điều kiện cần, không phải điều kiện đủ.** Theo sách, stationarity cần cho performance cao của ML algorithm, nhưng không bảo đảm predictive power.
-- **Trade-off giữa stationarity và memory.** Sách nói ta luôn có thể làm series stationary hơn bằng differentiation. Cái giá là xoá bớt memory, và điều đó sẽ làm hỏng mục đích forecasting của ML algorithm. Chapter nghiên cứu một cách giải thế lưỡng nan này.
+- **Non-stationary là chuyện thường gặp trong finance, và nguyên nhân là memory.** Thứ làm các series này non-stationary chính là memory: lịch sử dài các mức trước đó làm mean của series dịch chuyển theo thời gian.
+- **Inference cần invariant process.** Để làm inferential analysis, researcher cần làm việc với invariant processes, ví dụ returns on prices (hoặc changes in log-prices), changes in yield, changes in volatility. Các biến đổi này làm series stationary, đổi lại xoá toàn bộ memory của series gốc (Alexander [2001], chapter 11).
+- **Stationarity là cần thiết, nhưng hiếm khi ta muốn xoá hết memory.** Stationarity là thuộc tính cần cho mục đích inference. Nhưng trong signal processing hiếm khi ta muốn xoá toàn bộ memory, vì memory là nền tảng sức dự báo của model.
+- **Ví dụ: equilibrium model cũng cần memory.** Một equilibrium (stationary) model cần một ít memory để đánh giá price process đã trôi xa giá trị kỳ vọng dài hạn bao nhiêu, rồi mới đưa ra forecast. Ngoài sách: khoảng cách giữa giá hiện tại và mức cân bằng chỉ đo được khi series còn "nhớ" mức giá. Returns không còn thông tin đó.
+- **Thế lưỡng nan.** Returns stationary nhưng không có memory. Prices có memory nhưng không stationary. Câu hỏi đặt ra: lượng differentiation nhỏ nhất làm price series stationary mà vẫn giữ nhiều memory nhất là bao nhiêu?
+- **Returns chỉ là một trường hợp riêng.** Mục tiêu là tổng quát hoá khái niệm returns thành các stationary series không bị xoá hết memory. Trong khung này, returns chỉ là một kiểu biến đổi giá trong nhiều kiểu có thể, và trong phần lớn trường hợp là kiểu không tối ưu.
+- **Zero differentiation cũng tuỳ tiện như 1-step differentiation.** Một phần tầm quan trọng của cointegration methods là khả năng model series có memory. Tác giả hỏi vì sao trường hợp riêng zero differentiation (d = 0) lại phải cho kết quả tốt nhất. Giữa hai cực d = 0 và d = 1 có một vùng rộng, và fractional differentiation cho phép khám phá vùng đó để xây một ML model có sức dự báo cao. Ngoài sách: câu hỏi về zero differentiation mở đầu bằng "But" ngay sau câu về cointegration, nên cách đọc hợp lý là cointegration methods làm việc trên series không lấy sai phân (d = 0), tức regress trực tiếp trên mức giá.
+- **Vì sao supervised learning cần stationary features.** Supervised learning algorithms thường cần features stationary. Lý do là model phải map một observation mới, chưa có label, vào một tập ví dụ đã có label, rồi suy ra label cho observation mới từ các ví dụ đó. Nếu features không stationary, observation mới không map được vào nhiều ví dụ đã biết. Ngoài sách: ví dụ một feature là mức giá thô. Giá hôm nay có thể cao hơn mọi mức trong training set, nên model không có ví dụ cũ nào ở gần nó.
+- **Stationarity là điều kiện cần, không phải điều kiện đủ.** Stationarity cần cho performance cao của ML algorithm, nhưng không bảo đảm predictive power.
+- **Trade-off giữa stationarity và memory.** Ta luôn có thể làm series stationary hơn bằng differentiation. Cái giá là xoá bớt memory, và điều đó sẽ làm hỏng mục đích forecasting của ML algorithm. Chapter nghiên cứu một cách giải thế lưỡng nan này.
 
 ### 5.3 Literature review
 
-- **Gần như toàn bộ literature dùng integer transformation.** Sách viết rằng hầu như toàn bộ (virtually all) literature về financial time series dựa trên tiền đề làm series stationary bằng integer transformation. Hamilton [1994] là ví dụ sách nêu.
-- **Hai câu hỏi tác giả đặt ra.** Sách nêu chúng như câu hỏi và không trả lời ở section này.
+- **Gần như toàn bộ literature dùng integer transformation.** Hầu như toàn bộ literature về financial time series dựa trên tiền đề làm series stationary bằng integer transformation. Hamilton [1994] là một ví dụ.
+- **Hai câu hỏi tác giả đặt ra.** Section này không trả lời chúng.
   - *Câu thứ nhất.* Vì sao integer differentiation bậc 1, như khi tính returns trên log-prices, lại là tối ưu?
-  - *Câu thứ hai.* Có phải over-differentiation (lấy sai phân quá mức) là một lý do khiến literature thiên lệch nhiều như vậy về phía efficient markets hypothesis?
-  - *Ngoài sách.* Efficient markets hypothesis (EMH) nói giá đã phản ánh mọi thông tin, nên không dự báo được returns. Một cách đọc câu thứ hai: nếu dữ liệu đã bị xoá memory thì test tìm khả năng dự báo dễ không thấy gì, và kết luận nghiêng về EMH.
-- **Mốc sớm nhất sách nêu là Hosking [1981].** Theo sách, việc áp fractional differentiation vào predictive time series analysis có từ ít nhất (at least) bài của Hosking. Bài đó tổng quát hoá một họ ARIMA processes bằng cách cho bậc differencing nhận giá trị phân số. Ngoài sách: ARIMA là họ model chuỗi thời gian lấy sai phân d lần (d nguyên) rồi model phần còn lại bằng autoregressive và moving-average terms.
-- **Vì sao tổng quát hoá đó hữu ích.** Fractionally differenced processes có long-term persistence và antipersistence, nên tăng sức forecasting so với ARIMA chuẩn. Trong cùng bài, Hosking viết rằng ngoài một lần nhắc qua của Granger (1978), fractional differencing có vẻ chưa từng được nhắc tới trong time series analysis. Ngoài sách: persistence là xu hướng một biến động kéo dài theo cùng chiều. Antipersistence là xu hướng nó đảo chiều.
-- **Literature sau Hosking ít tới mức đáng ngạc nhiên (surprisingly scarce).** Tác giả đếm được tám bài báo do chỉ chín tác giả viết: Hosking, Johansen, Nielsen, MacKinnon, Jensen, Jones, Popiel, Cavaliere và Taylor. Phần lớn (most) các bài đó bàn vấn đề kỹ thuật, ví dụ thuật toán nhanh để tính fractional differentiation trong continuous stochastic processes (Jensen và Nielsen [2014]). Ngoài sách: References và Bibliography của chapter liệt kê đúng tám bài với chín tác giả này.
-- **Cách tiếp cận của chapter: tổng quát hoá difference operator cho bước không nguyên.** Sách nói differentiating stochastic process là phép tính tốn kém. Vì vậy chapter chọn một cách tiếp cận mà tác giả gọi là thực tế, khác và mới (practical, alternative, and novel) để lấy lại stationarity: tổng quát hoá difference operator (toán tử lấy sai phân, $1 - B$ ở Section 5.4) cho bước không nguyên. Theo cách tôi đọc, câu "tốn kém" nối với câu trước về continuous stochastic processes, nên differentiating ở đây chỉ phép tính trên process liên tục, còn chapter làm trên series rời rạc.
+  - *Câu thứ hai.* Có phải over-differentiation là một lý do khiến literature thiên lệch nhiều như vậy về phía efficient markets hypothesis?
+  - *Ngoài sách.* Một cách đọc câu thứ hai: nếu dữ liệu đã bị xoá memory thì test tìm khả năng dự báo dễ không thấy gì, và kết luận nghiêng về efficient markets hypothesis.
+- **Fractional differentiation có từ ít nhất Hosking [1981].** Bài đó áp fractional differentiation vào predictive time series analysis, và tổng quát hoá một họ ARIMA processes bằng cách cho bậc differencing nhận giá trị phân số.
+- **Vì sao tổng quát hoá đó hữu ích.** Fractionally differenced processes có long-term persistence và antipersistence, nên tăng sức forecasting so với ARIMA chuẩn. Trong cùng bài, Hosking viết rằng ngoài một lần nhắc qua của Granger (1978), fractional differencing có vẻ chưa từng được nhắc tới trong time series analysis.
+- **Literature sau Hosking ít tới mức đáng ngạc nhiên.** Tác giả đếm được tám bài báo do chỉ chín tác giả viết: Hosking, Johansen, Nielsen, MacKinnon, Jensen, Jones, Popiel, Cavaliere và Taylor. Phần lớn các bài đó bàn vấn đề kỹ thuật, ví dụ thuật toán nhanh để tính fractional differentiation trong continuous stochastic processes (Jensen và Nielsen [2014]). Ngoài sách: References và Bibliography của chapter liệt kê đúng tám bài với chín tác giả này.
+- **Cách tiếp cận của chapter: tổng quát hoá difference operator cho bước không nguyên.** Differentiating stochastic process là phép tính tốn kém. Vì vậy chapter chọn một cách tiếp cận mà tác giả gọi là thực tế, khác và mới để lấy lại stationarity: tổng quát hoá difference operator ($1 - B$ ở Section 5.4) cho bước không nguyên. Ngoài sách: câu "tốn kém" có vẻ nối với câu trước về continuous stochastic processes, nên differentiating ở đây chỉ phép tính trên process liên tục, còn chapter làm trên series rời rạc.
 
 ### 5.4 The method
 
-- **Backshift operator B.** Sách cho B áp lên một ma trận features giá trị thực $\{X_t\}$, với $B^k X_t = X_{t-k}$ cho mọi số nguyên $k \ge 0$. Ví dụ của sách: $(1-B)^2 = 1 - 2B + B^2$, nên $(1-B)^2 X_t = X_t - 2X_{t-1} + X_{t-2}$. Ngoài sách: $(1-B)X_t = X_t - X_{t-1}$ là sai phân bậc 1, nên "lấy sai phân d lần" viết gọn là $(1-B)^d$. Theo cách tôi đọc, mỗi cột của ma trận là một feature, tức một series, vì code của sách xử lý từng cột riêng.
+- **Backshift operator B.** B áp lên một ma trận features giá trị thực $\{X_t\}$, với $B^k X_t = X_{t-k}$ cho mọi số nguyên $k \ge 0$. Ví dụ: $(1-B)^2 = 1 - 2B + B^2$, nên $(1-B)^2 X_t = X_t - 2X_{t-1} + X_{t-2}$. Ngoài sách: $(1-B)X_t = X_t - X_{t-1}$ là sai phân bậc 1, nên "lấy sai phân d lần" viết gọn là $(1-B)^d$. Mỗi cột của ma trận được hiểu là một feature, tức một series, vì code của sách xử lý từng cột riêng.
 - **Binomial series cho phép số mũ thực.** Với n nguyên dương, $(x+y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}$. Với d là số thực, $(1+x)^d = \sum_{k=0}^{\infty} \binom{d}{k} x^k$, gọi là binomial series.
-- **Trong fractional model, d được phép là số thực.** Sách khai triển hình thức như sau:
+- **Trong fractional model, d được phép là số thực.** Khai triển hình thức như sau:
 
   $$
   \begin{aligned}
@@ -96,7 +118,7 @@ Ghi chú về phạm vi:
   $$
 
   với $X = \{X_t, X_{t-1}, X_{t-2}, \dots, X_{t-k}, \dots\}$.
-- **d nguyên dương thì memory bị cắt.** Khi d là số nguyên dương, $\prod_{i=0}^{k-1}(d-i)/k! = 0$ với mọi k > d, nên memory xa hơn điểm đó bị huỷ. Ví dụ của sách: d = 1 dùng để tính returns, với $\omega = \{1, -1, 0, 0, \dots\}$. Ngoài sách: khi d không nguyên, không thừa số $(d-i)$ nào bằng 0, nên mọi trọng số khác 0 và mọi giá trị quá khứ đều góp một phần. Đó là lý do một d thực dương giữ được memory.
+- **d nguyên dương thì memory bị cắt.** Khi d là số nguyên dương, $\prod_{i=0}^{k-1}(d-i)/k! = 0$ với mọi k > d, nên memory xa hơn điểm đó bị huỷ. Ví dụ: d = 1 dùng để tính returns, với $\omega = \{1, -1, 0, 0, \dots\}$. Ngoài sách: khi d không nguyên, không thừa số $(d-i)$ nào bằng 0, nên mọi trọng số khác 0 và mọi giá trị quá khứ đều góp một phần. Đó là lý do một d thực dương giữ được memory.
   - *Chỗ in lệch (ngoài sách).* Bản PDF in k! bên trong dấu tích. Tôi viết k! bên ngoài cho khớp khai triển ở Section 5.4. Kết luận không đổi, vì thừa số $(d-d)$ bằng 0 trong cả hai cách viết.
 
 #### 5.4.2 Iterative estimation
@@ -109,7 +131,7 @@ Ghi chú về phạm vi:
 
   Ngoài sách: kiểm tra với d = 0.5, ta có $\omega_1 = -0.5$ và $\omega_2 = -(-0.5)\cdot\frac{0.5-2+1}{2} = -0.125$, khớp với số hạng thứ ba của khai triển, $\frac{0.5\cdot(-0.5)}{2!} = -0.125$.
 - **Figure 5.1: d từ 0 tới 1.** Hình vẽ dãy trọng số $\omega_k$ theo k, mỗi đường một giá trị d. Với d = 0, mọi trọng số bằng 0 trừ $\omega_0 = 1$, nên series sau differentiation trùng với series gốc. Với d = 1, mọi trọng số bằng 0 trừ $\omega_0 = 1$ và $\omega_1 = -1$: đó là integer differentiation bậc 1 chuẩn, dùng để tính log-price returns. Ở mọi d nằm giữa hai trường hợp đó, các trọng số sau $\omega_0$ đều âm và lớn hơn −1. Vẽ lại ở Hình 1 (panel trên).
-- **Figure 5.2: d từ 1 tới 2.** Với d > 1, sách quan sát thấy $\omega_1 < -1$ và $\omega_k > 0$ với mọi $k \ge 2$. Vẽ lại ở Hình 1 (panel dưới).
+- **Figure 5.2: d từ 1 tới 2.** Với d > 1, ta thấy $\omega_1 < -1$ và $\omega_k > 0$ với mọi $k \ge 2$. Vẽ lại ở Hình 1 (panel dưới).
 - **Caption và hình in không khớp nhau.** Caption của Figure 5.1 và 5.2 nói các đường cách nhau 0.1. Hình in ra chỉ có năm đường, cách nhau 0.25. Snippet 5.1 gọi `plotWeights(..., nPlots=11, ...)`, tức 11 đường cách nhau 0.1. Hình 1 theo năm giá trị của hình in. Ngoài sách: sự lệch này chỉ đổi số đường được vẽ, không đổi các kết luận về dấu và độ lớn của trọng số ở hai bullet trên.
 
 ![Weights omega_k for k = 0 to 5, for d from 0 to 1 and from 1 to 2](./figures/05-fractionally-differentiated-features/fig-weights.svg)
@@ -134,13 +156,13 @@ def getWeights(d, size):
 
 #### 5.4.3 Convergence
 
-- **Trọng số hội tụ về 0.** Theo sách, với k > d và $\omega_{k-1} \ne 0$, ta có $\left\lvert\frac{\omega_k}{\omega_{k-1}}\right\rvert = \left\lvert\frac{d-k+1}{k}\right\rvert < 1$. Nếu $\omega_{k-1} = 0$ thì $\omega_k = 0$. Vì vậy trọng số tiến dần về 0, như một tích vô hạn của các thừa số có độ lớn nhỏ hơn 1.
-- **Dấu của các trọng số đầu.** Với d dương và k < d + 1, ta có $\frac{d-k+1}{k} \ge 0$. Theo sách, điều này làm các trọng số đầu đổi dấu xen kẽ. Ngoài sách: công thức lặp có dấu trừ ở trước, nên khi tỷ số này dương thì $\omega_k$ ngược dấu với $\omega_{k-1}$.
+- **Trọng số hội tụ về 0.** Với k > d và $\omega_{k-1} \ne 0$, ta có $\left\lvert\frac{\omega_k}{\omega_{k-1}}\right\rvert = \left\lvert\frac{d-k+1}{k}\right\rvert < 1$. Nếu $\omega_{k-1} = 0$ thì $\omega_k = 0$. Vì vậy trọng số tiến dần về 0, như một tích vô hạn của các thừa số có độ lớn nhỏ hơn 1.
+- **Dấu của các trọng số đầu.** Với d dương và k < d + 1, ta có $\frac{d-k+1}{k} \ge 0$. Điều này làm các trọng số đầu đổi dấu xen kẽ. Ngoài sách: công thức lặp có dấu trừ ở trước, nên khi tỷ số này dương thì $\omega_k$ ngược dấu với $\omega_{k-1}$.
   - *"Trọng số đầu" là những trọng số nào (ngoài sách).* Đó là các $\omega_k$ có k < d + 1, nên d càng lớn thì càng nhiều trọng số đổi dấu. Với d ∈ (0, 1), chỉ có k = 1 thoả điều kiện. Khi đó chỉ có một lần đổi dấu, từ $\omega_0 = 1$ sang $\omega_1 = -d$, và mọi trọng số sau đó giữ dấu âm. Điều này khớp với bullet "Trường hợp d ∈ (0, 1)" bên dưới và với Figure 5.1.
   - *Ví dụ có xen kẽ thật sự (ngoài sách).* Với d = 2.5, công thức lặp cho $\omega_0, \dots, \omega_4$ = 1, −2.5, 1.875, −0.3125, −0.039. Ba trọng số k = 1, 2, 3 đều có k < 3.5 nên dấu đổi ba lần. Từ k = 4 trở đi dấu giữ nguyên là âm, vì int[2.5] = 2 là số chẵn.
-- **Dấu của các trọng số sau.** Với d không nguyên, khi $k \ge d + 1$ thì $\omega_k$ âm nếu int[d] chẵn và dương nếu int[d] lẻ. Tóm lại, $\lim_{k\to\infty}\omega_k = 0^-$ (về 0 từ phía âm) khi int[d] chẵn, và $\lim_{k\to\infty}\omega_k = 0^+$ (về 0 từ phía dương) khi int[d] lẻ. Ngoài sách: int[d] là phần nguyên của d. Hình 1 cho thấy cả hai trường hợp: ở panel trên (int[d] = 0) các trọng số sau âm, ở panel dưới (int[d] = 1) chúng dương.
+- **Dấu của các trọng số sau.** Với d không nguyên, khi $k \ge d + 1$ thì $\omega_k$ âm nếu int[d] chẵn và dương nếu int[d] lẻ. Tóm lại, $\lim_{k\to\infty}\omega_k = 0^-$ khi int[d] chẵn, và $\lim_{k\to\infty}\omega_k = 0^+$ khi int[d] lẻ. Ngoài sách: int[d] là phần nguyên của d. Hình 1 cho thấy cả hai trường hợp: ở panel trên (int[d] = 0) các trọng số sau âm, ở panel dưới (int[d] = 1) chúng dương.
 - **Trường hợp d ∈ (0, 1).** Khi đó $-1 < \omega_k < 0$ với mọi k > 0.
-- **Việc trọng số đổi dấu là cần thiết cho stationarity.** Sách nói sự xen kẽ dấu này cần để $\{\tilde X_t\}_{t=1,\dots,T}$ stationary, vì về dài hạn memory phai dần hoặc bị bù trừ.
+- **Việc trọng số đổi dấu là cần thiết cho stationarity.** Sự xen kẽ dấu này cần để $\{\tilde X_t\}_{t=1,\dots,T}$ stationary, vì về dài hạn memory phai dần hoặc bị bù trừ.
   - *Một cách hiểu sự bù trừ (ngoài sách).* Với d ∈ (0, 1), lần đổi dấu duy nhất là giữa $\omega_0 = 1$ và các trọng số âm sau nó. Tổng mọi trọng số là khai triển $(1-B)^d$ ở Section 5.4 với B thay bằng 1, nên bằng $(1-1)^d = 0$ khi d > 0. Vì vậy phần trọng số âm bù trừ đúng $\omega_0$, và một mức chung cộng vào cả series bị triệt tiêu trong $\tilde X_t$.
 
 ### 5.5 Implementation
@@ -149,18 +171,18 @@ def getWeights(d, size):
 
 #### 5.5.1 Expanding window
 
-- **Series hữu hạn không dùng được chuỗi trọng số vô hạn.** Giả sử có T quan sát thực $\{X_t\}$, t = 1, …, T. Điểm cuối $\tilde X_T$ dùng các trọng số $\omega_k$ với k = 0, …, T − 1. Điểm $\tilde X_{T-l}$ chỉ dùng k = 0, …, T − l − 1. Vì vậy theo sách, các điểm đầu có lượng memory khác với các điểm cuối. Hình 2 (panel trên) vẽ cấu trúc này.
-- **Relative weight-loss đo mỗi điểm thiếu bao nhiêu trọng số.** Với mỗi l, sách định nghĩa
+- **Series hữu hạn không dùng được chuỗi trọng số vô hạn.** Giả sử có T quan sát thực $\{X_t\}$, t = 1, …, T. Điểm cuối $\tilde X_T$ dùng các trọng số $\omega_k$ với k = 0, …, T − 1. Điểm $\tilde X_{T-l}$ chỉ dùng k = 0, …, T − l − 1. Vì vậy các điểm đầu có lượng memory khác với các điểm cuối. Hình 2 (panel trên) vẽ cấu trúc này.
+- **Relative weight-loss đo mỗi điểm thiếu bao nhiêu trọng số.** Với mỗi l, định nghĩa
 
   $$
   \lambda_l = \frac{\sum_{j=T-l}^{T}\lvert\omega_j\rvert}{\sum_{i=0}^{T-1}\lvert\omega_i\rvert}
   $$
 
   Ngoài sách: tử số là phần trọng số mà điểm $\tilde X_{T-l}$ không có so với điểm cuối. Theo câu ngay trước ($\tilde X_T$ chỉ dùng tới $\omega_{T-1}$), cận trên của tổng ở tử số có lẽ là T − 1 chứ không phải T như sách in.
-- **Ngưỡng τ quyết định bỏ bao nhiêu điểm đầu.** Cho một mức chấp nhận τ ∈ [0, 1], ta tìm l\* sao cho $\lambda_{l^*} \le \tau$ và $\lambda_{l^*+1} > \tau$. Theo sách, l\* ứng với các kết quả đầu tiên $\{\tilde X_t\}_{t=1,\dots,l^*}$, nơi weight-loss vượt ngưỡng chấp nhận được, $\lambda_t > \tau$ (ví dụ τ = 0.01). Các điểm đó bị bỏ.
+- **Ngưỡng τ quyết định bỏ bao nhiêu điểm đầu.** Cho một mức chấp nhận τ ∈ [0, 1], ta tìm l\* sao cho $\lambda_{l^*} \le \tau$ và $\lambda_{l^*+1} > \tau$. Giá trị l\* ứng với các kết quả đầu tiên $\{\tilde X_t\}_{t=1,\dots,l^*}$, nơi weight-loss vượt ngưỡng chấp nhận được, $\lambda_t > \tau$ (ví dụ τ = 0.01). Các điểm đó bị bỏ.
   - *Chỉ số trong đoạn này của sách không nhất quán (ngoài sách).* Trong công thức, l đếm khoảng cách tới điểm cuối: $\lambda_l$ là weight-loss của điểm $\tilde X_{T-l}$. Điểm càng xa điểm cuối thì càng thiếu nhiều trọng số, nên $\lambda_l$ tăng theo l. Trong câu về l\*, sách lại dùng l\* để đếm các điểm tính từ đầu series, và viết $\lambda_t$ với t là vị trí tính từ đầu. Hai cách đếm này không khớp nhau, và tôi không suy ra được sách muốn cách nào trong công thức.
   - *Ý dùng được (ngoài sách).* Những điểm ở đầu series thiếu nhiều trọng số nhất. Ta bỏ những điểm đầu có weight-loss lớn hơn τ và giữ phần còn lại. Snippet 5.2 làm đúng như vậy. Trong code, `w_` là tỷ lệ cộng dồn của trị tuyệt đối các trọng số, và code dùng nó làm weight-loss của từng điểm. Vì `w` đặt trọng số xa nhất đứng đầu, `w_[j]` là tỷ lệ của j + 1 trọng số xa nhất trên tổng, tức phần trọng số mà một điểm gần đầu series không có. `w_` tăng theo j, nên dòng `skip = w_[w_ > thres].shape[0]` đếm các điểm đầu có weight-loss vượt ngưỡng, rồi vòng lặp bắt đầu từ vị trí `skip`. Số đếm này lớn hơn số điểm thật sự vượt ngưỡng đúng một, vì phần tử cuối của `w_` luôn bằng 1 và không ứng với điểm nào. Ví dụ với d = 1, T = 5 và `thres = 0.01`, code cho `skip = 2`, trong khi sách nói chỉ cần bỏ $\tilde X_1$.
-- **l\* phụ thuộc vào d.** Theo sách, $\lambda_{l^*}$ phụ thuộc vào tốc độ hội tụ của $\{\omega_k\}$, mà tốc độ này lại phụ thuộc vào d ∈ [0, 1].
+- **l\* phụ thuộc vào d.** $\lambda_{l^*}$ phụ thuộc vào tốc độ hội tụ của $\{\omega_k\}$, mà tốc độ này lại phụ thuộc vào d ∈ [0, 1].
   - *d = 1.* $\omega_k = 0$ với mọi k > 1 và $\lambda_l = 0$ với mọi l > 1, nên chỉ cần bỏ $\tilde X_1$.
   - *d tiến về 0 từ phía dương.* l\* tăng, và phải bỏ một phần lớn hơn các điểm đầu để giữ $\lambda_{l^*} \le \tau$.
 
@@ -168,19 +190,23 @@ def getWeights(d, size):
 
 *Hình 2. Mỗi giá trị đầu ra $\tilde X_t$ (hàng) dùng những giá trị đầu vào $X_s$ (cột) nào, với T = 10. Trên: expanding window, hàng t dùng t trọng số, nên cửa sổ dài dần. Dưới: FFD, hàng nào cũng dùng cùng l\* + 1 trọng số. Ô đậm nhất là $\omega_0 = 1$ nhân với $X_t$. Ở panel trên, ba hàng đầu (l\* = 3) tô xám: chúng được tính rồi bị bỏ vì weight-loss λ > τ. Ở panel dưới, ba hàng đầu để trống: chúng không có giá trị vì trước t chưa đủ l\* + 1 đầu vào. Sơ đồ do tôi vẽ từ phần chữ của Section 5.5.1 và 5.5.2. Giá trị T = 10 và l\* = 3 ở cả hai panel là giả định để minh hoạ (ngoài sách). l\* mang hai nghĩa khác nhau ở hai panel, như khối thuật ngữ đầu file ghi.*
 
-- **Ví dụ của sách: Figure 5.3.** Hình vẽ E-mini S&P 500 futures, dạng trade bars cỡ 1E4, rolled forward, đã fracdiff với d = 0.4. Hình trên dùng τ = 1, tức không kiểm soát weight-loss. Hình dưới dùng τ = 1E−2. Ngoài sách, đọc từ hình: trục phải của cả hai hình là mức giá. E-mini S&P 500 futures là hợp đồng tương lai cỡ nhỏ trên chỉ số S&P 500. "Trade bars of size 1E4" có lẽ là bar gom mỗi 10,000 giao dịch (tick bars của Chapter 2). "Rolled forward" là nối các hợp đồng kế tiếp nhau thành một chuỗi liên tục (Chapter 2).
-- **Negative drift do trọng số âm được thêm vào.** Sách nói drift đi xuống ở cả hai hình là do các trọng số âm được cộng thêm vào các quan sát đầu khi cửa sổ mở rộng.
+- **Figure 5.3: expanding window trên E-mini S&P 500.** Hình vẽ E-mini S&P 500 futures, dạng trade bars cỡ 1E4, rolled forward (Chapter 2), đã fracdiff với d = 0.4. Hình trên dùng τ = 1, tức không kiểm soát weight-loss. Hình dưới dùng τ = 1E−2. Ngoài sách, đọc từ hình: trục phải của cả hai hình là mức giá. "Trade bars of size 1E4" có lẽ là bar gom mỗi 10,000 giao dịch (tick bars của Chapter 2). Hình 3 vẽ lại hình dạng của hai hình này.
+
+![Schematic of Figure 5.3: fracdiff of E-mini prices with d = 0.4 on an expanding window, tau = 1 (top) and tau = 1E-2 (bottom)](./figures/05-fractionally-differentiated-features/fig-emini-drift.svg)
+
+*Hình 3. Sơ đồ vẽ lại Figure 5.3 của sách (trang 81). Trục ngang là năm, từ 1998 tới cuối 2014. Trục trái là giá trị series sau fracdiff với d = 0.4, trục phải là mức giá từ 400 tới 2,000. Panel trên dùng τ = 1, tức không kiểm soát weight-loss, panel dưới dùng τ = 1E−2. Theo hình của sách: hai trục và khoảng giá trị của chúng (trục trái từ −1 tới 7 ở panel trên, từ −0.05 tới 0.25 ở panel dưới), năm bắt đầu của mỗi đường và hình dạng của chúng. Ngoài sách: tôi không có dữ liệu E-mini, nên cả đường giá lẫn đường fracdiff đều do tôi sinh ra theo hình dạng đọc từ hình in, không phải số liệu thật. Các nhãn trong hình là cách tôi đọc hình, ví dụ "earlier points skipped" là lý do tôi suy ra cho việc panel dưới bắt đầu muộn. Hình giúp thấy negative drift mà sách nói: ở panel trên nó lấn át mọi thứ, ở panel dưới nó yếu hơn nhưng series vẫn trôi xuống.*
+- **Negative drift do trọng số âm được thêm vào.** Drift đi xuống ở cả hai hình là do các trọng số âm được cộng thêm vào các quan sát đầu khi cửa sổ mở rộng.
   - *Không kiểm soát weight-loss (τ = 1).* Drift âm cực mạnh, tới mức chỉ thấy mỗi xu hướng đó. Ngoài sách, đọc từ hình: đường fracdiff rơi nhanh từ đầu 1998 rồi nằm gần như phẳng sát 0 từ khoảng 2003. Nó không phản ánh các đợt lên xuống của giá trong 2000–2002 và 2008–2009.
-  - *Có kiểm soát (τ = 1E−2).* Drift âm vừa phải hơn phần nào (somewhat more moderate), nhưng vẫn đáng kể (substantial), vì các giá trị $\{\tilde X_t\}_{t=l^*+1,\dots,T}$ vẫn được tính trên một cửa sổ mở rộng. Ngoài sách, đọc từ hình: series chỉ bắt đầu khoảng năm 2002, vì các điểm đầu đã bị bỏ, rồi trôi từ gần 0.19 xuống quanh 0.06 vào 2014.
-  - *Cách sửa.* Theo sách, vấn đề này sửa được bằng một cửa sổ có độ rộng cố định (Section 5.5.2).
-- **Ngoài sách: vì sao cửa sổ mở rộng tạo drift.** Gọi $S_K = \sum_{k=0}^{K}\omega_k$ là tổng của K + 1 trọng số đầu. Tách mỗi giá trị thành một mức chung $\bar X$ cộng phần lệch, ta có $\tilde X_t = \bar X\,S_{t-1} + \sum_{k}\omega_k\,(X_{t-k}-\bar X)$. Với log-price, mức $\bar X$ thường lớn so với các phần lệch, nên số hạng đầu chiếm phần lớn. Với d = 0.4, $S_K$ giảm chậm từ 1 về 0, vì tổng mọi trọng số bằng $(1-1)^d = 0$ (xem sub-bullet "Một cách hiểu sự bù trừ" ở Section 5.4.3, cũng ngoài sách). Expanding window cho $\tilde X_t$ một hệ số $S_{t-1}$ nhỏ dần theo t, nên series trôi xuống. FFD giữ hệ số cố định ở tổng của cửa sổ, nên không trôi. Hình 3 vẽ $S_K$.
+  - *Có kiểm soát (τ = 1E−2).* Drift âm vừa phải hơn phần nào, nhưng vẫn đáng kể, vì các giá trị $\{\tilde X_t\}_{t=l^*+1,\dots,T}$ vẫn được tính trên một cửa sổ mở rộng. Ngoài sách, đọc từ hình: series chỉ bắt đầu khoảng năm 2002, vì các điểm đầu đã bị bỏ, rồi trôi từ gần 0.19 xuống quanh 0.06 vào 2014.
+  - *Cách sửa.* Vấn đề này sửa được bằng một cửa sổ có độ rộng cố định (Section 5.5.2).
+- **Ngoài sách: vì sao cửa sổ mở rộng tạo drift.** Gọi $S_K = \sum_{k=0}^{K}\omega_k$ là tổng của K + 1 trọng số đầu. Tách mỗi giá trị thành một mức chung $\bar X$ cộng phần lệch, ta có $\tilde X_t = \bar X\,S_{t-1} + \sum_{k}\omega_k\,(X_{t-k}-\bar X)$. Với log-price, mức $\bar X$ thường lớn so với các phần lệch, nên số hạng đầu chiếm phần lớn. Với d = 0.4, $S_K$ giảm chậm từ 1 về 0, vì tổng mọi trọng số bằng $(1-1)^d = 0$ (xem sub-bullet "Một cách hiểu sự bù trừ" ở Section 5.4.3, cũng ngoài sách). Expanding window cho $\tilde X_t$ một hệ số $S_{t-1}$ nhỏ dần theo t, nên series trôi xuống. FFD giữ hệ số cố định ở tổng của cửa sổ, nên không trôi. Hình 4 vẽ $S_K$.
   - *Phép thử của tôi trên chuỗi giả lập (ngoài sách).* Chuỗi là một random walk trên log-price, bắt đầu ở 7, mỗi bước cộng một cú sốc ngẫu nhiên có độ lệch chuẩn 0.01. Mức 7 ứng với giá khoảng $e^7 \approx 1{,}100$, nằm trong khoảng 400–2,000 của trục giá ở Figure 5.3. Với τ = 1, đường fracdiff bắt đầu ở 7.0 và rơi về khoảng 0.75 sau 100 điểm. Hình dạng này giống hình trên của Figure 5.3.
 
 ![Cumulative sum of fracdiff weights for d = 0.4 against the number of weights, log scale](./figures/05-fractionally-differentiated-features/fig-weight-sum.svg)
 
-*Hình 3. Tổng $S_K$ của K + 1 trọng số đầu tiên với d = 0.4, trục ngang theo thang log. Tính từ công thức lặp của Section 5.4.2. Hai điểm đánh dấu là cửa sổ FFD với τ = 1E−2 (11 trọng số, tổng 0.264) và τ = 1E−5 (1,458 trọng số, tổng 0.036). Hai số này đến từ hàm `getWeights_FFD` do tôi viết, vì sách không in hàm đó. Hàm này tạo vector trọng số của FFD, code ở Section 5.5.2 bên dưới. Cả hình và cách đọc nó là ngoài sách: sách chỉ nói drift đến từ các trọng số âm được thêm vào.*
+*Hình 4. Tổng $S_K$ của K + 1 trọng số đầu tiên với d = 0.4, trục ngang theo thang log. Tính từ công thức lặp của Section 5.4.2. Hai điểm đánh dấu là cửa sổ FFD với τ = 1E−2 (11 trọng số, tổng 0.264) và τ = 1E−5 (1,458 trọng số, tổng 0.036). Hai số này đến từ hàm `getWeights_FFD` do tôi viết, vì sách không in hàm đó. Hàm này tạo vector trọng số của FFD, code ở Section 5.5.2 bên dưới. Cả hình và cách đọc nó là ngoài sách: sách chỉ nói drift đến từ các trọng số âm được thêm vào.*
 
-- **Snippet 5.2: expanding window.** Hàm `fracDiff(series, d, thres=.01)` tính trọng số cho series dài nhất, rồi dùng tổng tích luỹ của $\lvert\omega\rvert$ để tính số điểm đầu phải bỏ. Sau đó mỗi điểm còn lại được tính bằng một dot product với toàn bộ quá khứ của nó. Docstring của sách ghi hai điều: với `thres=1` không điểm nào bị bỏ, và d có thể là bất kỳ số dương nào, không nhất thiết nằm trong [0, 1].
+- **Snippet 5.2: expanding window.** Hàm `fracDiff(series, d, thres=.01)` tính trọng số cho series dài nhất, rồi dùng tổng tích luỹ của $\lvert\omega\rvert$ để tính số điểm đầu phải bỏ. Sau đó mỗi điểm còn lại được tính bằng một dot product với toàn bộ quá khứ của nó. Docstring ghi hai điều: với `thres=1` không điểm nào bị bỏ, và d có thể là bất kỳ số dương nào, không nhất thiết nằm trong [0, 1].
 
 ```python
 # Rewritten after Snippet 5.2 (fracDiff): core, one column,
@@ -214,11 +240,15 @@ def fracDiff(series, d, thres=0.01):
   \tilde X_t = \sum_{k=0}^{l^*}\tilde\omega_k X_{t-k}
   $$
 
-  Cách tôi đọc (ngoài sách): series FFD có giá trị từ quan sát thứ l\* + 1 tới T, tức chỉ l\* điểm đầu bị mất. Sách in phạm vi của công thức thứ hai là t = T − l\* + 1, …, T, nhưng phạm vi này có vẻ in sai. Câu kế tiếp của sách và Section 5.6 viết $\{\tilde X_t\}_{t=l^*,\dots,T}$. Vòng lặp của Snippet 5.3 cũng bắt đầu từ vị trí thứ l\* (đếm từ 0).
-- **Ưu điểm: một vector trọng số cho mọi điểm.** Theo sách, cùng một vector trọng số được dùng cho mọi ước lượng $\{\tilde X_t\}_{t=l^*,\dots,T}$, nên tránh được negative drift do các trọng số thêm vào của expanding window. Hình 2 (panel dưới) vẽ cấu trúc này.
-- **Ví dụ của sách: Figure 5.4.** Hình vẽ cùng dữ liệu E-mini S&P 500 (trade bars cỡ 1E4, rolled forward), fracdiff với d = 0.4 và τ = 1E−5. Ngoài sách, đọc từ hình: series bắt đầu từ khoảng giữa năm 2001 và dao động trong khoảng 0.16–0.30, không có xu hướng đi xuống. Nó tụt sâu đúng vào các đợt giá giảm mạnh năm 2002 và 2008–2009, tức series vẫn mang thông tin về mức giá.
-- **Kết quả: level cộng noise, không drift, không Gaussian nhưng stationary.** Sách nói kết quả là một hỗn hợp không drift của level (mức giá) cộng noise, đúng như kỳ vọng. Phân phối không còn Gaussian do skewness và excess kurtosis đi kèm memory, nhưng series stationary. Ngoài sách: skewness là độ lệch của phân phối, excess kurtosis là đuôi dày hơn phân phối chuẩn. Sách không giải thích vì sao memory kéo theo skewness và excess kurtosis.
-- **Snippet 5.3: FFD.** Hàm `fracDiff_FFD(series, d, thres=1e-5)` lấy vector trọng số từ `getWeights_FFD(d, thres)`, đặt `width = len(w) - 1`, rồi trượt cùng vector đó dọc theo series. Docstring của sách ghi `thres` quyết định trọng số cắt của cửa sổ, và d có thể là bất kỳ số dương nào.
+  Ngoài sách: series FFD có giá trị từ quan sát thứ l\* + 1 tới T, tức chỉ l\* điểm đầu bị mất. Sách in phạm vi của công thức thứ hai là t = T − l\* + 1, …, T, nhưng phạm vi này có vẻ in sai. Câu kế tiếp của sách và Section 5.6 viết $\{\tilde X_t\}_{t=l^*,\dots,T}$. Vòng lặp của Snippet 5.3 cũng bắt đầu từ vị trí thứ l\* (đếm từ 0).
+- **Ưu điểm: một vector trọng số cho mọi điểm.** Cùng một vector trọng số được dùng cho mọi ước lượng $\{\tilde X_t\}_{t=l^*,\dots,T}$, nên tránh được negative drift do các trọng số thêm vào của expanding window. Hình 2 (panel dưới) vẽ cấu trúc này.
+- **Figure 5.4: FFD trên cùng dữ liệu E-mini.** Hình vẽ cùng dữ liệu E-mini S&P 500 (trade bars cỡ 1E4, rolled forward), fracdiff với d = 0.4 và τ = 1E−5. Ngoài sách, đọc từ hình: series bắt đầu từ khoảng giữa năm 2001 và dao động trong khoảng 0.16–0.30, không có xu hướng đi xuống. Nó tụt sâu đúng vào các đợt giá giảm mạnh năm 2002 và 2008–2009, tức series vẫn mang thông tin về mức giá. Hình 5 vẽ lại hình dạng này.
+
+![Schematic of Figure 5.4: fixed-width window fracdiff of E-mini prices with d = 0.4 and tau = 1E-5](./figures/05-fractionally-differentiated-features/fig-emini-ffd.svg)
+
+*Hình 5. Sơ đồ vẽ lại Figure 5.4 của sách (trang 83). Trục ngang là năm, từ 1998 tới cuối 2014. Trục trái là giá trị series FFD với d = 0.4 và τ = 1E−5, từ 0.14 tới 0.30. Trục phải là mức giá từ 400 tới 2,000. Theo hình của sách: hai trục và khoảng giá trị, việc series bắt đầu từ khoảng 2001, và hình dạng của nó. Ngoài sách: đường giá và đường FFD do tôi sinh ra theo hình dạng đọc từ hình in, không phải số liệu thật, và nhãn trong hình là cách tôi đọc hình. Đặt cạnh Hình 3, hình giúp thấy điều sách nói về FFD: series không còn trôi xuống, nhưng vẫn tụt theo các đợt giá giảm.*
+- **Kết quả: level cộng noise, không drift, không Gaussian nhưng stationary.** Kết quả là một hỗn hợp không drift của level (mức giá) cộng noise, đúng như kỳ vọng. Phân phối không còn Gaussian do skewness và excess kurtosis đi kèm memory, nhưng series stationary. Sách không giải thích vì sao memory kéo theo skewness và excess kurtosis.
+- **Snippet 5.3: FFD.** Hàm `fracDiff_FFD(series, d, thres=1e-5)` lấy vector trọng số từ `getWeights_FFD(d, thres)`, đặt `width = len(w) - 1`, rồi trượt cùng vector đó dọc theo series. Docstring ghi `thres` quyết định trọng số cắt của cửa sổ, và d có thể là bất kỳ số dương nào.
 - **`getWeights_FFD` không được in trong chapter.** Snippet 5.3 gọi hàm này nhưng chapter không cho code của nó. Phiên bản dưới đây là của tôi, viết theo mô tả ở đầu Section 5.5.2: tiếp tục công thức lặp cho tới khi $\lvert\omega_k\rvert$ rơi xuống dưới `thres` (ngoài sách). Với d = 0.4, phiên bản này cho 11 trọng số khi `thres = 1e-2` và 1,458 trọng số khi `thres = 1e-5`. Ngoài sách: vậy với τ = 1E−5, mỗi giá trị FFD dùng 1,458 quan sát, và 1,457 quan sát đầu của series không có giá trị FFD.
 
 ```python
@@ -247,7 +277,7 @@ def getWeights_FFD(d, thres):
 
 ### 5.6 Stationarity with maximum memory preservation
 
-- **d\* là lượng memory phải bỏ để có stationarity.** Áp FFD lên một series $\{X_t\}_{t=1,\dots,T}$, ta tính được hệ số nhỏ nhất d\* sao cho series fracdiff $\{\tilde X_t\}_{t=l^*,\dots,T}$ stationary. Theo sách, d\* định lượng lượng memory cần xoá để đạt stationarity. Bảng 1 liệt kê các trường hợp sách nêu.
+- **d\* là lượng memory phải bỏ để có stationarity.** Áp FFD lên một series $\{X_t\}_{t=1,\dots,T}$, ta tính được hệ số nhỏ nhất d\* sao cho series fracdiff $\{\tilde X_t\}_{t=l^*,\dots,T}$ stationary. d\* định lượng lượng memory cần xoá để đạt stationarity. Bảng 1 liệt kê các trường hợp.
 
 | Series gốc | d\* theo sách |
 |---|---|
@@ -258,39 +288,57 @@ def getWeights_FFD(d, thres):
 
 *Bảng 1. Giá trị d\* theo tính chất của series gốc. Bảng do tôi gom từ phần chữ của Section 5.6. Cách xếp hàng là của tôi, nội dung từng ô là của sách. Sách không giải thích vì sao mỗi loại series ứng với giá trị d\* đó. Ngoài sách: explosive là series lệch khỏi mức cũ ngày càng nhanh, ví dụ $X_t = \phi X_{t-1} + \varepsilon_t$ với $\phi > 1$. Lấy sai phân bậc 1 của series như vậy vẫn cho một series explosive, nên d = 1 chưa đủ. Với đúng ví dụ này, lấy sai phân bậc nào, nguyên hay phân số, cũng vẫn explosive, nên ví dụ chỉ cho thấy d = 1 chưa đủ chứ không cho thấy một d\* > 1 cụ thể. Sách không cho ví dụ explosive nào ngoài chữ "like in a bubble". Với series có unit root, d = 1 đã đủ làm series stationary (khối thuật ngữ), nên d nhỏ nhất d\* không vượt quá 1, còn việc d\* nhỏ hơn 1 (bất đẳng thức chặt) là khẳng định của sách.*
 
-- **Trường hợp đáng chú ý nhất: series "mildly non-stationary".** Đó là khi 0 < d\* ≪ 1. Theo sách, khi đó vẫn cần differentiation, nhưng integer differentiation đủ bậc 1 xoá quá nhiều memory, và cùng với nó là predictive power. Sách dùng Figure 5.5 ngay sau đây để minh hoạ khái niệm này. Sau ví dụ E-mini, sách nói ví dụ đó không hề là ngoại lệ, và caption của Table 5.1 nói đại đa số hợp đồng stationary ở d < 0.3, dù sách không dùng lại chữ "mildly non-stationary" ở đó.
-- **Ví dụ của sách: Figure 5.5 trên E-mini S&P 500.** Trục phải vẽ ADF statistic tính trên log-prices của E-mini S&P 500 futures, rolled forward bằng ETF trick (Chapter 2), lấy mẫu lại theo ngày. Dữ liệu kéo dài từ ngày hợp đồng E-mini được niêm yết lần đầu (going back to the contract's inception). Trục ngang là giá trị d dùng để tạo series được test. Trục trái vẽ correlation giữa series gốc (d = 0) và series đã differentiation ở từng d. Vẽ lại ở Hình 4.
+- **Trường hợp đáng chú ý nhất: series "mildly non-stationary".** Đó là khi 0 < d\* ≪ 1. Khi đó vẫn cần differentiation, nhưng integer differentiation đủ bậc 1 xoá quá nhiều memory, và cùng với nó là predictive power. Figure 5.5 ngay sau đây minh hoạ khái niệm này. Ví dụ E-mini đó không hề là ngoại lệ: caption của Table 5.1 nói đại đa số hợp đồng stationary ở d < 0.3, dù không dùng lại chữ "mildly non-stationary".
+- **Figure 5.5: E-mini S&P 500 stationary ở quanh d = 0.35.** Trục phải vẽ ADF statistic tính trên log-prices của E-mini S&P 500 futures, rolled forward bằng ETF trick (Chapter 2), lấy mẫu lại theo ngày. Dữ liệu kéo dài từ ngày hợp đồng E-mini được niêm yết lần đầu. Trục ngang là giá trị d dùng để tạo series được test. Trục trái vẽ correlation giữa series gốc (d = 0) và series đã differentiation ở từng d. Vẽ lại ở Hình 6.
   - *Hai đầu.* Series gốc có ADF statistic −0.3387. Series returns có −46.9114.
-  - *Ngưỡng.* Ở mức tin cậy 95%, critical value của test là −2.8623. ADF statistic vượt qua ngưỡng đó ở vùng lân cận (in the vicinity of) d = 0.35.
+  - *Ngưỡng.* Ở mức tin cậy 95%, critical value của test là −2.8623. ADF statistic vượt qua ngưỡng đó ở vùng lân cận d = 0.35.
   - *Memory còn lại.* Tại d = 0.35, correlation với series gốc vẫn rất cao, 0.995. Ngược lại, correlation giữa series gốc và returns chỉ là 0.03.
-  - *Kết luận của tác giả.* Theo ông, kết quả này xác nhận rằng thủ tục của chapter đạt được stationarity mà không phải bỏ quá nhiều memory. Còn integer differentiation chuẩn xoá memory của series gần như hoàn toàn.
-  - *Ngoài sách.* Mười một điểm ADF của Hình 4 lấy từ dòng ES1 Index của Table 5.1. Table 5.1 là bảng ADF statistic của nhiều futures ở 11 giá trị d, giới thiệu ở bullet "E-mini không phải ngoại lệ" bên dưới. ES1 Index là mã Bloomberg của chuỗi E-mini S&P 500 liên tục, khớp với tên file `ES1_Index_Method12` trong Snippet 5.4. Tôi coi dòng đó là dữ liệu của Figure 5.5 vì hai đầu của nó trùng với hai số ở trên, và các điểm giữa khớp với đường in trên hình. Nội suy tuyến tính giữa d = 0.3 (−2.2252) và d = 0.4 (−3.2733) cho điểm cắt ngưỡng ở khoảng d = 0.36, khớp với "vùng lân cận 0.35". Đọc từ hình in, đường correlation gần như nằm sát 1 cho tới khoảng d = 0.6, giảm dần sau đó, rồi rơi mạnh giữa d = 0.9 và d = 1.
+  - *Kết luận của tác giả.* Kết quả này xác nhận rằng thủ tục của chapter đạt được stationarity mà không phải bỏ quá nhiều memory. Còn integer differentiation chuẩn xoá memory của series gần như hoàn toàn.
+  - *Ngoài sách.* Mười một điểm ADF của Hình 6 lấy từ dòng ES1 Index của Table 5.1. Table 5.1 là bảng ADF statistic của nhiều futures ở 11 giá trị d, giới thiệu ở bullet "E-mini không phải ngoại lệ" bên dưới. ES1 Index là mã Bloomberg của chuỗi E-mini S&P 500 liên tục, khớp với tên file `ES1_Index_Method12` trong Snippet 5.4. Tôi coi dòng đó là dữ liệu của Figure 5.5 vì hai đầu của nó trùng với hai số ở trên, và các điểm giữa khớp với đường in trên hình. Nội suy tuyến tính giữa d = 0.3 (−2.2252) và d = 0.4 (−3.2733) cho điểm cắt ngưỡng ở khoảng d = 0.36, khớp với "vùng lân cận 0.35". Đọc từ hình in, đường correlation gần như nằm sát 1 cho tới khoảng d = 0.6, giảm dần sau đó, rồi rơi mạnh giữa d = 0.9 và d = 1.
 
 ![ADF statistic against d for E-mini S&P 500 log-prices, full range and zoom near the critical value](./figures/05-fractionally-differentiated-features/fig-adf-es.svg)
 
-*Hình 4. ADF statistic theo d của log-prices E-mini S&P 500, toàn khoảng (trên) và phóng to vùng d ≤ 0.6 (dưới). Mười một điểm ADF lấy từ dòng ES1 Index của Table 5.1. Critical value −2.8623, điểm cắt "in the vicinity of d = 0.35", và hai correlation 0.995 và 0.03 lấy từ phần chữ của Section 5.6. Đường correlation của Figure 5.5 không được vẽ lại, vì sách chỉ cho hai con số đó. Việc ghép dòng ES1 Index với Figure 5.5 là đối chiếu của tôi (ngoài sách).*
+*Hình 6. ADF statistic theo d của log-prices E-mini S&P 500, toàn khoảng (trên) và phóng to vùng d ≤ 0.6 (dưới). Mười một điểm ADF lấy từ dòng ES1 Index của Table 5.1. Critical value −2.8623, điểm cắt "in the vicinity of d = 0.35", và hai correlation 0.995 và 0.03 lấy từ phần chữ của Section 5.6. Đường correlation của Figure 5.5 không được vẽ lại, vì sách chỉ cho hai con số đó. Việc ghép dòng ES1 Index với Figure 5.5 là đối chiếu của tôi (ngoài sách).*
 
-- **Theo tác giả, phần lớn nghiên cứu đã over-differentiate.** Theo ông, hầu như mọi (virtually all) bài báo tài chính lấy lại stationarity bằng integer differentiation d = 1 ≫ 0.35. Ông kết luận phần lớn (most) nghiên cứu đã over-differentiate series, tức xoá nhiều memory hơn hẳn (much more) mức cần để thoả các giả định econometric chuẩn.
-- **Snippet 5.4: cách tạo Figure 5.5.** Hàm `plotMinFFD` chạy qua 11 giá trị d cách đều từ 0 tới 1. Với mỗi d, hàm lấy log của giá đóng cửa, lấy mẫu lại theo ngày, áp `fracDiff_FFD` với `thres=.01`, rồi tính correlation giữa log-price và series FFD. Sau đó hàm chạy ADF test bằng `adfuller` của statsmodels với `maxlag=1`, `regression='c'` và `autolag=None`, rồi lưu ADF statistic, p-value, số lag, số quan sát, critical value 5% và correlation. Ngoài sách: ngưỡng ở đây là 1E−2, khác với 1E−5 của Figure 5.4. Theo `getWeights_FFD` ở trên, với d = 0.4 ngưỡng 1E−2 chỉ giữ 11 trọng số. Sách không nói Table 5.1 dùng ngưỡng nào.
-- **E-mini không phải ngoại lệ: Table 5.1.** Theo sách, bảng cho ADF statistic sau khi áp FFD(d) với nhiều giá trị d, trên 87 futures thanh khoản nhất thế giới.
-  - *Mọi trường hợp đều over-differentiated ở d = 1.* Sách nói d = 1 chuẩn dùng để tính returns ngụ ý over-differentiation trong mọi trường hợp. Trên thực tế, mọi trường hợp đạt stationarity với d < 0.6.
-  - *Có trường hợp không cần differentiation.* Sách nêu orange juice (JO1 Comdty) và live cattle (LC1 Comdty).
-  - *Caption của bảng.* Critical value của ADF test ở mức 95% là −2.8623. Mọi log-price series đạt stationarity ở d < 0.6, và đại đa số (the great majority) stationary ở d < 0.3.
+- **Theo tác giả, phần lớn nghiên cứu đã over-differentiate.** Hầu như mọi bài báo tài chính lấy lại stationarity bằng integer differentiation d = 1 ≫ 0.35. Vì vậy phần lớn nghiên cứu đã over-differentiate series, tức xoá nhiều memory hơn hẳn mức cần để thoả các giả định econometric chuẩn.
+- **Snippet 5.4: cách tạo Figure 5.5.** Hàm `plotMinFFD` tìm d\* bằng cách thử 11 giá trị d cách đều từ 0 tới 1 trên log-price theo ngày. Với mỗi d, hàm ghi ADF statistic của series FFD, critical value 5% và correlation của series đó với log-price gốc. ADF test dùng đúng một lag cố định (`maxlag=1`, `autolag=None`). Ngoài sách: ngưỡng ở đây là 1E−2, khác với 1E−5 của Figure 5.4. Theo `getWeights_FFD` ở trên, với d = 0.4 ngưỡng 1E−2 chỉ giữ 11 trọng số. Sách không nói Table 5.1 dùng ngưỡng nào.
+
+```python
+# Rewritten after Snippet 5.4 (plotMinFFD): ADF loop only,
+# no CSV input/output, no plot.
+from statsmodels.tsa.stattools import adfuller
+
+def plotMinFFD(close):
+    out = pd.DataFrame(columns=['adfStat', 'pVal', 'lags', 'nObs',
+                                '95% conf', 'corr'])
+    df1 = np.log(close).resample('1D').last().dropna()  # daily log-prices
+    for d in np.linspace(0, 1, 11):
+        df2 = fracDiff_FFD(df1, d, thres=0.01)
+        corr = np.corrcoef(df1.loc[df2.index], df2)[0, 1]
+        adf = adfuller(df2, maxlag=1, regression='c', autolag=None)
+        out.loc[d] = list(adf[:4]) + [adf[4]['5%'], corr]
+    return out
+```
+
+Code đã chạy thử trên một random walk giả lập dài 3,000 ngày làm việc, vì sách không cho dữ liệu E-mini. Ngoài sách: hàm nhận chuỗi giá đóng cửa làm tham số thay vì đọc file `ES1_Index_Method12.csv`, trả về bảng thay vì ghi CSV và vẽ hình, và bỏ các ngày trống sau `resample`, vì `fracDiff_FFD` ở trên không có phần xử lý NaN của sách.
+- **E-mini không phải ngoại lệ: Table 5.1.** Bảng cho ADF statistic sau khi áp FFD(d) với nhiều giá trị d, trên 87 futures thanh khoản nhất thế giới.
+  - *Mọi trường hợp đều over-differentiated ở d = 1.* Mức d = 1 chuẩn dùng để tính returns ngụ ý over-differentiation trong mọi trường hợp. Trên thực tế, mọi trường hợp đạt stationarity với d < 0.6.
+  - *Có trường hợp không cần differentiation.* Ví dụ là orange juice (JO1 Comdty) và live cattle (LC1 Comdty).
+  - *Caption của bảng.* Critical value của ADF test ở mức 95% là −2.8623. Mọi log-price series đạt stationarity ở d < 0.6, và đại đa số stationary ở d < 0.3.
 - **Bảng in ra có 44 dòng, không phải 87.** Tên bảng là "for Some of the Most Liquid Futures Contracts", và trang 86–87 in 44 dòng theo thứ tự chữ cái, từ AD1 Curncy tới L 1 Comdty. Mỗi dòng có 11 cột, d = 0, 0.1, …, 1. LC1 Comdty không có trong 44 dòng này, nên trong hai ví dụ "không cần differentiation" chỉ kiểm tra được JO1 Comdty: ADF của nó ở d = 0 là −3.0052, thấp hơn −2.8623.
-- **Ngoài sách: đếm trên 44 dòng in.** Với mỗi dòng, tôi lấy cột d nhỏ nhất có ADF thấp hơn −2.8623. Kết quả được vẽ ở Hình 5.
+- **Ngoài sách: đếm trên 44 dòng in.** Với mỗi dòng, tôi lấy cột d nhỏ nhất có ADF thấp hơn −2.8623. Kết quả được vẽ ở Hình 7.
   - *Khớp với sách.* Cả 44 dòng qua ngưỡng chậm nhất ở cột 0.6. Tám dòng chưa qua ngưỡng ở cột 0.5 và chỉ qua ở cột 0.6. Với tám dòng này, điểm cắt nằm đâu đó giữa 0.5 và 0.6. Câu "d < 0.6" của sách vẫn đúng với chúng, dù cột 0.6 là cột đầu tiên qua ngưỡng. Ở d = 1, ADF của 44 dòng nằm trong khoảng −13.6410 (BTS1 Comdty) tới −49.2663 (DM1 Index), đều thấp hơn nhiều so với ngưỡng.
   - *Khó thấy trên các dòng in.* Chỉ 7 trong 44 dòng qua ngưỡng ở cột 0.2 hoặc sớm hơn. Tính tới cột 0.3 là 24 dòng, khoảng một nửa. Trên 44 dòng in, câu "đại đa số stationary ở d < 0.3" vì vậy không hiện rõ. Bảng chỉ có các bước 0.1, và 43 hợp đồng còn lại không được in, nên câu đó của sách về 87 hợp đồng không kiểm tra được từ đây.
 
 ![Number of printed contracts by the smallest d column that passes the ADF critical value](./figures/05-fractionally-differentiated-features/fig-min-d.svg)
 
-*Hình 5. Số hợp đồng theo cột d nhỏ nhất mà ADF statistic thấp hơn critical value −2.8623, trên 44 dòng in của Table 5.1. Tính từ số trong Table 5.1 của sách. Phép đếm và cách nhóm là của tôi (ngoài sách). Cột d = 1 đánh dấu mức differentiation chuẩn dùng để tính returns, mức mà sách gọi là over-differentiation.*
+*Hình 7. Số hợp đồng theo cột d nhỏ nhất mà ADF statistic thấp hơn critical value −2.8623, trên 44 dòng in của Table 5.1. Tính từ số trong Table 5.1 của sách. Phép đếm và cách nhóm là của tôi (ngoài sách). Cột d = 1 đánh dấu mức differentiation chuẩn dùng để tính returns, mức mà sách gọi là over-differentiation.*
 
 ### 5.7 Conclusion
 
 - **Phần lớn econometric analyses theo một trong hai paradigm.** Bảng 2 đặt chúng cạnh FFD.
   - *Box-Jenkins.* Returns stationary nhưng không có memory.
-  - *Engle-Granger.* Log-prices có memory nhưng không stationary. Cointegration là thủ thuật giúp regression chạy được trên series non-stationary, nhờ đó memory được giữ. Tuy vậy, số biến cointegrated có hạn, và các cointegrating vector nổi tiếng là không ổn định (notoriously unstable), theo lời tác giả.
-  - *Ngoài sách.* Box-Jenkins là cách xây ARIMA model: lấy sai phân tới khi series stationary rồi mới model. Engle-Granger là phương pháp hai bước để kiểm tra và ước lượng cointegration. Cointegrating vector là bộ hệ số của tổ hợp tuyến tính stationary giữa các series, trong khi từng series riêng vẫn non-stationary. Không ổn định nghĩa là bộ hệ số ước lượng được thay đổi khi đổi thời kỳ mẫu.
+  - *Engle-Granger.* Log-prices có memory nhưng không stationary. Cointegration là thủ thuật giúp regression chạy được trên series non-stationary, nhờ đó memory được giữ. Tuy vậy, số biến cointegrated có hạn, và các cointegrating vector nổi tiếng là không ổn định.
 
 | Cách làm | Dùng, và giữ được gì | Hạn chế sách nêu |
 |---|---|---|
@@ -300,9 +348,9 @@ def getWeights_FFD(d, thres):
 
 *Bảng 2. Hai paradigm của econometrics mà Section 5.7 nêu, đặt cạnh FFD. Bảng do tôi gom từ phần chữ của Section 5.7. Cách xếp hàng và cột là của tôi, nội dung từng ô là của sách. Ô ở cột giữa của hàng FFD lấy từ quy trình bốn bước ở cuối section.*
 
-- **Theo tác giả, FFD cho thấy không cần bỏ hết memory để có stationarity.** Ông nói FFD cũng làm cointegration trick trở nên không cần thiết, khi mục đích là ML forecasting. Ông nói khi đã quen với FFD, người đọc sẽ đạt được stationarity mà không phải từ bỏ memory (hay predictive power).
-- **Quy trình bốn bước tác giả gợi ý thử (suggest you experiment).** Áp cho features của người đọc:
-  1. Tính cumulative sum (tổng tích luỹ) của chuỗi thời gian. Theo sách, bước này bảo đảm cần một bậc differentiation nào đó. Cơ chế được ghi ở bullet "hai ghi chú về quy trình" ngay dưới.
+- **Theo tác giả, FFD cho thấy không cần bỏ hết memory để có stationarity.** FFD cũng làm cointegration trick trở nên không cần thiết, khi mục đích là ML forecasting. Khi đã quen với FFD, người đọc sẽ đạt được stationarity mà không phải từ bỏ memory (hay predictive power).
+- **Quy trình bốn bước tác giả gợi ý thử.** Áp cho features của người đọc:
+  1. Tính cumulative sum của chuỗi thời gian. Bước này bảo đảm cần một bậc differentiation nào đó.
   2. Tính series FFD(d) với nhiều giá trị d ∈ [0, 1].
   3. Tìm d nhỏ nhất sao cho p-value của ADF statistic trên FFD(d) dưới 5%.
   4. Dùng series FFD(d) đó làm predictive feature.

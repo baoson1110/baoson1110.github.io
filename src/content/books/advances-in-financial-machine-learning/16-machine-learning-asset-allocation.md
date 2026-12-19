@@ -6,16 +6,41 @@ chapter: 16
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–1345 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 16.1 tới 16.8, Appendix 16.A.1 tới 16.A.4, Exercises và References. Bản text làm hỏng các công thức, các ma trận ví dụ và cả tám figure, nên chúng được đọc lại trên trang PDF (trang 222–240 của sách, tức trang 249–267 của file PDF).
 
+## Insights chính
+
+- **Quadratic optimizer, kể cả CLA, mắc ba vấn đề: instability, concentration và underperformance (16.1, 16.2).** Lỗi chính là một sai lệch nhỏ trong forecasted return khiến CLA cho ra danh mục rất khác. Chỉ dùng covariance matrix cải thiện nhưng không ngăn được instability, vì vẫn phải nghịch đảo nó.
+- **Markowitz's curse: các khoản càng tương quan thì càng cần đa dạng hoá, nhưng nghiệm càng có khả năng bất ổn (16.3).** Thêm khoản multicollinear làm condition number tăng nhanh, và tới một lúc phép nghịch đảo không còn ổn định. Một covariance matrix khả nghịch kích thước 50 cần ít nhất 5 năm dữ liệu ngày IID, lâu hơn thời gian cấu trúc correlation giữ nguyên.
+- **Một lý do của instability là covariance matrix được xử lý như một complete graph (16.4, 16.8).** Ma trận kích thước $N$ ứng với $\tfrac{1}{2}N(N-1)$ cạnh, nên trọng số được tự do cân bằng lại giữa bất kỳ hai khoản nào. Một tree chỉ có $N - 1$ cạnh, nên trọng số chỉ được cân bằng lại giữa các khoản cùng cấp và được phân bổ từ trên xuống.
+- **HRP dùng thông tin của covariance matrix mà không nghịch đảo nó (16.4).** Ba stage là tree clustering, quasi-diagonalization và recursive bisection. HRP tính được danh mục cả trên covariance matrix singular, bảo đảm $0 \le w_i \le 1$ và tổng trọng số bằng 1, và chạy trong thời gian logarit ở trường hợp tốt nhất, tuyến tính ở trường hợp xấu nhất.
+- **Trong ví dụ 10 chuỗi, CLA tập trung vốn hơn hẳn mà rủi ro chỉ thấp hơn chút ít (16.5).** CLA dồn 92.66% vốn vào 5 khoản lớn nhất và cho 3 khoản trọng số 0, còn HRP dồn 62.57%. Standard deviation gần nhau, $\sigma_{HRP} = 0.4640$ và $\sigma_{CLA} = 0.4486$. HRP có vẻ tìm được điểm thoả hiệp giữa CLA và IVP.
+- **Out-of-sample, HRP có variance thấp nhất, và CLA cao nhất dù đó chính là thứ nó tối ưu (16.6).** Qua 10 nghìn lần chạy Monte Carlo, variance là 0.1157 cho CLA, 0.0928 cho IVP và 0.0671 cho HRP. Variance của CLA lớn hơn của HRP 72.47%, tương ứng HRP cải thiện Sharpe ratio out-of-sample của một strategy CLA khoảng 31.3%.
+- **Shock riêng phạt sự tập trung của CLA, shock chung phạt việc IVP bỏ qua correlation (16.6).** HRP bảo vệ tốt hơn trước cả hai, vì nó thoả hiệp giữa đa dạng hoá qua mọi khoản và đa dạng hoá qua các cụm ở nhiều cấp của hierarchy.
+- **Về cốt lõi, HRP là một thủ tục robust để tránh nghịch đảo ma trận (16.7).** Cùng ý tưởng có thể thay cho các phương pháp hồi quy kinh tế lượng nổi tiếng là cho output bất ổn, như VAR và VECM.
+
+## Nên làm gì
+
+Chương chủ yếu trình bày một phương pháp và kết quả thử nghiệm của nó.
+
+- **Đánh giá một phương pháp phân bổ bằng Monte Carlo out-of-sample, không bằng một bộ dữ liệu lịch sử được chọn (16.6).** Quá dễ để tìm một bộ dữ liệu lịch sử mà phương pháp mình thắng, và đó là selection bias. Code ở Appendix 16.A.4 cho phép thử các cấu hình tham số khác.
+- **Có thể dùng HRP để chia vốn giữa nhiều ML strategy hoặc nhiều portfolio manager (16.1, 16.8).** Các ứng dụng khác là bagging và boosting tín hiệu ML, forecast từ random forest, nhất là khi covariance matrix gần singular.
+- **Thêm ràng buộc ở stage 3 (16.4.3).** Chỉ cần thay các phương trình tính $\alpha_i$ và nhân trọng số bằng phương trình theo ý người dùng.
+- **Có thể thử các biến thể của HRP cho bài toán của mình (16.7).** Ở stage 1, dùng định nghĩa khác cho $d_{i,j}$, $\tilde d_{i,j}$ và $\dot d_{i,u}$, hoặc thuật toán clustering khác như biclustering. Ở stage 3, dùng hàm khác cho $\tilde w$ và $\alpha$, hoặc chia trọng số từ trên xuống theo chính các cụm của stage 1.
+- **Đưa forecasted return, Ledoit-Wolf shrinkage hay quan điểm kiểu Black-Litterman vào HRP là tương đối dễ (16.7).** Chương không trình bày cách làm.
+- **Tác giả cho rằng các quỹ risk parity nên dùng một phương pháp risk parity ổn định hơn (16.8).** Các quỹ này dùng nhiều leverage, nên giảm variance out-of-sample đặc biệt quan trọng với họ, và có thể đạt risk-adjusted return tốt hơn với chi phí rebalance thấp hơn.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Số chapter và tên chapter khớp nhau. "Advanced Financial Machine Learning" trong yêu cầu là tên sách.
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. Section 16.4 có một đoạn mở đầu dài trước ba subsection, nên đoạn đó có bullet riêng dưới tiêu đề 16.4. Bốn appendix được gom dưới một tiêu đề "Appendices", mỗi appendix một tiêu đề con.
 - Exercises 16.1–16.5 (dòng 1270–1295) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi. Sách không cho đáp án. References (dòng 1298–1345) không được tóm tắt. Footnote 1 nằm ở Section 16.1 và footnote 2 nằm ở Section 16.4.1, nơi sách dẫn chúng.
-- Code: Snippet 16.1, 16.2 và 16.3 được chép đúng như sách in, cùng hai hàm `getIVP` và `getClusterVar` của Snippet 16.4 mà Snippet 16.3 gọi tới. Code của sách viết cho Python 2. Phần còn lại của Snippet 16.4 (vẽ hình, sinh dữ liệu, `main`) và Snippet 16.5 (Monte Carlo) được mô tả bằng lời, không chép.
-- Sách in tám figure (16.1–16.8) và một table (16.1). Mọi hình ở đây đều được vẽ lại, caption của mỗi hình nói nội dung lấy từ đâu. Figure 16.7 và 16.8 chỉ được mô tả bằng lời. Figure 16.7 đến từ một lần chạy Monte Carlo không có seed và cần thư viện CLA bên ngoài. Figure 16.8 dùng dữ liệu trái phiếu mà sách không cho.
+- Code: Snippet 16.1, 16.2 và 16.3 được chép đúng như sách in, cùng hai hàm `getIVP` và `getClusterVar` của Snippet 16.4 mà Snippet 16.3 gọi tới. Code của sách viết cho Python 2. Phần còn lại của Snippet 16.4 (vẽ hình, sinh dữ liệu, `main`) được mô tả bằng lời, không chép. Snippet 16.5 (Monte Carlo) được viết lại cho Python 3 ở Appendix 16.A.4, giữ tên hàm và logic của sách.
+- Sách in tám figure (16.1–16.8) và một table (16.1). Mọi hình ở đây đều được vẽ lại, caption của mỗi hình nói nội dung lấy từ đâu. Figure 16.7 được vẽ lại thành sơ đồ (Hình 10) theo hình dạng đọc từ hình in, không tính lại, vì nó đến từ một lần chạy Monte Carlo không có seed và cần thư viện CLA bên ngoài. Figure 16.8 chỉ được mô tả bằng lời, vì nó dùng dữ liệu trái phiếu mà sách không cho.
 - **Chạy lại ví dụ của Section 16.5 (ngoài sách).** Hình 5, 6 và 7 được tính bằng cách chạy lại Snippet 16.4 với seed 12345 của sách, chuyển sang Python 3 (file `compute_summary_data.py`). Có ba chỗ phải sửa. Một là `random.randint` của Python 2 cho số khác Python 3 với cùng seed, nên quy tắc của Python 2 được mô phỏng lại. Hai là `getQuasiDiag` dùng `Series.append`, hàm đã bị bỏ trong pandas 2, nên được viết lại thành một hàm đệ quy cho cùng thứ tự. Ba là `len(i)/2` được đổi thành `len(i)//2`. Kết quả khớp đúng với sách ở các điểm sau: cả ba cột của Table 16.1, condition number 150.9324, $\sigma_{HRP} = 0.4640$, $\sigma_{CLA} = 0.4486$, hai tỷ lệ top-5 (92.66% và 62.57%), và thứ tự lá cùng độ cao gộp của Figure 16.5. Cột CLA được kiểm tra bằng một bài toán minimum variance có ràng buộc không âm giải bằng SLSQP, vì thư viện CLA không có trong sách.
 - **Figure 16.4 và 16.6 trong sách không khớp với phần còn lại của ví dụ (ngoài sách).** Ô sáng của Figure 16.4 cho thấy chuỗi 6, 8, 9 và 10 tương quan với chuỗi 1, còn chuỗi 7 tương quan với chuỗi 3. Thứ tự trục của Figure 16.6 là 8, 6, 10, 1, 9, 3, 7, 2, 4, 5. Cả hai trái với caption của Figure 16.5, theo đó 9 và 10 là nhiễu của 2, 7 của 1, 6 của 3 và 8 của 5. Theo tôi đoán, hai heatmap đó đến từ một lần sinh dữ liệu khác. Hình 5 và 6 ở đây dùng dữ liệu cho đúng các con số của sách.
-- Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "có lẽ (perhaps)".
+- Phần ngoài sách được đánh dấu theo ba cách. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp.
 - Sách không định nghĩa các thuật ngữ sau trong chương này: asset allocation, quadratic optimizer, instability, concentration, underperformance, covariance matrix, graph theory, Monte Carlo, out-of-sample, in-sample, risk parity, efficient frontier, risk-adjusted return, quadratic programming, Karush-Kuhn-Tucker conditions, eigenvalue, multicollinear, degrees of freedom, IID, mean-variance, robustness, Bayesian prior, Black-Litterman, Ledoit-Wolf shrinkage, vector space, partial correlation, complete graph, tree, metric space, Euclidean distance, hierarchical clustering, dendrogram, single linkage, change of basis, PCA, trace, idiosyncratic shock, systemic shock, selection bias, Sharpe ratio, leverage, transaction cost, biclustering, VAR, VECM, z-standardization, ℤ/2ℤ quotient, volatility target, PnL. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
 - "Chapter N" là một chapter khác của cùng sách.
 - Số thập phân viết bằng dấu chấm như sách (0.4640, 92.66%), vì phần lớn con số nằm trong bảng và công thức. Số lớn được viết bằng chữ "nghìn", "triệu", "tỷ" để khỏi lẫn với dấu chấm thập phân.
@@ -40,75 +65,75 @@ Ghi chú về phạm vi:
 
 ### 16.1 Motivation
 
-- **Chương này giới thiệu Hierarchical Risk Parity (HRP).** HRP là một cách asset allocation, tức là quyết định chia vốn vào mỗi khoản đầu tư bao nhiêu, dựa trên cấu trúc phân cấp (hierarchy) giữa các khoản. Footnote 1 của sách cho biết một bản ngắn của chương đã đăng trên Journal of Portfolio Management, Vol. 42, No. 4, mùa hè 2016.
-- **HRP nhắm vào ba vấn đề lớn của quadratic optimizer: instability, concentration và underperformance.** Quadratic optimizer là cách chọn trọng số danh mục bằng tối ưu một hàm bậc hai, ví dụ tối thiểu hoá variance của danh mục. Sách nói tới quadratic optimizer nói chung và Critical Line Algorithm (CLA) của Markowitz nói riêng. Instability là việc trọng số thay đổi mạnh khi input thay đổi ít. Concentration là việc dồn vốn vào ít khoản. Underperformance là kết quả out-of-sample kém, tức là kém trên dữ liệu không dùng để xây danh mục.
-- **HRP dùng toán hiện đại để xây danh mục đa dạng hoá.** Sách kể ra graph theory, tức là lý thuyết đồ thị, và các kỹ thuật machine learning. HRP dựa trên thông tin chứa trong covariance matrix, tức là ma trận hiệp phương sai của các chuỗi return.
-- **Khác quadratic optimizer, HRP không cần covariance matrix khả nghịch.** Sách nói HRP tính được danh mục cả trên một covariance matrix "ill-degenerated", thậm chí singular (không khả nghịch). Theo sách, đó là điều quadratic optimizer không thể làm. Theo tôi hiểu, "ill-degenerated" là ma trận gần singular, tức là ill-conditioned tới mức nghịch đảo gần như vô nghĩa.
-- **Bằng chứng mà sách báo trước.**
-  - *Monte Carlo.* Thí nghiệm Monte Carlo, tức là lặp lại nhiều lần trên dữ liệu mô phỏng ngẫu nhiên, cho thấy HRP có out-of-sample variance thấp hơn CLA. Điều này đúng dù minimum variance chính là mục tiêu tối ưu của CLA. HRP cũng cho danh mục ít rủi ro hơn out-of-sample so với các phương pháp risk parity truyền thống. Chi tiết ở Section 16.6.
-  - *Lịch sử.* Các phân tích lịch sử của Kolanovic et al. [2017] và Raffinot [2017] cho thấy HRP lẽ ra đã chạy tốt hơn (would have performed better) các cách tiêu chuẩn.
+- **Chương này giới thiệu Hierarchical Risk Parity (HRP).** HRP là một cách asset allocation dựa trên cấu trúc phân cấp (hierarchy) giữa các khoản. Một bản ngắn của chương đã đăng trên Journal of Portfolio Management, Vol. 42, No. 4, mùa hè 2016 (footnote 1).
+- **HRP nhắm vào ba vấn đề lớn của quadratic optimizer: instability, concentration và underperformance.** Ba vấn đề này có ở quadratic optimizer nói chung và ở Critical Line Algorithm (CLA) của Markowitz nói riêng. Instability là việc trọng số thay đổi mạnh khi input thay đổi ít.
+- **HRP dùng toán hiện đại để xây danh mục đa dạng hoá.** Cụ thể là graph theory và các kỹ thuật machine learning. HRP dựa trên thông tin chứa trong covariance matrix của các chuỗi return.
+- **Khác quadratic optimizer, HRP không cần covariance matrix khả nghịch.** HRP tính được danh mục cả trên một covariance matrix "ill-degenerated", thậm chí singular. Quadratic optimizer không thể làm điều đó. Ngoài sách: "ill-degenerated" là ma trận gần singular, tức là ill-conditioned tới mức nghịch đảo gần như vô nghĩa.
+- **Bằng chứng mà chương báo trước.**
+  - *Monte Carlo.* Thí nghiệm Monte Carlo cho thấy HRP có out-of-sample variance thấp hơn CLA. Điều này đúng dù minimum variance chính là mục tiêu tối ưu của CLA. HRP cũng cho danh mục ít rủi ro hơn out-of-sample so với các phương pháp risk parity truyền thống. Chi tiết ở Section 16.6.
+  - *Lịch sử.* Các phân tích lịch sử của Kolanovic et al. [2017] và Raffinot [2017] cho thấy HRP lẽ ra đã chạy tốt hơn các cách tiêu chuẩn.
 - **Một ứng dụng thực tế là chia vốn giữa nhiều ML strategy.** Section 16.8 kể thêm các ứng dụng khác.
 
 ### 16.2 The problem with convex portfolio optimization
 
-- **Xây danh mục có lẽ (perhaps) là bài toán tài chính lặp lại nhiều nhất.** Hằng ngày, investment manager phải xây danh mục chứa quan điểm và dự báo của họ về risk và return. Đó là câu hỏi mà Harry Markowitz, khi 24 tuổi, đã cố trả lời hơn sáu thập kỷ trước.
-- **Insight của Markowitz: mỗi mức risk ứng với một danh mục tối ưu khác nhau.** Tối ưu ở đây là theo risk-adjusted return, tức là lợi nhuận đã tính tới rủi ro. Từ đó có khái niệm efficient frontier (Markowitz [1952]), tức là tập các danh mục tối ưu ở mỗi mức rủi ro.
-  - *Hệ quả.* Hiếm khi (rarely) tối ưu nếu dồn hết vốn vào khoản có expected return cao nhất.
+- **Xây danh mục có lẽ là bài toán tài chính lặp lại nhiều nhất.** Hằng ngày, investment manager phải xây danh mục chứa quan điểm và dự báo của họ về risk và return. Đó là câu hỏi mà Harry Markowitz, khi 24 tuổi, đã cố trả lời hơn sáu thập kỷ trước.
+- **Insight của Markowitz: mỗi mức risk ứng với một danh mục tối ưu khác nhau.** Tối ưu ở đây là theo risk-adjusted return. Từ đó có khái niệm efficient frontier (Markowitz [1952]).
+  - *Hệ quả.* Hiếm khi tối ưu nếu dồn hết vốn vào khoản có expected return cao nhất.
   - *Việc nên làm.* Cần tính tới correlation giữa các khoản đầu tư thay thế nhau để xây một danh mục đa dạng hoá.
-- **CLA là thuật toán quadratic optimization dành riêng cho bài toán danh mục có ràng buộc bất đẳng thức.** Markowitz phát triển nó ở RAND Corporation, trước khi nhận bằng PhD năm 1954. Ràng buộc bất đẳng thức là ràng buộc dạng "trọng số không âm" hay "trọng số không quá 1".
-  - *Điểm mạnh theo sách.* CLA bảo đảm tìm được nghiệm chính xác sau một số vòng lặp biết trước. Nó cũng khéo léo né được Karush-Kuhn-Tucker conditions (Kuhn và Tucker [1951]), tức là bộ điều kiện mà nghiệm tối ưu của bài toán có ràng buộc bất đẳng thức phải thoả. Mô tả và mã nguồn mở của CLA có trong Bailey và López de Prado [2013]. Sách không giải thích vì sao né được các điều kiện này là một điểm mạnh.
-  - *Nhận xét của tác giả.* Đáng ngạc nhiên là phần lớn practitioner có vẻ (seem) vẫn chưa biết tới CLA. Họ thường (often) dùng các phương pháp quadratic programming đa dụng, vốn không bảo đảm cho nghiệm đúng hay một thời điểm dừng.
-- **Vấn đề thứ nhất: nghiệm của CLA nhạy với dự báo return.** Sách viết rằng dù lý thuyết của Markowitz xuất sắc, một số vấn đề thực tế làm nghiệm CLA phần nào (somewhat) không đáng tin. Lỗi chính là một sai lệch nhỏ trong forecasted return sẽ khiến CLA cho ra danh mục rất khác (Michaud [1998]).
+- **CLA là thuật toán quadratic optimization dành riêng cho bài toán danh mục có ràng buộc bất đẳng thức.** Markowitz phát triển nó ở RAND Corporation, trước khi nhận bằng PhD năm 1954.
+  - *Điểm mạnh.* CLA bảo đảm tìm được nghiệm chính xác sau một số vòng lặp biết trước. Nó cũng khéo léo né được Karush-Kuhn-Tucker conditions (Kuhn và Tucker [1951]). Mô tả và mã nguồn mở của CLA có trong Bailey và López de Prado [2013]. Sách không giải thích vì sao né được các điều kiện này là một điểm mạnh.
+  - *Nhận xét của tác giả.* Đáng ngạc nhiên là phần lớn practitioner có vẻ vẫn chưa biết tới CLA. Họ thường dùng các phương pháp quadratic programming đa dụng, vốn không bảo đảm cho nghiệm đúng hay một thời điểm dừng.
+- **Vấn đề thứ nhất: nghiệm của CLA nhạy với dự báo return.** Dù lý thuyết của Markowitz xuất sắc, một số vấn đề thực tế làm nghiệm CLA phần nào không đáng tin. Lỗi chính là một sai lệch nhỏ trong forecasted return sẽ khiến CLA cho ra danh mục rất khác (Michaud [1998]).
 - **Bỏ dự báo return giúp được phần nào, nhưng không chặn được instability.**
-  - *Cách làm.* Vì return hiếm khi (rarely) dự báo được đủ chính xác, nhiều tác giả bỏ hẳn nó và chỉ dùng covariance matrix. Từ đó có các cách risk-based asset allocation, mà "risk parity" là một ví dụ nổi bật (Jurczenko [2015]). Risk parity là cách chia vốn dựa trên rủi ro của từng khoản thay vì return. Dạng truyền thống mà chương dùng để so sánh là IVP, với trọng số tỉ lệ nghịch với variance (Section 16.5).
-  - *Giới hạn.* Bỏ return cải thiện nhưng không ngăn được instability. Lý do sách nêu là quadratic programming cần nghịch đảo một covariance matrix positive-definite, tức là mọi eigenvalue đều dương. Phép nghịch đảo này dễ sai lớn (prone to large errors) khi ma trận ill-conditioned về mặt số, tức là có condition number cao (Bailey và López de Prado [2012]). Section 16.3 định nghĩa condition number.
+  - *Cách làm.* Vì return hiếm khi dự báo được đủ chính xác, nhiều tác giả bỏ hẳn nó và chỉ dùng covariance matrix. Từ đó có các cách risk-based asset allocation, mà "risk parity" là một ví dụ nổi bật (Jurczenko [2015]). Dạng truyền thống mà chương dùng để so sánh là IVP, với trọng số tỉ lệ nghịch với variance (Section 16.5).
+  - *Giới hạn.* Bỏ return cải thiện nhưng không ngăn được instability. Lý do là quadratic programming cần nghịch đảo một covariance matrix positive-definite. Phép nghịch đảo này dễ sai lớn khi ma trận ill-conditioned về mặt số, tức là có condition number cao (Bailey và López de Prado [2012]). Section 16.3 định nghĩa condition number.
 
 ### 16.3 Markowitz's curse
 
-- **Condition number là tỉ số giữa eigenvalue lớn nhất và nhỏ nhất, theo trị tuyệt đối.** Sách định nghĩa nó cho covariance matrix, correlation matrix, và nói chung cho ma trận normal, tức là chéo hoá được. Eigenvalue là các hệ số co giãn của ma trận theo những hướng riêng của nó. Viết thành công thức (ký hiệu $\kappa$ là ngoài sách):
+- **Condition number là tỉ số giữa eigenvalue lớn nhất và nhỏ nhất, theo trị tuyệt đối.** Định nghĩa này dùng cho covariance matrix, correlation matrix, và nói chung cho ma trận normal, tức là chéo hoá được. Viết thành công thức (ký hiệu $\kappa$ là ngoài sách):
 
   $$\kappa = \left|\frac{\lambda_{\max}}{\lambda_{\min}}\right|$$
 
-- **Condition number thấp nhất với correlation matrix chéo, và tăng khi thêm khoản tương quan.** Figure 16.1 vẽ các eigenvalue đã sắp xếp của vài correlation matrix, và condition number là tỉ số giữa giá trị đầu và giá trị cuối của mỗi đường. Correlation matrix chéo là ma trận đơn vị, nghịch đảo của nó là chính nó. Khi thêm các khoản tương quan với nhau (multicollinear), caption của Figure 16.1 nói eigenvalue lớn nhất tăng lên, eigenvalue nhỏ nhất giảm xuống, và condition number tăng nhanh. Hình 1 minh hoạ ý này trên dữ liệu synthetic. Ngoài sách: mọi eigenvalue của ma trận đơn vị bằng 1, nên condition number của nó bằng 1, mức thấp nhất có thể.
+- **Condition number thấp nhất với correlation matrix chéo, và tăng khi thêm khoản tương quan.** Figure 16.1 vẽ các eigenvalue đã sắp xếp của vài correlation matrix, và condition number là tỉ số giữa giá trị đầu và giá trị cuối của mỗi đường. Correlation matrix chéo là ma trận đơn vị, nghịch đảo của nó là chính nó. Khi thêm các khoản tương quan với nhau (multicollinear), eigenvalue lớn nhất tăng lên, eigenvalue nhỏ nhất giảm xuống, và condition number tăng nhanh. Hình 1 minh hoạ ý này trên dữ liệu synthetic.
 
 ![Sorted eigenvalues of four synthetic 50 by 50 correlation matrices, with their condition numbers](./figures/16-machine-learning-asset-allocation/fig-eigen-spectra.svg)
 
 *Hình 1. Eigenvalue đã sắp xếp, từ lớn tới nhỏ, của bốn correlation matrix kích thước 50 × 50, với condition number ghi trong chú thích. Sơ đồ ngoài sách, theo ý của Figure 16.1, trên dữ liệu synthetic. Mỗi ma trận là sample correlation của 50 chuỗi qua 1 nghìn observation, gồm các chuỗi gốc độc lập và bản sao có nhiễu của một số chuỗi gốc. "Correlated" có 25 cặp với nhiễu lớn, nên mỗi cặp tương quan khoảng 0.45. "Ill-conditioned" có 15 cặp gần trùng nhau, tương quan khoảng 0.96. "Singular" có 25 bản sao chính xác, nên 25 eigenvalue bằng 0. Sách không nói các ma trận của Figure 16.1 được tạo thế nào.*
 
-- **Tới một lúc, nghịch đảo trở nên quá bất ổn.** Condition number cao tới mức sai số số học làm ma trận nghịch đảo không ổn định. Khi đó, sách viết, một thay đổi nhỏ ở bất kỳ phần tử nào sẽ dẫn tới một ma trận nghịch đảo rất khác.
-- **Đó là Markowitz's curse: càng cần đa dạng hoá thì nghiệm càng dễ bất ổn.** Các khoản đầu tư càng tương quan thì càng cần đa dạng hoá, nhưng cũng càng có khả năng (the more likely) nhận được nghiệm bất ổn. Theo sách, lợi ích của đa dạng hoá thường (often) bị sai số ước lượng lấn át (more than offset). Sách không giải thích vì sao tương quan cao lại làm nhu cầu đa dạng hoá tăng.
-- **Tăng kích thước covariance matrix chỉ làm tình hình tệ hơn.** Lý do là mỗi hệ số covariance được ước lượng với ít degrees of freedom hơn, tức là ít dữ liệu độc lập hơn cho mỗi tham số cần ước lượng.
-  - *Số observation cần có.* Nói chung (in general), cần ít nhất $\tfrac{1}{2}N(N+1)$ observation IID để ước lượng một covariance matrix kích thước $N$ không singular. IID (independent and identically distributed) nghĩa là các observation độc lập và cùng phân phối.
-  - *Ví dụ của sách.* Một covariance matrix khả nghịch kích thước 50 cần ít nhất 5 năm dữ liệu ngày IID. Ngoài sách: $\tfrac{1}{2} \cdot 50 \cdot 51 = 1275$ observation, và với khoảng 252 ngày giao dịch mỗi năm thì đó là khoảng 5 năm.
-  - *Vì sao 5 năm là một vấn đề.* Sách viết rằng, như phần lớn nhà đầu tư biết, cấu trúc correlation không giữ nguyên trong khoảng thời gian dài như vậy ở bất kỳ mức tin cậy hợp lý nào.
-- **Dấu hiệu cho thấy vấn đề nghiêm trọng: danh mục naïve thắng.** Danh mục naïve là danh mục chia đều trọng số. Sách dẫn De Miguel et al. [2009]: danh mục này đã được chỉ ra (have been shown) là thắng cả mean-variance optimization lẫn risk-based optimization out-of-sample. Mean-variance optimization là cách chọn trọng số cân bằng giữa expected return và variance theo Markowitz.
+- **Tới một lúc, nghịch đảo trở nên quá bất ổn.** Condition number cao tới mức sai số số học làm ma trận nghịch đảo không ổn định. Khi đó một thay đổi nhỏ ở bất kỳ phần tử nào sẽ dẫn tới một ma trận nghịch đảo rất khác.
+- **Đó là Markowitz's curse: càng cần đa dạng hoá thì nghiệm càng dễ bất ổn.** Các khoản đầu tư càng tương quan thì càng cần đa dạng hoá, nhưng cũng càng có khả năng nhận được nghiệm bất ổn. Lợi ích của đa dạng hoá thường bị sai số ước lượng lấn át. Sách không giải thích vì sao tương quan cao lại làm nhu cầu đa dạng hoá tăng.
+- **Tăng kích thước covariance matrix chỉ làm tình hình tệ hơn.** Lý do là mỗi hệ số covariance được ước lượng với ít degrees of freedom hơn.
+  - *Số observation cần có.* Nói chung, cần ít nhất $\tfrac{1}{2}N(N+1)$ observation IID để ước lượng một covariance matrix kích thước $N$ không singular.
+  - *Ví dụ.* Một covariance matrix khả nghịch kích thước 50 cần ít nhất 5 năm dữ liệu ngày IID. Ngoài sách: $\tfrac{1}{2} \cdot 50 \cdot 51 = 1275$ observation, và với khoảng 252 ngày giao dịch mỗi năm thì đó là khoảng 5 năm.
+  - *Vì sao 5 năm là một vấn đề.* Như phần lớn nhà đầu tư biết, cấu trúc correlation không giữ nguyên trong khoảng thời gian dài như vậy ở bất kỳ mức tin cậy hợp lý nào.
+- **Dấu hiệu cho thấy vấn đề nghiêm trọng: danh mục naïve thắng.** Danh mục naïve, chia đều trọng số, đã được chỉ ra là thắng cả mean-variance optimization lẫn risk-based optimization out-of-sample (De Miguel et al. [2009]).
 
 ### 16.4 From geometric to hierarchical relationships
 
-- **Các cách sửa đã có đều thêm vào bài toán cũ.** Kolm et al. [2014] đã ghi nhận kỹ các nỗ lực xử lý instability trong những năm gần đây. Phần lớn (most) các cách thay thế tìm robustness, tức là độ bền của nghiệm trước sai số đầu vào, theo một trong ba hướng.
+- **Các cách sửa đã có đều thêm vào bài toán cũ.** Kolm et al. [2014] đã ghi nhận kỹ các nỗ lực xử lý instability trong những năm gần đây. Phần lớn các cách thay thế tìm robustness theo một trong ba hướng.
   - *Thêm ràng buộc.* Clarke et al. [2002].
-  - *Thêm Bayesian prior.* Black và Litterman [1992]. Bayesian prior là một niềm tin ban đầu về tham số, được trộn với dữ liệu.
+  - *Thêm Bayesian prior.* Black và Litterman [1992].
   - *Làm phép nghịch đảo ổn định hơn về mặt số.* Ledoit và Wolf [2003].
-- **Mọi cách trên đều dựa trên toán cổ điển: hình học, đại số tuyến tính và giải tích.** Sách nói điều này đúng dù chúng mới được công bố gần đây. Correlation matrix là một đối tượng của đại số tuyến tính, đo cosine của góc giữa hai vector bất kỳ trong vector space tạo bởi các chuỗi return (Calkin và López de Prado [2014a, 2015b]).
-- **Một lý do (one reason) của instability là vector space được mô hình hoá như một complete graph.** Complete graph là đồ thị mà mọi cặp node đều được nối với nhau. Trong đó mỗi node là một ứng viên có thể thay thế bất kỳ node nào khác. Về mặt thuật toán, nghịch đảo ma trận nghĩa là đánh giá partial correlation trên toàn bộ complete graph. Partial correlation là tương quan giữa hai biến sau khi đã loại ảnh hưởng của mọi biến còn lại.
-  - *Graph ở đây gồm những gì (ngoài sách).* Theo cách tôi đọc, mỗi node là một khoản đầu tư, và mỗi cạnh nối hai khoản mang correlation của cặp đó. Correlation matrix có một con số cho mọi cặp, nên cặp nào cũng có cạnh. Đó là lý do graph là complete. "Thay thế" nghĩa là optimizer có thể chuyển vốn từ bất kỳ khoản nào sang bất kỳ khoản nào khác. Ví dụ J.P. Morgan bên dưới nói rõ ý này.
+- **Mọi cách trên đều dựa trên toán cổ điển: hình học, đại số tuyến tính và giải tích.** Điều này đúng dù chúng mới được công bố gần đây. Correlation matrix là một đối tượng của đại số tuyến tính, đo cosine của góc giữa hai vector bất kỳ trong vector space tạo bởi các chuỗi return (Calkin và López de Prado [2014a, 2015b]).
+- **Một lý do của instability là vector space được mô hình hoá như một complete graph.** Trong đó mỗi node là một ứng viên có thể thay thế bất kỳ node nào khác. Về mặt thuật toán, nghịch đảo ma trận nghĩa là đánh giá partial correlation trên toàn bộ complete graph.
+  - *Graph ở đây gồm những gì (ngoài sách).* Mỗi node là một khoản đầu tư, và mỗi cạnh nối hai khoản mang correlation của cặp đó. Correlation matrix có một con số cho mọi cặp, nên cặp nào cũng có cạnh. Đó là lý do graph là complete. "Thay thế" nghĩa là optimizer có thể chuyển vốn từ bất kỳ khoản nào sang bất kỳ khoản nào khác. Ví dụ J.P. Morgan bên dưới nói rõ ý này.
   - *Vì sao nghịch đảo ma trận dính tới mọi cạnh (ngoài sách).* Đây là một kết quả chuẩn của thống kê, không có trong sách. Sau khi chuẩn hoá và đổi dấu, mỗi phần tử ngoài đường chéo của ma trận nghịch đảo của covariance matrix là partial correlation của một cặp biến. Partial correlation của một cặp phụ thuộc vào mọi biến còn lại. Vì vậy mỗi phần tử của ma trận nghịch đảo phụ thuộc vào mọi correlation trong ma trận gốc, tức mọi cạnh của graph. Một sai số ước lượng ở một cạnh vì thế lan sang tỷ trọng của mọi khoản.
-- **Complete graph của 50 khoản có 1225 cạnh.** Figure 16.2(a) vẽ quan hệ mà một covariance matrix 50 × 50 ngầm định: 50 node và 1225 cạnh. Sách viết rằng cấu trúc phức tạp này phóng đại các sai số ước lượng nhỏ và dẫn tới nghiệm sai. Về trực giác (intuitively), sẽ tốt nếu bỏ được các cạnh không cần thiết. Ngoài sách: $\tfrac{1}{2} \cdot 50 \cdot 49 = 1225$. Theo cách tôi đọc stage 3 ở Section 16.4.3, bỏ cạnh không có nghĩa là đặt phần tử nào của ma trận bằng 0, mà là HRP chỉ dùng covariance bên trong từng nhóm khi chia trọng số.
-- **Ví dụ của sách: ngân hàng J.P. Morgan.** Một nhà đầu tư muốn xây danh mục đa dạng hoá gồm hàng trăm cổ phiếu, trái phiếu, hedge fund, bất động sản, private placement và các khoản khác.
-  - *Quan sát.* Một số khoản có vẻ (seem) là thay thế gần của nhau, một số khác có vẻ bổ sung cho nhau. Cổ phiếu có thể (could) được nhóm theo liquidity, size, industry và region, và các cổ phiếu trong cùng nhóm cạnh tranh nhau để được phân bổ vốn.
+- **Complete graph của 50 khoản có 1225 cạnh.** Figure 16.2(a) vẽ quan hệ mà một covariance matrix 50 × 50 ngầm định: 50 node và 1225 cạnh. Cấu trúc phức tạp này phóng đại các sai số ước lượng nhỏ và dẫn tới nghiệm sai. Về trực giác, sẽ tốt nếu bỏ được các cạnh không cần thiết. Ngoài sách, đọc từ stage 3 ở Section 16.4.3: bỏ cạnh không có nghĩa là đặt phần tử nào của ma trận bằng 0, mà là HRP chỉ dùng covariance bên trong từng nhóm khi chia trọng số.
+- **Ví dụ: ngân hàng J.P. Morgan.** Một nhà đầu tư muốn xây danh mục đa dạng hoá gồm hàng trăm cổ phiếu, trái phiếu, hedge fund, bất động sản, private placement và các khoản khác.
+  - *Quan sát.* Một số khoản có vẻ là thay thế gần của nhau, một số khác có vẻ bổ sung cho nhau. Cổ phiếu có thể được nhóm theo liquidity, size, industry và region, và các cổ phiếu trong cùng nhóm cạnh tranh nhau để được phân bổ vốn.
   - *Ví dụ cụ thể.* Khi quyết định tỷ trọng cho J.P. Morgan, một cổ phiếu ngân hàng lớn niêm yết ở Mỹ, ta sẽ cân nhắc tăng hoặc giảm tỷ trọng của một ngân hàng lớn niêm yết ở Mỹ khác như Goldman Sachs, chứ không phải một ngân hàng cộng đồng nhỏ ở Thuỵ Sĩ hay một khoản bất động sản ở vùng Caribbean.
   - *Điều correlation matrix không thấy.* Với correlation matrix, mọi khoản đều là thay thế tiềm năng của nhau. Nói cách khác, correlation matrix thiếu khái niệm hierarchy.
-- **Thiếu hierarchy là một nguyên nhân gốc (a root cause) của instability của CLA.** Sách giải thích rằng thiếu cấu trúc phân cấp thì trọng số được tự do thay đổi theo những cách ngoài ý muốn. Theo cách tôi đọc ví dụ J.P. Morgan ở trên, "ngoài ý muốn" là việc optimizer có thể chuyển vốn giữa hai khoản không liên quan gì tới nhau, như từ J.P. Morgan sang một khoản bất động sản ở Caribbean.
-- **Tree structure có hai tính chất tốt.** Tree là một đồ thị nối các node mà không tạo vòng. Figure 16.2(b) vẽ một tree như vậy.
-  - *Tính chất thứ nhất.* Tree chỉ có $N - 1$ cạnh để nối $N$ node. Vì thế trọng số chỉ được cân bằng lại giữa các khoản cùng cấp (peer) ở từng mức của hierarchy. Theo cách tôi đọc, trong một tree, vốn chỉ dịch chuyển giữa các nhánh con của cùng một nút, nên một khoản chỉ cạnh tranh trực tiếp với các khoản cùng nhánh.
-  - *Tính chất thứ hai.* Trọng số được phân bổ từ trên xuống (top-down). Theo sách, điều này khớp với cách nhiều asset manager xây danh mục: từ asset class xuống sector rồi tới từng chứng khoán.
-  - *Kết luận của sách.* Vì hai lẽ đó, cấu trúc phân cấp được thiết kế tốt hơn để cho kết quả không chỉ ổn định mà còn trực quan. Hình 2 so sánh hai cấu trúc trên 10 khoản đầu tư của ví dụ Section 16.5.
+- **Thiếu hierarchy là một nguyên nhân gốc (a root cause) của instability của CLA.** Thiếu cấu trúc phân cấp thì trọng số được tự do thay đổi theo những cách ngoài ý muốn. Ngoài sách, đọc từ ví dụ J.P. Morgan ở trên: "ngoài ý muốn" là việc optimizer có thể chuyển vốn giữa hai khoản không liên quan gì tới nhau, như từ J.P. Morgan sang một khoản bất động sản ở Caribbean.
+- **Tree structure có hai tính chất tốt.** Figure 16.2(b) vẽ một tree.
+  - *Tính chất thứ nhất.* Tree chỉ có $N - 1$ cạnh để nối $N$ node. Vì thế trọng số chỉ được cân bằng lại giữa các khoản cùng cấp (peer) ở từng mức của hierarchy. Ngoài sách: trong một tree, vốn chỉ dịch chuyển giữa các nhánh con của cùng một nút, nên một khoản chỉ cạnh tranh trực tiếp với các khoản cùng nhánh.
+  - *Tính chất thứ hai.* Trọng số được phân bổ từ trên xuống (top-down). Điều này khớp với cách nhiều asset manager xây danh mục: từ asset class xuống sector rồi tới từng chứng khoán.
+  - *Kết luận.* Vì hai lẽ đó, cấu trúc phân cấp được thiết kế tốt hơn để cho kết quả không chỉ ổn định mà còn trực quan. Hình 2 so sánh hai cấu trúc trên 10 khoản đầu tư của ví dụ Section 16.5.
 
 ![Ten investments joined by a complete graph with 45 edges and by a tree with 9 edges](./figures/16-machine-learning-asset-allocation/fig-complete-vs-tree.svg)
 
 *Hình 2. (a) Complete graph nối 10 khoản đầu tư của ví dụ Section 16.5, với 45 cạnh. (b) Một tree trên cùng 10 khoản, với 9 cạnh. Vẽ lại theo ý của Figure 16.2, với 10 node thay vì 50, và các node được xếp quanh vòng tròn theo thứ tự quasi-diagonal của Hình 6. Tree ở (b) là ngoài sách: đó là minimum spanning tree, tức là tree nối mọi node với tổng độ dài cạnh nhỏ nhất, theo $\tilde d$ (khoảng cách giữa các cột của $D$, xem bước 2 của Section 16.4.1), tính bằng code của sách. Mỗi cạnh của nó ứng với một lần gộp ở dendrogram (định nghĩa ở Section 16.4.1 bên dưới) của Hình 6, cùng độ cao. Số trên mỗi cạnh là $\tilde d$ giữa hai đầu.*
 
-- **HRP dùng thông tin của covariance matrix mà không cần nghịch đảo nó.** Sách nói HRP không cần covariance matrix khả nghịch hay positive-definite, và tính được danh mục cả trên một covariance matrix singular. Theo sách, HRP xử lý các điểm yếu của CLA bằng toán hiện đại: graph theory và machine learning.
+- **HRP dùng thông tin của covariance matrix mà không cần nghịch đảo nó.** HRP không cần covariance matrix khả nghịch hay positive-definite, và tính được danh mục cả trên một covariance matrix singular. HRP xử lý các điểm yếu của CLA bằng toán hiện đại: graph theory và machine learning.
 - **HRP chạy qua ba stage: tree clustering, quasi-diagonalization và recursive bisection.** Hình 3 tóm tắt đầu vào và đầu ra của từng stage. Ba subsection kế tiếp đi lần lượt từng stage.
 
 ```mermaid
@@ -131,13 +156,13 @@ flowchart TD
 
 #### 16.4.1 Tree clustering
 
-- **Đầu vào là ma trận observation $X$ kích thước $T \times N$.** Ví dụ, đó là các chuỗi return của $N$ biến qua $T$ kỳ. Mục tiêu của stage 1 là gộp $N$ cột thành một cấu trúc phân cấp gồm các cụm, để vốn có thể được phân bổ dần xuống dọc theo một tree graph. Sách đi qua sáu bước, mỗi bước kèm một ví dụ ba item (Example 16.1–16.6).
+- **Đầu vào là ma trận observation $X$ kích thước $T \times N$.** Ví dụ, đó là các chuỗi return của $N$ biến qua $T$ kỳ. Mục tiêu của stage 1 là gộp $N$ cột thành một cấu trúc phân cấp gồm các cụm, để vốn có thể được phân bổ dần xuống dọc theo một tree graph. Stage này gồm sáu bước, mỗi bước kèm một ví dụ ba item (Example 16.1–16.6).
 - **Bước 1: đổi correlation thành distance.** Tính correlation matrix $N \times N$ với $\rho_{i,j} = \rho[X_i, X_j]$. Distance giữa hai cột của $X$ được định nghĩa là
 
   $$d_{i,j} = d[X_i, X_j] = \sqrt{\tfrac{1}{2}\left(1 - \rho_{i,j}\right)}$$
 
-  Distance này nằm trong $[0, 1]$. Ngoài sách: correlation bằng 1 cho distance 0, và correlation bằng −1 cho distance 1.
-  - *Tính chất.* Ma trận $D = \{d_{i,j}\}$ là một proper metric space, tức là một tập có khoảng cách thoả bốn tiên đề sau (chứng minh ở Appendix 16.A.1). Distance không âm. Distance bằng 0 khi và chỉ khi hai vector trùng nhau. Distance đối xứng. Distance thoả bất đẳng thức tam giác, mà sách gọi là sub-additivity.
+  Distance này nằm trong $[0, 1]$.
+  - *Tính chất.* Ma trận $D = \{d_{i,j}\}$ là một proper metric space, tức là một tập có khoảng cách thoả bốn tiên đề sau (chứng minh ở Appendix 16.A.1). Distance không âm. Distance bằng 0 khi và chỉ khi hai vector trùng nhau. Distance đối xứng. Distance thoả bất đẳng thức tam giác (sub-additivity).
   - *Example 16.1.* Với ba item có correlation $0.7$, $0.2$ và $-0.2$:
 
   $$\begin{aligned} \{\rho_{i,j}\} &= \begin{bmatrix} 1 & .7 & .2 \\ .7 & 1 & -.2 \\ .2 & -.2 & 1 \end{bmatrix} \\ \rightarrow \{d_{i,j}\} &= \begin{bmatrix} 0 & .3873 & .6325 \\ .3873 & 0 & .7746 \\ .6325 & .7746 & 0 \end{bmatrix} \end{aligned}$$
@@ -148,13 +173,13 @@ flowchart TD
 
   Giá trị của nó nằm trong $[0, \sqrt{N}]$.
 
-  - *Khác biệt với $d_{i,j}$.* $d_{i,j}$ được định nghĩa trên các cột của $X$. $\tilde d_{i,j}$ được định nghĩa trên các cột của $D$, nên nó là một "distance of distances". Vì thế mỗi $\tilde d_{i,j}$ là hàm của toàn bộ correlation matrix, chứ không chỉ của một cặp correlation. Theo tôi hiểu, $\tilde d_{i,j}$ nhỏ khi hai khoản có correlation giống nhau với mọi khoản khác, nên việc gom cụm dựa trên cả bức tranh tương quan.
+  - *Khác biệt với $d_{i,j}$.* $d_{i,j}$ được định nghĩa trên các cột của $X$. $\tilde d_{i,j}$ được định nghĩa trên các cột của $D$, nên nó là một "distance of distances". Vì thế mỗi $\tilde d_{i,j}$ là hàm của toàn bộ correlation matrix, chứ không chỉ của một cặp correlation. Ngoài sách: $\tilde d_{i,j}$ nhỏ khi hai khoản có correlation giống nhau với mọi khoản khác, nên việc gom cụm dựa trên cả bức tranh tương quan.
   - *Example 16.2.*
 
   $$\begin{aligned} \{d_{i,j}\} &= \begin{bmatrix} 0 & .3873 & .6325 \\ .3873 & 0 & .7746 \\ .6325 & .7746 & 0 \end{bmatrix} \\ \rightarrow \{\tilde d_{i,j}\} &= \begin{bmatrix} 0 & .5659 & .9747 \\ .5659 & 0 & 1.1225 \\ .9747 & 1.1225 & 0 \end{bmatrix} \end{aligned}$$
 
 - **Bước 3: gộp cặp gần nhất thành một cụm.** Chọn cặp cột $(i^*, j^*) = \operatorname{argmin}_{i \ne j}\{\tilde d_{i,j}\}$ và gọi cụm này là $u[1]$. Example 16.3: $\tilde d_{1,2} = .5659$ là nhỏ nhất, nên $u[1] = (1, 2)$.
-- **Bước 4: định nghĩa khoảng cách từ cụm mới tới các item còn lại.** Cần bước này để cập nhật $\{\tilde d_{i,j}\}$. Trong hierarchical clustering, quy tắc tính khoảng cách này gọi là linkage criterion. Sách lấy ví dụ nearest point algorithm, tức là khoảng cách tới cụm bằng khoảng cách tới thành viên gần nhất của cụm:
+- **Bước 4: định nghĩa khoảng cách từ cụm mới tới các item còn lại.** Cần bước này để cập nhật $\{\tilde d_{i,j}\}$. Trong hierarchical clustering, quy tắc tính khoảng cách này gọi là linkage criterion. Ví dụ là nearest point algorithm, tức là khoảng cách tới cụm bằng khoảng cách tới thành viên gần nhất của cụm:
 
   $$\dot d_{i,u[1]} = \min\left[\{\tilde d_{i,j}\}_{j \in u[1]}\right]$$
 
@@ -167,14 +192,14 @@ flowchart TD
   $$\begin{gathered} \{\tilde d_{i,j}\}_{i,j=\{1,2,3,4\}} = \\ \begin{bmatrix} 0 & .5659 & .9747 & 0 \\ .5659 & 0 & 1.1225 & 0 \\ .9747 & 1.1225 & 0 & .9747 \\ 0 & 0 & .9747 & 0 \end{bmatrix} \\ \rightarrow \{\tilde d_{i,j}\}_{i,j=\{3,4\}} = \begin{bmatrix} 0 & .9747 \\ .9747 & 0 \end{bmatrix} \end{gathered}$$
 
 - **Bước 6: lặp lại bước 3–5 cho tới khi chỉ còn một cụm.** Lặp như vậy sẽ thêm $N - 1$ cụm vào ma trận, và cụm cuối cùng chứa mọi item gốc. Example 16.6: $u[2] = (3, 4)$, rồi dừng.
-- **Figure 16.3 vẽ kết quả thành dendrogram.** Dendrogram là sơ đồ cây cho thấy thứ tự gộp. Trục dọc đo khoảng cách $\tilde d_{i^*,j^*}$ giữa hai nhánh tại lúc chúng được gộp. Hình 4 vẽ lại hình này.
+- **Figure 16.3 vẽ kết quả thành dendrogram.** Trục dọc đo khoảng cách $\tilde d_{i^*,j^*}$ giữa hai nhánh tại lúc chúng được gộp. Hình 4 vẽ lại hình này.
 
 ![Dendrogram of the three-item example: items 1 and 2 merge at 0.5659, item 3 joins at 0.9747](./figures/16-machine-learning-asset-allocation/fig-dendro-three.svg)
 
 *Hình 4. Dendrogram của ví dụ ba item (Example 16.1–16.6), vẽ lại theo Figure 16.3 với hai độ cao gộp của sách, 0.5659 và 0.9747. Thứ tự lá 3, 1, 2 cũng là của Figure 16.3. Nhãn $u[1]$ và $u[2]$ lấy từ Example 16.3 và 16.6. Trong $u[2] = (3, 4)$, số 4 là cụm $u[1]$.*
 
-- **Thủ tục dùng được với nhiều metric khác.** Sách nói nó áp dụng được cho nhiều cách định nghĩa $d_{i,j}$, $\tilde d_{i,j}$ và $\dot d_{i,u}$ ngoài các cách minh hoạ trong chương. Sách dẫn ba nguồn. Rokach và Maimon [2005] có các metric thay thế. Brualdi [2010] bàn về Fiedler's vector và spectral clustering của Stewart. Thư viện scipy có sẵn các thuật toán, và footnote 2 trỏ tới tài liệu của `scipy.spatial.distance.pdist` và `scipy.cluster.hierarchy.linkage`.
-- **Snippet 16.1 làm stage 1 bằng scipy.** Sách in đúng như sau (`x` là DataFrame các chuỗi return):
+- **Thủ tục dùng được với nhiều metric khác.** Nó áp dụng được cho nhiều cách định nghĩa $d_{i,j}$, $\tilde d_{i,j}$ và $\dot d_{i,u}$ ngoài các cách minh hoạ trong chương. Có ba nguồn tham khảo. Rokach và Maimon [2005] có các metric thay thế. Brualdi [2010] bàn về Fiedler's vector và spectral clustering của Stewart. Thư viện scipy có sẵn các thuật toán, và footnote 2 trỏ tới tài liệu của `scipy.spatial.distance.pdist` và `scipy.cluster.hierarchy.linkage`.
+- **Snippet 16.1 làm stage 1 bằng scipy.** Code như sau (`x` là DataFrame các chuỗi return):
 
 ```python
 import scipy.cluster.hierarchy as sch
@@ -195,10 +220,10 @@ link=sch.linkage(dist,'single') # linkage matrix
 
 #### 16.4.2 Quasi-diagonalization
 
-- **Stage 2 sắp lại hàng và cột của covariance matrix để các giá trị lớn nằm dọc đường chéo.** Sách gọi đó là quasi-diagonalization. Nó không đòi đổi basis, tức là không biến các khoản đầu tư thành tổ hợp mới như PCA (principal component analysis) làm. Tính chất có ích của nó là các khoản giống nhau được đặt cạnh nhau, và các khoản khác nhau được đặt xa nhau. Figure 16.5 và 16.6 cho một ví dụ, vẽ lại ở Hình 6.
+- **Stage 2 sắp lại hàng và cột của covariance matrix để các giá trị lớn nằm dọc đường chéo.** Đó là quasi-diagonalization. Nó không đòi đổi basis như PCA làm. Tính chất có ích của nó là các khoản giống nhau được đặt cạnh nhau, và các khoản khác nhau được đặt xa nhau. Figure 16.5 và 16.6 cho một ví dụ, vẽ lại ở Hình 6.
 - **Thuật toán: thay mỗi cụm bằng hai thành phần của nó, cho tới khi không còn cụm.** Mỗi hàng của linkage matrix gộp hai nhánh thành một. Bắt đầu từ hàng cuối, $(y_{N-1,1}, y_{N-1,2})$, ta thay đệ quy mỗi cụm bằng các thành phần của nó. Phép thay giữ nguyên thứ tự của clustering. Đầu ra là danh sách các item gốc đã được sắp xếp.
 - **Ví dụ ngoài sách: Example 16.1.** Hàng cuối của $Y$ là $(2, 3)$. Số 3 không nhỏ hơn $N = 3$, nên nó là một cụm, cụ thể là hàng $3 - 3 = 0$ của $Y$, gồm $(0, 1)$. Thay vào, danh sách thành $(2, 0, 1)$, tức là item 3, 1, 2 của sách. Đó đúng là thứ tự lá ở Figure 16.3 (Hình 4).
-- **Snippet 16.2 cài đặt thuật toán này.** Sách in đúng như sau. Ngoài sách: hàm `Series.append` đã bị bỏ từ pandas 2.0, nên code không chạy trên pandas mới nếu không sửa.
+- **Snippet 16.2 cài đặt thuật toán này.** Code như sau. Ngoài sách: hàm `Series.append` đã bị bỏ từ pandas 2.0, nên code không chạy trên pandas mới nếu không sửa.
 
 ```python
 def getQuasiDiag(link):
@@ -222,8 +247,8 @@ def getQuasiDiag(link):
 
 #### 16.4.3 Recursive bisection
 
-- **Stage 3 dựa trên hai sự thật.** Thứ nhất, stage 2 đã cho một ma trận quasi-diagonal. Thứ hai, inverse-variance allocation, tức là trọng số tỉ lệ nghịch với variance của từng khoản, là tối ưu, theo nghĩa cho variance danh mục nhỏ nhất, khi covariance matrix là ma trận chéo (chứng minh ở Appendix 16.A.2). Theo tôi hiểu (ngoài sách), việc sắp xếp lại ở stage 2 không làm ma trận gần chéo hơn, vì nó chỉ đổi chỗ các hàng và cột chứ không đổi giá trị nào. Điều nó làm được là đặt các khoản giống nhau cạnh nhau, nên khi cắt danh sách thành hai nửa liền kề, covariance giữa hai nửa thường nhỏ. Khi đó chia vốn giữa hai nửa theo inverse-variance, vốn tối ưu nếu hai nửa không tương quan, được kỳ vọng gần tối ưu.
-- **Sách tận dụng hai sự thật này theo hai chiều.**
+- **Stage 3 dựa trên hai sự thật.** Thứ nhất, stage 2 đã cho một ma trận quasi-diagonal. Thứ hai, inverse-variance allocation, tức là trọng số tỉ lệ nghịch với variance của từng khoản, là tối ưu, theo nghĩa cho variance danh mục nhỏ nhất, khi covariance matrix là ma trận chéo (chứng minh ở Appendix 16.A.2). Ngoài sách: việc sắp xếp lại ở stage 2 không làm ma trận gần chéo hơn, vì nó chỉ đổi chỗ các hàng và cột chứ không đổi giá trị nào. Điều nó làm được là đặt các khoản giống nhau cạnh nhau, nên khi cắt danh sách thành hai nửa liền kề, covariance giữa hai nửa thường nhỏ. Khi đó chia vốn giữa hai nửa theo inverse-variance, vốn tối ưu nếu hai nửa không tương quan, được kỳ vọng gần tối ưu.
+- **Hai sự thật này được tận dụng theo hai chiều.**
   - *Bottom-up.* Variance của một tập con liên tiếp được định nghĩa là variance của danh mục inverse-variance trên tập con đó.
   - *Top-down.* Vốn được chia giữa hai tập con kề nhau theo tỉ lệ nghịch với variance gộp của chúng.
 - **Khởi tạo.** Danh sách các tập là $L = \{L_0\}$, với $L_0 = \{n\}_{n=1,\dots,N}$ là mọi item theo thứ tự của stage 2. Mọi item nhận trọng số 1: $w_n = 1$ với mọi $n = 1, \dots, N$.
@@ -237,17 +262,16 @@ def getQuasiDiag(link):
 
   $$\tilde w_i^{(j)} = \operatorname{diag}\left[V_i^{(j)}\right]^{-1} \frac{1}{\operatorname{tr}\left[\operatorname{diag}\left[V_i^{(j)}\right]^{-1}\right]}$$
 
-  Ở đây $V_i^{(j)}$ là covariance matrix giữa các khoản của nửa $L_i^{(j)}$, $\operatorname{diag}[\cdot]$ là toán tử lấy đường chéo và $\operatorname{tr}[\cdot]$ là trace, tức là tổng đường chéo. Cách đọc ngoài sách: $\tilde w_i^{(j)}$ là vector $1/\text{variance}$ của từng khoản, chia cho tổng của chúng để cộng lại bằng 1.
+  Ở đây $V_i^{(j)}$ là covariance matrix giữa các khoản của nửa $L_i^{(j)}$, $\operatorname{diag}[\cdot]$ là toán tử lấy đường chéo và $\operatorname{tr}[\cdot]$ là trace. Cách đọc ngoài sách: $\tilde w_i^{(j)}$ là vector $1/\text{variance}$ của từng khoản, chia cho tổng của chúng để cộng lại bằng 1.
 - **Split factor chia trọng số giữa hai nửa.**
 
   $$\alpha_i = 1 - \frac{\tilde V_i^{(1)}}{\tilde V_i^{(1)} + \tilde V_i^{(2)}}$$
 
   nên $0 \le \alpha_i \le 1$. Mọi $w_n$ với $n \in L_i^{(1)}$ được nhân với $\alpha_i$, và mọi $w_n$ với $n \in L_i^{(2)}$ được nhân với $1 - \alpha_i$. Sau đó quay lại bước kiểm tra điều kiện dừng. Ngoài sách: $\alpha_i = \tilde V_i^{(2)} / (\tilde V_i^{(1)} + \tilde V_i^{(2)})$, nên nửa có variance thấp hơn nhận phần trọng số lớn hơn.
-- **Bottom-up và top-down nằm ở hai bước khác nhau.** Sách gọi bước tính $\tilde V_i^{(j)}$ là chiều bottom-up, vì nó định nghĩa variance của một nửa qua trọng số inverse-variance $\tilde w_i^{(j)}$. Sách gọi bước tính $\alpha_i$ là chiều top-down, vì nó chia trọng số tỉ lệ nghịch với variance của cụm.
-  - *Cách tôi đọc hai chiều (ngoài sách).* Bước tính $\tilde V_i^{(j)}$ đi từ dưới lên. Trọng số lấy từ variance của từng khoản, rồi variance của cả nửa được tính từ covariance matrix $V_i^{(j)}$ của các khoản trong nửa đó. Bước tính $\alpha_i$ lấy phần trọng số mà tập $L_i$ nhận từ cấp trên và chia xuống hai nửa.
-- **Thuật toán bảo đảm $0 \le w_i \le 1$ và $\sum_{i=1}^N w_i = 1$.** Lý do sách nêu là ở mỗi vòng lặp ta chỉ chia nhỏ phần trọng số nhận được từ cấp cao hơn.
-- **Ràng buộc có thể thêm vào dễ dàng ở stage này.** Theo sách, chỉ cần thay các phương trình tính $\alpha_i$ và nhân trọng số bằng những phương trình theo ý người dùng.
-- **Snippet 16.3 cài đặt stage 3.** Sách in đúng như sau, kèm hai hàm phụ `getIVP` và `getClusterVar` lấy từ Snippet 16.4. Đây là code Python 2: `len(i)/2` là phép chia nguyên và `xrange` không còn trong Python 3.
+- **Bottom-up và top-down nằm ở hai bước khác nhau.** Bước tính $\tilde V_i^{(j)}$ là chiều bottom-up, vì nó định nghĩa variance của một nửa qua trọng số inverse-variance $\tilde w_i^{(j)}$. Bước tính $\alpha_i$ là chiều top-down, vì nó chia trọng số tỉ lệ nghịch với variance của cụm.
+- **Thuật toán bảo đảm $0 \le w_i \le 1$ và $\sum_{i=1}^N w_i = 1$.** Lý do là ở mỗi vòng lặp ta chỉ chia nhỏ phần trọng số nhận được từ cấp cao hơn.
+- **Ràng buộc có thể thêm vào dễ dàng ở stage này.** Chỉ cần thay các phương trình tính $\alpha_i$ và nhân trọng số bằng những phương trình theo ý người dùng.
+- **Snippet 16.3 cài đặt stage 3.** Code như sau, kèm hai hàm phụ `getIVP` và `getClusterVar` lấy từ Snippet 16.4. Đây là code Python 2: `len(i)/2` là phép chia nguyên và `xrange` không còn trong Python 3.
 
 ```python
 def getIVP(cov,**kargs):
@@ -282,19 +306,19 @@ def getRecBipart(cov,sortIx):
 ```
 
 - **Chia đôi theo vị trí trong danh sách, không theo nhánh của dendrogram (ngoài sách).** Bước chia đôi cắt danh sách đã sắp xếp ở giữa theo số phần tử. Vì thế một nhát cắt có thể tách một cụm của stage 1 ra làm hai. Hình 7 ở Section 16.5 cho thấy điều này xảy ra trong chính ví dụ của sách. Section 16.7 có nhắc một biến thể chia trọng số theo các cụm của stage 1.
-- **Độ phức tạp tính toán.** Sách nói HRP giải bài toán phân bổ trong thời gian logarit tất định ở trường hợp tốt nhất, $T(n) = \mathcal{O}(\log_2[n])$, và trong thời gian tuyến tính tất định ở trường hợp xấu nhất, $T(n) = \mathcal{O}(n)$. Đến đây sách kết thúc phần mô tả đầu tiên của HRP và chuyển sang đánh giá độ chính xác out-of-sample.
-  - *"Tất định" (ngoài sách).* Theo tôi hiểu, "tất định" nghĩa là bound này đúng cho mọi lần chạy, nên số bước được biết trước, khác các phương pháp quadratic programming đa dụng vốn không bảo đảm thời điểm dừng (Section 16.2).
+- **Độ phức tạp tính toán.** HRP giải bài toán phân bổ trong thời gian logarit tất định ở trường hợp tốt nhất, $T(n) = \mathcal{O}(\log_2[n])$, và trong thời gian tuyến tính tất định ở trường hợp xấu nhất, $T(n) = \mathcal{O}(n)$.
+  - *"Tất định" (ngoài sách).* "Tất định" nghĩa là bound này đúng cho mọi lần chạy, nên số bước được biết trước, khác các phương pháp quadratic programming đa dụng vốn không bảo đảm thời điểm dừng (Section 16.2).
 
 ### 16.5 A numerical example
 
-- **Dữ liệu là một ma trận $X$ mô phỏng, kích thước 10000 × 10.** Hàm `generateData` của Snippet 16.4 (Appendix 16.A.3) sinh 5 chuỗi độc lập có standard deviation 1 (theo code của snippet), rồi 5 chuỗi nữa, mỗi chuỗi là bản sao của một chuỗi trong 5 chuỗi đầu cộng nhiễu với standard deviation 0.25. Caption của Figure 16.4 nói 5 cột cuối tương quan một phần với vài chuỗi trong 5 chuỗi đầu. Hình 5 vẽ correlation matrix theo thứ tự gốc.
+- **Dữ liệu là một ma trận $X$ mô phỏng, kích thước 10000 × 10.** Hàm `generateData` của Snippet 16.4 (Appendix 16.A.3) sinh 5 chuỗi độc lập có standard deviation 1 (theo code của snippet), rồi 5 chuỗi nữa, mỗi chuỗi là bản sao của một chuỗi trong 5 chuỗi đầu cộng nhiễu với standard deviation 0.25. Năm cột cuối tương quan một phần với vài chuỗi trong 5 chuỗi đầu. Hình 5 vẽ correlation matrix theo thứ tự gốc.
 
 ![Correlation matrix of the ten series of Section 16.5 in their original order](./figures/16-machine-learning-asset-allocation/fig-corr-original.svg)
 
 *Hình 5. Correlation matrix của 10 chuỗi ở Section 16.5, theo thứ tự gốc 1 tới 10. Tính bằng cách chạy lại Snippet 16.4 với seed của sách (ngoài sách). Màu xanh đậm dần theo correlation. Các ô ngoài đường chéo có ghi số là các cặp có correlation từ 0.5 trở lên, mọi ô còn lại có trị tuyệt đối correlation không quá 0.016. Figure 16.4 in trong sách cho một pattern khác, xem ghi chú phạm vi.*
 
-- **Stage 1 tìm đúng các cặp bản sao.** Theo caption của Figure 16.5, clustering đã nhận ra đúng rằng 9 và 10 là nhiễu của 2, nên $(9, 2, 10)$ được gộp với nhau. Tương tự, 7 là nhiễu của 1, 6 của 3 và 8 của 5. Chuỗi 4 là chuỗi gốc duy nhất không bị sao chép, và đó là item duy nhất mà thuật toán không tìm thấy sự tương đồng nào.
-- **Stage 2 sắp correlation matrix thành các khối.** Figure 16.6 vẽ cùng correlation matrix, sắp lại thành khối theo các cụm vừa tìm được. Caption của nó nhấn mạnh rằng, khác PCA và các thủ tục tương tự, HRP không cần đổi basis, và giải bài toán phân bổ một cách robust trên chính các khoản đầu tư gốc. Hình 6 đặt dendrogram ngay trên ma trận đã sắp xếp để thấy hai thứ khớp nhau.
+- **Stage 1 tìm đúng các cặp bản sao.** Clustering đã nhận ra đúng rằng 9 và 10 là nhiễu của 2, nên $(9, 2, 10)$ được gộp với nhau. Tương tự, 7 là nhiễu của 1, 6 của 3 và 8 của 5. Chuỗi 4 là chuỗi gốc duy nhất không bị sao chép, và đó là item duy nhất mà thuật toán không tìm thấy sự tương đồng nào.
+- **Stage 2 sắp correlation matrix thành các khối.** Figure 16.6 vẽ cùng correlation matrix, sắp lại thành khối theo các cụm vừa tìm được. Khác PCA và các thủ tục tương tự, HRP không cần đổi basis, và giải bài toán phân bổ một cách robust trên chính các khoản đầu tư gốc. Hình 6 đặt dendrogram ngay trên ma trận đã sắp xếp để thấy hai thứ khớp nhau.
 
 ![Dendrogram of the ten series above their correlation matrix reordered by quasi-diagonalization](./figures/16-machine-learning-asset-allocation/fig-dendro-clustered.svg)
 
@@ -302,10 +326,10 @@ def getRecBipart(cov,sortIx):
 
 - **Ba phương pháp được so sánh trên dữ liệu này.**
   - *HRP.* Trọng số tính bằng stage 3.
-  - *Quadratic optimization.* Đại diện là minimum-variance portfolio của CLA. Sách giải thích lựa chọn này: đó là danh mục duy nhất trên efficient frontier không phụ thuộc vào mean của return.
+  - *Quadratic optimization.* Đại diện là minimum-variance portfolio của CLA. Lý do chọn: đó là danh mục duy nhất trên efficient frontier không phụ thuộc vào mean của return.
   - *Risk parity truyền thống.* Đại diện là Inverse-Variance Portfolio (IVP). Appendix 16.A.2 suy ra IVP, và Bailey và López de Prado [2013] có cài đặt đầy đủ của CLA.
 - **Cả ba dùng các ràng buộc chuẩn.** Đó là $0 \le w_i \le 1$ (non-negativity) với mọi $i = 1, \dots, N$, và $\sum_{i=1}^N w_i = 1$ (full investment).
-- **Condition number của covariance matrix trong ví dụ này chỉ là 150.9324.** Sách nhận xét con số này không đặc biệt cao, nên ví dụ không bất lợi cho CLA. Sách không cho thang so sánh để biết từ mức nào thì condition number được coi là cao.
+- **Condition number của covariance matrix trong ví dụ này chỉ là 150.9324.** Con số này không đặc biệt cao, nên ví dụ không bất lợi cho CLA. Sách không cho thang so sánh để biết từ mức nào thì condition number được coi là cao.
 
 | Weight # | CLA | HRP | IVP |
 |---|---|---|---|
@@ -323,14 +347,14 @@ def getRecBipart(cov,sortIx):
 *Bảng 1. Table 16.1 của sách, giữ nguyên số: trọng số của CLA, HRP và IVP cho 10 chuỗi của ví dụ. "Weight #" là số thứ tự của chuỗi.*
 
 - **Đặc điểm thứ nhất: CLA tập trung vốn hơn hẳn HRP.** CLA dồn 92.66% vốn vào 5 khoản lớn nhất, trong khi HRP chỉ dồn 62.57%. Ngoài sách: năm khoản lớn nhất của CLA là chuỗi 2, 4, 3, 5 và 1, của HRP là chuỗi 4, 10, 3, 6 và 5. Với IVP, con số này là 51.56%, tính bằng code của sách.
-- **Đặc điểm thứ hai: CLA cho 3 khoản trọng số 0.** Đó là chuỗi 6, 9 và 10 trong Bảng 1. Sách nói nếu không có ràng buộc $0 \le w_i$ thì các trọng số đó đã âm.
-- **Đặc điểm thứ ba: HRP có vẻ (seems) tìm được điểm thoả hiệp.** Điểm thoả hiệp đó nằm giữa nghiệm tập trung của CLA và phân bổ IVP của risk parity truyền thống. Sách mời người đọc dùng code ở Appendix 16.A.3 để kiểm tra rằng các phát hiện này nhìn chung (generally) vẫn đúng với các covariance matrix ngẫu nhiên khác.
-- **CLA đổi nửa vũ trụ đầu tư lấy một chút giảm rủi ro.** Sách giải thích CLA tập trung cực đoan vì mục tiêu của nó là tối thiểu hoá rủi ro danh mục. Nhưng hai danh mục có standard deviation rất gần nhau, $\sigma_{HRP} = 0.4640$ và $\sigma_{CLA} = 0.4486$. Theo sách, CLA đã gạt bỏ một nửa investment universe để đổi lấy một mức giảm rủi ro nhỏ. Theo tôi hiểu, nửa đó là năm chuỗi 6 tới 10 nằm ngoài top 5 của CLA, cùng giữ khoảng 7.34% vốn (100% − 92.66%). Cộng từ Bảng 1 thì được 7.35%, lệch 0.01 điểm do làm tròn. Ba chuỗi nhận 0%, còn chuỗi 7 và 8 nhận 5.86% và 1.49%, nên "gạt bỏ" ở đây nghĩa là gần như gạt bỏ, không phải bỏ hẳn.
-- **Danh mục CLA chỉ trông như đa dạng hoá.** Tác giả gọi nó là "deceitfully diversified", tức là đa dạng hoá một cách đánh lừa. Lý do tác giả nêu là bất kỳ tình huống khủng hoảng nào ảnh hưởng tới 5 khoản lớn nhất cũng sẽ tác động tiêu cực lên danh mục CLA lớn hơn nhiều so với lên danh mục HRP.
-- **Caption của Table 16.1 nói mỗi phương pháp dễ tổn thương trước một loại shock.**
-  - *CLA.* Dồn trọng số vào ít khoản, nên bị phơi nhiễm với idiosyncratic shock, tức là cú sốc riêng của một khoản.
-  - *IVP.* Rải trọng số đều cho mọi khoản và bỏ qua cấu trúc correlation, nên dễ tổn thương trước systemic shock, tức là cú sốc chung của nhiều khoản.
-  - *HRP.* Thoả hiệp giữa đa dạng hoá qua mọi khoản và đa dạng hoá qua các cụm, nên theo sách nó chống chịu tốt hơn trước cả hai loại shock.
+- **Đặc điểm thứ hai: CLA cho 3 khoản trọng số 0.** Đó là chuỗi 6, 9 và 10 trong Bảng 1. Nếu không có ràng buộc $0 \le w_i$ thì các trọng số đó đã âm.
+- **Đặc điểm thứ ba: HRP có vẻ tìm được điểm thoả hiệp.** Điểm thoả hiệp đó nằm giữa nghiệm tập trung của CLA và phân bổ IVP của risk parity truyền thống. Người đọc có thể dùng code ở Appendix 16.A.3 để kiểm tra rằng các phát hiện này nhìn chung vẫn đúng với các covariance matrix ngẫu nhiên khác.
+- **CLA đổi nửa vũ trụ đầu tư lấy một chút giảm rủi ro.** CLA tập trung cực đoan vì mục tiêu của nó là tối thiểu hoá rủi ro danh mục. Nhưng hai danh mục có standard deviation rất gần nhau, $\sigma_{HRP} = 0.4640$ và $\sigma_{CLA} = 0.4486$. CLA đã gạt bỏ một nửa investment universe để đổi lấy một mức giảm rủi ro nhỏ. Ngoài sách: nửa đó là năm chuỗi 6 tới 10 nằm ngoài top 5 của CLA, cùng giữ khoảng 7.34% vốn (100% − 92.66%). Cộng từ Bảng 1 thì được 7.35%, lệch do làm tròn. Ba chuỗi nhận 0%, còn chuỗi 7 và 8 nhận 5.86% và 1.49%, nên "gạt bỏ" ở đây nghĩa là gần như gạt bỏ, không phải bỏ hẳn.
+- **Danh mục CLA chỉ trông như đa dạng hoá.** Tác giả gọi nó là "deceitfully diversified". Lý do là bất kỳ tình huống khủng hoảng nào ảnh hưởng tới 5 khoản lớn nhất cũng sẽ tác động tiêu cực lên danh mục CLA lớn hơn nhiều so với lên danh mục HRP.
+- **Mỗi phương pháp dễ tổn thương trước một loại shock.**
+  - *CLA.* Dồn trọng số vào ít khoản, nên bị phơi nhiễm với idiosyncratic shock.
+  - *IVP.* Rải trọng số đều cho mọi khoản và bỏ qua cấu trúc correlation, nên dễ tổn thương trước systemic shock.
+  - *HRP.* Thoả hiệp giữa đa dạng hoá qua mọi khoản và đa dạng hoá qua các cụm, nên nó chống chịu tốt hơn trước cả hai loại shock.
 - **Stage 3 trên ví dụ này (ngoài sách, Hình 7).** Sách chỉ in trọng số cuối cùng. Chạy lại code cho thấy cách trọng số chảy xuống.
   - *Nhát cắt đầu.* Danh sách 9, 2, 10, 1, 7, 3, 6, 4, 5, 8 bị cắt thành hai nửa 5 phần tử. Nửa đầu có $\tilde V = 0.5254$, nửa sau có $\tilde V = 0.3670$, nên $\alpha = 1 - 0.5254/(0.5254 + 0.3670) = 0.411$. Nửa đầu nhận 41.1% vốn, nửa sau nhận 58.9%.
   - *Một cụm bị cắt đôi.* Ở cấp thứ hai, nửa đầu bị cắt thành $(9, 2)$ và $(10, 1, 7)$, tách chuỗi 10 khỏi hai chuỗi cùng cụm với nó. Kết quả là chuỗi 10 nhận 12.79%, còn 9 và 2 chỉ nhận 7.12% và 7.59%, dù ba chuỗi này tương quan với nhau từ 0.94 trở lên.
@@ -342,11 +366,11 @@ def getRecBipart(cov,sortIx):
 
 ### 16.6 Out-of-sample Monte Carlo simulations
 
-- **Danh mục ít rủi ro nhất in-sample không nhất thiết (not necessarily) ít rủi ro nhất out-of-sample.** Trong ví dụ của Section 16.5, danh mục CLA có rủi ro in-sample thấp hơn HRP. In-sample nghĩa là trên chính dữ liệu dùng để tính trọng số. Câu hỏi của section này là chuyện gì xảy ra trên dữ liệu mới.
-- **Vì sao không dùng một bộ dữ liệu lịch sử.** Sách viết rằng quá dễ (all too easy) để chọn một bộ dữ liệu lịch sử nào đó mà HRP thắng CLA và IVP. Sách dẫn Bailey và López de Prado [2014] và nhắc lại phần bàn về selection bias ở Chapter 11. Selection bias ở đây là chỉ báo cáo bộ dữ liệu cho kết quả đẹp.
-- **Thay vào đó, sách đánh giá bằng Monte Carlo, theo paradigm backtest của Chapter 13.** Sách nói cách này cũng giúp hiểu đặc điểm nào làm một phương pháp tốt hơn các phương pháp khác, bất kể các phản ví dụ riêng lẻ. Ngoài sách: Chapter 13 là chương về backtest trên dữ liệu synthetic.
+- **Danh mục ít rủi ro nhất in-sample không nhất thiết ít rủi ro nhất out-of-sample.** Trong ví dụ của Section 16.5, danh mục CLA có rủi ro in-sample thấp hơn HRP. Câu hỏi của section này là chuyện gì xảy ra trên dữ liệu mới.
+- **Vì sao không dùng một bộ dữ liệu lịch sử.** Quá dễ để chọn một bộ dữ liệu lịch sử nào đó mà HRP thắng CLA và IVP. Đó là selection bias (Bailey và López de Prado [2014], Chapter 11).
+- **Thay vào đó, HRP được đánh giá bằng Monte Carlo, theo paradigm backtest của Chapter 13.** Cách này cũng giúp hiểu đặc điểm nào làm một phương pháp tốt hơn các phương pháp khác, bất kể các phản ví dụ riêng lẻ.
 - **Thiết kế thí nghiệm có ba bước.** Hình 8 vẽ các cửa sổ thời gian của một lần chạy.
-  - *Bước 1, sinh dữ liệu.* Sinh 10 chuỗi return Gaussian ngẫu nhiên, mỗi chuỗi 520 observation, tương đương 2 năm dữ liệu ngày. Mean bằng 0 và standard deviation tuỳ chọn (arbitrary) là 10%. Vì giá thật thường có những cú nhảy (Merton [1976]) và return không độc lập giữa các khoản, sách thêm random shock và một cấu trúc correlation ngẫu nhiên vào dữ liệu.
+  - *Bước 1, sinh dữ liệu.* Sinh 10 chuỗi return Gaussian ngẫu nhiên, mỗi chuỗi 520 observation, tương đương 2 năm dữ liệu ngày. Mean bằng 0 và standard deviation tuỳ chọn là 10%. Vì giá thật thường có những cú nhảy (Merton [1976]) và return không độc lập giữa các khoản, dữ liệu được thêm random shock và một cấu trúc correlation ngẫu nhiên.
   - *Bước 2, ước lượng.* Tính danh mục HRP, CLA và IVP từ 260 observation gần nhất, tương đương một năm dữ liệu ngày. Các danh mục được ước lượng lại và rebalance mỗi 22 observation, tương đương mỗi tháng.
   - *Bước 3, đánh giá.* Tính out-of-sample return của ba danh mục. Cả thủ tục được lặp 10 nghìn lần.
   - *Text và code không khớp nhau (ngoài sách).* Phần chữ ghi standard deviation 10%, nhưng Snippet 16.5 đặt mặc định `sigma0=1e-2`, tức là 1%.
@@ -355,22 +379,26 @@ def getRecBipart(cov,sortIx):
 
 *Hình 8. Các cửa sổ thời gian trong một lần chạy Monte Carlo của Section 16.6. Thanh xanh là 260 observation dùng để ước lượng danh mục ở mỗi lần rebalance. Thanh cam là các observation tiếp theo, nơi danh mục được giữ và chấm điểm out-of-sample. Các số 520, 260 và 22 là của sách. Con số 12 lần rebalance, và việc khối cuối chỉ có 18 observation, là phép tính ngoài sách từ `range(260, 520, 22)` trong Snippet 16.5.*
 
-- **Mean return out-of-sample của cả ba về cơ bản (essentially) bằng 0, đúng như kỳ vọng.** Khác biệt quan trọng nằm ở variance của out-of-sample return: $\sigma^2_{CLA} = 0.1157$, $\sigma^2_{IVP} = 0.0928$ và $\sigma^2_{HRP} = 0.0671$. Hình 9 đặt các con số này cạnh rủi ro in-sample của Section 16.5.
+- **Mean return out-of-sample của cả ba về cơ bản bằng 0, đúng như kỳ vọng.** Khác biệt quan trọng nằm ở variance của out-of-sample return: $\sigma^2_{CLA} = 0.1157$, $\sigma^2_{IVP} = 0.0928$ và $\sigma^2_{HRP} = 0.0671$. Hình 9 đặt các con số này cạnh rủi ro in-sample của Section 16.5.
 
 ![In-sample standard deviation in the Section 16.5 example and out-of-sample variance in the Monte Carlo](./figures/16-machine-learning-asset-allocation/fig-risk-in-out.svg)
 
 *Hình 9. (a) Standard deviation in-sample của ba danh mục trong ví dụ Section 16.5. (b) Variance out-of-sample của ba phương pháp trong Monte Carlo của Section 16.6. Hai panel là hai thí nghiệm và hai đại lượng khác nhau, nên không so độ dài thanh giữa hai panel. Mọi số lấy từ sách, trừ standard deviation của IVP (0.4723), tính bằng code của sách (ngoài sách). Thứ tự của CLA đảo ngược giữa hai panel: thấp nhất in-sample, cao nhất out-of-sample.*
 
-- **CLA có variance out-of-sample cao nhất, dù đó chính là thứ nó tối ưu.** Mục tiêu của CLA là variance thấp nhất, nhưng sách viết rằng kết quả của nó lại tình cờ (happens to) có variance out-of-sample cao nhất, lớn hơn của HRP 72.47%. Sách nói phát hiện thực nghiệm này nhất quán với bằng chứng lịch sử trong De Miguel et al. [2009].
-- **HRP sẽ cải thiện Sharpe ratio out-of-sample của một strategy CLA khoảng (about) 31.3%.** Sharpe ratio là return trung bình chia cho standard deviation của return. Sách gọi đó là "a rather significant boost", tức là một mức tăng khá đáng kể. Ngoài sách: con số này là $\sqrt{1.7247} - 1 \approx 0.313$. Với cùng mean return, Sharpe ratio tỉ lệ nghịch với standard deviation, nên giảm variance đi 1.7247 lần làm Sharpe ratio tăng $\sqrt{1.7247}$ lần.
-- **IVP có thêm một phần ổn định, nhưng variance vẫn lớn hơn HRP.** Theo sách, giả định covariance matrix là ma trận chéo mang lại cho IVP một phần (some) ổn định. Tuy vậy variance của IVP vẫn lớn hơn của HRP 38.24%. Theo tôi hiểu (ngoài sách), với giả định đó IVP chỉ dùng variance của từng khoản và không phải nghịch đảo cả ma trận, nên tránh được việc sai số bị khuếch đại đã nói ở Section 16.3.
+- **CLA có variance out-of-sample cao nhất, dù đó chính là thứ nó tối ưu.** Mục tiêu của CLA là variance thấp nhất, nhưng kết quả của nó lại tình cờ có variance out-of-sample cao nhất, lớn hơn của HRP 72.47%. Phát hiện thực nghiệm này nhất quán với bằng chứng lịch sử trong De Miguel et al. [2009].
+- **HRP sẽ cải thiện Sharpe ratio out-of-sample của một strategy CLA khoảng 31.3%.** Đó là một mức tăng khá đáng kể. Ngoài sách: con số này là $\sqrt{1.7247} - 1 \approx 0.313$. Với cùng mean return, Sharpe ratio tỉ lệ nghịch với standard deviation, nên giảm variance đi 1.7247 lần làm Sharpe ratio tăng $\sqrt{1.7247}$ lần.
+- **IVP có thêm một phần ổn định, nhưng variance vẫn lớn hơn HRP.** Giả định covariance matrix là ma trận chéo mang lại cho IVP một phần ổn định. Tuy vậy variance của IVP vẫn lớn hơn của HRP 38.24%. Ngoài sách: với giả định đó IVP chỉ dùng variance của từng khoản và không phải nghịch đảo cả ma trận, nên tránh được việc sai số bị khuếch đại đã nói ở Section 16.3.
 - **Hai tỷ lệ của sách lệch chút ít so với ba variance in ra (ngoài sách).** Từ ba số in ra, $0.1157/0.0671 = 1.7243$ và $0.0928/0.0671 = 1.3830$, tức là 72.43% và 38.30%. Sách ghi 72.47% và 38.24%. Theo tôi đoán, sách tính từ các variance chưa làm tròn.
-- **Giảm variance out-of-sample đặc biệt quan trọng (critically important) với nhà đầu tư risk parity.** Lý do sách nêu là họ dùng leverage, tức là vay thêm vốn để phóng to vị thế, ở mức đáng kể. Bailey et al. [2014] bàn rộng hơn về performance in-sample và out-of-sample.
-- **Giải thích trực giác cho kết quả.** Sách nói chứng minh toán học cho việc HRP thắng CLA và IVP "somewhat involved", tức là khá phức tạp, và nằm ngoài phạm vi chương. Thay vào đó sách đưa ra cách hiểu trực giác.
+- **Giảm variance out-of-sample đặc biệt quan trọng với nhà đầu tư risk parity.** Lý do là họ dùng leverage ở mức đáng kể. Bailey et al. [2014] bàn rộng hơn về performance in-sample và out-of-sample.
+- **Giải thích trực giác cho kết quả.** Chứng minh toán học cho việc HRP thắng CLA và IVP khá phức tạp và nằm ngoài phạm vi chương. Thay vào đó chương đưa ra cách hiểu trực giác.
   - *Shock riêng của một khoản* phạt sự tập trung của CLA.
   - *Shock chung của nhiều khoản tương quan* phạt việc IVP bỏ qua cấu trúc correlation.
   - *HRP* bảo vệ tốt hơn trước cả shock chung lẫn shock riêng, vì nó thoả hiệp giữa đa dạng hoá qua mọi khoản và đa dạng hoá qua các cụm khoản ở nhiều cấp của hierarchy.
-- **Figure 16.7 cho thấy cách mỗi phương pháp phản ứng với shock.** Figure gồm ba panel: (a) IVP, (b) HRP và (c) CLA. Mỗi panel vẽ trọng số của 10 khoản qua 12 lần rebalance của lần chạy đầu tiên trong 10 nghìn lần. Theo caption, một khoản chịu idiosyncratic shock giữa lần rebalance thứ nhất và thứ hai, làm variance của nó tăng. Hai khoản chịu một shock chung giữa lần rebalance thứ năm và thứ sáu. Bảng 2 tóm tắt phản ứng của từng phương pháp.
+- **Figure 16.7 cho thấy cách mỗi phương pháp phản ứng với shock.** Figure gồm ba panel: (a) IVP, (b) HRP và (c) CLA. Mỗi panel vẽ trọng số của 10 khoản qua 12 lần rebalance của lần chạy đầu tiên trong 10 nghìn lần. Một khoản chịu idiosyncratic shock giữa lần rebalance thứ nhất và thứ hai, làm variance của nó tăng. Hai khoản chịu một shock chung giữa lần rebalance thứ năm và thứ sáu. Hình 10 vẽ lại hình dạng của ba panel. Bảng 2 tóm tắt phản ứng của từng phương pháp.
+
+![Schematic of Figure 16.7: weights of ten investments over 12 rebalances under IVP, HRP and CLA](./figures/16-machine-learning-asset-allocation/fig-mc-allocations.svg)
+
+*Hình 10. Sơ đồ vẽ lại Figure 16.7 của sách (trang 235–236). Ba panel là trọng số của 10 khoản đầu tư qua 12 lần rebalance trong một lần chạy Monte Carlo: (a) IVP, (b) HRP và (c) CLA. Trục ngang là số thứ tự lần rebalance, trục dọc là trọng số của từng khoản. Theo sách: khoảng giá trị của hai trục (0 tới 0.18 ở panel a, 0 tới 0.30 ở panel b và c), hình dạng các đường ở panel (a) và (b) đọc từ hình in, và hai khoảng có shock mà caption nêu (giữa lần rebalance thứ nhất và thứ hai, giữa lần thứ năm và thứ sáu), tô nền xám. Ngoài sách: các đường do tôi sinh bằng generator có seed để theo hình dạng đó, không phải số đo thật, vì sách không công bố dữ liệu và lần chạy của sách không có seed. Cách tô đậm theo vai trò cũng là của tôi, dựa trên caption. Đường liền đậm là khoản chịu shock riêng, hai đường gạch là hai khoản chịu shock chung. Đường chấm ở panel (b) là khoản tương quan với khoản bị shock riêng mà không bị ảnh hưởng; theo tôi đoán, đó là đường tăng lên ở lần rebalance thứ 2 trong hình in. Ở panel (c) chỉ khoảng 0 tới 0.30 và dải của hai đường cao nhất là theo hình in. Tám đường còn lại là random walk có seed, chỉ để cho thấy trọng số nhảy thất thường, không chép đường đi của hình in. Tôi cũng không gán vai trò cho đường nào ở panel (c), vì sách chỉ nói trọng số của CLA phản ứng thất thường (erratically). Ở panel (a) và (b), hình in còn cho thấy khoản chịu shock riêng rơi về gần 0 ở lần rebalance thứ 11, điều caption không nhắc. Theo tôi đoán, đó là shock thứ hai của cùng khoản, vì Snippet 16.5 cho mỗi loại shock hai lần. Hình giúp thấy IVP và HRP dịch trọng số theo từng bậc rõ ràng sau mỗi shock, còn trọng số của CLA nhảy lên xuống ở gần như mọi lần rebalance.*
 
 | Phương pháp | Với shock riêng | Với shock chung |
 |---|---|---|
@@ -380,56 +408,56 @@ def getRecBipart(cov,sortIx):
 
 *Bảng 2. Phản ứng của ba phương pháp trước hai loại shock trong lần chạy đầu tiên của Monte Carlo. Tổng hợp từ caption của Figure 16.7. Bố cục là của tôi, nội dung mỗi ô là của sách.*
 
-- **Kết luận bền với cách chọn tham số, theo sách.** Appendix 16.A.4 có code Python của thí nghiệm. Sách nói người đọc có thể thử các cấu hình tham số khác và đi tới kết luận tương tự.
-- **Lợi thế của HRP còn lớn hơn (even more substantial) trong bốn trường hợp.** Đó là khi vũ trụ đầu tư lớn hơn, khi thêm nhiều shock hơn, khi cấu trúc correlation mạnh hơn, và khi tính tới chi phí rebalance. Về điểm cuối, sách giải thích mỗi lần CLA rebalance đều chịu transaction cost, và chi phí đó có thể (can) tích luỹ thành những khoản lỗ không chấp nhận được (prohibitive) theo thời gian.
+- **Kết luận bền với cách chọn tham số.** Appendix 16.A.4 có code Python của thí nghiệm. Người đọc có thể thử các cấu hình tham số khác và đi tới kết luận tương tự.
+- **Lợi thế của HRP còn lớn hơn trong bốn trường hợp.** Đó là khi vũ trụ đầu tư lớn hơn, khi thêm nhiều shock hơn, khi cấu trúc correlation mạnh hơn, và khi tính tới chi phí rebalance. Về điểm cuối, mỗi lần CLA rebalance đều chịu transaction cost, và chi phí đó có thể tích luỹ thành những khoản lỗ không chấp nhận được theo thời gian.
 
 ### 16.7 Further research
 
-- **Phương pháp linh hoạt, mở rộng được, và có nhiều biến thể.** Dùng code đã cho, người đọc có thể nghiên cứu cấu hình HRP nào hợp nhất với bài toán của mình. Sách nêu vài hướng.
+- **Phương pháp linh hoạt, mở rộng được, và có nhiều biến thể.** Dùng code đã cho, người đọc có thể nghiên cứu cấu hình HRP nào hợp nhất với bài toán của mình. Có vài hướng.
   - *Ở stage 1.* Dùng định nghĩa khác cho $d_{i,j}$, $\tilde d_{i,j}$ và $\dot d_{i,u}$, hoặc thuật toán clustering khác như biclustering. Biclustering là gom cụm đồng thời theo hàng và theo cột của ma trận dữ liệu.
   - *Ở stage 3.* Dùng hàm khác cho $\tilde w$ và $\alpha$, hoặc các ràng buộc phân bổ khác.
   - *Thay recursive bisection.* Stage 3 cũng có thể chia trọng số từ trên xuống theo chính các cụm của stage 1.
-- **Đưa return và quan điểm vào HRP là tương đối dễ (relatively straightforward), theo sách.** Sách kể ra forecasted return, Ledoit-Wolf shrinkage và các quan điểm kiểu Black-Litterman. Ledoit-Wolf shrinkage là kéo covariance matrix ước lượng về phía một ma trận đơn giản hơn để giảm sai số. Black-Litterman là cách trộn quan điểm của nhà đầu tư với một điểm xuất phát cân bằng. Sách không trình bày cách đưa chúng vào.
-- **Về cốt lõi, HRP về cơ bản (essentially) là một thủ tục robust để tránh nghịch đảo ma trận.** Tác giả viết rằng người đọc tinh ý có thể đã nhận ra điều này. Theo tác giả, cùng ý tưởng có thể thay cho nhiều phương pháp hồi quy kinh tế lượng nổi tiếng là cho output bất ổn, như VAR (vector autoregression) và VECM (vector error correction model). Ngoài sách: hồi quy OLS tính hệ số bằng $(X'X)^{-1}X'y$, tức là cũng phải nghịch đảo ma trận $X'X$. Khi các biến giải thích đã được trừ trung bình, $X'X$ tỉ lệ với covariance matrix của chúng.
-- **Figure 16.8: một correlation matrix lớn của trái phiếu, trước và sau clustering.** Ma trận này có hơn 2.1 triệu phần tử. Ngoài sách: con số đó ứng với khoảng 1450 trái phiếu, vì $1450^2 \approx 2.1$ triệu. Theo tôi nhìn hình, panel (a) chưa sắp xếp trông như nhiễu, còn panel (b) sau clustering lộ ra các khối lớn của những trái phiếu tương quan với nhau.
-- **Phương pháp truyền thống không nhận ra hierarchy của financial big data, theo tác giả.** Tác giả viết rằng các phương pháp tối ưu và kinh tế lượng truyền thống không nhận ra cấu trúc phân cấp này, và sự bất ổn số làm mất lợi ích của phân tích, dẫn tới kết quả không đáng tin và có hại. Caption của Figure 16.8 lấy ví dụ một phân tích PCA trên vũ trụ trái phiếu lớn, và nói nó chịu cùng các nhược điểm đã mô tả cho CLA. Caption cũng gọi factor model, regression analysis và econometrics là các kỹ thuật "small-data" phát triển từ nhiều thập kỷ, nhiều thế kỷ trước.
-- **Hai nghiên cứu bên ngoài ủng hộ HRP. Đây là lời của các tác giả đó, sách trích lại.**
-  - *Kolanovic et al. [2017], một white paper của J.P. Morgan.* Sau một nghiên cứu dài về HRP, nhóm này kết luận HRP cho risk-adjusted return vượt trội. Họ viết rằng cả danh mục HRP lẫn MV đều cho return cao nhất, nhưng HRP bám volatility target, tức là mức volatility mà danh mục đặt ra để duy trì, tốt hơn nhiều so với MV. Mô phỏng của họ xác nhận HRP liên tục (consistently) vượt MV và các strategy risk-based khác. Theo họ, danh mục HRP đa dạng hoá thật sự, với nhiều exposure không tương quan hơn và trọng số cùng phân bổ rủi ro ít cực đoan hơn. Theo tôi hiểu, MV là mean-variance.
+- **Đưa return và quan điểm vào HRP là tương đối dễ.** Đó là forecasted return, Ledoit-Wolf shrinkage và các quan điểm kiểu Black-Litterman. Sách không trình bày cách đưa chúng vào.
+- **Về cốt lõi, HRP về cơ bản là một thủ tục robust để tránh nghịch đảo ma trận.** Người đọc tinh ý có thể đã nhận ra điều này. Theo tác giả, cùng ý tưởng có thể thay cho nhiều phương pháp hồi quy kinh tế lượng nổi tiếng là cho output bất ổn, như VAR (vector autoregression) và VECM (vector error correction model). Ngoài sách: hồi quy OLS tính hệ số bằng $(X'X)^{-1}X'y$, tức là cũng phải nghịch đảo ma trận $X'X$. Khi các biến giải thích đã được trừ trung bình, $X'X$ tỉ lệ với covariance matrix của chúng.
+- **Figure 16.8: một correlation matrix lớn của trái phiếu, trước và sau clustering.** Ma trận này có hơn 2.1 triệu phần tử. Ngoài sách: con số đó ứng với khoảng 1450 trái phiếu, vì $1450^2 \approx 2.1$ triệu. Đọc từ hình, panel (a) chưa sắp xếp trông như nhiễu, còn panel (b) sau clustering lộ ra các khối lớn của những trái phiếu tương quan với nhau. Hình 5 và Hình 6 cho thấy cùng hiệu ứng trước và sau khi sắp xếp, nhưng trên 10 chuỗi của Section 16.5, không phải trên dữ liệu trái phiếu này.
+- **Phương pháp truyền thống không nhận ra hierarchy của financial big data, theo tác giả.** Sự bất ổn số của các phương pháp tối ưu và kinh tế lượng truyền thống làm mất lợi ích của phân tích, dẫn tới kết quả không đáng tin và có hại. Caption của Figure 16.8 lấy ví dụ một phân tích PCA trên vũ trụ trái phiếu lớn, vốn chịu cùng các nhược điểm đã mô tả cho CLA. Factor model, regression analysis và econometrics là các kỹ thuật "small-data" phát triển từ nhiều thập kỷ, nhiều thế kỷ trước.
+- **Hai nghiên cứu bên ngoài ủng hộ HRP.** Đây là kết luận của chính các tác giả đó, được trích lại.
+  - *Kolanovic et al. [2017], một white paper của J.P. Morgan.* Sau một nghiên cứu dài về HRP, nhóm này kết luận HRP cho risk-adjusted return vượt trội. Họ viết rằng cả danh mục HRP lẫn MV đều cho return cao nhất, nhưng HRP bám volatility target tốt hơn nhiều so với MV. Mô phỏng của họ xác nhận HRP liên tục vượt MV và các strategy risk-based khác. Theo họ, danh mục HRP đa dạng hoá thật sự, với nhiều exposure không tương quan hơn và trọng số cùng phân bổ rủi ro ít cực đoan hơn. Ngoài sách: MV là mean-variance.
   - *Raffinot [2017].* Tác giả này kết luận rằng kết quả thực nghiệm cho thấy các danh mục dựa trên hierarchical clustering là robust, đa dạng hoá thật sự, và đạt risk-adjusted performance tốt hơn một cách có ý nghĩa thống kê so với các kỹ thuật tối ưu danh mục thường dùng.
 
 ### 16.8 Conclusion
 
-- **Nghiệm giải tích chính xác có thể (can) chạy tệ hơn nhiều so với nghiệm ML xấp xỉ.**
-- **Quadratic optimizer được biết là cho nghiệm nhìn chung không đáng tin.** Sách viết rằng dù đúng về mặt toán, quadratic optimizer nói chung và CLA nói riêng "are known to deliver generally unreliable solutions", vì instability, concentration và underperformance.
-- **Theo phần kết luận, nguyên nhân gốc (the root cause) là việc phải nghịch đảo covariance matrix.** Markowitz's curse được nhắc lại: các khoản càng tương quan thì càng cần một danh mục đa dạng hoá, nhưng sai số ước lượng của danh mục đó cũng càng lớn. Ở Section 16.4, sách gọi việc thiếu hierarchy là "a root cause" của instability.
-- **Một nguồn instability lớn (a major source) mà chương chỉ ra là complete graph.** Một ma trận kích thước $N$ tương ứng với một complete graph có $\tfrac{1}{2}N(N-1)$ cạnh. Với nhiều cạnh như vậy, trọng số được tự do hoàn toàn để cân bằng lại. Theo sách, việc thiếu cấu trúc phân cấp nghĩa là sai số ước lượng nhỏ sẽ dẫn tới những nghiệm hoàn toàn khác.
-  - *Ba tên, một nguyên nhân (theo cách tôi đọc).* Nghịch đảo covariance matrix, complete graph và việc thiếu hierarchy là cùng một ý nhìn từ ba góc. Section 16.4 nói nghịch đảo ma trận nghĩa là dùng mọi cạnh của complete graph, và câu trên của sách gọi chính complete graph đó là sự thiếu cấu trúc phân cấp.
+- **Nghiệm giải tích chính xác có thể chạy tệ hơn nhiều so với nghiệm ML xấp xỉ.**
+- **Quadratic optimizer được biết là cho nghiệm nhìn chung không đáng tin.** Quadratic optimizer nói chung và CLA nói riêng đúng về mặt toán, nhưng mắc instability, concentration và underperformance.
+- **Nguyên nhân gốc (the root cause) là việc phải nghịch đảo covariance matrix.** Markowitz's curse được nhắc lại: các khoản càng tương quan thì càng cần một danh mục đa dạng hoá, nhưng sai số ước lượng của danh mục đó cũng càng lớn. Section 16.4 gọi việc thiếu hierarchy là "a root cause" của instability.
+- **Một nguồn instability lớn mà chương chỉ ra là complete graph.** Một ma trận kích thước $N$ tương ứng với một complete graph có $\tfrac{1}{2}N(N-1)$ cạnh. Với nhiều cạnh như vậy, trọng số được tự do hoàn toàn để cân bằng lại. Việc thiếu cấu trúc phân cấp nghĩa là sai số ước lượng nhỏ sẽ dẫn tới những nghiệm hoàn toàn khác.
+  - *Ba tên, một nguyên nhân (ngoài sách).* Nghịch đảo covariance matrix, complete graph và việc thiếu hierarchy là cùng một ý nhìn từ ba góc. Section 16.4 nói nghịch đảo ma trận nghĩa là dùng mọi cạnh của complete graph, và câu trên gọi chính complete graph đó là sự thiếu cấu trúc phân cấp.
 - **HRP thay covariance structure bằng tree structure và đạt ba mục tiêu.**
   - *Mục tiêu thứ nhất.* Khác risk parity truyền thống, HRP dùng trọn thông tin chứa trong covariance matrix.
   - *Mục tiêu thứ hai.* Độ ổn định của trọng số được khôi phục.
   - *Mục tiêu thứ ba.* Nghiệm trực quan ngay từ cách xây dựng (by construction).
 - **Thuật toán hội tụ trong thời gian tất định.** Thời gian đó là logarit ở trường hợp tốt nhất và tuyến tính ở trường hợp xấu nhất.
-- **HRP robust, trực quan về hình ảnh (visual) và linh hoạt.** Người dùng có thể thêm ràng buộc hoặc chỉnh tree structure mà không làm hỏng việc tìm nghiệm của thuật toán. Sách nói các tính chất này đến từ việc HRP không cần covariance matrix khả nghịch. Thật vậy, HRP tính được danh mục cả trên covariance matrix "ill-degenerated" hay singular.
-- **Ứng dụng ngoài xây danh mục.** Sách nói người đọc sẽ thấy các ứng dụng thực tế khác cho việc ra quyết định dưới bất định, nhất là khi covariance matrix gần singular.
+- **HRP robust, trực quan về hình ảnh (visual) và linh hoạt.** Người dùng có thể thêm ràng buộc hoặc chỉnh tree structure mà không làm hỏng việc tìm nghiệm của thuật toán. Các tính chất này đến từ việc HRP không cần covariance matrix khả nghịch. Thật vậy, HRP tính được danh mục cả trên covariance matrix "ill-degenerated" hay singular.
+- **Ứng dụng ngoài xây danh mục.** Người đọc sẽ thấy các ứng dụng thực tế khác cho việc ra quyết định dưới bất định, nhất là khi covariance matrix gần singular.
   - *Phân bổ vốn.* Cho các portfolio manager, hoặc giữa các algorithmic strategy.
   - *Machine learning.* Bagging và boosting các tín hiệu ML, và forecast từ random forest. Ngoài sách: Chapter 6 của cùng sách bàn về các phương pháp ensemble này.
   - *Kinh tế lượng.* Thay cho các mô hình kinh tế lượng bất ổn như VAR và VECM.
 - **CLA vẫn là tốt nhất in-sample, nhưng Monte Carlo cho thấy HRP tốt hơn out-of-sample.** Tất nhiên quadratic optimizer như CLA cho danh mục minimum variance in-sample, vì đó là objective function của nó. Nhưng thí nghiệm Monte Carlo cho thấy HRP có variance out-of-sample thấp hơn cả CLA lẫn risk parity truyền thống (IVP).
-- **Hàm ý cho các quỹ risk parity.** Từ khi Bridgewater đi tiên phong với risk parity trong thập niên 1990, một số asset manager lớn nhất đã lập quỹ theo cách này, với tổng tài sản hơn 500 tỷ USD. Vì các quỹ này dùng nhiều leverage, tác giả cho rằng chúng nên được lợi (should benefit) từ việc dùng một phương pháp risk parity ổn định hơn, và nhờ đó đạt risk-adjusted return tốt hơn với chi phí rebalance thấp hơn.
+- **Hàm ý cho các quỹ risk parity.** Từ khi Bridgewater đi tiên phong với risk parity trong thập niên 1990, một số asset manager lớn nhất đã lập quỹ theo cách này, với tổng tài sản hơn 500 tỷ USD. Vì các quỹ này dùng nhiều leverage, tác giả cho rằng chúng nên được lợi từ việc dùng một phương pháp risk parity ổn định hơn, và nhờ đó đạt risk-adjusted return tốt hơn với chi phí rebalance thấp hơn.
 
 ### Appendices
 
 #### 16.A.1 Correlation-based metric
 
-- **Correlation chỉ cần thoả một điều kiện.** Xét hai vector số thực $X$, $Y$ kích thước $T$, và một biến correlation $\rho[x, y]$. Yêu cầu duy nhất là $\sigma[x, y] = \rho[x, y]\,\sigma[X]\,\sigma[Y]$, với $\sigma[x, y]$ là covariance giữa hai vector và $\sigma[\cdot]$ là standard deviation. Sách lưu ý correlation Pearson không phải loại duy nhất thoả điều kiện này. Theo tôi hiểu, trong điều kiện này $\sigma[x, y]$ là covariance của hai vector gốc $X$, $Y$. Ở bullet kế tiếp, chữ thường $x$, $y$ được dùng cho bản z-standardized của $X$, $Y$.
-- **Chứng minh $d = \sqrt{\tfrac{1}{2}(1 - \rho)}$ là một metric thật, qua z-standardization.** Z-standardization là trừ mean rồi chia cho standard deviation: $x = (X - \bar X)/\sigma[X]$ và $y = (Y - \bar Y)/\sigma[Y]$. Theo tôi hiểu, sách dùng hai tính chất của bước này: correlation giữa $x$ và $y$ bằng correlation giữa $X$ và $Y$, và covariance của $x$ và $y$ chính là correlation đó. Euclidean distance giữa hai vector đã chuẩn hoá là
+- **Correlation chỉ cần thoả một điều kiện.** Xét hai vector số thực $X$, $Y$ kích thước $T$, và một biến correlation $\rho[x, y]$. Yêu cầu duy nhất là $\sigma[x, y] = \rho[x, y]\,\sigma[X]\,\sigma[Y]$, với $\sigma[x, y]$ là covariance giữa hai vector và $\sigma[\cdot]$ là standard deviation. Correlation Pearson không phải loại duy nhất thoả điều kiện này. Ngoài sách: trong điều kiện này $\sigma[x, y]$ là covariance của hai vector gốc $X$, $Y$. Ở bullet kế tiếp, chữ thường $x$, $y$ được dùng cho bản z-standardized của $X$, $Y$.
+- **Chứng minh $d = \sqrt{\tfrac{1}{2}(1 - \rho)}$ là một metric thật, qua z-standardization.** Hai vector được chuẩn hoá thành $x = (X - \bar X)/\sigma[X]$ và $y = (Y - \bar Y)/\sigma[Y]$. Euclidean distance giữa hai vector đã chuẩn hoá là
 
   $$\begin{aligned} d_E[x, y] &= \sqrt{\sum_{t=1}^{T}(x_t - y_t)^2} \\ &= \sqrt{\sum_{t=1}^{T}x_t^2 + \sum_{t=1}^{T}y_t^2 - 2\sum_{t=1}^{T}x_t y_t} \\ &= \sqrt{T + T - 2T\sigma[x, y]} \\ &= \sqrt{2T\left(1 - \rho[x, y]\right)} \\ &= \sqrt{4T}\, d[x, y] \end{aligned}$$
 
   Sách viết cả hai distance là $d[x, y]$. Ký hiệu $d_E$ là ngoài sách.
-  - *Bước từ dòng hai sang dòng ba (ngoài sách).* Nếu standard deviation được tính với mẫu số $T$, mỗi vector đã chuẩn hoá có $\sum_t x_t^2 = \sum_t y_t^2 = T$. Tổng tích $\sum_t x_t y_t$ bằng $T$ nhân covariance của $x$ và $y$, tức là $T\rho[x, y]$. Tôi đã kiểm tra bằng số trên một cặp vector ngẫu nhiên.
-- **Vì thế $d$ thừa hưởng mọi tính chất metric của Euclidean distance.** Lý do sách nêu là $d$ là một bội số tuyến tính của Euclidean distance giữa hai vector sau z-standardization.
-- **Biến thể với trị tuyệt đối của correlation.** Tương tự, $d[x, y] = \sqrt{1 - |\rho[x, y]|}$ là một metric thật trên thương $\mathbb{Z}/2\mathbb{Z}$. Để chứng minh, sách định nghĩa lại $y = \frac{Y - \bar Y}{\sigma[Y]}\operatorname{sgn}[\rho[x, y]]$, với $\operatorname{sgn}[\cdot]$ là hàm dấu, để correlation trở thành $|\rho[x, y]|$. Khi đó
+  - *Bước từ dòng hai sang dòng ba (ngoài sách).* Chứng minh dùng hai tính chất của z-standardization: correlation giữa $x$ và $y$ bằng correlation giữa $X$ và $Y$, và covariance của $x$ và $y$ chính là correlation đó. Nếu standard deviation được tính với mẫu số $T$, mỗi vector đã chuẩn hoá có $\sum_t x_t^2 = \sum_t y_t^2 = T$. Tổng tích $\sum_t x_t y_t$ bằng $T$ nhân covariance của $x$ và $y$, tức là $T\rho[x, y]$. Tôi đã kiểm tra bằng số trên một cặp vector ngẫu nhiên.
+- **Vì thế $d$ thừa hưởng mọi tính chất metric của Euclidean distance.** Lý do là $d$ là một bội số tuyến tính của Euclidean distance giữa hai vector sau z-standardization.
+- **Biến thể với trị tuyệt đối của correlation.** Tương tự, $d[x, y] = \sqrt{1 - |\rho[x, y]|}$ là một metric thật trên thương $\mathbb{Z}/2\mathbb{Z}$. Để chứng minh, $y$ được định nghĩa lại thành $y = \frac{Y - \bar Y}{\sigma[Y]}\operatorname{sgn}[\rho[x, y]]$, với $\operatorname{sgn}[\cdot]$ là hàm dấu, để correlation trở thành $|\rho[x, y]|$. Khi đó
 
   $$\begin{aligned} d_E[x, y] &= \sqrt{2T\left(1 - |\rho[x, y]|\right)} \\ &= \sqrt{2T}\, d[x, y] \end{aligned}$$
 
@@ -445,7 +473,7 @@ def getRecBipart(cov,sortIx):
 
   $$\omega = \frac{V^{-1}a}{a'V^{-1}a}$$
 
-  Sách in vế phải của ràng buộc là $1_I$. Theo tôi hiểu đó là lỗi in của số 1.
+  Sách in vế phải của ràng buộc là $1_I$. Ngoài sách: đó là lỗi in của số 1.
 - **Với $a = 1_N$, nghiệm là minimum variance portfolio.** $1_N$ là vector gồm $N$ số 1, nên ràng buộc chỉ đòi tổng trọng số bằng 1.
 - **Khi $V$ là ma trận chéo, nghiệm là inverse-variance portfolio.**
 
@@ -468,17 +496,75 @@ def getRecBipart(cov,sortIx):
 
 - **Snippet 16.5 chạy Monte Carlo trên ba phương pháp HRP, CLA và IVP.** Mọi thư viện đều chuẩn, trừ HRP, có ở Appendix 16.A.3, và CLA, có trong Bailey và López de Prado [2013].
 - **Dữ liệu có hai loại random shock.** Hàm `generateData` của snippet này mô phỏng dữ liệu tương quan với shock chung cho nhiều khoản và shock riêng cho một khoản. Mỗi loại có hai shock, một dương và một âm.
-- **Tham số được chọn tuỳ ý (arbitrarily).** Các biến của thí nghiệm là tham số của hàm `hrpMC`. Sách nói chúng được chọn tuỳ ý và người dùng có thể thử các tổ hợp khác.
+- **Tham số được chọn tuỳ ý.** Các biến của thí nghiệm là tham số của hàm `hrpMC`. Người dùng có thể thử các tổ hợp khác.
+
+Code dưới đây đã chạy thử 300 vòng với stand-in cho các hàm phụ. Nó cần `correlDist`, `getIVP`, `getQuasiDiag` và `getRecBipart` của Snippet 16.4 (bản Python 3, với các chỗ sửa ở ghi chú phạm vi), và thư viện `CLA` của Bailey và López de Prado [2013]. Ngoài sách: `cols` được rút bằng `np.random.randint` thay cho module `random`, return được gom vào list thay cho `Series.append`, và hai dòng ghi `stats.csv` và in số vòng lặp đã được bỏ.
+
+```python
+import numpy as np
+import pandas as pd
+import scipy.cluster.hierarchy as sch
+import CLA  # Bailey and Lopez de Prado [2013]
+from HRP import correlDist, getIVP, getQuasiDiag, getRecBipart  # Snippet 16.4
+
+def generateData(nObs, sLength, size0, size1, mu0, sigma0, sigma1F):
+    # size0 independent series, then size1 noisy copies of randomly chosen ones
+    x = np.random.normal(mu0, sigma0, size=(nObs, size0))
+    cols = np.random.randint(0, size0, size=size1).tolist()
+    y = x[:, cols] + np.random.normal(0, sigma0 * sigma1F, size=(nObs, size1))
+    x = np.append(x, y, axis=1)
+    # common shock: one original series and its first copy, at two random dates
+    point = np.random.randint(sLength, nObs - 1, size=2)
+    x[np.ix_(point, [cols[0], size0])] = np.array([[-.5, -.5], [2, 2]])
+    # specific shock: only the original behind the last copy
+    point = np.random.randint(sLength, nObs - 1, size=2)
+    x[point, cols[-1]] = np.array([-.5, 2])
+    return x, cols
+
+def getHRP(cov, corr):
+    corr, cov = pd.DataFrame(corr), pd.DataFrame(cov)
+    link = sch.linkage(correlDist(corr), 'single')
+    sortIx = corr.index[getQuasiDiag(link)].tolist()
+    return getRecBipart(cov, sortIx).sort_index()
+
+def getCLA(cov, **kargs):
+    # minimum-variance portfolio = last turning point of CLA
+    mean = np.arange(cov.shape[0]).reshape(-1, 1)  # ignored by this portfolio
+    lB, uB = np.zeros(mean.shape), np.ones(mean.shape)
+    cla = CLA.CLA(mean, cov, lB, uB)
+    cla.solve()
+    return cla.w[-1].flatten()
+
+def hrpMC(numIters=1e4, nObs=520, size0=5, size1=5, mu0=0, sigma0=1e-2,
+          sigma1F=.25, sLength=260, rebal=22):
+    methods = [getIVP, getHRP, getCLA]
+    stats = {f.__name__: {} for f in methods}
+    pointers = range(sLength, nObs, rebal)
+    for numIter in range(int(numIters)):
+        x, cols = generateData(nObs, sLength, size0, size1, mu0, sigma0, sigma1F)
+        r = {f.__name__: [] for f in methods}
+        for pointer in pointers:
+            x_ = x[pointer - sLength:pointer]  # in-sample window
+            cov_, corr_ = np.cov(x_, rowvar=False), np.corrcoef(x_, rowvar=False)
+            x_ = x[pointer:pointer + rebal]  # out-of-sample block
+            for func in methods:
+                w_ = func(cov=cov_, corr=corr_)
+                r[func.__name__].append(np.dot(x_, w_))
+        for name, chunks in r.items():  # cumulative OOS return of this run
+            stats[name][numIter] = np.prod(1 + np.concatenate(chunks)) - 1
+    stats = pd.DataFrame(stats)
+    df0, df1 = stats.std(), stats.var()
+    print(pd.concat([df0, df1, df1 / df1['getHRP'] - 1], axis=1))
+    return stats
+```
+
 - **Đọc code (ngoài sách).**
-  - *Tham số mặc định.* `numIters=1e4`, `nObs=520`, `size0=5`, `size1=5`, `mu0=0`, `sigma0=1e-2`, `sigma1F=.25`, `sLength=260` và `rebal=22`.
   - *Shock.* Mỗi shock đặt return của một ngày thành −0.5 hoặc 2, tức là −50% hoặc +200%, tại một thời điểm ngẫu nhiên sau 260 observation đầu. Shock chung đánh vào một chuỗi gốc và bản sao đầu tiên của nó. Shock riêng chỉ đánh vào chuỗi gốc của bản sao cuối cùng, còn bản sao đó không bị ảnh hưởng.
-  - *Điểm số.* Mỗi lần chạy ghi lại return tích luỹ out-of-sample của mỗi phương pháp. Bảng cuối in standard deviation, variance, và tỷ số variance của mỗi phương pháp trên variance của HRP, rồi trừ đi 1. Theo tôi hiểu, hai con số 72.47% và 38.24% ở Section 16.6 đến từ cột cuối này.
+  - *Điểm số.* Mỗi lần chạy ghi lại return tích luỹ out-of-sample của mỗi phương pháp. Bảng cuối in standard deviation, variance, và tỷ số variance của mỗi phương pháp trên variance của HRP, rồi trừ đi 1. Hai con số 72.47% và 38.24% ở Section 16.6 đến từ cột cuối này.
 
 ### Exercises
 
-Sách không cho đáp án. Dưới đây chỉ là câu hỏi.
-
-- **Exercise 16.1: xây cụm từ PnL của $N$ strategy.** PnL (profit and loss) là chuỗi lãi lỗ của mỗi strategy. Bước đầu là căn các chuỗi PnL về tần suất đặt cược trung bình của chúng, tức là lấy mẫu lại mỗi chuỗi theo nhịp giao dịch trung bình của strategy đó. Ví dụ, strategy giao dịch hằng tuần thì dùng observation hằng tuần. Sách gợi ý việc này đôi khi gọi là "downsampling". Sau đó tính covariance $V$ của return, tìm các cụm phân cấp giữa $N$ strategy, và vẽ correlation matrix đã sắp theo cụm.
+- **Exercise 16.1: xây cụm từ PnL (profit and loss) của $N$ strategy.** Bước đầu là căn các chuỗi PnL về tần suất đặt cược trung bình của chúng, tức là lấy mẫu lại mỗi chuỗi theo nhịp giao dịch trung bình của strategy đó. Ví dụ, strategy giao dịch hằng tuần thì dùng observation hằng tuần. Việc này đôi khi gọi là "downsampling". Sau đó tính covariance $V$ của return, tìm các cụm phân cấp giữa $N$ strategy, và vẽ correlation matrix đã sắp theo cụm.
 - **Exercise 16.2: so sánh phân bổ.** Trên covariance matrix $V$ của bài 1, tính phân bổ HRP, CLA và IVP.
 - **Exercise 16.3: co giãn lại các eigenvalue.** Phân rã phổ $VW = W\Lambda$. Rút $N$ số ngẫu nhiên $\varepsilon_n$ từ phân phối $U[0, 1]$. Tạo ma trận chéo $\tilde\Lambda$ với $\tilde\Lambda_{n,n} = N\varepsilon_n\Lambda_{n,n}\left(\sum_{n=1}^N\varepsilon_n\right)^{-1}$. Tính $\tilde V = W\tilde\Lambda W^{-1}$, rồi làm lại bài 2 với $\tilde V$. Câu hỏi: phương pháp phân bổ nào bị ảnh hưởng nhiều nhất khi variance theo phổ bị co giãn lại?
 - **Exercise 16.4: danh mục tổng bằng 0.** Sửa HRP thế nào để trọng số cộng lại bằng 0, với $|w_n| \le 1$ cho mọi $n$?

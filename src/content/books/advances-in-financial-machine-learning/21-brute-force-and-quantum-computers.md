@@ -6,16 +6,40 @@ chapter: 21
 
 Nguồn: `source.txt` trong cùng folder, dòng 1–449 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 21.1 tới 21.6, Exercises và References (trang 319–328 của sách). Công thức, Figure 21.1 và các snippet được đọc lại trên trang PDF (trang 320–327), vì bản text làm vỡ công thức.
 
+## Insights chính
+
+- **Một bài toán tài chính intractable với supercomputer hiện nay có thể viết lại thành bài toán integer optimization (21.1).** Cách viết này làm bài toán hợp với quantum computer. Ví dụ của chương là dynamic portfolio optimization với hàm transaction cost tổng quát.
+- **Bài toán này tìm global dynamic optimum cho cả trajectory, khác static optimum của mean-variance optimizer (21.4).** Hàm mục tiêu là Sharpe ratio của expected return sau cost, gộp cả $H$ horizon. Return là Normal và độc lập theo thời gian nhưng không cùng phân phối, và transaction cost đã nằm sẵn trong $r$ (21.3).
+- **Bài toán không phải convex (quadratic) programming, vì ít nhất ba lý do (21.4).** $\mu_h$ và $V_h$ đổi theo $h$. Transaction cost không liên tục và đổi theo $h$. $SR[r]$ không lồi. Vì vậy nghiệm phải được tính mà không dựa vào tính chất giải tích nào của hàm mục tiêu.
+- **Số cách chia $K$ đơn vị vốn vào $N$ asset là $\binom{K+N-1}{N-1}$, và thứ tự quan trọng (21.5.1).** Cách chia $(1, 2, 3)$ và $(3, 2, 1)$ là khác nhau vì mỗi vị trí ứng với một asset. Số này có thể tốn nhiều tính toán khi $K$ và $N$ lớn, nhưng Stirling's approximation cho một ước lượng dễ dàng.
+- **Duyệt hết $\Phi$ chọn được một trajectory tối ưu toàn cục mà không cần convex optimization (21.5.3).** Nghiệm vẫn được tìm ra kể cả khi ma trận covariance ill-conditioned hay hàm transaction cost không liên tục.
+- **Cái giá của tính tổng quát là khối lượng tính toán cực lớn (21.5.3).** Đánh giá mọi trajectory giống traveling salesman problem. Tác giả cho rằng máy tính số không đủ sức cho loại bài toán NP-complete hay NP-hard này, còn quantum computer có lợi thế đánh giá nhiều nghiệm cùng lúc nhờ linear superposition.
+- **Cách làm này là nền cho Rosenberg et al. [2016] (21.5.3).** Bài báo đó đã giải optimal trading trajectory problem bằng một quantum annealer.
+
+## Nên làm gì
+
+Chương chủ yếu trình bày một cách làm, nên phần lớn các việc dưới đây là các bước của cách làm đó.
+
+- **Khi bài toán không có closed-form solution hay heuristic, brute force có thể là hy vọng duy nhất (21.1).** Điều này đôi khi xảy ra với hierarchical clustering, grid search, quyết định dựa trên threshold và integer optimization.
+- **Rời rạc hóa weight: liệt kê mọi cách chia bằng `pigeonHole`, rồi đặt $\lvert \omega_i \rvert = p_i / K$ (21.5.1, 21.5.2).** Ràng buộc full investment không leverage cho phép bán khống, nên mỗi vector weight tuyệt đối được nhân với cả $2^N$ mẫu dấu. `getAllWeights` dựng tập $\Omega$ theo cách này.
+- **Đánh giá cost và SR của từng trajectory trong $\Phi$, rồi giữ cái tốt nhất (21.5.3).** $\Phi$ là Cartesian product của $\Omega$ với chính nó, $H$ lần. `dynOptPort` làm việc này bằng `evalTCosts` và `evalSR`.
+- **Chấm static solution và dynamic solution bằng cùng `evalTCosts` và `evalSR` (21.6.2, 21.6.3).** Static solution là chuỗi optimum cục bộ của từng horizon, tính bằng `statOptPortf`.
+- **Có thể dùng `rndMatWithRank` cho thí nghiệm Monte Carlo nhiều chiều hoặc scenario analysis (21.6.1).** Hàm sinh ma trận Gaussian ngẫu nhiên có rank cho trước, có thể thêm nhiễu homoscedastic hoặc heteroscedastic.
+- **Với bài toán có path dependency, cùng logic áp dụng được (21.5.3).** Một thuật toán ML intractable có thể được rời rạc hóa và chuyển thành brute force search dành cho quantum computer.
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Yêu cầu ghi "chapter 21: Advanced Financial Machine Learning". "Advances in Financial Machine Learning" là tên sách, còn tên của Chapter 21 là "Brute Force and Quantum Computers". Số chapter khớp với mục lục.
 - Summary đi theo các section và subsection có số của sách, đúng thứ tự của sách. Section 21.x nằm ở `###`, subsection 21.x.y nằm ở `####`.
 - Exercises 21.1–21.5 (dòng 405–434) được tóm tắt ngắn ở cuối, chỉ phần câu hỏi. Sách không cho đáp án. References (dòng 437–449) không được tóm tắt; bài báo nào được dẫn thì tên của nó nằm trong bullet tương ứng.
 - Sách in một figure, Figure 21.1, và bảy snippet. Hình 4 vẽ lại ý của Figure 21.1. Mọi hình và bảng khác do tôi làm. Hình 1 và Hình 3 vẽ từ phần chữ của sách. Hình 2, Hình 5, Hình 6 và Bảng 1 dùng phép tính hoặc thí nghiệm của tôi, ngoài sách. Bảng 2 tổng hợp từ phần chữ của sách. Caption của mỗi hình nói rõ nó thuộc loại nào.
 - Sách không in output nào cho ví dụ số ở Section 21.6. Kết quả ở Hình 6 là lần chạy lại của tôi, ngoài sách. Code của lần chạy nằm trong `compute_summary_data.py` cùng folder.
-- Code trong các code block là code của sách viết lại cho Python 3 (`xrange` thành `range`, `print` thành hàm), giữ tên hàm của sách. Năm code block (Snippet 21.1–21.4 và 21.6) đã được chạy thử và cho cùng kết quả với code trong `compute_summary_data.py`. Bản text khớp với trang PDF ở mọi snippet. Một lỗi của chính sách: khối tham số của Snippet 21.5 bị thụt lề như thể nằm trong hàm `genMean`, nên chạy nguyên văn thì không được.
-- Phần ngoài sách được đánh dấu theo ba cách, giống summary Chapter 19. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Cụm tiếng Việt ngắn trong ngoặc ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm. Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng, ví dụ "có thể (may)".
-- Sách không định nghĩa các thuật ngữ sau trong chương này: discrete mathematics, hierarchical clustering, grid search, closed-form solution, heuristic, brute force, integer optimization, supercomputer, NP-complete, nondeterministic polynomial time, traveling salesman problem, superposition, quantum annealer, IID, multivariate Normal, turnover, implementation shortfall, risk-free rate, convex programming, quadratic programming, mean-variance optimizer, integer partition, Stirling's approximation, Cartesian product, ill-conditioned, path dependency, rank, SVD, homoscedastic, heteroscedastic, Monte Carlo, scenario analysis, eigenvalue, Markowitz's curse, vectorize. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách.
+- Code trong các code block là code của sách viết lại cho Python 3 (`xrange` thành `range`, `print` thành hàm), giữ tên hàm của sách. Năm code block (Snippet 21.1–21.4 và 21.6) đã được chạy thử và cho cùng kết quả với code trong `compute_summary_data.py`. Code block của Snippet 21.7 đã được chạy thử với các hàm đó và một bộ `params` giả sinh theo Snippet 21.5. Bản text khớp với trang PDF ở mọi snippet. Một lỗi của chính sách: khối tham số của Snippet 21.5 bị thụt lề như thể nằm trong hàm `genMean`, nên chạy nguyên văn thì không được.
+- Phần ngoài sách được đánh dấu theo ba cách, giống summary Chapter 19. Cách thứ nhất là chữ "ngoài sách" trong nhãn in nghiêng hoặc trong câu. Cách thứ hai là câu ở ngôi thứ nhất, như "theo tôi hiểu". Cách thứ ba là phần giải nghĩa một mệnh đề của các thuật ngữ mà sách coi là đã biết, liệt kê ở ghi chú kế tiếp. Cụm tiếng Việt ngắn trong ngoặc ngay sau một thuật ngữ tiếng Anh là phần dịch nghĩa tôi thêm.
+- Sách không định nghĩa các thuật ngữ sau trong chương này: discrete mathematics, brute force, integer optimization, quantum annealer, integer partition, Stirling's approximation, path dependency, homoscedastic, heteroscedastic. Phần giải nghĩa một mệnh đề của chúng trong file này là ngoài sách. Các thuật ngữ finance, quant và ML phổ thông khác được dùng mà không giải nghĩa.
 - "Chapter N" là một chapter khác của cùng sách. Số thập phân viết bằng dấu chấm như sách (0.73, $c = 0.25$), vì phần lớn con số nằm trong công thức hoặc code. Số nguyên lớn được tách nhóm ba chữ số bằng khoảng trắng trong công thức ($313\,600$).
 
 **Ký hiệu dùng xuyên suốt.** Các ký hiệu là của sách, trừ khi ghi khác.
@@ -31,42 +55,42 @@ Ghi chú về phạm vi:
 
 ### 21.1 Motivation
 
-- **Toán rời rạc xuất hiện tự nhiên trong nhiều bài toán ML.** Discrete mathematics (toán rời rạc) là toán trên các giá trị đếm được, như số nguyên hay tập hữu hạn. Sách kể bốn ví dụ. Hierarchical clustering ghép dần các điểm thành cụm theo từng bước rời rạc. Grid search thử hyperparameter trên một lưới giá trị hữu hạn. Quyết định dựa trên threshold chia đầu vào thành các vùng rời rạc. Integer optimization tìm nghiệm tối ưu trong số các biến chỉ nhận giá trị nguyên.
-- **Đôi khi (sometimes) brute force là hy vọng duy nhất.** Theo tác giả, những bài toán này đôi khi không có closed-form solution (nghiệm viết được bằng công thức) đã biết, thậm chí không có heuristic (quy tắc gần đúng) để xấp xỉ nghiệm. Khi đó "hy vọng duy nhất" (our only hope) là brute force, tức thử lần lượt mọi phương án.
-- **Mục tiêu của chương là một bài toán mẫu.** Chương cho thấy một bài toán tài chính mà theo tác giả là không giải được (intractable) với supercomputer (máy tính hiệu năng cao nhất) hiện nay có thể được viết lại thành bài toán integer optimization. Cách viết này làm bài toán hợp với quantum computer. Tác giả mong người đọc suy ra từ ví dụ này cách chuyển bài toán financial ML intractable của riêng mình thành một quantum brute force search.
+- **Toán rời rạc xuất hiện tự nhiên trong nhiều bài toán ML.** Bốn ví dụ là hierarchical clustering, grid search, các quyết định dựa trên threshold, và integer optimization.
+- **Đôi khi brute force là hy vọng duy nhất.** Những bài toán này đôi khi không có closed-form solution đã biết, thậm chí không có heuristic để xấp xỉ nghiệm. Khi đó hy vọng duy nhất là brute force.
+- **Mục tiêu của chương là một bài toán mẫu.** Chương cho thấy một bài toán tài chính intractable với supercomputer hiện nay có thể được viết lại thành bài toán integer optimization. Cách viết này làm bài toán hợp với quantum computer. Từ ví dụ này, người đọc có thể suy ra cách chuyển bài toán financial ML intractable của riêng mình thành một quantum brute force search.
 
 ### 21.2 Combinatorial Optimization
 
-- **Combinatorial optimization là tìm nghiệm tốt nhất trong một tập nghiệm hữu hạn.** Theo định nghĩa của sách, tập nghiệm khả thi (feasible solutions) có hữu hạn phần tử, và mỗi nghiệm là một cách kết hợp các giá trị rời rạc của một số hữu hạn biến. Khi số tổ hợp khả thi tăng, exhaustive search (tìm kiếm vét cạn) trở nên không thực tế.
-- **Ví dụ của sách: traveling salesman problem.** Bài toán này tìm đường đi ngắn nhất qua một danh sách thành phố, mỗi thành phố một lần (giải nghĩa ngoài sách). Sách dẫn Woeginger [2003] rằng nó là NP-hard. NP (nondeterministic polynomial time) là lớp các bài toán mà một nghiệm cho sẵn kiểm tra được trong thời gian polynomial theo kích thước bài toán (giải nghĩa ngoài sách). Theo sách, NP-hard là lớp các bài toán khó ít nhất bằng những bài toán khó nhất trong NP.
-- **Exhaustive search không thực tế vì máy tính thường làm tuần tự.** Theo sách, máy tính tiêu chuẩn đánh giá và lưu các nghiệm khả thi lần lượt từng cái một. Tác giả đặt câu hỏi: nếu đánh giá và lưu được mọi nghiệm cùng lúc thì sao? Sách nói đó là mục tiêu của quantum computer.
-- **Qubit có thể giữ chồng chập của hai trạng thái.** Bit của máy tính thường chỉ nhận một trong hai trạng thái $\{0, 1\}$ tại một thời điểm. Qubit là phần tử nhớ có thể (may) giữ một linear superposition (chồng chập tuyến tính) của cả hai trạng thái.
-  - *Cơ chế theo sách.* Về lý thuyết (in theory), quantum computer làm được điều này nhờ các hiện tượng của cơ học lượng tử. Trong một số cách chế tạo (in some implementations), qubit có thể mang dòng điện chạy theo hai chiều cùng lúc, và đó là sự chồng chập cần có.
-  - *Kết luận của tác giả.* Tác giả viết rằng chính tính chất linear superposition làm quantum computer "ideally suited" (hoàn toàn phù hợp) để giải các bài toán combinatorial optimization NP-hard. Sách dẫn Williams [2010] cho phần tổng quan về khả năng của quantum computer.
+- **Combinatorial optimization là tìm nghiệm tốt nhất trong một tập nghiệm hữu hạn.** Tập nghiệm khả thi (feasible solutions) có hữu hạn phần tử, và mỗi nghiệm là một cách kết hợp các giá trị rời rạc của một số hữu hạn biến. Khi số tổ hợp khả thi tăng, exhaustive search trở nên không thực tế.
+- **Ví dụ: traveling salesman problem.** Đây là một bài toán combinatorial optimization đã được biết là NP-hard (Woeginger [2003]).
+- **Exhaustive search không thực tế vì máy tính thường làm tuần tự.** Máy tính tiêu chuẩn đánh giá và lưu các nghiệm khả thi lần lượt từng cái một. Nếu đánh giá và lưu được mọi nghiệm cùng lúc thì sao? Đó là mục tiêu của quantum computer.
+- **Qubit có thể giữ chồng chập của hai trạng thái.** Bit của máy tính thường chỉ nhận một trong hai trạng thái $\{0, 1\}$ tại một thời điểm. Qubit là phần tử nhớ có thể giữ một linear superposition của cả hai trạng thái.
+  - *Cơ chế.* Về lý thuyết, quantum computer làm được điều này nhờ các hiện tượng của cơ học lượng tử. Trong một số cách chế tạo, qubit có thể mang dòng điện chạy theo hai chiều cùng lúc, và đó là sự chồng chập cần có.
+  - *Kết luận của tác giả.* Chính tính chất linear superposition làm quantum computer "ideally suited" (hoàn toàn phù hợp) để giải các bài toán combinatorial optimization NP-hard. Williams [2010] có phần tổng quan về khả năng của quantum computer.
   - *Ngoài sách: lý thuyết độ phức tạp nói gì.* Chưa ai chứng minh được quantum computer giải được bài toán NP-hard trong thời gian polynomial, và nhiều nhà nghiên cứu tin là không. Thuật toán Grover tìm kiếm vét cạn trên $M$ phương án cần khoảng $\sqrt{M}$ bước, tức chỉ nhanh hơn máy tính thường theo bậc căn. Khi đo một hệ qubit, ta chỉ đọc ra một kết quả, nên "đánh giá mọi nghiệm cùng lúc" không có nghĩa là đọc được mọi kết quả cùng lúc.
-- **Ví dụ được chọn là dynamic portfolio optimization có transaction cost.** Sách sẽ cho thấy bài toán tối ưu danh mục qua nhiều kỳ, với hàm transaction cost tổng quát, có thể viết thành một bài toán combinatorial optimization mà quantum computer xử lý được.
-  - *Khác Garleanu và Pedersen [2012].* Bài báo đó giả định return được rút IID (độc lập và cùng phân phối) từ phân phối Gaussian. Chương này bỏ giả định IID. Return vẫn là Normal ở mỗi horizon, nhưng không cùng phân phối qua các horizon (Section 21.3).
-  - *Vì sao bài toán đáng giải.* Theo sách, bài toán đặc biệt thiết thực (particularly relevant) với các asset manager lớn. Lý do là chi phí từ turnover quá mức (tỷ lệ danh mục bị mua bán lại) và implementation shortfall (chênh lệch giữa lợi nhuận trên giấy và lợi nhuận thực khi đặt lệnh) có thể (may) bào mòn nghiêm trọng lợi nhuận của strategy. Ngoài sách: theo cách hiểu thông thường, asset manager lớn chịu cost nặng hơn vì lệnh càng lớn thì càng đẩy giá đi xa (market impact), nên cost trên mỗi đồng giao dịch tăng theo quy mô lệnh. Dạng cost căn bậc hai mà sách chọn ở Section 21.3 lại cho cost trên mỗi đơn vị weight giảm khi lần đổi lớn hơn, nên hai điều này không nên đọc là một (ngoài sách).
+- **Ví dụ được chọn là dynamic portfolio optimization có transaction cost.** Bài toán tối ưu danh mục qua nhiều kỳ, với hàm transaction cost tổng quát, có thể viết thành một bài toán combinatorial optimization mà quantum computer xử lý được.
+  - *Khác Garleanu và Pedersen [2012].* Bài báo đó giả định return được rút IID từ phân phối Gaussian. Chương này bỏ giả định IID. Return vẫn là Normal ở mỗi horizon, nhưng không cùng phân phối qua các horizon (Section 21.3).
+  - *Vì sao bài toán đáng giải.* Bài toán đặc biệt thiết thực với các asset manager lớn. Lý do là chi phí từ turnover quá mức và implementation shortfall có thể bào mòn nghiêm trọng lợi nhuận của strategy. Ngoài sách: theo cách hiểu thông thường, asset manager lớn chịu cost nặng hơn vì lệnh càng lớn thì càng đẩy giá đi xa (market impact), nên cost trên mỗi đồng giao dịch tăng theo quy mô lệnh. Dạng cost căn bậc hai mà sách chọn ở Section 21.3 lại cho cost trên mỗi đơn vị weight giảm khi lần đổi lớn hơn, nên hai điều này không nên đọc là một.
 
 ### 21.3 The Objective Function
 
-- **Return là Normal, độc lập theo thời gian, nhưng không cùng phân phối.** Có $N$ asset $X = \{x_i\}$, $i = 1, \dots, N$. Ở mỗi horizon $h = 1, \dots, H$, return của chúng theo phân phối multivariate Normal (Normal nhiều chiều) với mean và variance thay đổi theo $h$. Return độc lập theo thời gian, nhưng không cùng phân phối qua các horizon.
+- **Return là Normal, độc lập theo thời gian, nhưng không cùng phân phối.** Có $N$ asset $X = \{x_i\}$, $i = 1, \dots, N$. Ở mỗi horizon $h = 1, \dots, H$, return của chúng theo phân phối multivariate Normal với mean và variance thay đổi theo $h$. Return độc lập theo thời gian, nhưng không cùng phân phối qua các horizon.
 - **Trading trajectory là ma trận $N \times H$ các tỷ lệ vốn.** Ma trận $\omega$ cho biết tỷ lệ vốn đặt vào mỗi asset ở mỗi horizon. Ở mỗi horizon $h$ ta có ba dự báo: mean $\mu_h$, variance $V_h$ và hàm transaction cost $\tau_h[\omega]$. Hình 1 vẽ một trajectory và chỗ cost phát sinh.
-- **Expected return của mỗi horizon là $\mu_h'\omega_h$ trừ cost.** Với một trajectory $\omega$, sách tính
+- **Expected return của mỗi horizon là $\mu_h'\omega_h$ trừ cost.** Với một trajectory $\omega$, vector expected return sau cost là
 
   $$r = \operatorname{diag}[\mu' \omega] - \tau[\omega]$$
 
-  Theo tôi hiểu, $\mu$ là ma trận $N \times H$ có cột $h$ là $\mu_h$. Khi đó $\mu'\omega$ là ma trận $H \times H$, và phần tử thứ $h$ trên đường chéo của nó là $\mu_h'\omega_h$, expected return của danh mục ở horizon $h$ (ngoài sách).
-- **Hàm cost có thể có dạng bất kỳ, sách chọn một dạng làm ví dụ.** Sách viết rằng $\tau[\omega]$ có thể có bất kỳ functional form nào, và "without loss of generality" (không làm mất tính tổng quát) xét dạng viết ở hai công thức dưới đây.
+  Ngoài sách: $\mu$ là ma trận $N \times H$ có cột $h$ là $\mu_h$. Khi đó $\mu'\omega$ là ma trận $H \times H$, và phần tử thứ $h$ trên đường chéo của nó là $\mu_h'\omega_h$, expected return của danh mục ở horizon $h$.
+- **Hàm cost có thể có dạng bất kỳ, chương chọn một dạng làm ví dụ.** $\tau[\omega]$ có thể có bất kỳ functional form nào. "Without loss of generality", chương xét dạng viết ở hai công thức dưới đây.
 
   $$\tau_1[\omega] = \sum_{n=1}^{N} c_{n,1} \sqrt{\lvert \omega_{n,1} - \omega^*_n \rvert}$$
 
   $$\tau_h[\omega] = \sum_{n=1}^{N} c_{n,h} \sqrt{\lvert \omega_{n,h} - \omega_{n,h-1} \rvert}, \quad h = 2, \dots, H$$
 
-  Nói bằng lời, cost của mỗi asset là căn bậc hai của mức thay đổi weight, nhân với hệ số riêng của asset đó. Vector $C_h$ quyết định cost tương đối giữa các asset, và nó đổi theo $h$. Cost ở horizon đầu tính từ weight ban đầu $\omega^*$. Theo tôi hiểu, cụm "without loss of generality" đúng ở đây vì cách làm của Section 21.5 không dùng tính chất nào của hàm cost, nên thay một dạng khác vào thì cách làm vẫn y nguyên.
-- **Ngoài sách: dạng căn bậc hai phạt việc chia nhỏ lệnh.** Vì $\sqrt{x}$ là hàm lõm (concave), đổi weight 0.5 một lần tốn $c\sqrt{0.5} \approx 0.71c$, còn chia thành hai lần 0.25 tốn $2c\sqrt{0.25} = c$. Hình 2 vẽ hình dạng này. Riêng chuyện các horizon gắn với nhau đến từ công thức, không từ tính lõm: cost ở horizon $h$ tính trên hiệu $\omega_h - \omega_{h-1}$, nên nó phụ thuộc vào weight đã chọn ở horizon trước. Theo tôi hiểu, đây là lý do bài toán phải được giải cho cả trajectory chứ không từng horizon riêng.
-  - *Liên tục hay không liên tục.* Hàm $\sqrt{\lvert x \rvert}$ liên tục nhưng có góc nhọn tại 0. Section 21.4 vẫn gọi transaction cost là "non-continuous". Theo tôi hiểu, chữ đó nói về hàm cost tổng quát mà sách cho phép, không nói về dạng căn bậc hai này. Vậy với dạng căn bậc hai, vế "không liên tục" của Lý do 2 không đúng nguyên văn, còn vế "đổi theo $h$" vẫn đúng vì $C_h$ đổi theo $h$. Dạng căn bậc hai cũng không chỉ gây khó tại 0: nó làm hàm mục tiêu không lõm ở mọi chỗ, như ghi chú ngoài sách cuối Section 21.4 giải thích.
-- **Sharpe ratio gộp cả $H$ horizon vào một con số.** Sharpe ratio (Chapter 14) là expected return chia cho độ lệch chuẩn của return. Với $\mu_h$ đã trừ risk-free rate (lãi suất phi rủi ro), sách tính
+  Nói bằng lời, cost của mỗi asset là căn bậc hai của mức thay đổi weight, nhân với hệ số riêng của asset đó. Vector $C_h$ quyết định cost tương đối giữa các asset, và nó đổi theo $h$. Cost ở horizon đầu tính từ weight ban đầu $\omega^*$. Ngoài sách: cụm "without loss of generality" đúng ở đây vì cách làm của Section 21.5 không dùng tính chất nào của hàm cost, nên thay một dạng khác vào thì cách làm vẫn y nguyên.
+- **Ngoài sách: dạng căn bậc hai phạt việc chia nhỏ lệnh.** Vì $\sqrt{x}$ là hàm lõm (concave), đổi weight 0.5 một lần tốn $c\sqrt{0.5} \approx 0.71c$, còn chia thành hai lần 0.25 tốn $2c\sqrt{0.25} = c$. Hình 2 vẽ hình dạng này. Riêng chuyện các horizon gắn với nhau đến từ công thức, không từ tính lõm: cost ở horizon $h$ tính trên hiệu $\omega_h - \omega_{h-1}$, nên nó phụ thuộc vào weight đã chọn ở horizon trước. Đây là lý do bài toán phải được giải cho cả trajectory chứ không từng horizon riêng.
+  - *Liên tục hay không liên tục.* Hàm $\sqrt{\lvert x \rvert}$ liên tục nhưng có góc nhọn tại 0. Section 21.4 vẫn gọi transaction cost là "non-continuous". Chữ đó có lẽ nói về hàm cost tổng quát mà sách cho phép, không nói về dạng căn bậc hai này. Vậy với dạng căn bậc hai, vế "không liên tục" của Lý do 2 không đúng nguyên văn, còn vế "đổi theo $h$" vẫn đúng vì $C_h$ đổi theo $h$. Dạng căn bậc hai cũng không chỉ gây khó tại 0: nó làm hàm mục tiêu không lõm ở mọi chỗ, như ghi chú ngoài sách cuối Section 21.4 giải thích.
+- **Sharpe ratio gộp cả $H$ horizon vào một con số.** Với $\mu_h$ đã trừ risk-free rate, Sharpe ratio (Chapter 14) của $r$ là
 
   $$SR[r] = \frac{\sum_{h=1}^{H} \left( \mu_h' \omega_h - \tau_h[\omega] \right)}{\sqrt{\sum_{h=1}^{H} \omega_h' V_h \omega_h}}$$
 
@@ -82,23 +106,22 @@ Ghi chú về phạm vi:
 
 ### 21.4 The Problem
 
-- **Bài toán là tìm trajectory có Sharpe ratio cao nhất.** Sách viết:
+- **Bài toán là tìm trajectory có Sharpe ratio cao nhất.** Viết thành công thức:
 
   $$\max_{\omega} \; SR[r] \quad \text{s.t.} \quad \sum_{i=1}^{N} \lvert \omega_{i,h} \rvert = 1, \quad \forall h = 1, \dots, H$$
 
   Ràng buộc nói rằng ở mỗi horizon, tổng giá trị tuyệt đối của các weight bằng 1. Section 21.5.2 gọi nó là ràng buộc full investment không dùng leverage, và nói nó cho phép weight âm, tức bán khống.
-  - *Các thuật ngữ (giải nghĩa ngoài sách).* Full investment là đặt toàn bộ vốn vào asset, không giữ lại tiền mặt. Leverage (đòn bẩy) là quy mô vị thế so với vốn, nên tổng giá trị tuyệt đối bằng 1 nghĩa là tổng quy mô các vị thế, cả mua lẫn bán khống, đúng bằng vốn, không vay thêm. Bán khống (short) là bán asset đi mượn để có lời khi giá giảm.
-- **Global dynamic optimum, khác với static optimum.** Theo sách, bài toán này cố gắng (attempts) tính optimum động toàn cục cho cả trajectory. Điều đó trái với static optimum mà mean-variance optimizer cho ra (Chapter 16), tức optimum của từng kỳ riêng lẻ. Mean-variance optimizer là phương pháp kiểu Markowitz, chọn weight cân bằng giữa expected return và variance của danh mục trong một kỳ (giải nghĩa ngoài sách). Sách lưu ý thêm rằng transaction cost không liên tục đã nằm sẵn trong $r$. Theo tôi hiểu, câu này chỉ ra chỗ hai loại optimum khác nhau: hàm mục tiêu tính cả cost của việc đổi weight giữa các horizon, còn static optimum của từng kỳ thì không.
-- **Ít nhất ba lý do khiến bài toán không phải convex programming.** Convex programming là lớp bài toán tối ưu có hàm mục tiêu lồi, mà mọi optimum cục bộ đều là toàn cục và có thuật toán giải nhanh. Convex quadratic programming là trường hợp riêng có hàm mục tiêu bậc hai lồi và ràng buộc tuyến tính, dạng của tối ưu danh mục tiêu chuẩn (giải nghĩa ngoài sách). Sách viết "convex (quadratic) programming" và nêu "ít nhất ba" (at least three) lý do bài toán này không thuộc lớp đó:
+- **Global dynamic optimum, khác với static optimum.** Bài toán này cố gắng tính optimum động toàn cục cho cả trajectory. Điều đó trái với static optimum mà mean-variance optimizer cho ra (Chapter 16), tức optimum của từng kỳ riêng lẻ. Lưu ý thêm: transaction cost không liên tục đã nằm sẵn trong $r$. Ngoài sách: câu này chỉ ra chỗ hai loại optimum khác nhau: hàm mục tiêu tính cả cost của việc đổi weight giữa các horizon, còn static optimum của từng kỳ thì không.
+- **Ít nhất ba lý do khiến bài toán không phải convex programming.** Khác với các ứng dụng tối ưu danh mục tiêu chuẩn, bài toán này không phải convex (quadratic) programming, vì ít nhất ba lý do:
   - *Lý do 1.* Return không cùng phân phối, vì $\mu_h$ và $V_h$ đổi theo $h$.
   - *Lý do 2.* Transaction cost $\tau_h[\omega]$ không liên tục và đổi theo $h$. Ghi chú "Liên tục hay không liên tục" ở Section 21.3 bàn chữ "không liên tục" này.
   - *Lý do 3.* Hàm mục tiêu $SR[r]$ không lồi.
-  - *Vì sao bài toán không lồi (ngoài sách).* Với bài toán maximize, cái cần là hàm mục tiêu lõm. $SR[r]$ là một tỷ số giữa return trừ cost và căn của tổng variance, và tỷ số như vậy nói chung không lõm. Phần $-c\sqrt{\lvert \Delta\omega \rvert}$ của cost cũng không lõm, vì nó lồi ở mỗi phía của 0. Theo tôi hiểu, Lý do 1 tự nó không phá tính lồi, vì tham số khác nhau theo horizon không đổi dạng của hàm.
-- **Hướng đi: không dùng tính chất giải tích nào của hàm mục tiêu.** Sách sẽ tính nghiệm mà không dựa vào bất kỳ tính chất giải tích nào của hàm mục tiêu, ví dụ đạo hàm, tính lồi hay tính liên tục (ví dụ ngoài sách). Theo tác giả, đó là lý do cách làm này mang tính tổng quát.
+  - *Vì sao bài toán không lồi (ngoài sách).* Với bài toán maximize, cái cần là hàm mục tiêu lõm. $SR[r]$ là một tỷ số giữa return trừ cost và căn của tổng variance, và tỷ số như vậy nói chung không lõm. Phần $-c\sqrt{\lvert \Delta\omega \rvert}$ của cost cũng không lõm, vì nó lồi ở mỗi phía của 0. Lý do 1 tự nó không phá tính lồi, vì tham số khác nhau theo horizon không đổi dạng của hàm.
+- **Hướng đi: không dùng tính chất giải tích nào của hàm mục tiêu.** Nghiệm sẽ được tính mà không dựa vào bất kỳ tính chất giải tích nào của hàm mục tiêu, ví dụ đạo hàm, tính lồi hay tính liên tục (ví dụ ngoài sách). Đó là lý do cách làm này mang tính tổng quát.
 
 ### 21.5 An Integer Optimization Approach
 
-- **Rời rạc hóa để dùng được integer optimization.** Theo sách, tính tổng quát của bài toán làm các kỹ thuật convex optimization tiêu chuẩn không giải được nó. Chiến lược của tác giả là rời rạc hóa bài toán để nó thành bài toán integer optimization. Bước này lại cho phép dùng công nghệ quantum computing để tìm nghiệm tối ưu. Hình 3 tóm tắt các bước của Section 21.5.
+- **Rời rạc hóa để dùng được integer optimization.** Tính tổng quát của bài toán làm các kỹ thuật convex optimization tiêu chuẩn không giải được nó. Chiến lược là rời rạc hóa bài toán để nó thành bài toán integer optimization. Bước này lại cho phép dùng công nghệ quantum computing để tìm nghiệm tối ưu. Hình 3 tóm tắt các bước của Section 21.5.
   - *Vì sao dạng integer hợp với quantum computer (ngoài sách).* Theo cách hiểu thông thường, quantum annealer (định nghĩa ở Section 21.5.3) nhận bài toán viết bằng các biến nhị phân, mỗi biến ứng với một qubit, nên bài toán phải được rời rạc hóa trước.
 
 ```mermaid
@@ -119,20 +142,20 @@ flowchart TD
 
 #### 21.5.1 Pigeonhole Partitions
 
-- **Đếm số cách chia $K$ đơn vị vốn vào $N$ asset.** Mục đích của phép đếm: mỗi cách chia sẽ thành một vector weight, với weight của asset $i$ bằng số đơn vị của nó chia cho $K$ (Section 21.5.2). Tên section lấy từ pigeonhole principle, nguyên lý rằng xếp nhiều vật hơn số ngăn thì ít nhất một ngăn chứa hơn một vật. Ở đây hình ảnh là xếp $K$ vật vào $N$ ngăn, như comment của Snippet 21.1 viết (giải nghĩa ngoài sách). Sách giả định $K > N$. Bài toán tương đương với đếm số nghiệm nguyên không âm của $x_1 + \dots + x_N = K$, và số đó có công thức gọn
+- **Đếm số cách chia $K$ đơn vị vốn vào $N$ asset.** Mục đích của phép đếm: mỗi cách chia sẽ thành một vector weight, với weight của asset $i$ bằng số đơn vị của nó chia cho $K$ (Section 21.5.2). Tên section lấy từ pigeonhole principle. Ở đây hình ảnh là xếp $K$ vật vào $N$ ngăn, như comment của Snippet 21.1 viết (giải nghĩa ngoài sách). Ta giả định $K > N$. Bài toán tương đương với đếm số nghiệm nguyên không âm của $x_1 + \dots + x_N = K$, và số đó có công thức gọn
 
   $$\binom{K + N - 1}{N - 1}$$
 
-- **Giống bài toán integer partition, nhưng ở đây thứ tự quan trọng.** Integer partition (phân hoạch số nguyên) đếm số cách viết một số nguyên thành tổng các số nguyên dương, không kể thứ tự (giải nghĩa ngoài sách). Hardy và Ramanujan, rồi Rademacher, đã chứng minh một công thức tiệm cận cho bài toán đó (sách dẫn Johansson [2012]). Trong bài toán partition, thứ tự không quan trọng. Theo sách, trong bài toán của chương thì thứ tự rất quan trọng, vì mỗi vị trí ứng với một asset cụ thể.
-- **Ví dụ của sách: $K = 6$, $N = 3$.** Cách chia $(1, 2, 3)$ và $(3, 2, 1)$ phải được tính là khác nhau, vì cách thứ nhất đặt 1 đơn vị vào asset 1 còn cách thứ hai đặt 3 đơn vị. Cách chia $(2, 2, 2)$ thì hiển nhiên không cần hoán vị. Figure 21.1 của sách vẽ hai cách chia $(3, 2, 1)$ và $(1, 2, 3)$ thành sáu đơn vị vốn xếp hàng, ngăn cách bởi hai vạch đứt, và Hình 4 vẽ lại ý đó. Vậy phải xét mọi hoán vị khác nhau của mỗi partition. Bảng 1 đếm chúng.
-- **Ngoài sách: công thức đếm chính là cách đếm của Figure 21.1.** Xếp $K$ đơn vị vốn và $N - 1$ vạch ngăn thành một hàng $K + N - 1$ vị trí. Mỗi cách chọn $N - 1$ vị trí cho vạch ngăn cho đúng một cách chia có thứ tự. Với ví dụ của sách, $\binom{8}{2} = 28$, khớp với tổng của Bảng 1. Vậy công thức $\binom{K+N-1}{N-1}$ đã đếm sẵn mọi hoán vị.
-- **Số cách chia có thể lớn, nhưng ước lượng được dễ dàng.** Theo sách, dù có công thức gọn, việc tính số cách chia vẫn có thể (may) tốn nhiều tính toán khi $K$ và $N$ lớn. Sách nói có thể dùng Stirling's approximation để dễ dàng có một ước lượng. Công thức đó là $n! \approx \sqrt{2\pi n}\,(n/e)^n$ (ngoài sách).
-  - *Vì sao lại tốn (ngoài sách).* Hệ số nhị thức là tỷ số các giai thừa, $\binom{K+N-1}{N-1} = \frac{(K+N-1)!}{K!\,(N-1)!}$, và giai thừa của số lớn là số rất lớn. Stirling's approximation thay mỗi giai thừa bằng một công thức gọn, nên cho ngay bậc độ lớn của kết quả. Theo tôi hiểu, với máy tính hiện nay, tính đúng con số này vẫn nhanh, còn cái thật sự tốn là liệt kê từng cách chia như Snippet 21.1.
-- **Snippet 21.1 liệt kê mọi cách chia.** Sách gọi nó là một thuật toán hiệu quả (efficient). Hàm `pigeonHole(k, n)` sinh ra tập
+- **Giống bài toán integer partition, nhưng ở đây thứ tự quan trọng.** Integer partition (phân hoạch số nguyên) đếm số cách viết một số nguyên thành tổng các số nguyên dương, không kể thứ tự (giải nghĩa ngoài sách). Hardy và Ramanujan, rồi Rademacher, đã chứng minh một công thức tiệm cận cho bài toán đó (Johansson [2012]). Trong bài toán partition, thứ tự không quan trọng. Trong bài toán của chương thì thứ tự rất quan trọng, vì mỗi vị trí ứng với một asset cụ thể.
+- **Ví dụ: $K = 6$, $N = 3$.** Cách chia $(1, 2, 3)$ và $(3, 2, 1)$ phải được tính là khác nhau, vì cách thứ nhất đặt 1 đơn vị vào asset 1 còn cách thứ hai đặt 3 đơn vị. Cách chia $(2, 2, 2)$ thì hiển nhiên không cần hoán vị. Figure 21.1 vẽ hai cách chia $(3, 2, 1)$ và $(1, 2, 3)$ thành sáu đơn vị vốn xếp hàng, ngăn cách bởi hai vạch đứt, và Hình 4 vẽ lại ý đó. Vậy phải xét mọi hoán vị khác nhau của mỗi partition. Bảng 1 đếm chúng.
+- **Ngoài sách: công thức đếm chính là cách đếm của Figure 21.1.** Xếp $K$ đơn vị vốn và $N - 1$ vạch ngăn thành một hàng $K + N - 1$ vị trí. Mỗi cách chọn $N - 1$ vị trí cho vạch ngăn cho đúng một cách chia có thứ tự. Với ví dụ trên, $\binom{8}{2} = 28$, khớp với tổng của Bảng 1. Vậy công thức $\binom{K+N-1}{N-1}$ đã đếm sẵn mọi hoán vị.
+- **Số cách chia có thể lớn, nhưng ước lượng được dễ dàng.** Dù có công thức gọn, việc tính số cách chia vẫn có thể tốn nhiều tính toán khi $K$ và $N$ lớn. Có thể dùng Stirling's approximation để dễ dàng có một ước lượng.
+  - *Vì sao lại tốn (ngoài sách).* Hệ số nhị thức là tỷ số các giai thừa, $\binom{K+N-1}{N-1} = \frac{(K+N-1)!}{K!\,(N-1)!}$, và giai thừa của số lớn là số rất lớn. Stirling's approximation thay mỗi giai thừa bằng một công thức gọn, nên cho ngay bậc độ lớn của kết quả. Với máy tính hiện nay, tính đúng con số này vẫn nhanh, còn cái thật sự tốn là liệt kê từng cách chia như Snippet 21.1.
+- **Snippet 21.1 liệt kê mọi cách chia.** Tác giả gọi đây là một thuật toán hiệu quả. Hàm `pigeonHole(k, n)` sinh ra tập
 
   $$p^{K,N} = \left\{ \{p_i\}_{i=1,\dots,N} \;\middle|\; p_i \in \mathbb{W}, \; \sum_{i=1}^{N} p_i = K \right\}$$
 
-  trong đó $\mathbb{W}$ là tập số tự nhiên tính cả 0. Theo tôi đọc code, `combinations_with_replacement` chọn $k$ chỉ số asset có lặp lại và không kể thứ tự. Đếm số lần mỗi asset được chọn cho ra một cách chia, và mỗi cách chia có thứ tự xuất hiện đúng một lần (ngoài sách).
+  trong đó $\mathbb{W}$ là tập số tự nhiên tính cả 0. Ngoài sách: `combinations_with_replacement` chọn $k$ chỉ số asset có lặp lại và không kể thứ tự. Đếm số lần mỗi asset được chọn cho ra một cách chia, và mỗi cách chia có thứ tự xuất hiện đúng một lần.
 
 ```python
 # Snippet 21.1, rewritten for Python 3 (xrange -> range); logic unchanged
@@ -166,12 +189,12 @@ def pigeonHole(k, n):
 
 #### 21.5.2 Feasible Static Solutions
 
-- **$\Omega$ là tập mọi vector weight khả thi ở một horizon.** Với mỗi cách chia $\{p_i\} \in p^{K,N}$, sách định nghĩa weight tuyệt đối $\lvert \omega_i \rvert = p_i / K$. Khi đó $\sum_{i=1}^{N} \lvert \omega_i \rvert = 1$, đúng ràng buộc full investment.
-- **Mỗi vector weight tuyệt đối cho ra $2^N$ vector có dấu.** Theo sách, ràng buộc full investment không leverage cho phép mỗi weight dương hoặc âm. Nhân các phần tử của $\{\lvert \omega_i \rvert\}$ với từng phần tử của Cartesian product (tích Descartes, tức tập mọi bộ lấy một phần tử từ mỗi tập) $\{-1, 1\} \times \dots \times \{-1, 1\}$, $N$ lần, cho ra $2^N$ vector có dấu. Tập đầy đủ là
+- **$\Omega$ là tập mọi vector weight khả thi ở một horizon.** Với mỗi cách chia $\{p_i\} \in p^{K,N}$, weight tuyệt đối được định nghĩa là $\lvert \omega_i \rvert = p_i / K$. Khi đó $\sum_{i=1}^{N} \lvert \omega_i \rvert = 1$, đúng ràng buộc full investment.
+- **Mỗi vector weight tuyệt đối cho ra $2^N$ vector có dấu.** Ràng buộc full investment không leverage cho phép mỗi weight dương hoặc âm. Nhân các phần tử của $\{\lvert \omega_i \rvert\}$ với từng phần tử của Cartesian product $\{-1, 1\} \times \dots \times \{-1, 1\}$, $N$ lần, cho ra $2^N$ vector có dấu. Tập đầy đủ là
 
   $$\Omega = \left\{ \left\{ \frac{s_j}{K} p_i \right\} \;\middle|\; \{s_j\}_{j=1,\dots,N} \in \underbrace{\{-1,1\} \times \dots \times \{-1,1\}}_{N}, \; \{p_i\}_{i=1,\dots,N} \in p^{K,N} \right\}$$
 
-  Sách dùng chỉ số $j$ cho dấu và $i$ cho partition trong cùng một phần tử; theo tôi hiểu, hai chỉ số chạy cùng nhau, nghĩa là weight của asset $i$ là $s_i p_i / K$ (ngoài sách).
+  Sách dùng chỉ số $j$ cho dấu và $i$ cho partition trong cùng một phần tử. Ngoài sách: hai chỉ số chạy cùng nhau, nghĩa là weight của asset $i$ là $s_i p_i / K$.
 
 - **Snippet 21.2 dựng $\Omega$ thành một ma trận.** Hàm `getAllWeights(k, n)` đi qua từng cách chia, chia cho $k$, rồi nhân với từng mẫu dấu. Mỗi vector có dấu thành một cột, nên kết quả là ma trận $N \times (\lvert p^{K,N} \rvert \cdot 2^N)$.
 - **Ngoài sách: $\Omega$ chứa vector trùng khi có weight bằng 0.** Đổi dấu một weight bằng 0 không đổi vector, nên code sinh ra cùng một vector nhiều lần. Với $K = N = 3$, code sinh $10 \times 8 = 80$ cột nhưng chỉ có 38 vector khác nhau. Điều này không đổi nghiệm tối ưu, chỉ làm lặp lại công việc.
@@ -193,15 +216,15 @@ def getAllWeights(k, n):
 
 #### 21.5.3 Evaluating Trajectories
 
-- **$\Phi$ là tập mọi trajectory, và ta đánh giá từng cái.** Sách định nghĩa $\Phi$ là Cartesian product của $\Omega$ với chính nó, $H$ lần: mỗi trajectory chọn một vector trong $\Omega$ cho mỗi horizon. Với mỗi trajectory, ta tính transaction cost và SR, rồi chọn trajectory có kết quả tốt nhất trong $\Phi$.
+- **$\Phi$ là tập mọi trajectory, và ta đánh giá từng cái.** $\Phi$ là Cartesian product của $\Omega$ với chính nó, $H$ lần: mỗi trajectory chọn một vector trong $\Omega$ cho mỗi horizon. Với mỗi trajectory, ta tính transaction cost và SR, rồi chọn trajectory có kết quả tốt nhất trong $\Phi$.
 - **Snippet 21.3 làm việc này bằng ba hàm.** `evalTCosts` tính cost của từng horizon theo công thức căn bậc hai. `evalSR` tính SR theo công thức của Section 21.3. `dynOptPort` sinh $\Omega$, đi qua mọi phần tử của $\Phi$ và giữ trajectory có SR cao nhất. Đối số `params` là list các dictionary, mỗi horizon một dictionary chứa $C$, $\mu$ và $V$.
 - **Ngoài sách: hai chỗ code khác phần chữ.** Thứ nhất, `evalTCosts` bắt đầu từ weight bằng 0, tức code giả định $\omega^* = 0$ (bắt đầu từ tiền mặt), dù công thức cho phép $\omega^*$ bất kỳ. Thứ hai, `dynOptPort` mặc định lấy $k$ bằng số asset, tức $K = N$, trong khi Section 21.5.1 giả định $K > N$. Ví dụ số ở Section 21.6 dùng mặc định này.
-- **Theo tác giả, cách làm này tìm được optimum toàn cục mà không cần tính lồi.** Sách viết rằng thủ tục chọn một trajectory tối ưu toàn cục mà không cần convex optimization. Nghiệm vẫn được tìm ra kể cả khi ma trận covariance ill-conditioned (gần suy biến, nên nghịch đảo rất nhạy với sai số) hay hàm transaction cost không liên tục.
-  - *Ngoài sách: toàn cục trên lưới.* Theo tôi hiểu, "toàn cục" ở đây là toàn cục trong $\Phi$, tức trong các weight là bội của $1/K$. Một trajectory có weight nằm giữa các điểm lưới có thể tốt hơn mà không được xét.
-- **Cái giá là khối lượng tính toán.** Sách nói việc tính nghiệm "extremely computationally intensive" (cực kỳ tốn tính toán), và việc đánh giá mọi trajectory giống traveling salesman problem. Theo tôi hiểu, điểm giống là số phương án tăng ít nhất theo hàm mũ khi bài toán lớn lên, nên duyệt hết sớm trở nên không khả thi. Số trajectory là $\lvert \Phi \rvert = \lvert \Omega \rvert^H$. Hình 5 cho thấy con số này tăng nhanh thế nào (phép tính ngoài sách).
-- **Tác giả cho rằng đây là việc của quantum computer.** Theo tác giả, máy tính số không đủ sức (inadequate) cho loại bài toán NP-complete hay NP-hard này. NP-complete là bài toán vừa NP-hard vừa thuộc lớp NP (giải nghĩa ngoài sách). Quantum computer có lợi thế đánh giá nhiều nghiệm cùng lúc nhờ linear superposition. Ghi chú ngoài sách ở Section 21.2 nói lý thuyết độ phức tạp đặt giới hạn gì cho lợi thế này.
-- **Cách làm này là nền cho một nghiên cứu dùng quantum annealer.** Theo sách, cách làm của chương đặt nền móng cho Rosenberg et al. [2016], bài báo đã giải optimal trading trajectory problem bằng một quantum annealer. Quantum annealer là loại máy lượng tử chuyên cho bài toán tối ưu: nó mã hóa hàm mục tiêu thành năng lượng của một hệ qubit rồi tìm trạng thái năng lượng thấp (giải nghĩa ngoài sách). Theo danh sách References của sách, López de Prado là một đồng tác giả của bài báo đó.
-- **Tác giả mở rộng: cùng logic cho nhiều bài toán phụ thuộc đường đi.** Sách viết rằng logic này áp dụng được cho nhiều bài toán tài chính có path dependency, tức kết quả phụ thuộc cả chuỗi quyết định chứ không chỉ quyết định cuối, như trading trajectory. Theo tác giả, một thuật toán ML intractable có thể được rời rạc hóa và chuyển thành brute force search dành cho quantum computer.
+- **Theo tác giả, cách làm này tìm được optimum toàn cục mà không cần tính lồi.** Thủ tục chọn một trajectory tối ưu toàn cục mà không cần convex optimization. Nghiệm vẫn được tìm ra kể cả khi ma trận covariance ill-conditioned hay hàm transaction cost không liên tục.
+  - *Ngoài sách: toàn cục trên lưới.* "Toàn cục" ở đây là toàn cục trong $\Phi$, tức trong các weight là bội của $1/K$. Một trajectory có weight nằm giữa các điểm lưới có thể tốt hơn mà không được xét.
+- **Cái giá là khối lượng tính toán.** Việc tính nghiệm cực kỳ tốn tính toán, và việc đánh giá mọi trajectory giống traveling salesman problem. Số trajectory là $\lvert \Phi \rvert = \lvert \Omega \rvert^H$. Hình 5 cho thấy con số này tăng nhanh thế nào (phép tính ngoài sách). Ngoài sách: điểm giống là số phương án tăng ít nhất theo hàm mũ khi bài toán lớn lên, nên duyệt hết sớm trở nên không khả thi.
+- **Tác giả cho rằng đây là việc của quantum computer.** Máy tính số không đủ sức cho loại bài toán NP-complete hay NP-hard này. Quantum computer có lợi thế đánh giá nhiều nghiệm cùng lúc nhờ linear superposition. Ghi chú ngoài sách ở Section 21.2 nói lý thuyết độ phức tạp đặt giới hạn gì cho lợi thế này.
+- **Cách làm này là nền cho một nghiên cứu dùng quantum annealer.** Cách làm của chương đặt nền móng cho Rosenberg et al. [2016], bài báo đã giải optimal trading trajectory problem bằng một quantum annealer. Quantum annealer là loại máy lượng tử chuyên cho bài toán tối ưu: nó mã hóa hàm mục tiêu thành năng lượng của một hệ qubit rồi tìm trạng thái năng lượng thấp (giải nghĩa ngoài sách). Theo danh sách References, López de Prado là một đồng tác giả của bài báo đó.
+- **Tác giả mở rộng: cùng logic cho nhiều bài toán phụ thuộc đường đi.** Logic này áp dụng được cho nhiều bài toán tài chính có path dependency, như trading trajectory. Một thuật toán ML intractable có thể được rời rạc hóa và chuyển thành brute force search dành cho quantum computer.
 
 ```python
 # Snippet 21.3, rewritten for Python 3; logic unchanged
@@ -243,7 +266,7 @@ def dynOptPort(params, k=None):
 
 ### 21.6 A Numerical Example
 
-- **Ví dụ chạy trên máy tính số.** Sách minh họa cách tìm optimum toàn cục trong thực tế bằng máy tính số. Theo tác giả, quantum computer sẽ đánh giá mọi trajectory cùng lúc, còn máy tính số đánh giá lần lượt từng cái. Bảng 2 tóm tắt bảy snippet của chương.
+- **Ví dụ chạy trên máy tính số.** Ví dụ minh họa cách tìm optimum toàn cục trong thực tế bằng máy tính số. Theo tác giả, quantum computer sẽ đánh giá mọi trajectory cùng lúc, còn máy tính số đánh giá lần lượt từng cái. Bảng 2 tóm tắt bảy snippet của chương.
 
 | Snippet | Hàm | Việc nó làm |
 |---|---|---|
@@ -259,8 +282,8 @@ def dynOptPort(params, k=None):
 
 #### 21.6.1 Random Matrices
 
-- **Snippet 21.4 sinh ma trận ngẫu nhiên có rank cho trước.** Rank của một ma trận là số cột độc lập tuyến tính của nó (giải nghĩa ngoài sách). Sách nói hàm này hữu ích trong nhiều ứng dụng, và người đọc có thể (may) muốn dùng nó cho các thí nghiệm Monte Carlo nhiều chiều (lặp lại một phép tính trên nhiều bộ dữ liệu ngẫu nhiên) hoặc scenario analysis (phân tích kịch bản).
-  - *Cách code làm, theo tôi đọc (ngoài sách).* SVD (phân tích giá trị kỳ dị) của một ma trận vuông ngẫu nhiên cho ra ma trận trực chuẩn $U$. Lấy `rank` cột đầu của $U$ và nhân với một ma trận Gaussian `nSamples × rank`. Mỗi cột của kết quả là tổ hợp tuyến tính của `rank` nhân tố, nên ma trận có đúng rank đó.
+- **Snippet 21.4 sinh ma trận ngẫu nhiên có rank cho trước.** Hàm này hữu ích trong nhiều ứng dụng, và người đọc có thể muốn dùng nó cho các thí nghiệm Monte Carlo nhiều chiều hoặc scenario analysis.
+  - *Cách code làm (ngoài sách).* SVD của một ma trận vuông ngẫu nhiên cho ra ma trận trực chuẩn $U$. Lấy `rank` cột đầu của $U$ và nhân với một ma trận Gaussian `nSamples × rank`. Mỗi cột của kết quả là tổ hợp tuyến tính của `rank` nhân tố, nên ma trận có đúng rank đó.
   - *Nhiễu.* Có thể cộng thêm nhiễu. Nhiễu homoscedastic có cùng độ lệch chuẩn `sigma` ở mọi cột. Nhiễu heteroscedastic có độ lệch chuẩn khác nhau theo cột, bằng `sigma` nhân một số ngẫu nhiên trong khoảng 0.5 đến 1.5.
   - *Ngoài sách: không lặp lại được.* Hàm tạo `np.random.RandomState()` không có seed, nên mỗi lần chạy cho một ma trận khác.
 - **Snippet 21.5 sinh tham số cho ví dụ.** Ví dụ dùng 3 asset và 2 horizon. Ở mỗi horizon, code sinh 1000 dòng dữ liệu rank 3 không nhiễu và lấy covariance mẫu của chúng làm $V_h$. Mean $\mu_h$ là vector rút từ phân phối Normal chuẩn. Hệ số cost $c_{n,h}$ bằng một số ngẫu nhiên đều trong $[0, 1]$ nhân độ lệch chuẩn của asset đó.
@@ -287,7 +310,7 @@ def rndMatWithRank(nSamples, nCols, rank, sigma=0, homNoise=True):
   $$w = \frac{V_h^{-1} \mu_h}{\mu_h' V_h^{-1} \mu_h}$$
 
   Comment trong code gọi đây là nghiệm của bài toán tối ưu danh mục "unconstrained", với $w'\mu_h = 1$. Sau đó code chia $w$ cho tổng giá trị tuyệt đối của nó để thỏa ràng buộc full investment. Cuối cùng, chuỗi weight này được chấm cost và SR bằng chính `evalTCosts` và `evalSR`.
-  - *Bài toán đằng sau công thức (ngoài sách).* Công thức là nghiệm của bài toán minimize variance $w'V_hw$ với một ràng buộc duy nhất $w'\mu_h = 1$. Đặt đạo hàm của Lagrangian bằng 0 cho $w$ tỷ lệ với $V_h^{-1}\mu_h$, và mẫu số $\mu_h'V_h^{-1}\mu_h$ làm cho $w'\mu_h = 1$. Theo tôi hiểu, "unconstrained" nghĩa là không có ràng buộc full investment hay giới hạn weight, chỉ có ràng buộc chuẩn hóa này. Hướng $V_h^{-1}\mu_h$ cũng là hướng có Sharpe ratio cao nhất trong một kỳ, và chia lại cho tổng giá trị tuyệt đối không đổi Sharpe ratio của kỳ đó.
+  - *Bài toán đằng sau công thức (ngoài sách).* Công thức là nghiệm của bài toán minimize variance $w'V_hw$ với một ràng buộc duy nhất $w'\mu_h = 1$. Đặt đạo hàm của Lagrangian bằng 0 cho $w$ tỷ lệ với $V_h^{-1}\mu_h$, và mẫu số $\mu_h'V_h^{-1}\mu_h$ làm cho $w'\mu_h = 1$. Ở đây "unconstrained" nghĩa là không có ràng buộc full investment hay giới hạn weight, chỉ có ràng buộc chuẩn hóa này. Hướng $V_h^{-1}\mu_h$ cũng là hướng có Sharpe ratio cao nhất trong một kỳ, và chia lại cho tổng giá trị tuyệt đối không đổi Sharpe ratio của kỳ đó.
 - **Ngoài sách: static solution không nhìn thấy cost.** Hàm `statOptPortf` chỉ nhận covariance và mean, nên hệ số cost $c$ không ảnh hưởng đến weight nó chọn. Weight của nó cũng liên tục, không nằm trên lưới $1/K$.
 
 ```python
@@ -303,11 +326,21 @@ def statOptPortf(cov, a):
 
 #### 21.6.3 Dynamic Solution
 
-- **Dynamic solution là trajectory tối ưu toàn cục.** Snippet 21.7 gọi `dynOptPort(params)`, rồi tính cost và SR của trajectory nó trả về và in "dynamic SR". Sách không in giá trị SR nào cho static hay dynamic solution.
+- **Dynamic solution là trajectory tối ưu toàn cục.** Snippet 21.7 tìm trajectory bằng `dynOptPort` (Snippet 21.3), rồi chấm nó bằng chính `evalTCosts` và `evalSR` mà static solution dùng. Sách không in giá trị SR nào cho static hay dynamic solution.
+
+```python
+# Snippet 21.7, rewritten for Python 3; params comes from Snippet 21.5
+w_dyn = dynOptPort(params)
+tcost_dyn = evalTCosts(w_dyn, params)
+sr_dyn = evalSR(params, w_dyn, tcost_dyn)
+print('dynamic SR:', sr_dyn)
+```
+
+Đã chạy thử với các hàm trong file này và một bộ `params` giả sinh theo Snippet 21.5.
 - **Ngoài sách: khi tôi chạy lại, dynamic solution thắng static solution ở 199 trên 200 seed.** Tôi chạy Snippet 21.4–21.7 trên 200 seed, với một bộ sinh số ngẫu nhiên có seed cho mọi lần rút. Hình 6 vẽ kết quả.
   - *So sánh chính.* Với mặc định $K = 3$ (6400 trajectory mỗi seed), dynamic solution có SR cao hơn static solution ở 199 trên 200 seed, và trung vị chênh lệch là 0.73. Với $K = 6$, dynamic solution cao hơn ở cả 200 seed.
   - *Dynamic solution thường giữ nguyên weight.* Ở 98 trên 200 seed, trajectory tối ưu dùng cùng một vector weight ở cả hai horizon, nên cost ở horizon thứ hai bằng 0.
-  - *Khi bỏ cost.* Khi đặt mọi $c = 0$, dynamic solution với $K = 3$ chỉ cao hơn static solution ở 28 trên 200 seed. Theo tôi hiểu, khi không có cost thì static solution có lợi vì weight của nó liên tục, còn dynamic solution chỉ chọn được weight là bội của $1/3$. Dynamic solution vẫn thắng ở một số seed vì nó tối ưu thẳng SR gộp hai horizon, còn static solution tối ưu từng horizon riêng. Kết quả này gợi ý rằng lợi thế ở trên đến chủ yếu từ việc tính đến cost, nhưng lần chạy này không tách riêng được tác động của lưới thô và của cách SR cộng các horizon.
+  - *Khi bỏ cost.* Khi đặt mọi $c = 0$, dynamic solution với $K = 3$ chỉ cao hơn static solution ở 28 trên 200 seed. Một cách giải thích là khi không có cost thì static solution có lợi vì weight của nó liên tục, còn dynamic solution chỉ chọn được weight là bội của $1/3$. Dynamic solution vẫn thắng ở một số seed vì nó tối ưu thẳng SR gộp hai horizon, còn static solution tối ưu từng horizon riêng. Kết quả này gợi ý rằng lợi thế ở trên đến chủ yếu từ việc tính đến cost, nhưng lần chạy này không tách riêng được tác động của lưới thô và của cách SR cộng các horizon.
   - *Giới hạn.* Kết quả chỉ nói về đúng thiết lập này: $N = 3$, $H = 2$, $\mu$ rút từ Normal chuẩn, $c$ bằng số đều trong $[0, 1]$ nhân độ lệch chuẩn, và bắt đầu từ tiền mặt.
 
 ![Sharpe ratio of the dynamic solution against the static solution, 200 seeds](./figures/21-brute-force-and-quantum-computers/fig-static-vs-dynamic.svg)
@@ -316,10 +349,10 @@ def statOptPortf(cov, a):
 
 ### Exercises
 
-- **Bài 21.1.** Dùng lập luận pigeonhole (pigeonhole principle, giải nghĩa ở Section 21.5.1) để chứng minh $\sum_{n=1}^{N} \binom{N}{n} = 2^N - 1$. Theo tôi hiểu, vế trái đếm số tập con khác rỗng của $N$ asset, và $2^N$ cũng là số mẫu dấu ở Section 21.5.2.
-- **Bài 21.2.** Dùng Snippet 21.4 sinh ma trận kích thước $(1000, 10)$ với `sigma = 1` và rank lần lượt bằng 1, 5, 10, rồi vẽ eigenvalue (trị riêng) của ma trận covariance trong mỗi trường hợp. Bài hỏi người đọc thấy quy luật gì, và nối quy luật đó với Markowitz's curse (Chapter 16) thế nào. Theo Chapter 16, Markowitz's curse là nghịch lý: các khoản đầu tư càng tương quan thì càng cần đa dạng hóa, nhưng mean-variance optimization lại càng có khả năng cho nghiệm bất ổn.
+- **Bài 21.1.** Dùng lập luận pigeonhole (Section 21.5.1) để chứng minh $\sum_{n=1}^{N} \binom{N}{n} = 2^N - 1$. Ngoài sách: vế trái đếm số tập con khác rỗng của $N$ asset, và $2^N$ cũng là số mẫu dấu ở Section 21.5.2.
+- **Bài 21.2.** Dùng Snippet 21.4 sinh ma trận kích thước $(1000, 10)$ với `sigma = 1` và rank lần lượt bằng 1, 5, 10, rồi vẽ eigenvalue của ma trận covariance trong mỗi trường hợp. Bài hỏi người đọc thấy quy luật gì, và nối quy luật đó với Markowitz's curse (Chapter 16) thế nào.
 - **Bài 21.3.** Chạy ví dụ số của Section 21.6 với `size = 3` (phần a), rồi với `size = 4` (phần b), đo thời gian bằng `timeit` qua 10 lô 100 lần chạy, và ghi lại mỗi lần mất bao lâu.
-  - *`size` là gì.* `size` là một biến trong Snippet 21.5, snippet sinh tham số cho ví dụ. Sách gán `size,horizon=3,2`, và hàm `genMean(size)` sinh vector mean cho `size` asset. Vậy `size` là số asset $N$ của ví dụ, và `horizon` là số horizon $H$. File này không in code của Snippet 21.5. Bullet "Snippet 21.5 sinh tham số cho ví dụ" ở Section 21.6 kể nó bằng lời.
-  - *Bài này đo gì (ngoài sách).* Theo cách tôi đọc, bài cho thấy thời gian chạy tăng nhanh thế nào khi thêm một asset, vì số trajectory phải đánh giá tăng theo $N$ như Hình 5 vẽ.
-- **Bài 21.4.** Xem lại mọi snippet của chương. Bài hỏi bao nhiêu snippet có thể vectorize (viết lại bằng phép toán trên cả mảng thay vì vòng lặp) hoặc song song hóa bằng kỹ thuật của Chapter 20. Bài cũng hỏi người đọc nghĩ code nhanh lên được bao nhiêu, và với code đã tối ưu thì giải được bài toán kích thước bao nhiêu trong một năm.
-- **Bài 21.5.** Trong điều kiện nào thì trajectory tối ưu toàn cục động trùng với chuỗi optimum cục bộ? Bài hỏi tiếp các giả định đó có thực tế không. Nếu không, liệu điều đó có giải thích vì sao các nghiệm đơn giản (naïve) thắng Markowitz (Chapter 16) không. Theo Chapter 16, danh mục naïve là danh mục chia đều trọng số, và nó đã được chỉ ra là thắng mean-variance optimization out-of-sample, tức trên dữ liệu không dùng để xây danh mục. Bài cũng hỏi vì sao người đọc nghĩ nhiều công ty bỏ ra nhiều công sức để tính chuỗi optimum cục bộ.
+  - *`size` là gì.* `size` là một biến trong Snippet 21.5, snippet sinh tham số cho ví dụ. Snippet này gán `size,horizon=3,2`, và hàm `genMean(size)` sinh vector mean cho `size` asset. Vậy `size` là số asset $N$ của ví dụ, và `horizon` là số horizon $H$. File này không in code của Snippet 21.5. Bullet "Snippet 21.5 sinh tham số cho ví dụ" ở Section 21.6 kể nó bằng lời.
+  - *Bài này đo gì (ngoài sách).* Bài cho thấy thời gian chạy tăng nhanh thế nào khi thêm một asset, vì số trajectory phải đánh giá tăng theo $N$ như Hình 5 vẽ.
+- **Bài 21.4.** Xem lại mọi snippet của chương. Bài hỏi bao nhiêu snippet có thể vectorize hoặc song song hóa bằng kỹ thuật của Chapter 20. Bài cũng hỏi người đọc nghĩ code nhanh lên được bao nhiêu, và với code đã tối ưu thì giải được bài toán kích thước bao nhiêu trong một năm.
+- **Bài 21.5.** Trong điều kiện nào thì trajectory tối ưu toàn cục động trùng với chuỗi optimum cục bộ? Bài hỏi tiếp các giả định đó có thực tế không. Nếu không, liệu điều đó có giải thích vì sao các nghiệm đơn giản (naïve) thắng Markowitz (Chapter 16) không. Bài cũng hỏi vì sao người đọc nghĩ nhiều công ty bỏ ra nhiều công sức để tính chuỗi optimum cục bộ.

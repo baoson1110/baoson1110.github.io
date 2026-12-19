@@ -6,15 +6,40 @@ chapter: 1
 
 Nguồn: `source.txt` trong cùng folder, dòng 6–831 (Marcos López de Prado, John Wiley & Sons, 2018), gồm Section 1.1 tới 1.7, Exercises, References và Bibliography. Hai bảng của sách được đọc lại trên trang PDF (trang 10 và 13 của sách).
 
+## Insights chính
+
+- **Financial ML là một môn riêng, liên quan tới ML chuẩn nhưng tách biệt với nó (1.1).** Finance có những thách thức làm nó đặc biệt khó cho ML, ví dụ backtest overfitting.
+- **Theo kinh nghiệm của tác giả, một sai lầm cốt lõi nằm dưới các financial ML project thất bại: Sisyphus paradigm (1.2.1).** Ban lãnh đạo áp cho quant công thức silo của discretionary PM. Ở mọi nơi tác giả từng thấy, cách này dẫn tới một false positive trong backtest đã overfit hoặc factor investing quá đông người làm, rồi project bị hủy.
+- **Mọi quantitative firm thành công mà tác giả biết đều dùng meta-strategy paradigm (1.2.2).** Tạo ra một true investment strategy tốn gần bằng công sức tạo ra một trăm strategy. Trong một research factory, mỗi quant chuyên sâu một việc, và discovery đến ở tốc độ dự đoán được, không dựa vào may mắn.
+- **Tác giả cho rằng true alpha duy nhất còn lại là microscopic (1.3.1).** Khả năng một cá nhân tìm ra macroscopic alpha đang nhanh chóng tiến về 0. Microscopic alpha dồi dào hơn nhiều so với macroscopic alpha ở bất kỳ thời điểm nào trong lịch sử, nhưng tìm nó cần phương pháp công nghiệp tốn nhiều vốn.
+- **Một strategy thành công cần sáu component, không chỉ một thuật toán ML phức tạp (1.3.2).** Sáu component là data, software, hardware, math, meta-strategies và overfitting. Nếu chỉ cần code một classifier hiện đại nhất, phần lớn người ở Silicon Valley đã là tỷ phú.
+- **Phần lớn discovery trong finance là false (1.3.2.6, 1.3.3).** Nguyên nhân là multiple testing và selection bias. Khi bị dùng sai, thuật toán ML nhầm statistical fluke với pattern, và signal-to-noise ratio thấp gần như bảo đảm người dùng bất cẩn tạo ra false discovery ngày càng nhanh.
+- **Backtest overfitting có lẽ là open problem quan trọng nhất của mathematical finance (1.6).** Sự linh hoạt của ML biến nó thành mối đe dọa thường trực. Finance có dataset ngắn hơn, signal-to-noise ratio thấp hơn và không có phòng thí nghiệm.
+- **ML không thay thế theory mà dẫn đường cho theory (1.6).** Tác giả cho rằng econometrics, với công cụ cốt lõi là linear regression, là một lý do chính khiến economics và finance không tiến bộ đáng kể trong 70 năm qua. Khi đã biết feature nào dự báo được một hiện tượng, ta có thể xây một giải thích lý thuyết và kiểm tra nó trên một dataset độc lập.
+
+## Nên làm gì
+
+- **Tổ chức research như một research factory, không giao mỗi quant tự làm một strategy (1.2.2).** Mỗi quant chuyên sâu một việc và vẫn giữ cái nhìn về cả quy trình.
+- **Để feature analysts lập catalogue finding, không phát triển strategy (1.3.1.2).** Một finding có thể được dùng cho execution, giám sát liquidity risk, market making hoặc position taking.
+- **Dựa strategy trên một theory chỉ ra ai mất tiền về phía ta và vì sao (1.3.1.3).** Feature có thể đến từ black box, còn strategy được phát triển trong white box. Dán nhiều feature trong catalogue lại với nhau không tạo thành một theory.
+- **Chỉ báo kết quả backtest cho management (1.3.1.4).** Backtest để loại bỏ model xấu, không để cải thiện model. Backtester đánh giá xác suất backtest overfitting bằng cách tính tới số trials đã cần để ra strategy.
+- **Đưa strategy đã deploy qua năm giai đoạn từ embargo tới decommission (1.3.1.6).** Nhìn chung nên phát hành biến thể mới và chạy song song với phiên bản cũ.
+- **Làm việc với dữ liệu độc nhất, tự phát triển class và trở thành chuyên gia HPC (1.3.2.1 tới 1.3.2.3).** Dùng library phổ biến nghĩa là có thêm đối thủ cùng khai thác một nguồn lợi. Nếu có thể, hợp tác với một National Laboratory để xây một supercomputer.
+- **Dùng experimental math thay cho chứng minh (1.3.2.4).** Không có chứng minh toán học nào cho thành công trong đầu tư, nên phương pháp experimental dẫn dắt research.
+- **Luôn tự hỏi mình có thể đang overfit theo cách nào (1.3.2.6).** Mọi backtest đều overfit ở một mức nào đó. Điều then chốt là học cách định lượng mức đó (Chapters 11–15).
+
+## Phạm vi và ký hiệu
+
 Ghi chú về phạm vi:
 
+- Hai mục "Insights chính" và "Nên làm gì" ở đầu file là phần tôi chọn và gom từ cả chương. Nội dung từng dòng lấy từ section ghi trong ngoặc. Trong thân bài, câu được đánh dấu ngoài sách là điều tôi thêm hoặc cách hiểu của tôi, không phải khẳng định của sách.
 - Số chapter và tên chapter khớp nhau.
 - Summary đi theo các section có số của sách, đúng thứ tự của sách. "Part" được hiểu là section của sách.
 - Sách đánh số sâu bốn cấp ở 1.3.1.x và 1.3.2.x. Vì vậy 1.3.1, 1.3.2 và 1.3.3 được đặt cùng cấp heading với 1.3, để mỗi station và mỗi component có heading riêng.
 - Section 1.6 gồm 11 câu hỏi không đánh số. Mỗi câu là một heading, giữ nguyên lời tiếng Anh của sách.
 - Phần không tóm tắt: Exercises 1.1–1.8, References, Bibliography và trang chia Part 1 ở cuối file nguồn (dòng 832–846). Sách có ba footnote, đều là đường dẫn web. Summary nhắc hai footnote đầu ở chỗ sách dẫn tới chúng và bỏ footnote thứ ba (trang giới thiệu của NERSC).
 - Chapter này không có figure và không có công thức. Sách in hai bảng: Table 1.1 được vẽ lại thành Hình 4, Table 1.2 được chép lại thành Bảng 2. Mọi hình ở đây do tôi vẽ. Caption của mỗi hình nói nội dung lấy từ đâu: vẽ lại theo bảng của sách, vẽ từ phần chữ của một section, hoặc schematic ngoài sách.
-- Chapter này là một bài lập luận viết ở ngôi thứ nhất. Nhiều câu là kinh nghiệm, dự báo hoặc quan điểm của tác giả. Summary ghi rõ "tác giả cho rằng", "theo kinh nghiệm của tác giả", "tác giả dự báo" ở những chỗ đó. Mức chắc chắn của tác giả được giữ nguyên, kể cả khi ông nói tuyệt đối ("always", "every"). Từ tiếng Anh trong ngoặc sau một từ rào đón là từ sách dùng.
+- Chapter này là một bài lập luận viết ở ngôi thứ nhất. Nhiều câu là kinh nghiệm, dự báo hoặc quan điểm của tác giả. Summary ghi "tác giả" ở những câu là quan điểm riêng của ông mà người đọc dễ tưởng là sự thật hiển nhiên. Mức chắc chắn của tác giả được giữ nguyên, kể cả khi ông nói tuyệt đối ("always", "every").
 - "Ngoài sách:" đánh dấu định nghĩa tôi thêm, phép tính tôi tự làm hoặc nhận xét của tôi. Phần ngoài sách luôn nằm cuối bullet và kéo dài tới hết bullet. Mọi câu đứng trước nó lấy từ sách. Riêng khối thuật ngữ ngay dưới đây có quy ước ngược lại, ghi ở đầu khối.
 - Số được viết theo kiểu tiếng Việt: dấu phẩy thập phân, dấu chấm hàng nghìn ("1,54 tấn", "2.500 tấn"). Trong công thức LaTeX giữ dấu chấm thập phân.
 
@@ -39,39 +64,39 @@ Ghi chú về phạm vi:
 
 ### 1.1 Motivation
 
-- **ML đang thay đổi gần như (virtually) mọi mặt của đời sống.** Tác giả nói thuật toán ML nay làm được những việc mà cho tới gần đây chỉ chuyên gia con người mới làm được. Với finance, ông gọi đây là thời điểm hào hứng nhất để áp dụng một công nghệ mà ông tin sẽ thay đổi cách mọi người đầu tư qua nhiều thế hệ.
-- **Sách dạy những công cụ ML mà chính tác giả đã dùng.** Ông mô tả chúng là đúng đắn về mặt khoa học ("scientifically sound"). Ông nói chúng đã hiệu quả với ông trong hai thập kỷ và giúp ông quản lý những quỹ lớn cho một số institutional investor khó tính nhất. Ngoài sách: institutional investor là nhà đầu tư tổ chức, ví dụ quỹ hưu trí.
-- **Sách về đầu tư phần lớn (largely) rơi vào một trong hai loại.**
-  - *Loại thứ nhất.* Tác giả của chúng chưa từng thực hành điều mình dạy. Toán trong sách rất đẹp nhưng mô tả một thế giới không tồn tại. López de Prado nhắc rằng một theorem đúng về logic chưa chắc đúng trong thực tế.
+- **ML đang thay đổi gần như mọi mặt của đời sống.** Thuật toán ML nay làm được những việc mà cho tới gần đây chỉ chuyên gia con người mới làm được. Với finance, đây là thời điểm hào hứng nhất để áp dụng một công nghệ mà tác giả tin sẽ thay đổi cách mọi người đầu tư qua nhiều thế hệ.
+- **Sách dạy những công cụ ML mà chính tác giả đã dùng.** Chúng đúng đắn về mặt khoa học ("scientifically sound"). Chúng đã hiệu quả với ông trong hai thập kỷ và giúp ông quản lý những quỹ lớn cho một số institutional investor khó tính nhất.
+- **Sách về đầu tư phần lớn rơi vào một trong hai loại.**
+  - *Loại thứ nhất.* Tác giả của chúng chưa từng thực hành điều mình dạy. Toán trong sách rất đẹp nhưng mô tả một thế giới không tồn tại. Một theorem đúng về logic chưa chắc đúng trong thực tế.
   - *Loại thứ hai.* Tác giả của chúng đưa ra giải thích mà không có lý thuyết học thuật chặt chẽ nào. Họ dùng sai công cụ toán để mô tả quan sát thực. Model của họ overfit và thất bại khi đem ra dùng.
-  - *Nhận định chung của López de Prado.* Nghiên cứu học thuật tách rời khỏi ứng dụng trên thị trường. Đồng thời, nhiều ứng dụng trong giới trading và đầu tư không dựa trên khoa học đúng nghĩa.
-- **Motivation thứ nhất: nối academia với industry.** Tác giả nói ông đã ở cả hai phía. Ông hiểu vượt qua khoảng cách này khó thế nào, và người ta dễ cố thủ ở một phía ra sao. Sách sẽ không ủng hộ một theory chỉ vì toán của nó đẹp. Sách cũng không đề xuất một giải pháp chỉ vì nó có vẻ chạy được. Mục tiêu là truyền lại loại kiến thức chỉ có từ kinh nghiệm, nhưng trình bày một cách chặt chẽ.
-- **Motivation thứ hai: finance phải phục vụ một mục đích.** Tác giả không hài lòng với vai trò hiện nay của finance trong xã hội. Theo ông, nhà đầu tư bị dụ đem tài sản ra đánh bạc theo những phỏng đoán vô căn cứ, do những kẻ bịp bợm nghĩ ra và truyền thông đại chúng cổ vũ. Ông dự báo rằng trong tương lai gần ML sẽ thống trị finance, khoa học sẽ thu hẹp chỗ của phỏng đoán, và đầu tư sẽ không còn là đánh bạc. Ông muốn người đọc góp phần vào thay đổi đó.
-- **Motivation thứ ba: nhiều nhà đầu tư không thấy hết độ phức tạp của ML trong đầu tư.** Tác giả thấy điều này có vẻ (seems) đặc biệt đúng với các discretionary firm đang chuyển sang "quantamental". Quantamental là cách kết hợp discretionary PM với thuật toán ML, sách giải thích ở Section 1.6.
-  - *Điều tác giả lo.* Ông e rằng kỳ vọng cao của các firm đó sẽ không thành. Lý do không phải là ML thất bại, mà là họ dùng ML sai cách.
-  - *Dự báo của tác giả.* Trong những năm tới, nhiều firm sẽ đầu tư bằng thuật toán ML lấy nguyên từ academia hoặc Silicon Valley, không chỉnh sửa gì. Ông dự báo họ sẽ mất tiền vào tay những giải pháp ML tốt hơn.
-  - *So sánh tác giả đặt ngay sau dự báo.* Thắng được "wisdom of the crowds" khó hơn nhận diện khuôn mặt hay lái xe. Ngoài sách: wisdom of the crowds ở đây là đánh giá chung của cả thị trường, đã phản ánh vào giá.
-- **Thesis của chapter: financial ML là một môn riêng.** Sách viết rằng financial ML có liên quan tới ML chuẩn nhưng tách biệt với ML chuẩn. Sách muốn giúp người đọc giải một số thách thức làm finance thành lĩnh vực đặc biệt khó cho ML. Ví dụ sách nêu ngay ở đây là backtest overfitting.
+  - *Nhận định chung.* Nghiên cứu học thuật tách rời khỏi ứng dụng trên thị trường. Đồng thời, nhiều ứng dụng trong giới trading và đầu tư không dựa trên khoa học đúng nghĩa.
+- **Motivation thứ nhất: nối academia với industry.** Tác giả đã ở cả hai phía. Ông hiểu vượt qua khoảng cách này khó thế nào, và người ta dễ cố thủ ở một phía ra sao. Sách sẽ không ủng hộ một theory chỉ vì toán của nó đẹp. Sách cũng không đề xuất một giải pháp chỉ vì nó có vẻ chạy được. Mục tiêu là truyền lại loại kiến thức chỉ có từ kinh nghiệm, nhưng trình bày một cách chặt chẽ.
+- **Motivation thứ hai: finance phải phục vụ một mục đích.** Tác giả không hài lòng với vai trò hiện nay của finance trong xã hội. Nhà đầu tư bị dụ đem tài sản ra đánh bạc theo những phỏng đoán vô căn cứ, do những kẻ bịp bợm nghĩ ra và truyền thông đại chúng cổ vũ. Ông dự báo trong tương lai gần ML sẽ thống trị finance, khoa học sẽ thu hẹp chỗ của phỏng đoán, và đầu tư sẽ không còn là đánh bạc. Ông muốn người đọc góp phần vào thay đổi đó.
+- **Motivation thứ ba: nhiều nhà đầu tư không thấy hết độ phức tạp của ML trong đầu tư.** Điều này có vẻ đặc biệt đúng với các discretionary firm đang chuyển sang "quantamental", tức kết hợp discretionary PM với thuật toán ML (Section 1.6).
+  - *Điều đáng lo.* Tác giả e rằng kỳ vọng cao của các firm đó sẽ không thành. Lý do không phải là ML thất bại, mà là họ dùng ML sai cách.
+  - *Dự báo.* Trong những năm tới, nhiều firm sẽ đầu tư bằng thuật toán ML lấy nguyên từ academia hoặc Silicon Valley, không chỉnh sửa gì. Họ sẽ mất tiền vào tay những giải pháp ML tốt hơn.
+  - *So sánh đi kèm dự báo.* Thắng được "wisdom of the crowds" khó hơn nhận diện khuôn mặt hay lái xe. Ngoài sách: wisdom of the crowds ở đây là đánh giá chung của cả thị trường, đã phản ánh vào giá.
+- **Thesis của chapter: financial ML là một môn riêng.** Financial ML có liên quan tới ML chuẩn nhưng tách biệt với ML chuẩn. Sách muốn giúp người đọc giải một số thách thức làm finance thành lĩnh vực đặc biệt khó cho ML, ví dụ backtest overfitting.
 
 ### 1.2 The main reason financial machine learning projects usually fail
 
-- **Tỷ lệ thất bại trong quantitative finance cao, và đặc biệt cao trong financial ML.** Số ít thành công thì gom được lượng tài sản lớn và mang lại performance xuất sắc một cách đều đặn cho nhà đầu tư. Tác giả nói đó là kết quả hiếm.
-- **Theo kinh nghiệm của tác giả, một sai lầm cốt lõi nằm dưới mọi thất bại đó.** Ông nói trong hai thập kỷ ông đã thấy nhiều người đến rồi đi, nhiều firm mở rồi đóng. Sai lầm đó được trình bày ở Section 1.2.1.
+- **Tỷ lệ thất bại trong quantitative finance cao, và đặc biệt cao trong financial ML.** Số ít thành công thì gom được lượng tài sản lớn và mang lại performance xuất sắc một cách đều đặn cho nhà đầu tư. Đó là kết quả hiếm.
+- **Theo kinh nghiệm của tác giả, một sai lầm cốt lõi nằm dưới mọi thất bại đó.** Trong hai thập kỷ ông đã thấy nhiều người đến rồi đi, nhiều firm mở rồi đóng. Sai lầm đó được trình bày ở Section 1.2.1.
 
 #### 1.2.1 The Sisyphus paradigm
 
-- **Discretionary PM ra quyết định không theo một theory hay rationale cụ thể.** Họ đọc tin tức và các bản phân tích, nhưng chủ yếu (mostly) dựa vào judgment hoặc intuition. Họ có thể (may) hợp lý hóa quyết định bằng một câu chuyện nào đó. Tác giả nhận xét rằng quyết định nào cũng có sẵn một câu chuyện.
-- **Vì sao firm cho discretionary PM làm việc trong silo.** Silo là cách làm việc tách biệt, không trao đổi với nhau. Không ai hiểu hết logic đằng sau các bet của discretionary PM. Vì vậy firm yêu cầu họ làm việc độc lập với nhau để bảo đảm diversification.
-  - *Mắt xích còn thiếu (ngoài sách).* Theo cách tôi đọc, ví dụ 50 discretionary PM ở hai bullet dưới cho biết vì sao làm việc riêng lại cho diversification. Nếu trao đổi với nhau, các PM ảnh hưởng lẫn nhau và bet của họ dần giống nhau, nên các bet trong firm không còn đa dạng.
-- **Tác giả cho rằng discretionary PM không thể làm việc nhóm một cách tự nhiên.** Ông tả các cuộc họp của họ là có thể (can) dài và vô định. Mỗi người có vẻ (seems) bị ám ảnh bởi một mẩu thông tin mang tính giai thoại. Người ta nhảy tới những kết luận lớn mà không có bằng chứng thực nghiệm. Ông nói rõ rằng điều này không có nghĩa discretionary PM không thể thành công: một số ít có thành công.
-- **Ví dụ của sách: 50 discretionary PM.** Nếu gom 50 discretionary PM lại, họ sẽ ảnh hưởng lẫn nhau cho tới khi firm trả 50 phần lương cho công việc của một người. Vì vậy với họ, làm việc trong silo để tương tác càng ít càng tốt là hợp lý.
-- **Sai lầm cốt lõi: áp công thức silo đó cho quant hoặc ML project.** Tác giả nói ở mọi nơi ông từng thấy công thức này được áp cho quant hoặc ML project, nó đều dẫn tới thảm họa. Ông thuật lại suy nghĩ của ban lãnh đạo: hãy làm với quant điều đã hiệu quả với discretionary PM. Đây là quan điểm ông bác bỏ.
-- **Ví dụ của sách: thuê 50 PhD.** Ban lãnh đạo thuê 50 PhD và yêu cầu mỗi người tự tạo ra một investment strategy trong sáu tháng. Tác giả nói cách này luôn luôn (always) phản tác dụng. Diễn biến được vẽ ở Hình 1.
+- **Discretionary PM ra quyết định không theo một theory hay rationale cụ thể.** Họ đọc tin tức và các bản phân tích, nhưng chủ yếu dựa vào judgment hoặc intuition. Họ có thể hợp lý hóa quyết định bằng một câu chuyện nào đó. Quyết định nào cũng có sẵn một câu chuyện.
+- **Vì sao firm cho discretionary PM làm việc trong silo.** Không ai hiểu hết logic đằng sau các bet của discretionary PM. Vì vậy firm yêu cầu họ làm việc độc lập với nhau để bảo đảm diversification.
+  - *Mắt xích còn thiếu (ngoài sách).* Ví dụ 50 discretionary PM ở hai bullet dưới cho biết vì sao làm việc riêng lại cho diversification. Nếu trao đổi với nhau, các PM ảnh hưởng lẫn nhau và bet của họ dần giống nhau, nên các bet trong firm không còn đa dạng.
+- **Tác giả cho rằng discretionary PM không thể làm việc nhóm một cách tự nhiên.** Các cuộc họp của họ có thể dài và vô định. Mỗi người có vẻ bị ám ảnh bởi một mẩu thông tin mang tính giai thoại. Người ta nhảy tới những kết luận lớn mà không có bằng chứng thực nghiệm. Điều này không có nghĩa discretionary PM không thể thành công: một số ít có thành công.
+- **Ví dụ: 50 discretionary PM.** Nếu gom 50 discretionary PM lại, họ sẽ ảnh hưởng lẫn nhau cho tới khi firm trả 50 phần lương cho công việc của một người. Vì vậy với họ, làm việc trong silo để tương tác càng ít càng tốt là hợp lý.
+- **Sai lầm cốt lõi: áp công thức silo đó cho quant hoặc ML project.** Ở mọi nơi tác giả từng thấy công thức này được áp cho quant hoặc ML project, nó đều dẫn tới thảm họa. Suy nghĩ của ban lãnh đạo là: hãy làm với quant điều đã hiệu quả với discretionary PM.
+- **Ví dụ: thuê 50 PhD.** Ban lãnh đạo thuê 50 PhD và yêu cầu mỗi người tự tạo ra một investment strategy trong sáu tháng. Tác giả khẳng định cách này luôn luôn phản tác dụng. Diễn biến được vẽ ở Hình 1.
   - *Kết cục 1.* Mỗi PhD cuống cuồng tìm cơ hội đầu tư và cuối cùng chấp nhận một false positive, tức một kết quả trông rất đẹp trong một backtest đã overfit.
-  - *Kết cục 2.* Hoặc họ chấp nhận standard factor investing. Tác giả mô tả đây là một strategy quá đông người cùng làm (overcrowded), có Sharpe ratio thấp, nhưng ít nhất có academic support. Ngoài sách: factor investing là mua bán theo những đặc tính đã được công bố rộng rãi như value hay momentum. Sharpe ratio là lợi nhuận vượt trội chia cho độ biến động của nó.
+  - *Kết cục 2.* Hoặc họ chấp nhận standard factor investing: một strategy quá đông người cùng làm (overcrowded), có Sharpe ratio thấp, nhưng ít nhất có academic support.
   - *Hệ quả.* Cả hai kết cục đều làm investment board thất vọng, và project bị hủy.
   - *Ngay cả khi có phát hiện thật.* Giả sử 5 trong 50 PhD tìm ra một true discovery. Lợi nhuận vẫn không đủ bù chi phí cho cả 50 người. 5 người đó sẽ chuyển đi nơi khác để tìm phần thưởng xứng đáng.
-- **Vì sao gọi là Sisyphus.** Ở cuối Section 1.2.2 sách gọi cách làm này là "Sisyphean": mỗi quant tự lăn tảng đá khổng lồ của mình lên núi. Ngoài sách: Sisyphus là nhân vật thần thoại Hy Lạp bị phạt lăn một tảng đá lên núi mãi mãi, vì đá luôn lăn xuống lại. Hình ảnh này nói về công sức lớn, lặp đi lặp lại, mà không tới đích.
+- **Vì sao gọi là Sisyphus.** Cuối Section 1.2.2 gọi cách làm này là "Sisyphean": mỗi quant tự lăn tảng đá khổng lồ của mình lên núi. Ngoài sách: Sisyphus là nhân vật thần thoại Hy Lạp bị phạt lăn một tảng đá lên núi mãi mãi, vì đá luôn lăn xuống lại. Hình ảnh này nói về công sức lớn, lặp đi lặp lại, mà không tới đích.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
@@ -95,17 +120,17 @@ flowchart TD
 
 #### 1.2.2 The meta-strategy paradigm
 
-- **Tự mình phát triển ML strategy thì bất lợi lớn.** Tác giả nói với người được giao việc này một mình rằng cơ hội thành công của họ rất thấp. Ông nêu hai lý do.
-  - *Công sức.* Tạo ra một true investment strategy tốn gần (almost) bằng công sức tạo ra một trăm strategy. Ngoài sách: theo cách tôi đọc, phần lớn công sức nằm ở hạ tầng kể ở dòng dưới, và hạ tầng đó dựng một lần là dùng được cho nhiều strategy.
-  - *Độ phức tạp.* Việc phải làm gồm data curation và processing, hạ tầng HPC, software development, feature analysis, execution simulator, backtesting và nhiều việc khác. Tác giả gọi độ phức tạp này là quá sức ("overwhelming"). Ngoài sách: execution simulator là công cụ mô phỏng việc khớp lệnh, gồm giá khớp được và chi phí giao dịch.
-- **Dịch vụ dùng chung không giải quyết được vấn đề.** Giả sử firm cung cấp shared services cho các mảng trên. Tác giả ví người quant lúc đó như một công nhân ở nhà máy BMW bị yêu cầu tự lắp cả chiếc xe bằng cách dùng mọi phân xưởng xung quanh. Tuần này người đó phải là thợ hàn giỏi, tuần sau là thợ điện, rồi kỹ sư cơ khí, rồi thợ sơn. Người đó sẽ thử, thất bại, rồi quay lại khâu hàn.
-- **Meta-strategy paradigm là cách tổ chức tác giả đưa ra thay thế.** Ông nói mọi quantitative firm thành công mà ông biết đều áp dụng nó, và dẫn bài López de Prado [2014]. Ngoài sách: tôi thấy Section 1.3.2.5 cho ý gần nhất với tên gọi này: người chuyên nghiệp phát triển phương pháp để sản xuất strategy hàng loạt, thay vì làm từng strategy riêng lẻ.
+- **Tự mình phát triển ML strategy thì bất lợi lớn.** Người được giao việc này một mình có cơ hội thành công rất thấp, vì hai lý do.
+  - *Công sức.* Tạo ra một true investment strategy tốn gần bằng công sức tạo ra một trăm strategy. Ngoài sách: phần lớn công sức nằm ở hạ tầng kể ở dòng dưới, và hạ tầng đó dựng một lần là dùng được cho nhiều strategy.
+  - *Độ phức tạp.* Việc phải làm gồm data curation và processing, hạ tầng HPC, software development, feature analysis, execution simulator, backtesting và nhiều việc khác. Độ phức tạp này là quá sức ("overwhelming").
+- **Dịch vụ dùng chung không giải quyết được vấn đề.** Giả sử firm cung cấp shared services cho các mảng trên. Người quant lúc đó giống như một công nhân ở nhà máy BMW bị yêu cầu tự lắp cả chiếc xe bằng cách dùng mọi phân xưởng xung quanh. Tuần này người đó phải là thợ hàn giỏi, tuần sau là thợ điện, rồi kỹ sư cơ khí, rồi thợ sơn. Người đó sẽ thử, thất bại, rồi quay lại khâu hàn.
+- **Meta-strategy paradigm là cách tổ chức tác giả đưa ra thay thế.** Mọi quantitative firm thành công mà ông biết đều áp dụng nó (López de Prado [2014]). Ngoài sách: Section 1.3.2.5 cho ý gần nhất với tên gọi này: người chuyên nghiệp phát triển phương pháp để sản xuất strategy hàng loạt, thay vì làm từng strategy riêng lẻ.
 - **Sách là research manual cho team, không phải cho cá nhân.** Qua các chapter, người đọc học cách dựng một research factory và các station trên dây chuyền của nó.
 - **Vai trò của mỗi quant trong factory.** Mỗi người chuyên sâu một việc và trở thành người giỏi nhất ở việc đó. Đồng thời mỗi người vẫn có cái nhìn toàn cục về cả quy trình.
-- **Lợi ích tác giả nêu: discovery đến ở tốc độ dự đoán được.** Trong factory, teamwork tạo ra discovery ở một tốc độ dự đoán được và không dựa vào may mắn.
-- **Ví dụ của sách: Berkeley Lab.** Tác giả nói đây là cách Berkeley Lab và các U.S. National Laboratories khác đều đặn tạo ra phát hiện khoa học. Ông kể hai ví dụ: thêm 16 nguyên tố vào bảng tuần hoàn, và đặt nền móng cho MRI và PET scan. Footnote của sách dẫn trang giới thiệu của Berkeley Lab. Không cá nhân nào đứng tên riêng cho các phát hiện đó, vì chúng là kết quả của cả team.
-- **Điều kiện tác giả thừa nhận.** Dựng các "financial laboratory" như vậy tốn thời gian. Nó cũng cần những người biết việc và đã từng làm.
-- **Câu hỏi tác giả để lại cho người đọc.** Ông hỏi cách nào có cơ hội thành công cao hơn: paradigm cộng tác có tổ chức mà ông gọi là đã được chứng minh, hay cách Sisyphus. Bảng 1 đặt hai cách cạnh nhau.
+- **Lợi ích: discovery đến ở tốc độ dự đoán được.** Trong factory, teamwork tạo ra discovery ở một tốc độ dự đoán được và không dựa vào may mắn.
+- **Ví dụ: Berkeley Lab.** Đây là cách Berkeley Lab và các U.S. National Laboratories khác đều đặn tạo ra phát hiện khoa học, như thêm 16 nguyên tố vào bảng tuần hoàn, và đặt nền móng cho MRI và PET scan. Footnote dẫn trang giới thiệu của Berkeley Lab. Không cá nhân nào đứng tên riêng cho các phát hiện đó, vì chúng là kết quả của cả team.
+- **Điều kiện.** Dựng các "financial laboratory" như vậy tốn thời gian. Nó cũng cần những người biết việc và đã từng làm.
+- **Câu hỏi để lại cho người đọc.** Cách nào có cơ hội thành công cao hơn: paradigm cộng tác có tổ chức mà tác giả gọi là đã được chứng minh, hay cách Sisyphus? Bảng 1 đặt hai cách cạnh nhau.
 
 | | Sisyphus paradigm (1.2.1) | Meta-strategy paradigm (1.2.2) |
 |---|---|---|
@@ -121,25 +146,25 @@ flowchart TD
 - **Mỗi chapter giả định người đọc đã đọc các chapter trước.** Sách gỡ một mạng các chủ đề đan vào nhau và trình bày chúng theo thứ tự.
 - **Năm part của sách.**
   - *Part 1.* Giúp cấu trúc dữ liệu tài chính sao cho thuật toán ML dùng được.
-  - *Part 2.* Bàn cách làm research bằng thuật toán ML trên dữ liệu đó. Trọng tâm là tạo ra một discovery thật qua một quy trình khoa học, thay vì tìm kiếm vô định cho tới khi một kết quả tình cờ bật ra. Tác giả chú thích rằng kết quả tình cờ như vậy nhiều khả năng (likely) là false.
+  - *Part 2.* Bàn cách làm research bằng thuật toán ML trên dữ liệu đó. Trọng tâm là tạo ra một discovery thật qua một quy trình khoa học, thay vì tìm kiếm vô định cho tới khi một kết quả tình cờ bật ra, mà kết quả như vậy nhiều khả năng là false.
   - *Part 3.* Giải thích cách backtest discovery đó và đánh giá xác suất nó là false.
   - *Part 4.* Quay lại dữ liệu và giải thích những cách mới để rút ra informative feature.
-  - *Part 5.* Một phần lớn (much) của công việc trên cần nhiều sức tính toán, nên part cuối đưa ra một số cách làm HPC hữu ích.
+  - *Part 5.* Một phần lớn của công việc trên cần nhiều sức tính toán, nên part cuối đưa ra một số cách làm HPC hữu ích.
 - **Ba part đầu cho cái nhìn về toàn bộ quy trình.** Quy trình đi từ data analysis, tới model research, rồi tới discovery evaluation.
 - **Sách mô tả cấu trúc của mình theo ba cách.** Section 1.3.1 xếp các chapter theo production chain. Section 1.3.2 xếp theo strategy component. Section 1.3.3 xếp theo common pitfall.
 
 ### 1.3.1 Structure by production chain
 
-- **Ví dụ của sách: khai thác vàng.**
-  - *Trước kia.* Trong thế kỷ 16 và 17, khai thác vàng bạc là việc tương đối (relatively) đơn giản. Trong chưa tới một trăm năm, đội tàu chở kho báu của Tây Ban Nha làm lượng kim loại quý lưu thông ở châu Âu tăng gấp bốn.
+- **Ví dụ: khai thác vàng.**
+  - *Trước kia.* Trong thế kỷ 16 và 17, khai thác vàng bạc là việc tương đối đơn giản. Trong chưa tới một trăm năm, đội tàu chở kho báu của Tây Ban Nha làm lượng kim loại quý lưu thông ở châu Âu tăng gấp bốn.
   - *Ngày nay.* Người tìm vàng phải dùng các phương pháp công nghiệp phức tạp để tách những hạt vàng cực nhỏ (microscopic) ra khỏi hàng tấn đất.
-  - *Con số của sách.* Ngày nay thợ mỏ khai thác 2.500 tấn vàng microscopic mỗi năm. Trong suốt thế kỷ 16, các conquistador Tây Ban Nha lấy được trung bình 1,54 tấn mỗi năm. Footnote của sách dẫn nguồn numbersleuth.org. Ngoài sách: $2500 / 1.54 \approx 1623$, tức sản lượng hiện nay gấp khoảng 1.600 lần.
-  - *Ý của ví dụ.* Vàng nhìn thấy bằng mắt chỉ là một phần cực nhỏ của tổng lượng vàng trên Trái đất. Vàng khó thấy hơn không có nghĩa là sản lượng thấp hơn. Tác giả kết bằng ý rằng kho vàng lớn vốn luôn ở đó, chỉ là người đi tìm thời ấy không có công cụ để thấy nó.
+  - *Con số.* Ngày nay thợ mỏ khai thác 2.500 tấn vàng microscopic mỗi năm. Trong suốt thế kỷ 16, các conquistador Tây Ban Nha lấy được trung bình 1,54 tấn mỗi năm. Footnote dẫn nguồn numbersleuth.org. Ngoài sách: $2500 / 1.54 \approx 1623$, tức sản lượng hiện nay gấp khoảng 1.600 lần.
+  - *Ý của ví dụ.* Vàng nhìn thấy bằng mắt chỉ là một phần cực nhỏ của tổng lượng vàng trên Trái đất. Vàng khó thấy hơn không có nghĩa là sản lượng thấp hơn. Kho vàng lớn vốn luôn ở đó, chỉ là người đi tìm thời ấy không có công cụ để thấy nó.
 - **Theo tác giả, việc tìm investment strategy đã đi theo con đường tương tự.**
-  - *Macroscopic alpha.* Đây là alpha tìm được bằng công cụ toán đơn giản như econometrics, tức việc áp phương pháp thống kê cổ điển lên chuỗi kinh tế và tài chính (định nghĩa của sách ở Section 1.6). Một thập kỷ trước, việc một cá nhân tìm ra nó còn tương đối (relatively) phổ biến. Tác giả cho rằng hiện nay khả năng đó đang nhanh chóng tiến về 0. Cá nhân nào còn đi tìm macroscopic alpha thì đang ở thế rất bất lợi, dù kinh nghiệm hay kiến thức tới đâu.
-  - *Microscopic alpha.* Tác giả nói true alpha duy nhất còn lại là microscopic. Tìm nó cần những phương pháp công nghiệp tốn nhiều vốn. Ngoài sách: theo cách tôi đọc, đối lập với macroscopic alpha ở trên, đó là alpha mà công cụ đơn giản như econometrics không thấy được. "True" ở đây là alpha có thật, đối lập với alpha chỉ xuất hiện trong một backtest overfit.
-  - *Không có nghĩa là ít tiền hơn.* Giống như với vàng, microscopic alpha không có nghĩa là tổng lợi nhuận nhỏ hơn. Tác giả cho rằng microscopic alpha ngày nay dồi dào hơn nhiều so với macroscopic alpha ở bất kỳ thời điểm nào trong lịch sử. Ông nói còn rất nhiều tiền để kiếm, nhưng cần công cụ ML hạng nặng.
-- **Sách điểm qua sáu station của production chain.** Sách nói đây là một số ("some of") station trong chuỗi sản xuất của một asset manager hiện đại. Hình 2 vẽ sáu station đó, thứ chuyển giữa chúng, và các chapter sách gắn với từng station.
+  - *Macroscopic alpha.* Đây là alpha tìm được bằng công cụ toán đơn giản như econometrics. Một thập kỷ trước, việc một cá nhân tìm ra nó còn tương đối phổ biến. Hiện nay khả năng đó đang nhanh chóng tiến về 0. Cá nhân nào còn đi tìm macroscopic alpha thì đang ở thế rất bất lợi, dù kinh nghiệm hay kiến thức tới đâu.
+  - *Microscopic alpha.* True alpha duy nhất còn lại là microscopic. Tìm nó cần những phương pháp công nghiệp tốn nhiều vốn. Ngoài sách: đối lập với macroscopic alpha ở trên, đó là alpha mà công cụ đơn giản như econometrics không thấy được. "True" ở đây là alpha có thật, đối lập với alpha chỉ xuất hiện trong một backtest overfit.
+  - *Không có nghĩa là ít tiền hơn.* Giống như với vàng, microscopic alpha không có nghĩa là tổng lợi nhuận nhỏ hơn. Microscopic alpha ngày nay dồi dào hơn nhiều so với macroscopic alpha ở bất kỳ thời điểm nào trong lịch sử. Còn rất nhiều tiền để kiếm, nhưng cần công cụ ML hạng nặng.
+- **Sáu station của production chain.** Đây là một số station trong chuỗi sản xuất của một asset manager hiện đại. Hình 2 vẽ sáu station đó, thứ chuyển giữa chúng, và các chapter gắn với từng station.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
@@ -166,65 +191,63 @@ flowchart TD
 #### 1.3.1.1 Data curators
 
 - **Data curators lo toàn bộ dữ liệu cho production chain.** Station này thu thập, làm sạch, đánh index, lưu trữ, điều chỉnh và giao mọi dữ liệu cho chuỗi sản xuất. Dữ liệu có thể ở dạng bảng hoặc dạng phân cấp. Nó có thể đã được căn khớp với nhau (aligned) hoặc chưa. Nó có thể là dữ liệu lịch sử hoặc feed real-time.
-- **Người làm là chuyên gia về market microstructure và data protocol như FIX.** Ngoài sách: market microstructure là cách lệnh được đặt, khớp và hủy trên sàn. FIX (Financial Information eXchange) là giao thức chuẩn để các bên gửi lệnh và dữ liệu giao dịch cho nhau.
-- **Họ phải hiểu bối cảnh sinh ra dữ liệu.** Họ viết các data handler để hiểu dữ liệu phát sinh trong hoàn cảnh nào. Ví dụ của sách là một câu hỏi về một quote: nó bị hủy rồi đặt lại ở mức giá khác, hay bị hủy mà không đặt lại. Ngoài sách: quote là một lệnh chào mua hoặc chào bán đang niêm yết trên sàn.
-  - *Vì sao phân biệt này quan trọng (ngoài sách).* Theo cách tôi đọc, hủy rồi đặt lại nghĩa là người đặt vẫn muốn giao dịch nhưng ở giá khác, còn hủy hẳn nghĩa là họ rút lui, nên hai trường hợp mang thông tin khác nhau. Ví dụ sell-off ở Section 1.3.1.2 dựa đúng trên kiểu thông tin này.
-- **Mỗi asset class có đặc thù riêng.** Sách kể bốn ví dụ. Bond thường xuyên bị đổi (exchanged) hoặc thu hồi (recalled). Stock chịu split, reverse-split, voting rights và các sự kiện khác. Futures và options phải được roll. Currency không giao dịch trên một order book tập trung. Ngoài sách: roll là chuyển vị thế từ hợp đồng sắp đáo hạn sang hợp đồng kế tiếp. Order book là danh sách các lệnh mua và bán đang chờ khớp ở từng mức giá.
-  - *Vì sao đây là việc của data curator (ngoài sách).* Theo cách tôi đọc, các sự kiện này làm chuỗi giá bị gãy hoặc đổi nghĩa. Ví dụ, sau một split giá cổ phiếu giảm theo tỷ lệ dù giá trị công ty không đổi. Vì vậy dữ liệu phải được điều chỉnh trước khi dùng, và "adjusting" là một trong các việc sách giao cho station này.
-- **Sách không đi sâu vào station này.** Sách nói mức chuyên môn hóa của station này vượt ngoài phạm vi của sách. Câu trong sách ghi rằng "Chapter 1" sẽ chỉ bàn vài khía cạnh của data curation. Ngoài sách: Chapter 1 chính là chapter đang đọc, và ngoài section này nó không bàn thêm về data curation. Tôi đoán sách muốn chỉ Part 1 hoặc Chapter 2, vì Section 1.6 nói Chapter 2 bàn cách điều chỉnh giá futures khi roll. Đây chỉ là suy đoán.
+- **Người làm là chuyên gia về market microstructure và data protocol như FIX, và phải hiểu bối cảnh sinh ra dữ liệu.** Họ viết các data handler để hiểu dữ liệu phát sinh trong hoàn cảnh nào. Ví dụ là một câu hỏi về một quote: nó bị hủy rồi đặt lại ở mức giá khác, hay bị hủy mà không đặt lại.
+  - *Vì sao phân biệt này quan trọng (ngoài sách).* Hủy rồi đặt lại nghĩa là người đặt vẫn muốn giao dịch nhưng ở giá khác, còn hủy hẳn nghĩa là họ rút lui, nên hai trường hợp mang thông tin khác nhau. Ví dụ sell-off ở Section 1.3.1.2 dựa đúng trên kiểu thông tin này.
+- **Mỗi asset class có đặc thù riêng.** Có bốn ví dụ. Bond thường xuyên bị đổi (exchanged) hoặc thu hồi (recalled). Stock chịu split, reverse-split, voting rights và các sự kiện khác. Futures và options phải được roll. Currency không giao dịch trên một order book tập trung.
+  - *Vì sao đây là việc của data curator (ngoài sách).* Các sự kiện này làm chuỗi giá bị gãy hoặc đổi nghĩa. Vì vậy dữ liệu phải được điều chỉnh trước khi dùng, và "adjusting" là một trong các việc sách giao cho station này.
+- **Sách không đi sâu vào station này.** Mức chuyên môn hóa của station này vượt ngoài phạm vi của sách. Câu trong sách ghi rằng "Chapter 1" sẽ chỉ bàn vài khía cạnh của data curation. Ngoài sách: Chapter 1 chính là chapter đang đọc, và ngoài section này nó không bàn thêm về data curation. Tôi đoán sách muốn chỉ Part 1 hoặc Chapter 2, vì Section 1.6 nói Chapter 2 bàn cách điều chỉnh giá futures khi roll. Đây chỉ là suy đoán.
 
 #### 1.3.1.2 Feature analysts
 
-- **Feature analysts biến raw data thành informative signal.** Informative signal là tín hiệu có sức dự báo nào đó ("some predictive power") đối với các biến tài chính. Ở station kế tiếp sách gọi chúng là feature.
-- **Người làm là chuyên gia của nhiều kỹ thuật.** Sách kể information theory, signal extraction và processing, visualization, labeling, weighting, classifier và các kỹ thuật feature importance.
-- **Ví dụ của sách: dấu hiệu của một đợt sell-off.** Feature analyst có thể (may) phát hiện rằng xác suất xảy ra sell-off đặc biệt cao khi hai điều cùng xảy ra. Điều thứ nhất là các lệnh chào bán đang niêm yết bị hủy và thay bằng market sell order. Điều thứ hai là các lệnh chào mua đang niêm yết bị hủy và thay bằng limit buy order nằm sâu hơn trong order book. Ngoài sách: sell-off là đợt bán mạnh làm giá giảm nhanh. Market order khớp ngay ở giá hiện có, còn limit order chỉ khớp ở mức giá đã đặt. Limit buy order nằm sâu hơn trong order book là lệnh mua đặt ở giá thấp hơn, xa giá hiện tại hơn.
-  - *Vì sao đây là dấu hiệu sell-off (ngoài sách).* Theo cách tôi đọc, điều thứ nhất cho thấy người bán thôi chờ và chấp nhận bán ngay ở giá có sẵn. Điều thứ hai cho thấy người mua lùi về mức giá thấp hơn. Bên bán gấp hơn trong khi bên mua đỡ giá yếu đi, nên giá dễ bị đẩy xuống.
-- **Một finding như vậy chưa phải là investment strategy.** Nó có thể được dùng theo nhiều cách khác nhau. Sách kể execution, giám sát liquidity risk, market making và position taking.
-  - *Giải nghĩa bốn cách dùng (ngoài sách).* Execution là việc đặt và khớp lệnh sao cho chi phí thấp. Liquidity risk là rủi ro không mua bán được một lượng lớn mà không làm giá chạy. Market making là liên tục chào mua và chào bán để ăn chênh lệch giữa hai giá. Position taking là mở vị thế để kiếm lời từ chiều biến động của giá.
-- **Lỗi phổ biến theo sách: tưởng rằng feature analysts phát triển strategy.** Việc của họ là thu thập và lập catalogue các thư viện finding. Các thư viện này hữu ích cho nhiều station.
-- **Chapters 2–9 và 17–19 dành cho station này.** Sách gọi đây là station cực kỳ quan trọng ("all-important").
+- **Feature analysts biến raw data thành informative signal.** Informative signal là tín hiệu có sức dự báo nào đó đối với các biến tài chính. Ở station kế tiếp chúng được gọi là feature.
+- **Người làm là chuyên gia của nhiều kỹ thuật.** Các kỹ thuật đó gồm information theory, signal extraction và processing, visualization, labeling, weighting, classifier và các kỹ thuật feature importance.
+- **Ví dụ: dấu hiệu của một đợt sell-off.** Feature analyst có thể phát hiện rằng xác suất xảy ra sell-off đặc biệt cao khi hai điều cùng xảy ra. Điều thứ nhất là các lệnh chào bán đang niêm yết bị hủy và thay bằng market sell order. Điều thứ hai là các lệnh chào mua đang niêm yết bị hủy và thay bằng limit buy order nằm sâu hơn trong order book.
+  - *Vì sao đây là dấu hiệu sell-off (ngoài sách).* Điều thứ nhất cho thấy người bán thôi chờ và chấp nhận bán ngay ở giá có sẵn. Điều thứ hai cho thấy người mua lùi về mức giá thấp hơn. Bên bán gấp hơn trong khi bên mua đỡ giá yếu đi, nên giá dễ bị đẩy xuống.
+- **Một finding như vậy chưa phải là investment strategy.** Nó có thể được dùng theo nhiều cách khác nhau: execution, giám sát liquidity risk, market making và position taking.
+- **Lỗi phổ biến: tưởng rằng feature analysts phát triển strategy.** Việc của họ là thu thập và lập catalogue các thư viện finding. Các thư viện này hữu ích cho nhiều station.
+- **Chapters 2–9 và 17–19 dành cho station này.** Đây là station cực kỳ quan trọng ("all-important").
 
 #### 1.3.1.3 Strategists
 
 - **Strategists biến informative feature thành investment algorithm thật.** Strategist đọc qua các thư viện feature để tìm ý tưởng cho một investment strategy. Các feature này do nhiều analyst khác nhau tìm ra, khi họ nghiên cứu nhiều instrument và asset class.
-- **Mục tiêu của strategist là một theory.** Strategist tìm cách hiểu tất cả các quan sát đó và phát biểu một general theory giải thích được chúng. Theo sách, strategy chỉ là thí nghiệm được thiết kế để kiểm tra theory đó có đúng không.
-- **Theory phải chỉ ra cơ chế kinh tế.** Theory cần giải thích được một tập lớn các feature quan trọng. Đặc biệt, nó phải chỉ ra cơ chế kinh tế khiến một agent mất tiền về phía ta. Sách gợi ý ba loại cơ chế dưới dạng câu hỏi: behavioral bias, asymmetric information, hoặc regulatory constraints. Ngoài sách: behavioral bias là thiên lệch trong hành vi của người giao dịch. Asymmetric information là khi một bên biết nhiều hơn bên kia. Regulatory constraints là quy định buộc một bên phải giao dịch theo cách bất lợi cho họ.
-  - *Vì sao phải chỉ ra ai mất tiền (ngoài sách).* Theo cách tôi đọc, phần lợi nhuận vượt thị trường (alpha) của ta là khoản lỗ tương đối của một bên khác trên thị trường. Vì vậy một theory đáng tin phải nói bên đó là ai và vì sao họ chịu lỗ. Agent ở đây là một người tham gia thị trường, không phải agent theo nghĩa ML.
-- **Feature có thể (may) đến từ black box, còn strategy được phát triển trong white box.** Sách nói thẳng rằng dán nhiều feature trong catalogue lại với nhau không tạo thành một theory.
-- **Người làm là data scientist hiểu sâu về thị trường tài chính và nền kinh tế.** Đây là mô tả của sách về team member ở station này.
+- **Mục tiêu của strategist là một theory.** Strategist tìm cách hiểu tất cả các quan sát đó và phát biểu một general theory giải thích được chúng. Strategy chỉ là thí nghiệm được thiết kế để kiểm tra theory đó có đúng không.
+- **Theory phải chỉ ra cơ chế kinh tế.** Theory cần giải thích được một tập lớn các feature quan trọng. Đặc biệt, nó phải chỉ ra cơ chế kinh tế khiến một agent mất tiền về phía ta. Ba loại cơ chế được gợi ý dưới dạng câu hỏi: behavioral bias, asymmetric information, hoặc regulatory constraints.
+  - *Vì sao phải chỉ ra ai mất tiền (ngoài sách).* Alpha của ta là khoản lỗ tương đối của một bên khác trên thị trường. Vì vậy một theory đáng tin phải nói bên đó là ai và vì sao họ chịu lỗ. Agent ở đây là một người tham gia thị trường, không phải agent theo nghĩa ML.
+- **Feature có thể đến từ black box, còn strategy được phát triển trong white box.** Dán nhiều feature trong catalogue lại với nhau không tạo thành một theory.
+- **Người làm là data scientist hiểu sâu về thị trường tài chính và nền kinh tế.**
 - **Bước chuyển giao sang station sau.** Khi strategy hoàn tất, strategists viết code dùng toàn bộ algorithm. Họ nộp prototype đó cho backtesting team.
-- **Chapters 10 và 16 dành cho station này.** Sách lưu ý rằng việc một cuốn sách tiết lộ các investment strategy cụ thể là không hợp lý (unreasonable).
+- **Chapters 10 và 16 dành cho station này.** Các chapter đó không tiết lộ investment strategy cụ thể, vì một cuốn sách làm vậy là không hợp lý (unreasonable).
 
 #### 1.3.1.4 Backtesters
 
 - **Backtesters đánh giá khả năng sinh lời của strategy dưới nhiều scenario.** Một scenario đáng quan tâm là strategy sẽ chạy thế nào nếu lịch sử lặp lại.
-- **Lịch sử chỉ là một trong nhiều kết cục có thể.** Sách nói đường đi lịch sử chỉ là một kết cục của một stochastic process. Nó không nhất thiết (not necessarily) là kết cục dễ xảy ra nhất trong tương lai. Vì vậy phải đánh giá thêm các scenario khác, phù hợp với những điểm mạnh và điểm yếu đã biết của strategy. Ngoài sách: stochastic process là quá trình có yếu tố ngẫu nhiên, nên cùng một cơ chế có thể sinh ra nhiều đường giá khác nhau.
-- **Người làm là data scientist hiểu sâu các kỹ thuật empirical và experimental.** Đây là mô tả của sách về team member ở station này.
+- **Lịch sử chỉ là một trong nhiều kết cục có thể.** Đường đi lịch sử chỉ là một kết cục của một stochastic process. Nó không nhất thiết là kết cục dễ xảy ra nhất trong tương lai. Vì vậy phải đánh giá thêm các scenario khác, phù hợp với những điểm mạnh và điểm yếu đã biết của strategy.
+- **Người làm là data scientist hiểu sâu các kỹ thuật empirical và experimental.**
 - **Một backtester giỏi dùng cả meta-information.** Meta-information là thông tin về cách strategy được tạo ra. Cụ thể, phân tích phải đánh giá xác suất backtest overfitting bằng cách tính tới số lần thử (trials) đã cần để chắt lọc ra strategy.
-- **Kết quả backtest không được chia sẻ cho station khác.** Kết quả chỉ được báo cho management. Sách nói lý do sẽ rõ ở Chapter 11. Chapter 11 viết rằng mục đích của backtest là loại bỏ model xấu, không phải cải thiện model, và chỉnh model dựa trên kết quả backtest là phí thời gian và còn nguy hiểm. Ngoài sách: theo cách tôi đọc, mỗi lần chỉnh rồi backtest lại là thêm một phép thử trên cùng dữ liệu, nên khả năng gặp false discovery tăng lên. Giữ kết quả khỏi các station khác ngăn việc chỉnh đó.
-- **Chapters 11–16 bàn các phân tích của station này.** Chapter 16 cũng là chapter sách gắn với strategists ở Section 1.3.1.3.
+- **Kết quả backtest không được chia sẻ cho station khác.** Kết quả chỉ được báo cho management, vì lý do sẽ rõ ở Chapter 11: mục đích của backtest là loại bỏ model xấu, không phải cải thiện model, và chỉnh model dựa trên kết quả backtest là phí thời gian và còn nguy hiểm. Ngoài sách: mỗi lần chỉnh rồi backtest lại là thêm một phép thử trên cùng dữ liệu, nên khả năng gặp false discovery tăng lên. Giữ kết quả khỏi các station khác ngăn việc chỉnh đó.
+- **Chapters 11–16 bàn các phân tích của station này.** Chapter 16 cũng gắn với strategists ở Section 1.3.1.3.
 
 #### 1.3.1.5 Deployment team
 
-- **Deployment team đưa code của strategy vào production line.** Một số component có thể (may) được nhiều strategy dùng lại, nhất là khi các strategy đó dùng chung feature.
-- **Người làm là algorithm specialist và lập trình viên toán chuyên sâu.** Sách gọi họ là "hardcore mathematical programmers".
-- **Hai trách nhiệm sách nêu.**
+- **Deployment team đưa code của strategy vào production line.** Một số component có thể được nhiều strategy dùng lại, nhất là khi các strategy đó dùng chung feature.
+- **Người làm là algorithm specialist và lập trình viên toán chuyên sâu ("hardcore mathematical programmers").**
+- **Hai trách nhiệm.**
   - *Đúng.* Bảo đảm giải pháp được deploy giống hệt về logic với prototype họ nhận.
   - *Nhanh.* Tối ưu implementation đủ để độ trễ trong production (production latency) nhỏ nhất.
-- **Công cụ họ dựa vào.** Tính toán trong production thường (often) nhạy về thời gian. Vì vậy team này dựa nhiều vào process scheduler, automation server, vectorization, multithreading, multiprocessing, GPU, distributed computing, HPC và các kỹ thuật parallel computing nói chung. Sách nêu tên Jenkins cho automation server, NVIDIA cho GPU, Hadoop cho distributed computing và Slurm cho HPC.
-- **Chapters 20–22 chạm tới vài khía cạnh liên quan tới station này.** Sách nói các chapter đó bàn những khía cạnh này trong phạm vi chúng liên quan tới financial ML.
+- **Công cụ họ dựa vào.** Tính toán trong production thường nhạy về thời gian. Vì vậy team này dựa nhiều vào process scheduler, automation server (Jenkins), vectorization, multithreading, multiprocessing, GPU (NVIDIA), distributed computing (Hadoop), HPC (Slurm) và các kỹ thuật parallel computing nói chung.
+- **Chapters 20–22 chạm tới vài khía cạnh liên quan tới station này.** Các chapter đó bàn những khía cạnh này trong phạm vi chúng liên quan tới financial ML.
 
 #### 1.3.1.6 Portfolio oversight
 
-- **Sau khi deploy, strategy đi qua một lifecycle gồm năm giai đoạn.** Sách gọi chuỗi này là "cursus honorum". Năm giai đoạn được vẽ ở Hình 3. Ngoài sách: cursus honorum là cụm Latin chỉ trình tự thăng tiến qua các chức vụ ở La Mã cổ. Ý ở đây là strategy phải qua từng nấc theo thứ tự.
-  - *1. Embargo.* Ban đầu strategy chạy trên dữ liệu quan sát được sau ngày kết thúc của backtest. Khoảng thời gian này có thể (may) do backtesters để dành từ trước, hoặc có thể là kết quả của việc triển khai chậm. Nếu performance trong embargo nhất quán với kết quả backtest, strategy được đưa lên giai đoạn sau.
+- **Sau khi deploy, strategy đi qua một lifecycle gồm năm giai đoạn, gọi là "cursus honorum".** Năm giai đoạn được vẽ ở Hình 3. Ngoài sách: cursus honorum là cụm Latin chỉ trình tự thăng tiến qua các chức vụ ở La Mã cổ. Ý ở đây là strategy phải qua từng nấc theo thứ tự.
+  - *1. Embargo.* Ban đầu strategy chạy trên dữ liệu quan sát được sau ngày kết thúc của backtest. Khoảng thời gian này có thể do backtesters để dành từ trước, hoặc có thể là kết quả của việc triển khai chậm. Nếu performance trong embargo nhất quán với kết quả backtest, strategy được đưa lên giai đoạn sau.
   - *2. Paper trading.* Strategy chạy trên một feed real-time. Nhờ vậy performance tính được cả độ trễ khi đọc dữ liệu, độ trễ tính toán, độ trễ khi execution và các khoảng trễ khác giữa lúc quan sát và lúc vào vị thế. Paper trading kéo dài cho tới khi đủ bằng chứng rằng strategy chạy như kỳ vọng.
-  - *3. Graduation.* Strategy quản lý một vị thế thật, đứng riêng hoặc trong một ensemble. Performance được đánh giá chính xác, gồm attributed risk, returns và costs. Ngoài sách: ensemble ở đây là một nhóm strategy chạy cùng nhau. Attributed nghĩa là risk, returns và costs được tách ra và gán cho từng strategy, kể cả khi nó chạy chung trong ensemble.
+  - *3. Graduation.* Strategy quản lý một vị thế thật, đứng riêng hoặc trong một ensemble. Performance được đánh giá chính xác, gồm attributed risk, returns và costs.
   - *4. Re-allocation.* Dựa trên performance trong production, mức allocation cho các strategy đã graduate được đánh giá lại thường xuyên và tự động, trong bối cảnh một diversified portfolio.
   - *5. Decommission.* Cuối cùng mọi strategy đều bị ngừng. Điều này xảy ra khi strategy chạy dưới kỳ vọng trong một khoảng đủ dài để kết luận rằng theory đỡ nó không còn được bằng chứng thực nghiệm ủng hộ.
-- **Allocation nhìn chung (in general) đi theo một hàm concave.** Allocation ban đầu, lúc graduation, là nhỏ. Thời gian trôi và strategy chạy như kỳ vọng thì allocation được tăng lên. Về lâu dài performance suy giảm và allocation nhỏ dần. Ngoài sách: hàm concave là hàm có đồ thị cong xuống, như một mái vòm. Một hàm concave không nhất thiết vừa tăng vừa giảm. Đường allocation sách mô tả ở trên có cả đoạn tăng và đoạn giảm, nên nó có dạng mái vòm.
-- **Nên chạy song song phiên bản mới và cũ.** Sách nói nhìn chung (in general) nên phát hành các biến thể mới của một strategy và chạy chúng song song với phiên bản cũ. Mỗi phiên bản đi qua lifecycle trên. Strategy cũ nhận allocation nhỏ hơn vì lý do diversification. Mức allocation đó vẫn tính tới độ tin cậy đến từ track record dài hơn của chúng.
-  - *Hai lực ngược chiều (ngoài sách).* Theo cách tôi đọc, khi có thêm biến thể mới, vốn được chia cho nhiều phiên bản hơn nên phần của bản cũ nhỏ lại. Track record dài thì kéo phần đó lên lại một phần.
+- **Allocation nhìn chung đi theo một hàm concave.** Allocation ban đầu, lúc graduation, là nhỏ. Thời gian trôi và strategy chạy như kỳ vọng thì allocation được tăng lên. Về lâu dài performance suy giảm và allocation nhỏ dần. Ngoài sách: một hàm concave không nhất thiết vừa tăng vừa giảm. Đường allocation sách mô tả ở trên có cả đoạn tăng và đoạn giảm, nên nó có dạng mái vòm.
+- **Nên chạy song song phiên bản mới và cũ.** Nhìn chung nên phát hành các biến thể mới của một strategy và chạy chúng song song với phiên bản cũ. Mỗi phiên bản đi qua lifecycle trên. Strategy cũ nhận allocation nhỏ hơn vì lý do diversification. Mức allocation đó vẫn tính tới độ tin cậy đến từ track record dài hơn của chúng.
+  - *Hai lực ngược chiều (ngoài sách).* Khi có thêm biến thể mới, vốn được chia cho nhiều phiên bản hơn nên phần của bản cũ nhỏ lại. Track record dài thì kéo phần đó lên lại một phần.
 
 ![Five lifecycle stages of a deployed strategy with a schematic allocation curve](./figures/01-financial-machine-learning-as-a-distinct-subject/fig-lifecycle.svg)
 
@@ -232,9 +255,9 @@ flowchart TD
 
 ### 1.3.2 Structure by strategy component
 
-- **Nhiều investment manager tin rằng bí quyết làm giàu là cài một thuật toán ML cực kỳ phức tạp.** Tác giả cho rằng họ đang tự chuốc lấy thất vọng. Ông lập luận rằng nếu chỉ cần code một classifier hiện đại nhất là đủ, thì phần lớn người ở Silicon Valley đã là tỷ phú. Ngoài sách: classifier là model xếp mỗi quan sát vào một nhóm.
-- **Một investment strategy thành công là kết quả của nhiều yếu tố.** Sách chia chúng thành sáu component: data, software, hardware, math, meta-strategies và overfitting. Table 1.1 của sách cho biết chapter nào giúp xử lý thách thức nào. Bảng đó được vẽ lại ở Hình 4.
-- **Tác giả hay dẫn tới bài báo của chính mình.** Thay vì lặp lại, sách thường (often) chỉ tới một bài ông đã đăng, nơi có phân tích chi tiết. Sách cho biết các bài này tải miễn phí ở dạng pre-print tại www.QuantResearch.org.
+- **Nhiều investment manager tin rằng bí quyết làm giàu là cài một thuật toán ML cực kỳ phức tạp.** Tác giả cho rằng họ đang tự chuốc lấy thất vọng: nếu chỉ cần code một classifier hiện đại nhất là đủ, thì phần lớn người ở Silicon Valley đã là tỷ phú.
+- **Một investment strategy thành công là kết quả của nhiều yếu tố.** Có sáu component: data, software, hardware, math, meta-strategies và overfitting. Table 1.1 cho biết chapter nào giúp xử lý thách thức nào. Bảng đó được vẽ lại ở Hình 4.
+- **Tác giả hay dẫn tới bài báo của chính mình.** Thay vì lặp lại, sách thường chỉ tới một bài ông đã đăng, nơi có phân tích chi tiết. Các bài này tải miễn phí ở dạng pre-print tại www.QuantResearch.org.
 - **Mỗi component có một danh sách "How" kể các chapter liên quan.** Sáu danh sách đó nằm ở Section 1.3.2.1 tới 1.3.2.6 dưới đây. Ngoài sách: tôi đối chiếu các danh sách đó với Table 1.1 và thấy chúng khác nhau ở hai ô. Table 1.1 đánh dấu Chapter 7 ở cột Overfitting và Chapter 22 ở cột Math. Danh sách "How" của Section 1.3.2.6 và 1.3.2.4 không nhắc hai chapter đó. Mọi ô còn lại khớp nhau. Tôi không biết bên nào là ý định của tác giả.
 
 ![Dot grid of chapters 2 to 22 against six challenges, after Table 1.1](./figures/01-financial-machine-learning-as-a-distinct-subject/fig-challenge-grid.svg)
@@ -243,24 +266,24 @@ flowchart TD
 
 #### 1.3.2.1 Data
 
-- **Problem: dữ liệu vào kém thì kết quả ra cũng kém.** Sách viết gọn là "garbage in, garbage out".
-- **Solution: làm việc với dữ liệu độc nhất và khó bị thao túng.** Lý do sách nêu: nếu bạn là người duy nhất dùng dữ liệu đó thì toàn bộ giá trị của nó, dù là bao nhiêu, thuộc về bạn. Sách không giải thích vế "khó bị thao túng".
+- **Problem: dữ liệu vào kém thì kết quả ra cũng kém.** Nguyên văn: "garbage in, garbage out".
+- **Solution: làm việc với dữ liệu độc nhất và khó bị thao túng.** Lý do: nếu bạn là người duy nhất dùng dữ liệu đó thì toàn bộ giá trị của nó, dù là bao nhiêu, thuộc về bạn. Sách không giải thích vế "khó bị thao túng".
 - **How: bốn nhóm chapter.**
   - *Chapter 2.* Cấu trúc dữ liệu đúng cách.
-  - *Chapter 3.* Tạo label có thông tin. Ngoài sách: label là giá trị mà model học để dự báo.
-  - *Chapters 4 và 5.* Model đúng cách các chuỗi non-IID. Ngoài sách: IID là independent and identically distributed. Chuỗi non-IID có các quan sát phụ thuộc nhau hoặc không cùng phân phối.
+  - *Chapter 3.* Tạo label có thông tin.
+  - *Chapters 4 và 5.* Model đúng cách các chuỗi non-IID.
   - *Chapters 17–19.* Tìm predictive feature.
 
 #### 1.3.2.2 Software
 
-- **Problem: một việc chuyên biệt cần công cụ làm riêng.** Sách viết: "A specialized task requires customized tools."
-- **Solution: tự phát triển các class của mình.** Lý do sách nêu: dùng các library phổ biến nghĩa là có thêm nhiều đối thủ cùng khai thác một nguồn lợi.
+- **Problem: một việc chuyên biệt cần công cụ làm riêng.** Nguyên văn: "A specialized task requires customized tools."
+- **Solution: tự phát triển các class của mình.** Lý do: dùng các library phổ biến nghĩa là có thêm nhiều đối thủ cùng khai thác một nguồn lợi.
 - **How: Chapters 2–22.** Ở mỗi chapter sách tự viết function riêng. Với bài toán của mình, người đọc sẽ phải làm tương tự, theo các ví dụ trong sách.
 
 #### 1.3.2.3 Hardware
 
-- **Problem: ML rất nặng về tính toán.** Sách nói ML gồm một số tác vụ nặng tính toán nhất trong toàn bộ toán học.
-- **Solution: trở thành chuyên gia HPC.** Nếu có thể, sách khuyên hợp tác với một National Laboratory để xây một supercomputer.
+- **Problem: ML rất nặng về tính toán.** ML gồm một số tác vụ nặng tính toán nhất trong toàn bộ toán học.
+- **Solution: trở thành chuyên gia HPC.** Nếu có thể, hãy hợp tác với một National Laboratory để xây một supercomputer.
 - **How: hai nhóm chapter.**
   - *Chapters 20 và 22.* Học cách nghĩ theo kiến trúc multiprocessing. Mỗi khi viết một library, hãy cấu trúc nó sao cho các function gọi song song được.
   - *Chapter 21.* Phát triển thuật toán cho quantum computer.
@@ -268,43 +291,43 @@ flowchart TD
 #### 1.3.2.4 Math
 
 - **Problem: chứng minh toán học quá chậm so với nhà đầu tư.** Chứng minh có thể mất nhiều năm, nhiều thập kỷ, thậm chí nhiều thế kỷ. Không nhà đầu tư nào chờ lâu như vậy.
-- **Solution: dùng experimental math.** Experimental math là giải bài toán khó, intractable, bằng thí nghiệm chứ không bằng chứng minh. Ngoài sách: intractable là không giải được trong thời gian hợp lý bằng cách thông thường.
-- **Ví dụ của sách: thuật toán cho số π.** Bailey, Borwein và Plouffe [1997] tìm ra một spigot algorithm cho π mà không có chứng minh. Sách nói trước đó người ta cho rằng một phát hiện toán học như vậy là không thể. Ngoài sách: spigot algorithm là thuật toán cho ra các chữ số của một số lần lượt từng chữ số một.
+- **Solution: dùng experimental math.** Experimental math là giải bài toán khó, intractable, bằng thí nghiệm chứ không bằng chứng minh.
+- **Ví dụ: thuật toán cho số π.** Bailey, Borwein và Plouffe [1997] tìm ra một spigot algorithm cho π mà không có chứng minh. Trước đó người ta cho rằng một phát hiện toán học như vậy là không thể. Ngoài sách: spigot algorithm là thuật toán cho ra các chữ số của một số lần lượt từng chữ số một.
 - **How: sáu nhóm chapter.**
-  - *Chapter 5.* Làm quen với các phép biến đổi dữ liệu giữ được memory của chuỗi (memory-preserving data transformations). Theo Chapter 5, memory là lịch sử dài các giá trị trước đó mà chuỗi còn phụ thuộc vào, và phép biến đổi chuẩn như lấy returns từ giá xoá hết memory đó.
-  - *Chapters 11–15.* Có những phương pháp experimental để đánh giá giá trị của strategy, đáng tin hơn một historical simulation. Theo Chapter 12, historical simulation là mô phỏng performance của strategy như thể nó đã được chạy trong quá khứ, còn gọi là walk-forward.
-  - *Chapter 16.* Một thuật toán optimal in-sample có thể (can) chạy kém out-of-sample. Không có chứng minh toán học nào cho thành công trong đầu tư. Hãy dựa vào phương pháp experimental để dẫn dắt research.
-  - *Chapters 17 và 18.* Áp dụng các phương pháp phát hiện structural break, và định lượng lượng thông tin mà chuỗi tài chính mang. Ngoài sách: structural break là thời điểm quy luật của chuỗi dữ liệu thay đổi.
+  - *Chapter 5.* Làm quen với các phép biến đổi dữ liệu giữ được memory của chuỗi (memory-preserving data transformations).
+  - *Chapters 11–15.* Có những phương pháp experimental để đánh giá giá trị của strategy, đáng tin hơn một historical simulation (walk-forward, Chapter 12).
+  - *Chapter 16.* Một thuật toán optimal in-sample có thể chạy kém out-of-sample. Không có chứng minh toán học nào cho thành công trong đầu tư. Hãy dựa vào phương pháp experimental để dẫn dắt research.
+  - *Chapters 17 và 18.* Áp dụng các phương pháp phát hiện structural break, và định lượng lượng thông tin mà chuỗi tài chính mang.
   - *Chapter 20.* Học các queuing method cho distributed computing, để chia nhỏ task phức tạp và tăng tốc tính toán.
-  - *Chapter 21.* Làm quen với các discrete method để giải bài toán intractable. Sách nói quantum computer là một trong những nơi dùng chúng.
+  - *Chapter 21.* Làm quen với các discrete method để giải bài toán intractable. Quantum computer là một trong những nơi dùng chúng.
 
 #### 1.3.2.5 Meta-strategies
 
-- **Problem: amateur làm từng strategy riêng lẻ.** Họ tin có một công thức thần kỳ để làm giàu. Ngược lại, người chuyên nghiệp phát triển phương pháp để sản xuất strategy hàng loạt. Sách tóm lại: tiền không nằm ở việc làm ra một chiếc xe, mà ở việc làm ra một nhà máy xe.
-- **Solution: nghĩ như một doanh nghiệp.** Mục tiêu là vận hành research lab như một factory. Ở đó true discovery sinh ra từ lao động có phương pháp, không từ cảm hứng. Sách nói đó là triết lý của nhà vật lý Ernest Lawrence, người sáng lập U.S. National Laboratory đầu tiên.
+- **Problem: amateur làm từng strategy riêng lẻ.** Họ tin có một công thức thần kỳ để làm giàu. Ngược lại, người chuyên nghiệp phát triển phương pháp để sản xuất strategy hàng loạt. Tiền không nằm ở việc làm ra một chiếc xe, mà ở việc làm ra một nhà máy xe.
+- **Solution: nghĩ như một doanh nghiệp.** Mục tiêu là vận hành research lab như một factory. Ở đó true discovery sinh ra từ lao động có phương pháp, không từ cảm hứng. Đó là triết lý của nhà vật lý Ernest Lawrence, người sáng lập U.S. National Laboratory đầu tiên.
 - **How: ba nhóm chapter.**
-  - *Chapters 7–9.* Xây một research process nhận diện các feature có ý nghĩa xuyên asset class, đồng thời xử lý multi-collinearity của financial feature. Ngoài sách: multi-collinearity là khi nhiều feature tương quan mạnh với nhau.
+  - *Chapters 7–9.* Xây một research process nhận diện các feature có ý nghĩa xuyên asset class, đồng thời xử lý multi-collinearity của financial feature.
   - *Chapter 10.* Gộp nhiều prediction thành một bet duy nhất.
   - *Chapter 16.* Phân bổ vốn cho các strategy bằng một phương pháp robust, chạy tốt out-of-sample.
 
 #### 1.3.2.6 Overfitting
 
-- **Problem: cross-validation chuẩn thất bại trong finance.** Sách viết hai câu liền nhau. Câu thứ nhất nói các phương pháp cross-validation chuẩn thất bại trong finance. Câu thứ hai nói phần lớn (most) discovery trong finance là false, do multiple testing và selection bias. Ngoài sách: cross-validation là chia dữ liệu thành nhiều phần, train trên phần này và test trên phần kia. Multiple testing là thử rất nhiều cấu hình. Selection bias là chỉ giữ lại kết quả đẹp nhất.
-  - *Section này không nói vì sao cross-validation thất bại.* Multiple testing và selection bias là lý do của câu thứ hai, tức lý do discovery bị false. Chúng không giải thích câu thứ nhất.
-  - *Lý do nằm ở Chapter 7 (ngoài chapter này).* Chapter 7 viết rằng k-fold cross-validation giả định các observation độc lập với nhau. Trong finance, label của hai observation gần nhau thường được tính trên các khoảng thời gian chồng nhau, nên chúng gần giống nhau. Khi một observation nằm ở phần train và observation kia nằm ở phần test, model được chấm trên dữ liệu gần giống thứ nó đã học. Sách gọi hiện tượng đó là leakage. Điểm cross-validation khi đó cao hơn khả năng dự báo thật. Bảng 2 bên dưới ghi pitfall này là "Cross-validation leakage".
-- **Solution: luôn nghi ngờ công việc của chính mình.** Sách nêu ba ý.
+- **Problem: cross-validation chuẩn thất bại trong finance.** Phần lớn discovery trong finance là false, do multiple testing và selection bias.
+  - *Section này không nói vì sao cross-validation thất bại.* Multiple testing và selection bias là lý do discovery bị false. Chúng không giải thích vì sao cross-validation thất bại.
+  - *Lý do nằm ở Chapter 7 (ngoài chapter này).* Label của các observation gần nhau thường được tính trên các khoảng thời gian chồng nhau, nên thông tin rò từ phần train sang phần test (leakage) và điểm cross-validation cao hơn khả năng dự báo thật. Bảng 2 bên dưới ghi pitfall này là "Cross-validation leakage".
+- **Solution: luôn nghi ngờ công việc của chính mình.**
   - *Tự hỏi.* Dù làm gì, luôn tự hỏi mình có thể đang overfit theo cách nào. Hãy hoài nghi công việc của chính mình và liên tục buộc mình chứng minh rằng mình đang tạo thêm giá trị.
-  - *Đạo đức.* Tác giả gọi overfitting là phi đạo đức (unethical), vì nó dẫn tới những kết quả hứa hẹn mà không thể giao được. Khi cố ý làm, ông gọi đó là gian lận khoa học (scientific fraud). Ông nói việc nhiều academic làm vậy không khiến nó thành đúng, vì họ không đặt tài sản của ai vào rủi ro, kể cả của chính họ.
+  - *Đạo đức.* Tác giả gọi overfitting là phi đạo đức (unethical), vì nó dẫn tới những kết quả hứa hẹn mà không thể giao được. Khi cố ý làm, đó là gian lận khoa học (scientific fraud). Việc nhiều academic làm vậy không khiến nó thành đúng, vì họ không đặt tài sản của ai vào rủi ro, kể cả của chính họ.
   - *Thiệt cho chính mình.* Overfitting còn lãng phí thời gian, nguồn lực và cơ hội. Ngành này chỉ trả tiền cho out-of-sample returns. Người làm chỉ thành công sau khi đã tạo ra tài sản đáng kể cho nhà đầu tư.
 - **How: hai nhóm chapter.**
-  - *Chapters 11–15.* Có ba backtesting paradigm, và historical simulation chỉ là một trong số đó. Mọi backtest đều overfit ở một mức nào đó. Điều then chốt là học cách định lượng mức đó. Chapter 14 nêu đủ ba paradigm. Thứ nhất là historical simulation, tức walk-forward method (Chapters 11 và 12). Thứ hai là scenario simulation bằng cross-validation và combinatorial purged cross-validation (Chapter 12). Thứ ba là simulation trên synthetic data (Chapter 13). Ngoài sách: hai paradigm sau khớp với solution ở dòng 9 và 10 của Bảng 2.
+  - *Chapters 11–15.* Có ba backtesting paradigm, và historical simulation chỉ là một trong số đó. Mọi backtest đều overfit ở một mức nào đó. Điều then chốt là học cách định lượng mức đó. Ba paradigm (Chapter 14) là historical simulation hay walk-forward (Chapters 11 và 12), scenario simulation bằng cross-validation và combinatorial purged cross-validation (Chapter 12), và simulation trên synthetic data (Chapter 13).
   - *Chapter 16.* Học các kỹ thuật asset allocation robust. Chúng không overfit tín hiệu in-sample để rồi trả giá bằng performance out-of-sample.
 
 ### 1.3.3 Structure by common pitfall
 
-- **Tác giả nói ML không giải quyết được mọi thứ.** Sự linh hoạt và sức mạnh của kỹ thuật ML có mặt trái. Khi bị dùng sai, thuật toán ML sẽ nhầm sự trùng hợp thống kê (statistical fluke) với pattern.
-- **Finance làm vấn đề này nặng hơn.** Finance có signal-to-noise ratio thấp. Tác giả nói hai điều này cộng lại gần như bảo đảm ("all but ensures") rằng người dùng bất cẩn sẽ tạo ra false discovery với tốc độ ngày càng nhanh. Ngoài sách: signal-to-noise ratio là tỷ lệ giữa phần có quy luật và phần nhiễu trong dữ liệu.
-- **Mười pitfall và giải pháp của sách.** Sách nói nó chỉ ra một số ("some of") lỗi phổ biến nhất mà ML expert mắc khi áp kỹ thuật của họ lên dữ liệu tài chính. Table 1.2 của sách liệt kê một số ("some of") pitfall đó kèm giải pháp và chapter, chép lại ở Bảng 2. Chapter này chưa định nghĩa các thuật ngữ trong bảng. Chúng được giải thích ở chapter ghi trong cột cuối. Ngoài sách: epistemological nghĩa là thuộc về cách ta đi tới tri thức, ở đây là cách tổ chức và cách làm research.
+- **ML không giải quyết được mọi thứ.** Sự linh hoạt và sức mạnh của kỹ thuật ML có mặt trái. Khi bị dùng sai, thuật toán ML sẽ nhầm sự trùng hợp thống kê (statistical fluke) với pattern.
+- **Finance làm vấn đề này nặng hơn.** Finance có signal-to-noise ratio thấp. Hai điều này cộng lại gần như bảo đảm rằng người dùng bất cẩn sẽ tạo ra false discovery với tốc độ ngày càng nhanh.
+- **Mười pitfall và giải pháp.** Sách chỉ ra một số lỗi phổ biến nhất mà ML expert mắc khi áp kỹ thuật của họ lên dữ liệu tài chính. Table 1.2 liệt kê một số pitfall đó kèm giải pháp và chapter, chép lại ở Bảng 2. Chapter này chưa định nghĩa các thuật ngữ trong bảng. Chúng được giải thích ở chapter ghi trong cột cuối. Ngoài sách: epistemological nghĩa là thuộc về cách ta đi tới tri thức, ở đây là cách tổ chức và cách làm research.
 
 | Nhóm | Pitfall | Solution | Chapter |
 |---|---|---|---|
@@ -322,23 +345,22 @@ flowchart TD
 *Bảng 2. Mười pitfall phổ biến trong financial ML, giải pháp và chapter tương ứng. Đây là Table 1.2 của sách ("Common Pitfalls in Financial ML"), giữ nguyên nội dung và thuật ngữ tiếng Anh. Tôi chỉ gộp cột số thứ tự vào cột Pitfall.*
 
 - **Pitfall 2 không nói rằng backtest là việc thừa.** Chapter 1 chỉ nêu tên "Research through backtesting" trong bảng, không giải thích. Phần giải thích dưới đây lấy từ Section 8.1 và 8.2 của Chapter 8, ngoài chapter này.
-  - *Pitfall là gì.* "Research through backtesting" là dùng backtest làm công cụ tìm strategy. Người làm lấy dữ liệu, cho chạy qua một ML algorithm, backtest các prediction, rồi lặp lại chuỗi đó cho tới khi có một backtest trông đẹp.
-  - *Vì sao sai.* Chapter 8 viết rằng việc lặp lại một test nhiều lần trên cùng một dữ liệu nhiều khả năng (likely) dẫn tới false discovery.
-  - *Solution.* Feature importance analysis là phân tích xem feature nào đóng góp vào dự báo của model (giải nghĩa ngoài sách). Chapter 8 xếp nó vào những phân tích phải làm trước khi chạy bất kỳ backtest nào. Sách tóm ý này trong một câu: "Backtesting is not a research tool. Feature importance is." Câu này là Snippet 8.1 của sách, một snippet chỉ gồm lời văn, không có code.
-  - *Quan hệ với station backtesting (ngoài sách).* Theo cách tôi đọc, hai ý không mâu thuẫn. Backtest vẫn là bước đánh giá một strategy đã nghiên cứu xong. Pitfall nằm ở việc dùng backtest để tìm ra strategy.
+  - *Pitfall là gì.* "Research through backtesting" là lặp vòng chạy ML algorithm rồi backtest cho tới khi có một backtest trông đẹp, và việc lặp đó nhiều khả năng dẫn tới false discovery.
+  - *Solution.* Feature importance analysis là một trong những phân tích phải làm trước khi chạy bất kỳ backtest nào: "Backtesting is not a research tool. Feature importance is." (Snippet 8.1).
+  - *Quan hệ với station backtesting (ngoài sách).* Hai ý không mâu thuẫn. Backtest vẫn là bước đánh giá một strategy đã nghiên cứu xong. Pitfall nằm ở việc dùng backtest để tìm ra strategy.
 
 ### 1.4 Target audience
 
 - **"Advanced" trong sách không có nghĩa là cực khó hiểu.** Nó cũng không có nghĩa là giảng về phiên bản mới nhất của deep, recurrent hay convolutional neural network. Sách trình bày các phương pháp ML được thiết kế riêng cho những thách thức của dữ liệu tài chính. Sách trả lời những câu hỏi mà senior researcher từng áp ML vào bài toán tài chính sẽ nhận ra là then chốt.
-- **Người mới với ML có thể (may) chưa hợp với sách.** Nếu chưa từng gặp trong thực hành các vấn đề mà sách bàn, người đọc có thể (may) khó thấy ích lợi của việc giải chúng. Tác giả gợi ý đọc trước vài cuốn nhập môn ML, mà ông liệt kê ở phần tài liệu tham khảo cuối chapter.
-- **Độc giả cốt lõi là investment professional có nền ML mạnh.** Tác giả muốn họ kiếm tiền được từ điều học trong sách, giúp hiện đại hóa finance, và mang lại giá trị thật cho nhà đầu tư.
-- **Độc giả thứ hai là data scientist đã triển khai ML thành công ở lĩnh vực ngoài finance.** Ví dụ của sách là một người từng làm ở Google, đã áp deep neural network vào face recognition, nhưng thấy thuật toán của mình không chạy tốt như vậy trên dữ liệu tài chính.
-- **Lời dặn cho nhóm thứ hai.** Đôi khi (sometimes) họ có thể (may) không hiểu lý do về mặt tài chính đằng sau một số cấu trúc, ví dụ meta-labeling, triple-barrier method hay fracdiff. Tác giả xin họ kiên nhẫn. Ông nói quản lý một investment portfolio đủ lâu thì luật chơi sẽ rõ dần, và ý nghĩa của các chapter đó cũng vậy. Ngoài sách: fracdiff là fractional differentiation, pitfall 4 trong Bảng 2. Triple-barrier method, solution của pitfall 5, là cách gắn label đặt một ngưỡng chốt lời, một ngưỡng cắt lỗ và một giới hạn thời gian, rồi ghi barrier nào bị chạm trước. Meta-labeling, solution của pitfall 6, là dùng một model thứ hai để quyết định có đặt cược theo chiều mua hay bán mà model thứ nhất chọn hay không, và dùng xác suất của model thứ hai để định độ lớn của bet.
+- **Người mới với ML có thể chưa hợp với sách.** Nếu chưa từng gặp trong thực hành các vấn đề mà sách bàn, người đọc có thể khó thấy ích lợi của việc giải chúng. Nên đọc trước vài cuốn nhập môn ML, liệt kê ở phần tài liệu tham khảo cuối chapter.
+- **Độc giả cốt lõi là investment professional có nền ML mạnh.** Mục tiêu là để họ kiếm tiền được từ điều học trong sách, giúp hiện đại hóa finance, và mang lại giá trị thật cho nhà đầu tư.
+- **Độc giả thứ hai là data scientist đã triển khai ML thành công ở lĩnh vực ngoài finance.** Ví dụ là một người từng làm ở Google, đã áp deep neural network vào face recognition, nhưng thấy thuật toán của mình không chạy tốt như vậy trên dữ liệu tài chính.
+- **Lời dặn cho nhóm thứ hai.** Đôi khi họ có thể không hiểu lý do về mặt tài chính đằng sau một số cấu trúc, ví dụ meta-labeling (Chapter 3), triple-barrier method (Chapter 3) hay fracdiff (fractional differentiation, Chapter 5). Tác giả xin họ kiên nhẫn: quản lý một investment portfolio đủ lâu thì luật chơi sẽ rõ dần, và ý nghĩa của các chapter đó cũng vậy.
 
 ### 1.5 Requisites
 
-- **Investment management là một trong những lĩnh vực research đa ngành nhất.** Hiểu các section của sách cần kiến thức thực hành về nhiều mảng. Sách kể ML, market microstructure, portfolio management, mathematical finance, statistics, econometrics, linear algebra, convex optimization, discrete math, signal processing, information theory, object-oriented programming, parallel processing và supercomputing.
-- **Sách giả định người đọc là developer Python có kinh nghiệm.** Tác giả nói Python đã thành ngôn ngữ chuẩn trên thực tế (de facto) cho ML. Người đọc phải quen với scikit-learn (sklearn), pandas, numpy, scipy, multiprocessing, matplotlib và vài library khác.
+- **Investment management là một trong những lĩnh vực research đa ngành nhất.** Hiểu các section của sách cần kiến thức thực hành về nhiều mảng: ML, market microstructure, portfolio management, mathematical finance, statistics, econometrics, linear algebra, convex optimization, discrete math, signal processing, information theory, object-oriented programming, parallel processing và supercomputing.
+- **Sách giả định người đọc là developer Python có kinh nghiệm.** Python đã thành ngôn ngữ chuẩn trên thực tế (de facto) cho ML. Người đọc phải quen với scikit-learn (sklearn), pandas, numpy, scipy, multiprocessing, matplotlib và vài library khác.
 - **Quy ước trong code snippet.** Code gọi function của các library này bằng prefix quen dùng: `pd` cho pandas, `np` cho numpy, `mpl` cho matplotlib.
 - **Sách sẽ nêu cả lỗi của các library.** Xuyên suốt sách có bàn một số vấn đề trong implementation của chúng, gồm cả những bug chưa được sửa mà người dùng cần nhớ.
 
@@ -346,97 +368,97 @@ flowchart TD
 
 #### How can ML algorithms be useful in finance?
 
-- **Đợt automation tới nay là máy làm theo rule.** Nhiều hoạt động tài chính đòi ra quyết định theo rule định sẵn, như option pricing, algorithmic execution hay risk monitoring. Phần lớn automation tới nay diễn ra ở đây. Máy được yêu cầu làm theo rule càng nhanh càng tốt. High-frequency trading là ví dụ tiêu biểu, và sách dẫn Easley, López de Prado và O'Hara [2013].
-- **Tác giả cho rằng việc thuật toán hóa finance là không thể dừng lại.** Ví dụ của sách: từ ngày 12/6/1968 tới 31/12/1968, NYSE đóng cửa mỗi thứ Tư để bộ phận back office kịp xử lý giấy tờ. Tác giả hỏi người đọc có tưởng tượng nổi điều đó không, và nói ngày nay ta sống trong một thế giới khác. Tác giả dự báo 10 năm nữa mọi thứ sẽ còn tốt hơn hiện nay. Ngoài sách: theo cách tôi đọc, ví dụ cho thấy tự động hóa đã đi xa thế nào chỉ trong vài chục năm, và tác giả dùng nó để nói quá trình đó sẽ còn tiếp tục.
-- **Đợt automation kế tiếp là máy đưa ra judgment call.** Judgment call là quyết định cần phán đoán, không có rule sẵn để làm theo.
-- **Vì sao máy hợp với việc này, theo tác giả.** Con người có cảm xúc, có sợ hãi, hy vọng và toan tính riêng. Vì vậy con người không đặc biệt giỏi ra quyết định dựa trên fact, nhất là khi quyết định đó dính tới conflict of interest. Tác giả cho rằng trong những tình huống đó nhà đầu tư được phục vụ tốt hơn khi máy ra quyết định, dựa trên fact học từ dữ liệu.
-- **Phạm vi không chỉ là phát triển investment strategy.** Tác giả nói điều này đúng với gần như (virtually) mọi mảng của financial advice. Ông kể cấp khoản vay, xếp hạng bond, phân loại công ty, tuyển người, dự báo earnings và dự báo lạm phát.
+- **Đợt automation tới nay là máy làm theo rule.** Nhiều hoạt động tài chính đòi ra quyết định theo rule định sẵn, như option pricing, algorithmic execution hay risk monitoring. Phần lớn automation tới nay diễn ra ở đây. Máy được yêu cầu làm theo rule càng nhanh càng tốt. High-frequency trading là ví dụ tiêu biểu (Easley, López de Prado và O'Hara [2013]).
+- **Tác giả cho rằng việc thuật toán hóa finance là không thể dừng lại.** Ví dụ: từ ngày 12/6/1968 tới 31/12/1968, NYSE đóng cửa mỗi thứ Tư để bộ phận back office kịp xử lý giấy tờ. Khó tưởng tượng nổi điều đó ngày nay, vì ta sống trong một thế giới khác. 10 năm nữa mọi thứ sẽ còn tốt hơn hiện nay.
+- **Đợt automation kế tiếp là máy đưa ra judgment call.**
+- **Vì sao máy hợp với việc này, theo tác giả.** Con người có cảm xúc, có sợ hãi, hy vọng và toan tính riêng. Vì vậy con người không đặc biệt giỏi ra quyết định dựa trên fact, nhất là khi quyết định đó dính tới conflict of interest. Trong những tình huống đó nhà đầu tư được phục vụ tốt hơn khi máy ra quyết định, dựa trên fact học từ dữ liệu.
+- **Phạm vi không chỉ là phát triển investment strategy.** Điều này đúng với gần như mọi mảng của financial advice: cấp khoản vay, xếp hạng bond, phân loại công ty, tuyển người, dự báo earnings và dự báo lạm phát.
 - **Hai lợi thế nữa của máy.**
   - *Tuân thủ.* Máy luôn tuân thủ luật, khi được lập trình để làm vậy.
-  - *Truy vết.* Nếu có một quyết định đáng ngờ, nhà đầu tư có thể xem lại log và hiểu chính xác điều gì đã xảy ra. Tác giả kết luận rằng cải thiện một quy trình đầu tư bằng thuật toán dễ hơn nhiều so với một quy trình dựa hoàn toàn vào con người.
+  - *Truy vết.* Nếu có một quyết định đáng ngờ, nhà đầu tư có thể xem lại log và hiểu chính xác điều gì đã xảy ra. Vì vậy cải thiện một quy trình đầu tư bằng thuật toán dễ hơn nhiều so với một quy trình dựa hoàn toàn vào con người.
 
 #### How can ML algorithms beat humans at investing?
 
-- **Tác giả nhắc những lần người ta từng chắc chắn máy không thắng được người.** Ông kể chess, Jeopardy!, poker và Go.
-- **Lập luận của tác giả: bộ não người được tinh chỉnh cho một thế giới khác.** Hàng triệu năm tiến hóa đã chỉnh bộ não để sống sót trong một thế giới 3 chiều thù địch, nơi quy luật tự nhiên không đổi. Tác giả gọi tiến hóa là một genetic algorithm. Còn finance đòi nhận ra pattern tinh vi trong một thế giới nhiều chiều, nơi luật chơi đổi mỗi ngày. Ông cho rằng ở đó sự tinh chỉnh kia trở thành bất lợi.
-- **Số chiều không cản thuật toán ML theo cách đó.** Sách nói một thuật toán ML có thể (can) nhận ra pattern trong thế giới 100 chiều dễ như trong thế giới 3 chiều quen thuộc.
-- **Thuật toán còn mắc lỗi ngớ ngẩn, nhưng đang tốt lên.** Tác giả nhắc rằng thuật toán mới chỉ tồn tại trong một phần nhỏ (a fraction) của hàng triệu năm mà con người đã trải qua. Mỗi ngày chúng giỏi hơn ở việc này, còn con người thì không. Ông kết rằng con người học chậm, nên bất lợi trong một thế giới đổi nhanh như finance.
+- **Người ta từng chắc chắn máy không thắng được người.** Các ví dụ là chess, Jeopardy!, poker và Go.
+- **Lập luận của tác giả: bộ não người được tinh chỉnh cho một thế giới khác.** Hàng triệu năm tiến hóa, một genetic algorithm, đã chỉnh bộ não để sống sót trong một thế giới 3 chiều thù địch, nơi quy luật tự nhiên không đổi. Còn finance đòi nhận ra pattern tinh vi trong một thế giới nhiều chiều, nơi luật chơi đổi mỗi ngày. Ở đó sự tinh chỉnh kia trở thành bất lợi.
+- **Số chiều không cản thuật toán ML theo cách đó.** Một thuật toán ML có thể nhận ra pattern trong thế giới 100 chiều dễ như trong thế giới 3 chiều quen thuộc.
+- **Thuật toán còn mắc lỗi ngớ ngẩn, nhưng đang tốt lên.** Thuật toán mới chỉ tồn tại trong một phần nhỏ của hàng triệu năm mà con người đã trải qua. Mỗi ngày chúng giỏi hơn ở việc này, còn con người thì không. Con người học chậm, nên bất lợi trong một thế giới đổi nhanh như finance.
 
 #### Does that mean that there is no space left for human investors?
 
-- **Tác giả trả lời là không.** Ông dùng chess làm ví dụ. Không người nào chơi giỏi hơn máy. Và không máy nào chơi giỏi hơn một người có máy hỗ trợ.
-- **Kết hợp người và ML có thể (it is possible) cho kết quả tốt nhất.** Discretionary PM bất lợi khi bet ngược lại một thuật toán ML. Nhưng tác giả nói có thể kết quả tốt nhất đạt được bằng cách kết hợp discretionary PM với thuật toán ML. Cách này được gọi là "quantamental".
-- **Sách có kỹ thuật cho quantamental team.** Đó là các phương pháp cho phép kết hợp phỏng đoán của con người, dựa trên fundamental variable, với mathematical forecast. Cụ thể, Chapter 3 giới thiệu meta-labeling. Kỹ thuật này cho phép đặt một lớp ML lên trên một lớp discretionary. Ngoài sách: fundamental variable là biến phản ánh tình hình kinh doanh của công ty, như lợi nhuận hay doanh thu. Từ "quantamental" ghép từ quantitative và fundamental.
+- **Vẫn còn chỗ cho nhà đầu tư con người.** Lấy chess làm ví dụ: không người nào chơi giỏi hơn máy, và không máy nào chơi giỏi hơn một người có máy hỗ trợ.
+- **Kết hợp người và ML có thể cho kết quả tốt nhất.** Discretionary PM bất lợi khi bet ngược lại một thuật toán ML. Nhưng có thể kết quả tốt nhất đạt được bằng cách kết hợp discretionary PM với thuật toán ML. Cách này được gọi là "quantamental".
+- **Sách có kỹ thuật cho quantamental team.** Đó là các phương pháp cho phép kết hợp phỏng đoán của con người, dựa trên fundamental variable, với mathematical forecast. Cụ thể, meta-labeling (Chapter 3) cho phép đặt một lớp ML lên trên một lớp discretionary.
 
 #### How does financial ML differ from econometrics?
 
-- **Econometrics là việc áp phương pháp thống kê cổ điển lên chuỗi kinh tế và tài chính.** Công cụ cốt lõi của nó là multivariate linear regression. Tác giả gọi đây là công nghệ của thế kỷ 18, đã được Gauss làm chủ trước năm 1794, và dẫn Stigler [1981]. Ngoài sách: multivariate linear regression là hồi quy tuyến tính nhiều biến, ước lượng một biến bằng tổng có trọng số của các biến khác.
-- **Tác giả cho rằng econometric model chuẩn không học.** Ông thấy khó tin rằng thứ phức tạp như finance của thế kỷ 21 lại nắm bắt được bằng thứ đơn giản như nghịch đảo một covariance matrix. Cuối câu trả lời, sách nói thuật toán ML học pattern trong không gian nhiều chiều mà không cần được chỉ dẫn cụ thể. Ngoài sách: nghịch đảo covariance matrix là phép tính trung tâm khi giải linear regression. Theo cách tôi đọc, linear regression vẫn ước lượng hệ số từ dữ liệu, nhưng dạng hàm tuyến tính do người làm chọn sẵn, nên nó không tự tìm pattern như thuật toán ML.
+- **Econometrics là việc áp phương pháp thống kê cổ điển lên chuỗi kinh tế và tài chính.** Công cụ cốt lõi của nó là multivariate linear regression, công nghệ của thế kỷ 18, đã được Gauss làm chủ trước năm 1794 (Stigler [1981]).
+- **Tác giả cho rằng econometric model chuẩn không học.** Ông thấy khó tin rằng thứ phức tạp như finance của thế kỷ 21 lại nắm bắt được bằng thứ đơn giản như nghịch đảo một covariance matrix. Ngoài sách: linear regression vẫn ước lượng hệ số từ dữ liệu, nhưng dạng hàm tuyến tính do người làm chọn sẵn, nên nó không tự tìm pattern như thuật toán ML.
 - **Vì sao công cụ thống kê quyết định chất lượng theory.** Mọi khoa học thực nghiệm phải xây theory từ quan sát. Nếu công cụ dùng để model các quan sát là linear regression, researcher sẽ không nhận ra độ phức tạp của dữ liệu. Theory khi đó sẽ đơn giản tới mức vô dụng.
-- **Quan điểm mạnh của tác giả về econometrics.** Ông viết rằng ông không nghi ngờ gì ("I have no doubt in my mind") rằng econometrics là một lý do chính ("a primary reason") khiến economics và finance không có tiến bộ đáng kể trong 70 năm qua. Ông dẫn Calkin và López de Prado [2014a, 2014b].
-- **Ví dụ của sách: các nhà thiên văn trước Kepler.** Qua nhiều thế kỷ, các nhà thiên văn thời trung cổ quan sát và xây theory về chuyển động của thiên thể. Các theory này không bao giờ xét quỹ đạo không tròn, vì quỹ đạo như vậy bị coi là không xứng với kế hoạch của Chúa. Sai số dự báo lớn tới mức người ta phải nghĩ ra những theory ngày càng phức tạp để bù. Chỉ khi Kepler dám xét quỹ đạo elliptical, một model tổng quát đơn giản hơn nhiều mới dự báo được vị trí các hành tinh với độ chính xác đáng kinh ngạc.
-- **Điều tác giả rút ra cho economics.** Ông hỏi sẽ ra sao nếu các nhà kinh tế cuối cùng cũng bắt đầu xét các hàm non-linear. Ông viết rằng finance chưa có một "Principia" vì chưa có Kepler thì chưa có Newton. Ngoài sách: Principia là tác phẩm của Newton đặt nền cho cơ học cổ điển, xây trên các định luật của Kepler. Tôi hiểu ý tác giả là finance chưa có lý thuyết nền tảng vì chưa có bước mô tả dữ liệu đúng đi trước.
+- **Quan điểm mạnh của tác giả về econometrics.** Ông không nghi ngờ gì rằng econometrics là một lý do chính khiến economics và finance không có tiến bộ đáng kể trong 70 năm qua (Calkin và López de Prado [2014a, 2014b]).
+- **Ví dụ: các nhà thiên văn trước Kepler.** Qua nhiều thế kỷ, các nhà thiên văn thời trung cổ quan sát và xây theory về chuyển động của thiên thể. Các theory này không bao giờ xét quỹ đạo không tròn, vì quỹ đạo như vậy bị coi là không xứng với kế hoạch của Chúa. Sai số dự báo lớn tới mức người ta phải nghĩ ra những theory ngày càng phức tạp để bù. Chỉ khi Kepler dám xét quỹ đạo elliptical, một model tổng quát đơn giản hơn nhiều mới dự báo được vị trí các hành tinh với độ chính xác đáng kinh ngạc.
+- **Điều rút ra cho economics.** Sẽ ra sao nếu các nhà kinh tế cuối cùng cũng bắt đầu xét các hàm non-linear? Finance chưa có một "Principia" vì chưa có Kepler thì chưa có Newton. Ngoài sách: Principia là tác phẩm của Newton đặt nền cho cơ học cổ điển, xây trên các định luật của Kepler. Ý ở đây là finance chưa có lý thuyết nền tảng vì chưa có bước mô tả dữ liệu đúng đi trước.
 - **Financial ML không thay thế theory mà dẫn đường cho theory.** Thuật toán ML học pattern trong không gian nhiều chiều mà không cần được chỉ dẫn cụ thể. Khi đã hiểu feature nào dự báo được một hiện tượng, ta có thể xây một giải thích lý thuyết. Giải thích đó có thể được kiểm tra trên một dataset độc lập.
-- **Lời khuyên của tác giả cho sinh viên.** Ông cho rằng sinh viên economics và finance nên học các khóa ML hơn là econometrics. Econometrics có thể (may) đủ để thành công trong financial academia, và ông thêm "for now". Còn thành công trong business thì, theo ông, cần ML.
+- **Lời khuyên của tác giả cho sinh viên.** Sinh viên economics và finance nên học các khóa ML hơn là econometrics. Econometrics có thể đủ để thành công trong financial academia, ít nhất là hiện tại. Còn thành công trong business thì cần ML.
 
 #### What do you say to people who dismiss ML algorithms as black boxes?
 
-- **Với người đọc sách này, ML nhiều khả năng là white box.** Sách viết "chances are". Tác giả mô tả thuật toán ML là các hàm nhận diện pattern minh bạch và được định nghĩa rõ.
-- **Tác giả cho rằng sự ngờ vực đến từ việc không hiểu.** Phần lớn (most) mọi người không có kiến thức đó, nên với họ ML giống cái hộp của ảo thuật gia. Ông nói người ta ngờ vực điều họ không hiểu, và định kiến của họ bắt rễ từ sự thiếu hiểu biết. Cách chữa ông đề xuất là giáo dục.
-- **Một ý phụ: bộ não cũng là black box.** Tác giả nhận xét rằng một số người vẫn thích dùng bộ não của mình, dù các nhà neuroscience chưa tìm ra chính xác nó hoạt động thế nào.
-- **Ví dụ của sách: Luddites.** Tác giả nói thỉnh thoảng người đọc sẽ gặp những "Luddite" mà ông cho là không thể thuyết phục. Ông kể lại câu chuyện gốc của từ này.
+- **Với người đọc sách này, ML nhiều khả năng là white box.** Thuật toán ML là các hàm nhận diện pattern minh bạch và được định nghĩa rõ.
+- **Tác giả cho rằng sự ngờ vực đến từ việc không hiểu.** Phần lớn mọi người không có kiến thức đó, nên với họ ML giống cái hộp của ảo thuật gia. Người ta ngờ vực điều họ không hiểu, và định kiến của họ bắt rễ từ sự thiếu hiểu biết. Cách chữa là giáo dục.
+- **Một ý phụ: bộ não cũng là black box.** Một số người vẫn thích dùng bộ não của mình, dù các nhà neuroscience chưa tìm ra chính xác nó hoạt động thế nào.
+- **Ví dụ: Luddites.** Thỉnh thoảng người đọc sẽ gặp những "Luddite" mà tác giả cho là không thể thuyết phục.
   - *Ned Ludd.* Ned Ludd là một thợ dệt ở Leicester, Anh. Năm 1779 ông đập hai khung dệt kim trong cơn giận.
   - *Phong trào.* Khi cách mạng công nghiệp tới, các đám đông giận dữ vì cơ giới hóa đã phá mọi máy móc họ tìm được. Thợ dệt phá nhiều thiết bị tới mức Parliament phải ra luật coi "machine breaking" là tội tử hình.
-  - *Quy mô.* Từ 1811 tới 1816, nhiều vùng rộng lớn của nước Anh nổi loạn công khai. Sách nói số quân Anh đánh Luddite khi đó nhiều hơn số quân đánh Napoleon ở bán đảo Iberia.
-  - *Kết cục.* Cuộc nổi loạn kết thúc bằng đàn áp quân sự tàn bạo. Tác giả nói ông hy vọng "black box movement" không đi tới mức đó.
+  - *Quy mô.* Từ 1811 tới 1816, nhiều vùng rộng lớn của nước Anh nổi loạn công khai. Số quân Anh đánh Luddite khi đó nhiều hơn số quân đánh Napoleon ở bán đảo Iberia.
+  - *Kết cục.* Cuộc nổi loạn kết thúc bằng đàn áp quân sự tàn bạo. Tác giả hy vọng "black box movement" không đi tới mức đó.
 
 #### Why don't you discuss specific ML algorithms?
 
-- **Sách không gắn với một thuật toán ML cụ thể nào.** Dù dùng convolutional neural network, AdaBoost, RF, SVM hay thuật toán khác, người làm đều gặp nhiều vấn đề chung. Ngoài sách: RF là random forest, SVM là support vector machine, AdaBoost là một thuật toán boosting.
-- **Các vấn đề chung sách kể ra.** Đó là data structuring, labeling, weighting, stationary transformation, cross-validation, feature selection, feature importance, overfitting, backtesting và những vấn đề khác. Ngoài sách: stationary transformation là phép biến đổi làm chuỗi thành stationary, tức có mean và variance không đổi theo thời gian, ví dụ lấy returns từ giá. Không phải stationary transformation nào cũng làm mất memory. Theo Section 1.3.2.4 (Chapter 5), lấy returns từ giá xoá hết memory, còn fractional differentiation làm chuỗi stationary mà vẫn giữ được nhiều memory nhất có thể.
-- **Trọng tâm của sách là các vấn đề chung đó.** Tác giả nói trong financial modeling, trả lời các câu hỏi này là không tầm thường (non-trivial), và cần phát triển các cách tiếp cận "framework-specific". Ngoài sách: tôi hiểu "framework-specific" là cách tiếp cận làm riêng cho bối cảnh finance.
+- **Sách không gắn với một thuật toán ML cụ thể nào.** Dù dùng convolutional neural network, AdaBoost, random forest (RF), SVM hay thuật toán khác, người làm đều gặp nhiều vấn đề chung.
+- **Các vấn đề chung.** Đó là data structuring, labeling, weighting, stationary transformation, cross-validation, feature selection, feature importance, overfitting, backtesting và những vấn đề khác.
+- **Trọng tâm của sách là các vấn đề chung đó.** Trong financial modeling, trả lời các câu hỏi này là không tầm thường (non-trivial), và cần phát triển các cách tiếp cận "framework-specific". Ngoài sách: "framework-specific" ở đây là cách tiếp cận làm riêng cho bối cảnh finance.
 
 #### What other books do you recommend on this subject?
 
-- **Tác giả cho rằng đây là cuốn đầu tiên thuộc loại này, theo hiểu biết của ông (to my knowledge).** Ông mô tả sách là cuốn đầu tiên trình bày đầy đủ và có hệ thống các phương pháp ML riêng cho finance. Sách bắt đầu bằng một chapter về financial data structures, rồi một chapter về labeling chuỗi tài chính, một chapter về sample weighting, rồi time series differentiation, cho tới cả một part về backtesting đúng cách.
-- **Khác với các công bố trước.** Tác giả thừa nhận có một số ít công bố trước đó, phần lớn (mostly) là journal article, đã áp ML chuẩn lên chuỗi tài chính. Ông nói đó không phải thứ sách này đưa ra. Mục tiêu của ông là xử lý những khó khăn riêng làm financial ML modeling đặc biệt khó.
-- **Sách sẽ được cập nhật.** Tác giả nói môn này đang phát triển nhanh như mọi môn mới, và sách sẽ được cập nhật khi có tiến bộ lớn. Ông mời người đọc gửi email đề xuất chủ đề cho các lần tái bản, và hứa ghi tên người đề xuất.
+- **Theo hiểu biết của tác giả, đây là cuốn đầu tiên thuộc loại này.** Nó trình bày đầy đủ và có hệ thống các phương pháp ML riêng cho finance. Sách bắt đầu bằng một chapter về financial data structures, rồi một chapter về labeling chuỗi tài chính, một chapter về sample weighting, rồi time series differentiation, cho tới cả một part về backtesting đúng cách.
+- **Khác với các công bố trước.** Có một số ít công bố trước đó, phần lớn là journal article, đã áp ML chuẩn lên chuỗi tài chính. Đó không phải thứ sách này đưa ra. Mục tiêu là xử lý những khó khăn riêng làm financial ML modeling đặc biệt khó.
+- **Sách sẽ được cập nhật.** Môn này đang phát triển nhanh như mọi môn mới, và sách sẽ được cập nhật khi có tiến bộ lớn. Tác giả mời người đọc gửi email đề xuất chủ đề cho các lần tái bản, và hứa ghi tên người đề xuất.
 
 #### I do not understand some of the sections and chapters. What should I do?
 
-- **Bước đầu: đọc references ở cuối chapter.** Tác giả nói khi viết ông phải giả định người đọc đã quen với literature hiện có. Nếu không, sách sẽ mất trọng tâm.
-- **Nếu đọc references rồi vẫn không hiểu.** Tác giả cho rằng lý do nhiều khả năng (likely) là section đó liên quan tới một vấn đề mà investment professional hiểu rõ, dù literature không nhắc tới. Ví dụ của sách: Chapter 2 bàn các phương pháp hiệu quả để điều chỉnh giá futures khi roll. Đây là vấn đề mà phần lớn (most) practitioner biết, dù hiếm khi (rarely) được sách giáo khoa bàn.
-- **Tác giả mời người đọc dự seminar của ông.** Ông khuyến khích người đọc tới một trong các seminar định kỳ và hỏi ông ở cuối buổi nói.
+- **Bước đầu: đọc references ở cuối chapter.** Khi viết, tác giả phải giả định người đọc đã quen với literature hiện có. Nếu không, sách sẽ mất trọng tâm.
+- **Nếu đọc references rồi vẫn không hiểu.** Lý do nhiều khả năng là section đó liên quan tới một vấn đề mà investment professional hiểu rõ, dù literature không nhắc tới. Ví dụ: Chapter 2 bàn các phương pháp hiệu quả để điều chỉnh giá futures khi roll. Đây là vấn đề mà phần lớn practitioner biết, dù hiếm khi được sách giáo khoa bàn.
+- **Tác giả mời người đọc dự seminar của ông.** Người đọc được khuyến khích tới một trong các seminar định kỳ và hỏi ông ở cuối buổi nói.
 
 #### Why is the book so fixated on backtest overfitting?
 
-- **Lý do thứ nhất: đây có lẽ (arguably) là open problem quan trọng nhất của mathematical finance.** Tác giả ví nó với bài toán "P versus NP" của computer science. Ngoài sách: P versus NP là bài toán mở nổi tiếng nhất của computer science.
-- **Điều sẽ xảy ra nếu ngăn được backtest overfitting một cách chính xác.** Tác giả viết đoạn này ở thể giả định ("If there was a precise method…").
-  - *Backtest.* Một backtest khi đó sẽ là bằng chứng đáng tin về giá trị của strategy, thay vì chỉ là một lời chào hàng. Sách diễn đạt ý này bằng phép ví backtest sẽ "almost as good as cash".
+- **Lý do thứ nhất: đây có lẽ là open problem quan trọng nhất của mathematical finance.** Nó giống bài toán "P versus NP" của computer science.
+- **Điều sẽ xảy ra nếu có cách ngăn backtest overfitting một cách chính xác.**
+  - *Backtest.* Một backtest khi đó sẽ là bằng chứng đáng tin về giá trị của strategy, thay vì chỉ là một lời chào hàng. Nguyên văn: "almost as good as cash".
   - *Hedge fund.* Hedge fund sẽ tự tin phân bổ vốn cho portfolio manager.
   - *Nhà đầu tư.* Nhà đầu tư chịu ít rủi ro hơn và sẵn sàng trả phí cao hơn.
   - *Regulator.* Cơ quan quản lý sẽ cấp phép cho hedge fund manager dựa trên bằng chứng đáng tin về kỹ năng và kiến thức. Khi đó không còn chỗ cho kẻ bịp bợm.
-- **Quan điểm của tác giả về sách đầu tư.** Theo ông ("in my opinion"), một cuốn sách đầu tư không bàn vấn đề này thì không đáng thời gian của người đọc. Ông hỏi vì sao phải đọc một cuốn bàn CAPM, APT, kỹ thuật asset allocation, risk management và các chủ đề tương tự, khi các kết quả thực nghiệm đỡ cho những lập luận đó được chọn ra mà không ai xác định false discovery probability của chúng. Ngoài sách: CAPM (capital asset pricing model) và APT (arbitrage pricing theory) là hai lý thuyết định giá tài sản kinh điển.
-- **Lý do thứ hai: ML làm overfitting dễ xảy ra hơn.** Tác giả gọi ML là một vũ khí lợi hại trong research, và cũng là một vũ khí nguy hiểm. Nếu backtest overfitting đã là vấn đề trong phân tích econometric, thì sự linh hoạt của ML biến nó thành mối đe dọa thường trực.
-- **Ba lý do finance đặc biệt dễ bị.** Lý do thứ nhất là dataset trong finance ngắn hơn. Lý do thứ hai là signal-to-noise ratio thấp hơn. Lý do thứ ba là finance không có phòng thí nghiệm, tức nơi làm thí nghiệm mà kiểm soát được mọi biến môi trường. Sách dẫn López de Prado [2015] cho đoạn này.
-- **Cảnh báo về sách ML.** Tác giả nói một cuốn sách ML không xử lý các mối lo này có thể (can) gây hại nhiều hơn lợi cho sự nghiệp của người đọc.
+- **Quan điểm của tác giả về sách đầu tư.** Một cuốn sách đầu tư không bàn vấn đề này thì không đáng thời gian của người đọc. Vì sao phải đọc một cuốn bàn CAPM, APT, kỹ thuật asset allocation, risk management và các chủ đề tương tự, khi các kết quả thực nghiệm đỡ cho những lập luận đó được chọn ra mà không ai xác định false discovery probability của chúng?
+- **Lý do thứ hai: ML làm overfitting dễ xảy ra hơn.** ML là một vũ khí lợi hại trong research, và cũng là một vũ khí nguy hiểm. Nếu backtest overfitting đã là vấn đề trong phân tích econometric, thì sự linh hoạt của ML biến nó thành mối đe dọa thường trực.
+- **Ba lý do finance đặc biệt dễ bị.** Lý do thứ nhất là dataset trong finance ngắn hơn. Lý do thứ hai là signal-to-noise ratio thấp hơn. Lý do thứ ba là finance không có phòng thí nghiệm, tức nơi làm thí nghiệm mà kiểm soát được mọi biến môi trường (López de Prado [2015]).
+- **Cảnh báo về sách ML.** Một cuốn sách ML không xử lý các mối lo này có thể gây hại nhiều hơn lợi cho sự nghiệp của người đọc.
 
 #### What is the mathematical nomenclature of the book?
 
 - **Sách không dùng một bộ ký hiệu thống nhất cho mọi chapter.** Ban đầu tác giả định gán một ký hiệu cho mỗi biến hoặc hàm xuyên suốt sách. Cách đó hợp nếu sách chỉ bàn một chủ đề, ví dụ stochastic optimal control. Nhưng sách bàn nhiều chủ đề toán, mỗi chủ đề có quy ước riêng.
-- **Lý do: theo chuẩn của literature.** Nếu sách không theo chuẩn của literature, người đọc sẽ khó tra tài liệu tham khảo. Vì vậy đôi khi (sometimes) một ký hiệu được dùng lại cho nghĩa khác.
-- **Cách sách tránh nhầm.** Mỗi chapter giải thích ký hiệu ngay khi dùng. Phần lớn (most) toán trong sách đi kèm một code snippet. Tác giả dặn khi nghi ngờ thì luôn theo code.
+- **Lý do: theo chuẩn của literature.** Nếu sách không theo chuẩn của literature, người đọc sẽ khó tra tài liệu tham khảo. Vì vậy đôi khi một ký hiệu được dùng lại cho nghĩa khác.
+- **Cách sách tránh nhầm.** Mỗi chapter giải thích ký hiệu ngay khi dùng. Phần lớn toán trong sách đi kèm một code snippet. Khi nghi ngờ thì luôn theo code.
 
 #### Who wrote Chapter 22?
 
-- **Nhận định phổ biến mà tác giả muốn sửa.** Nhiều người nghĩ ML là công nghệ mới do IBM, Google, Facebook, Amazon, Netflix, Tesla và các hãng tương tự phát minh hoặc hoàn thiện. Tác giả thừa nhận các hãng công nghệ đã dùng ML nhiều, nhất là những năm gần đây. Các hãng đó cũng tài trợ một số thành tựu ML được nhắc nhiều nhất, như Jeopardy! hay Go. Ông cho rằng điều này có thể (may) đã củng cố nhận định trên.
-- **Theo tác giả, U.S. National Laboratories thuộc nhóm có kinh nghiệm dùng ML lâu nhất.** Ông nói các trung tâm này đã dùng ML từ trước khi nó thành mốt, và đã dùng thành công qua nhiều thập kỷ để tạo ra các phát hiện khoa học. Ông kể ba câu hỏi mà Berkeley Lab làm việc mỗi ngày với sự trợ giúp của ML: tốc độ giãn nở của vũ trụ, bờ biển nào sẽ chịu tác động nặng nhất của global warming, và cách ngăn một sự cố thảm khốc của lưới điện quốc gia.
-- **Chapter 22 do Horst Simon và Kesheng Wu viết.** Sách giới thiệu họ là một deputy director và một project leader ở một U.S. National Laboratory lớn. Nơi này chuyên về nghiên cứu khoa học quy mô lớn với big data, HPC và ML.
-- **Research model của National Laboratories là gốc của meta-strategy paradigm.** Khác với môi trường đại học truyền thống, các National Laboratory đạt đột phá khoa học bằng cách lập các team liên ngành. Các team này làm theo quy trình được thiết kế kỹ, với phân công lao động và trách nhiệm rõ ràng. Sách nói kiểu research model theo production chain này ra đời ở Berkeley Lab gần (almost) 90 năm trước. Nó là nguồn cảm hứng cho meta-strategy paradigm ở Section 1.2.2 và 1.3.1.
+- **Nhận định phổ biến mà tác giả muốn sửa.** Nhiều người nghĩ ML là công nghệ mới do IBM, Google, Facebook, Amazon, Netflix, Tesla và các hãng tương tự phát minh hoặc hoàn thiện. Các hãng công nghệ đúng là đã dùng ML nhiều, nhất là những năm gần đây. Các hãng đó cũng tài trợ một số thành tựu ML được nhắc nhiều nhất, như Jeopardy! hay Go. Điều này có thể đã củng cố nhận định trên.
+- **Theo tác giả, U.S. National Laboratories thuộc nhóm có kinh nghiệm dùng ML lâu nhất.** Các trung tâm này đã dùng ML từ trước khi nó thành mốt, và đã dùng thành công qua nhiều thập kỷ để tạo ra các phát hiện khoa học. Ba câu hỏi mà Berkeley Lab làm việc mỗi ngày với sự trợ giúp của ML là: tốc độ giãn nở của vũ trụ, bờ biển nào sẽ chịu tác động nặng nhất của global warming, và cách ngăn một sự cố thảm khốc của lưới điện quốc gia.
+- **Chapter 22 do Horst Simon và Kesheng Wu viết.** Họ là một deputy director và một project leader ở một U.S. National Laboratory lớn. Nơi này chuyên về nghiên cứu khoa học quy mô lớn với big data, HPC và ML.
+- **Research model của National Laboratories là gốc của meta-strategy paradigm.** Khác với môi trường đại học truyền thống, các National Laboratory đạt đột phá khoa học bằng cách lập các team liên ngành. Các team này làm theo quy trình được thiết kế kỹ, với phân công lao động và trách nhiệm rõ ràng. Kiểu research model theo production chain này ra đời ở Berkeley Lab gần 90 năm trước. Nó là nguồn cảm hứng cho meta-strategy paradigm ở Section 1.2.2 và 1.3.1.
 
 ### 1.7 Acknowledgments
 
-- **Hai đồng tác giả của Chapter 22.** Horst Simon là deputy director của Lawrence Berkeley National Laboratory. Kesheng Wu dẫn dắt nhiều project ở Berkeley Lab và ở NERSC (National Energy Research Scientific Computing Center). Tác giả nói ML cần lượng sức tính toán cực lớn, và research của ông sẽ không thể có nếu thiếu sự hỗ trợ của hai người.
-- **Hai người góp phần định hình bản thảo.** Riccardo Rebonato là người đầu tiên đọc bản thảo và khuyến khích xuất bản. Các trao đổi với Frank Fabozzi góp phần định hình sách. Tác giả nhận xét rất ít người trong academia có kinh nghiệm industry như hai người này, và rất ít người trong industry có nền học thuật như họ.
-- **Các đồng tác giả trước đây.** Trong hai thập kỷ, tác giả đã công bố gần (nearly) một trăm công trình về chủ đề của sách, cùng hơn 30 chuyên gia. Ông nêu tên David H. Bailey (15 bài), David Easley (8 bài), Maureen O'Hara (8 bài) và Jonathan M. Borwein (6 bài). Ông nói cuốn sách phần lớn cũng là của họ.
+- **Hai đồng tác giả của Chapter 22.** Horst Simon là deputy director của Lawrence Berkeley National Laboratory. Kesheng Wu dẫn dắt nhiều project ở Berkeley Lab và ở NERSC (National Energy Research Scientific Computing Center). ML cần lượng sức tính toán cực lớn, và research của tác giả sẽ không thể có nếu thiếu sự hỗ trợ của hai người.
+- **Hai người góp phần định hình bản thảo.** Riccardo Rebonato là người đầu tiên đọc bản thảo và khuyến khích xuất bản. Các trao đổi với Frank Fabozzi góp phần định hình sách. Rất ít người trong academia có kinh nghiệm industry như hai người này, và rất ít người trong industry có nền học thuật như họ.
+- **Các đồng tác giả trước đây.** Trong hai thập kỷ, tác giả đã công bố gần một trăm công trình về chủ đề của sách, cùng hơn 30 chuyên gia, trong đó có David H. Bailey (15 bài), David Easley (8 bài), Maureen O'Hara (8 bài) và Jonathan M. Borwein (6 bài). Cuốn sách phần lớn cũng là của họ.
 - **Nhóm đọc soát.** Tác giả cảm ơn sáu thành viên trong research team của ông đã đọc soát sách và giúp làm một số hình.

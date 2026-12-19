@@ -6,7 +6,7 @@ chapter: 4
 
 Nguồn: `v5/.qa_index/itbb.txt`, dòng 3756–4368 (phần mở chương, §4.1–§4.4 và bốn endnote của chương). Phần nhắc lại tám loại alpha của Ch 3 ở §4.3 lấy từ cùng file, dòng 1428–1431, 1486–1487, 1810–1812, 2460–2463, 2531–2532, 2563–2566, 2669–2674 và 2695–2697. "Part" được hiểu là các section của sách, và bản tóm tắt đi theo đúng thứ tự của sách. Nội dung của endnote được đặt ngay tại câu mà nó chú thích. Exhibit 4.1 là hình, bản text chỉ còn tên các ô. Chú giải ngắn bằng tiếng Việt ngay sau một thuật ngữ là của tôi. Định nghĩa dài hơn hoặc phép tính không có trong sách được ghi rõ "ngoài sách".
 
-Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sách) hiện chỉ có trong bản `ch4_summary.html` cùng thư mục.
+Hình minh hoạ và các công thức (ngoài sách) nằm ngay trong file này.
 
 ## Insights từng phần
 
@@ -65,6 +65,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 ![A table of returns for five instruments over five days. Volatility is the standard deviation down one column; dispersion is the standard deviation across one row.](./figures/04-risk-models/fig-03-volatility-vs-dispersion.svg)
 
 *Hình 3. Cùng một bảng return, đo theo hai chiều. Volatility đo dọc một cột, tức một instrument qua thời gian. Dispersion đo ngang một hàng, tức mọi instrument trong cùng một kỳ. Hai định nghĩa và chiều "cao hơn thì nhiều risk hơn hay ít risk hơn" là của sách. Các con số return là minh hoạ, ngoài sách.*
+
+**Công thức (ngoài sách).** Gọi $r_{i,t}$ là return của instrument $i$ trong kỳ $t$, với $N$ instrument và $T$ kỳ.
+
+$$\sigma_i=\sqrt{\frac{1}{T-1}\sum_{t=1}^{T}\left(r_{i,t}-\bar r_i\right)^2}\qquad\qquad d_t=\sqrt{\frac{1}{N-1}\sum_{i=1}^{N}\left(r_{i,t}-\bar r_t\right)^2}$$
+
+$\sigma_i$ là volatility của instrument $i$: độ lệch chuẩn tính dọc theo thời gian, quanh return trung bình $\bar r_i$ của chính nó. $d_t$ là dispersion của kỳ $t$: độ lệch chuẩn tính ngang qua các instrument, quanh return trung bình $\bar r_t$ của cả universe trong kỳ đó.
 - Còn nhiều cách đo ít phổ biến hơn. Sách kể tên credit spread hoặc CDS, và implied volatility. Credit spread là chênh lệch lợi suất giữa trái phiếu có rủi ro vỡ nợ và trái phiếu an toàn. CDS (credit default swap) là hợp đồng bảo hiểm vỡ nợ. Implied volatility là mức volatility suy ra từ giá option. Ba định nghĩa này là ngoài sách.
 
 ### §4.1.3 Where Limits Can Be Applied
@@ -78,6 +84,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 ![Two stacked line charts over time. When measured volatility jumps from 10 to 30 percent, allowed leverage falls from 3 times to 1 time.](./figures/04-risk-models/fig-04-vol-targeting-leverage.svg)
 
 *Hình 4. Quy tắc giữ risk ổn định: khi volatility đo được tăng, leverage bị cắt. Sách chỉ nêu chiều của quan hệ này, còn hai đường trong hình là minh hoạ. Tác giả cho rằng cách làm này thường khiến trader nhận quá ít risk lúc bình thường và quá nhiều lúc rất biến động. Sách hẹn bàn cơ chế đó ở Ch 10, nên hình không vẽ nó.*
+
+**Công thức (ngoài sách).** Một dạng thường gặp của hai ý trong mục này.
+
+$$\mathrm{VaR}=z\,\hat\sigma_t\,V\qquad\qquad L_t=\frac{\sigma_{\mathrm{target}}}{\hat\sigma_t}$$
+
+$V$ là giá trị exposure tính bằng đô la. $\hat\sigma_t$ là volatility đo được ở thời điểm $t$. $z$ là số độ lệch chuẩn ứng với confidence interval đã chọn, và ví dụ của sách dùng $z=1$. $L_t$ là leverage được phép, và $\sigma_{\mathrm{target}}$ là mức risk muốn giữ ổn định. Khi $\hat\sigma_t$ tăng gấp ba thì $L_t$ giảm còn một phần ba, như trong Hình 4.
 - Tác giả phê bình loại model này, và nói sẽ bàn kỹ hơn ở Ch 10. Đây là ý kiến riêng của ông ("seems to me").
   - Ông cho rằng mục đích cốt lõi của chúng có vấn đề. Các loại đầu tư khác như cổ phiếu, trái phiếu, mutual fund, private equity hay rượu vang hảo hạng không cố đưa ra một mức volatility cố định. Ông hỏi vì sao quant lại muốn, hoặc bị yêu cầu, quản lý risk theo cách đó.
   - Nếu một quant dự báo giỏi volatility hay dispersion, thì có những cách dùng dự báo đó thú vị và hiệu quả hơn nhiều, ví dụ trên thị trường option (hợp đồng quyền chọn, loại tài sản có giá phụ thuộc trực tiếp vào volatility; chú thích ngoài sách), so với việc đưa nó vào một risk model điều chỉnh leverage.
@@ -88,6 +100,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
   - Kelly criterion được dùng rộng rãi trong cờ bạc và ở mức độ nào đó trong đầu tư. Edward Thorp được ghi nhận là người đầu tiên áp dụng nó vào trading strategy.
   - Giới hạn: một số người phê bình chỉ ra rằng Kelly criterion giả định mỗi lần cược độc lập với lần sau. Điều này đúng với nhiều loại cờ bạc. Trong đầu tư thì các lần cược có thể serially correlated, tức return thường đi theo chuỗi: lãi nối lãi, lỗ nối lỗ. Vì vậy nhiều nhà đầu tư tin vào Kelly dùng một phiên bản giảm bớt như "half Kelly", để cược ít hơn mức Kelly đề xuất.
 
+**Công thức (ngoài sách).** Dạng cơ bản của Kelly criterion cho một lần cược có hai kết quả.
+
+$$f^{*}=\frac{b\,p-q}{b}=p-\frac{q}{b},\qquad q=1-p$$
+
+$f^{*}$ là phần vốn nên đặt cược. $p$ là xác suất thắng và $q$ là xác suất thua. $b$ là số tiền thắng trên mỗi đồng đặt cược. Ví dụ: với $p=0.55$ và $b=1$ thì $f^{*}=0.10$, tức cược 10% vốn. Half Kelly cược $f^{*}/2=0.05$, tức 5% vốn.
+
 ### §4.2 Limiting the Types of Risk (phần dẫn)
 - Ngoài việc giới hạn độ lớn, một số risk model tìm cách loại bỏ hoàn toàn cả một loại exposure.
 - Ví dụ của sách dùng hai mã CVX và XOM (Chevron và Exxon Mobil, hai công ty dầu khí Mỹ; tên công ty là ngoài sách). Một nhà đầu tư phân tích và cho rằng CVX nhiều khả năng sẽ tốt hơn XOM. Nhưng anh ta chỉ mua CVX và bỏ qua XOM.
@@ -97,6 +115,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 ![Two bar panels. Long CVX only loses 8 percent in a falling market. Long CVX and short XOM gains 3 percent because the market parts cancel.](./figures/04-risk-models/fig-05-pair-hedge.svg)
 
 *Hình 5. Cùng một nhận định đúng về CVX và XOM, hai cách đặt lệnh cho hai kết quả khác nhau. Lập luận là của sách. Các con số −10%, −8% và −11% là minh hoạ, ngoài sách.*
+
+**Công thức (ngoài sách).** Viết return của mỗi cổ phiếu thành phần do thị trường và phần riêng: $r_{C}=\beta_{C}\,m+a_{C}$ cho CVX và $r_{X}=\beta_{X}\,m+a_{X}$ cho XOM, với $m$ là return của thị trường.
+
+$$r_{C}-r_{X}=(\beta_{C}-\beta_{X})\,m+(a_{C}-a_{X})$$
+
+Vế trái là lãi lỗ của vị thế long CVX và short một lượng XOM tương đương. Khi hai cổ phiếu nhạy với thị trường như nhau, tức $\beta_{C}=\beta_{X}$, số hạng chứa $m$ biến mất. Kết quả chỉ còn phụ thuộc vào $a_{C}-a_{X}$, tức CVX có tốt hơn XOM hay không. Hình 5 dùng $\beta_{C}=\beta_{X}=1$, $m=-10\%$, $a_{C}=+2\%$ và $a_{X}=-1\%$.
 - Quy tắc chung của tác giả: loại bỏ mọi exposure ngoài ý muốn luôn là tốt hơn, vì không có lý do để kỳ vọng mình được trả công xứng đáng khi chấp nhận chúng.
 - Risk model dùng để loại bỏ exposure có hai loại, giống như alpha model: theory-driven (§4.2.1; sách cũng viết là theoretical) và empirical, tức dựa trên dữ liệu quá khứ (§4.2.2).
 - Alpha model có thể chứa sẵn risk management, và thường là như vậy. Ví dụ: một quant xây relative alpha strategy để dự báo return cổ phiếu, nhưng không tin mình dự báo được return của sector. Anh ta có thể thiết kế khoản cược sao cho mình dự báo return của mỗi cổ phiếu so với return của sector chứa nó. Khi đó anh ta không bao giờ cược vào hướng đi của sector, mà chỉ cược cổ phiếu nào sẽ tốt hơn và cổ phiếu nào sẽ kém hơn sector. Việc này loại bỏ sector bet, nên nó là risk management cũng nhiều như là tạo alpha.
@@ -108,6 +132,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 - Ví dụ trong cổ phiếu:
   - Thị trường chung là một systematic risk. Dù đa dạng hóa qua bao nhiêu cổ phiếu, nhà đầu tư vẫn chịu ảnh hưởng của cả thị trường. Nếu thị trường tăng mạnh, một portfolio long cổ phiếu cực kỳ có khả năng cũng tăng, và ngược lại.
   - Sector risk và market capitalization risk (cổ phiếu vốn hóa nhỏ so với vốn hóa lớn) là hai ví dụ khác.
+
+**Công thức (ngoài sách).** Vì sao systematic risk không mất đi khi đa dạng hoá. Xét một portfolio chia đều cho $N$ cổ phiếu, mỗi cổ phiếu có cùng độ nhạy $\beta$ với thị trường và có phần riêng độc lập với nhau.
+
+$$\sigma_p^{2}=\beta^{2}\sigma_m^{2}+\frac{\sigma_\varepsilon^{2}}{N}$$
+
+Variance là bình phương của độ lệch chuẩn. $\sigma_p^{2}$ là variance của portfolio, $\sigma_m^{2}$ là variance của thị trường và $\sigma_\varepsilon^{2}$ là variance phần riêng của một cổ phiếu. Khi $N$ tăng, số hạng thứ hai tiến về 0. Số hạng thứ nhất giữ nguyên, và đó là market risk.
 - Sách nêu một ví dụ thực tế về risk ẩn: một value model market-neutral (cân bằng long và short để không cược vào hướng thị trường) mà không có ràng buộc thì "very likely" đang cược rằng small cap sẽ tốt hơn large cap. Sách nói hiện tượng này đã được những người làm hedge fund replication ghi nhận kỹ. Hedge fund replication là việc tái tạo return của hedge fund bằng các exposure đơn giản (định nghĩa ngoài sách).
   - Endnote 3 giải thích nguyên nhân. Người đầu tư value thường mua cổ phiếu đã giảm giá, nên vốn hóa của chúng đã co lại. Người đầu tư value market-neutral cũng thường short cổ phiếu đắt, là những cổ phiếu nhiều khả năng đã tăng giá và do đó vốn hóa đã tăng.
 - Fixed income (trái phiếu) cũng có nhiều systematic risk. Ví dụ: dù nắm trái phiếu doanh nghiệp hay trái phiếu chính phủ, và dù portfolio đa dạng đến đâu, người nắm trái phiếu đều chịu interest rate risk, tức rủi ro lãi suất tăng.
@@ -124,6 +154,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 ![A stacked bar splitting a 2 percent stock return into market, sector and residual parts.](./figures/04-risk-models/fig-06-residual-decomposition.svg)
 
 *Hình 6. Return của một cổ phiếu tách thành phần do systematic risk giải thích và phần còn lại, gọi là residual. Thứ tự market rồi sector, và việc statistical arbitrage trader cược vào residual, là của sách. Độ lớn từng phần là minh hoạ.*
+
+**Công thức (ngoài sách).** Cả theory-driven lẫn empirical risk model đều mô tả return của instrument $i$ theo cùng một dạng.
+
+$$r_i=\beta_{i,1}f_1+\beta_{i,2}f_2+\dots+\beta_{i,K}f_K+\varepsilon_i$$
+
+$f_k$ là return của risk factor thứ $k$, và $\beta_{i,k}$ là exposure của instrument $i$ với factor đó. $\varepsilon_i$ là residual, phần mà các factor không giải thích được. Theory-driven model chọn trước các $f_k$ có tên như market hay sector. PCA rút các $f_k$ ra từ dữ liệu quá khứ.
 - Điểm mạnh: phương pháp thống kê có thể phát hiện những systematic risk factor hoàn toàn mới. Một người quan sát hợp lý sẽ thừa nhận chúng tồn tại, nhưng chúng chưa được đặt tên.
 - Hai điểm yếu:
   - Model có thể bị dữ liệu đánh lừa, tìm ra một risk factor không tồn tại đủ lâu trong tương lai để có ích.
@@ -153,6 +189,12 @@ Hình minh hoạ nằm ngay trong file này. Các khung công thức (ngoài sá
 ![Two bars of 520 data points. With daily closes they cover two years and only two points change per day. With one-minute data they cover little more than one day.](./figures/04-risk-models/fig-08-data-window.svg)
 
 *Hình 8. Vì sao cửa sổ 520 ngày thích nghi chậm, và dữ liệu một phút giúp gì. Các con số 520, 2 trên 520 và gần 400 điểm mỗi ngày là của sách. Phép tính 520 điểm ứng với khoảng 1,3 ngày là ngoài sách và chỉ đếm số điểm dữ liệu.*
+
+**Công thức (ngoài sách).** Ba phép tính đứng sau đánh đổi giữa statistical significance và adaptiveness.
+
+$$\frac{2}{520}\approx 0.38\%\qquad\qquad \mathrm{SE}\propto\frac{1}{\sqrt{n}}\qquad\qquad \frac{520}{400}=1.3$$
+
+Phép tính thứ nhất: mỗi ngày chỉ khoảng 0,38% số điểm trong cửa sổ được thay. Phép tính thứ hai: sai số chuẩn $\mathrm{SE}$ của một ước lượng giảm theo căn bậc hai của số điểm dữ liệu $n$, nên cửa sổ ngắn hơn cho ước lượng kém tin cậy hơn. Phép tính thứ ba: với khoảng 400 điểm mỗi ngày, 520 điểm chỉ ứng với khoảng 1,3 ngày nếu chỉ đếm số điểm.
 - **Lập luận bênh vực empirical.** Nếu theory-driven model đúng, thì empirical model phải bắt được cùng những hiệu ứng đó mà không cần biết trước tên factor. Nếu market risk thật sự chi phối mạnh giá cổ phiếu, empirical model sẽ nhận ra từ dữ liệu. Tác giả hỏi ngược lại: nếu dữ liệu không xác nhận theory, thì theory đó có ích gì?
 - **Thực tế quant chọn gì.** Phần lớn quant có xu hướng dùng theory-driven hơn empirical, vì họ thấy yên tâm với các khái niệm trong theory-driven risk model. Hai loại không loại trừ nhau, và quant có thể dùng kết hợp cả hai nếu thấy phù hợp.
   - Một thiểu số nhỏ còn dùng phán đoán của mình để theo dõi thị trường. Khi họ thấy rõ có một risk factor "mới" đang chi phối thị trường, ví dụ qua cách báo chí tài chính và đồng nghiệp trong ngành hành xử, họ xây một risk factor riêng để đo hiện tượng tạm thời đó. Khi yếu tố này hết quan trọng, họ gỡ nó khỏi risk model, cũng bằng phán đoán.

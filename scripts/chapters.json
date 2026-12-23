@@ -542,5 +542,45 @@
 		"chapter": 17,
 		"title": "Frontiers",
 		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch1-summary/ch1_summary.md",
+		"book": "ai-engineering",
+		"file": "01-introduction-to-building-ai-applications-with-foundation-models",
+		"chapter": 1,
+		"title": "Introduction to Building AI Applications with Foundation Models",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch2-summary/ch2_summary.md",
+		"book": "ai-engineering",
+		"file": "02-understanding-foundation-models",
+		"chapter": 2,
+		"title": "Understanding Foundation Models",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch3-summary/ch3_summary.md",
+		"book": "ai-engineering",
+		"file": "03-evaluation-methodology",
+		"chapter": 3,
+		"title": "Evaluation Methodology",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch4-summary/ch4_summary.md",
+		"book": "ai-engineering",
+		"file": "04-evaluate-ai-systems",
+		"chapter": 4,
+		"title": "Evaluate AI Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch5-summary/ch5_summary.md",
+		"book": "ai-engineering",
+		"file": "05-prompt-engineering",
+		"chapter": 5,
+		"title": "Prompt Engineering",
+		"figures": "figures"
 	}
 ]

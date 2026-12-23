@@ -10,79 +10,105 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
   subgraph S1["① Why breaks pay (17.1)"]
-    A1["Regime shift, e.g. mean-reverting → momentum:<br/>most participants caught off guard;<br/>losers hold, even add, then stop out"]
-    A2["Some of the best risk/rewards;<br/>goal: measure break likelihood<br/>and build ML features on it"]
+    A1["Regime shift, e.g. mean-reverting → momentum:<br/>most participants caught off guard;<br/>losers hold, sometimes add, then stop out"]
+    A2["Author: some of the best risk/rewards;<br/>goal: measure break likelihood<br/>and build ML features on it"]
     A1 --> A2
   end
 
-  subgraph S2["② Families (17.2, 17.4)"]
-    B1["CUSUM tests: cumulative forecast<br/>errors vs white noise"]
-    B2["Explosiveness tests: exponential growth<br/>or collapse, rallies and sell-offs;<br/>right-tail unit-root or sub/super-martingale"]
-    B1 --> B2
+  subgraph S2["② Two families of tests (17.2, 17.4)"]
+    B1["CUSUM tests: do cumulative forecast<br/>errors deviate from white noise?"]
+    B2["Explosiveness tests: also exponential<br/>growth or collapse?<br/>rallies and sell-offs"]
+    B3["Right-tail unit-root tests:<br/>assume an autoregressive form"]
+    B4["Sub/super-martingale tests:<br/>same question, other functional forms"]
+    B2 --> B3
+    B2 --> B4
   end
 
   subgraph S3["③ CUSUM tests (17.3)"]
     C1["BDE: CUSUM of recursive residuals,<br/>under H0 S_t follows N[0, t−k−1];<br/>arbitrary start point: no fix given"]
-    C2["CSW: no features, forecast no change;<br/>S_n,t vs √(b + log[t−n]), b0.05 = 4.6;<br/>arbitrary y_n, fix: sup over n"]
-    C1 --> C2
+    C2["CSW: no features, forecast no change;<br/>log-price now vs at a reference n<br/>one-sided, b0.05 = 4.6"]
+    C3["Reference level y_n is set<br/>somewhat arbitrarily"]
+    C4["S_t = sup of S_n,t<br/>over all n in [1, t]"]
+    C1 -->|"simplified"| C2
+    C2 --> C3
+    C3 -->|"fixed by"| C4
   end
 
-  subgraph S4["④ Chow-type DF (17.4.1)"]
-    D1["Δy = δ·y(t−1)·D_t[τ*] + ε, only at T;<br/>τ* unknown, fix: SDFC = sup over<br/>τ* in [τ0, 1−τ0]"]
-    D2["Assumes one break and a bubble up to<br/>the sample end; bubble-burst-bubble<br/>looks stationary to one-bubble tests"]
+  HUB{{"Date or reference point unknown:<br/>try every candidate, keep the sup"}}
+
+  subgraph S4["④ One break: Chow-type DF (17.4.1)"]
+    D1["Random walk that turns explosive<br/>at one break date: Δy = δ·y(t−1)·D_t + ε,<br/>dummy D_t = 1 from the break on"]
+    D2["Break date τ* is unknown"]
+    D3["SDFC = sup over τ* in [τ0, 1−τ0]<br/>ends trimmed so each regime has<br/>enough observations; only at T"]
+    D4["Assumes one break and a bubble up to<br/>the sample end; bubble-burst-bubble<br/>looks stationary to one-bubble tests"]
     D1 --> D2
+    D1 --> D4
+    D2 -->|"fixed by"| D3
   end
 
-  KEY{{"Break dates unknown: fit every candidate<br/>window and keep the sup (n in ③,<br/>τ* in ④, t0 in ⑤ and ⑦)"}}
-
-  subgraph S5["⑤ SADF (17.4.2, .1–.3, .6)"]
+  subgraph S5["⑤ SADF: any number of breaks (17.4.2, .1–.3, .6)"]
+    E0["Standard unit-root and cointegration tests<br/>do not effectively tell stationary from<br/>a periodically collapsing bubble"]
     E1["ADF on every window [t0, t], at every t:<br/>SADF_t = sup over t0, no assumed<br/>number of breaks; spikes in bubbles"]
-    E2["Use log prices: levels set returns' mean,<br/>not volatility; may not matter in small<br/>samples, but SADF spans decades"]
-    E3["C(T−τ+2, 2) regressions, O(n²): E-mini<br/>dollar bars, full series about 242 PFLOPs;<br/>fix: an HPC cluster may be needed (Ch 20)"]
-    E4["β below 0 steady (half-life), β = 0 unit<br/>root, β above 0 explosive"]
-    E1 --> E2 --> E3 --> E4
+    E2["Raw prices: ADF implicitly assumes return<br/>variance depends on the price level;<br/>if not, structurally heteroscedastic"]
+    E3["Log prices: level sets returns' mean, not<br/>volatility; may not matter in small<br/>samples, but SADF spans decades"]
+    E4["C(T−τ+2, 2) regressions, O(n²): E-mini<br/>dollar bars, full series about 242 PFLOPs;<br/>fix: an HPC cluster may be needed (Ch 20)"]
+    E5["β &lt; 0 steady (half-life) · β = 0 unit root<br/>β &gt; 0 explosive"]
+    E0 -->|"fixed by"| E1
+    E1 --> E2
+    E1 --> E4
+    E2 -->|"fixed by"| E3
+    E3 -->|"with zero lags"| E5
   end
 
   subgraph S6["⑥ Robust SADF (17.4.2.4–.5)"]
-    F1["sup could vary with sampling frequency<br/>and timestamps; evidence that outliers<br/>in s_t bias SADF up (Fig 17.3)"]
-    F2["QADF: quantile Q(q), spread Q(q+v) − Q(q−v)<br/>CADF: mean and spread above Q(q)<br/>e.g. q = 0.95; SADF = Q(1)"]
-    F1 --> F2
+    F1["SADF could vary significantly with<br/>sampling frequency and timestamps"]
+    F2["QADF: quantile Q(q),<br/>spread Q(q+v) − Q(q−v)<br/>e.g. q = 0.95; SADF = Q(1)"]
+    F3["CADF: mean and spread<br/>of the ADF values above Q(q)<br/>mean never above SADF"]
+    F4["(SADF − CADF mean) / CADF spread:<br/>evidence that outliers in s_t<br/>bias SADF up (Fig 17.3)"]
+    F1 -->|"fixed by"| F2
+    F1 -->|"fixed by"| F3
+    F3 --> F4
   end
 
   subgraph S7["⑦ Sub/super-martingale tests (17.4.3)"]
-    G1["Poly1, Poly2, Exp, Power trends;<br/>SMT_t = sup of abs(β)/σ over t0:<br/>growth and collapse alike"]
-    G2["σ of β falls with window length:<br/>biased towards long-run bubbles"]
-    G3["Penalty (t − t0)^φ, φ in [0, 1]:<br/>φ → 0 longer trends, φ → 1 noisier;<br/>targets a holding period"]
-    G1 --> G2 --> G3
+    G1["Trends: Poly1, Poly2, Exp, Power<br/>H1: β ≠ 0, an explosive time trend"]
+    G2["SMT_t = sup of abs(β)/σ over t0:<br/>growth and collapse alike"]
+    G3["σ of β falls with window length:<br/>biased towards long-run bubbles"]
+    G4["Penalty (t − t0)^φ, φ in [0, 1]:<br/>φ → 0 longer trends, φ → 1 noisier;<br/>targets a holding period"]
+    G1 --> G2
+    G2 --> G3
+    G3 -->|"fixed by"| G4
   end
 
   CONC(["ML features may include SMT_t<br/>estimated over a wide range of φ"])
 
-  A2 -- "two families" ---> S2
-  A2 ~~~ B1
-  B2 -- "first: CUSUM tests" ---> S3
-  B2 ~~~ C1
-  C2 -- "beyond white noise" ---> S4
-  C2 ~~~ D1
-  D2 -- "fix: scan windows" ---> KEY
-  KEY -- "every t and t0" ---> S5
-  KEY ~~~ E1
-  E4 -- "but sup is fragile" ---> S6
-  E4 ~~~ F1
-  F2 -- "beyond the ADF form" ---> S7
-  F2 ~~~ G1
-  G3 -- "so" --> CONC
+  A2 -->|"family 1"| B1
+  A2 --->|"family 2"| B2
+  B1 -->|"on regression residuals"| C1
+  B1 -->|"on price levels"| C2
+  B3 -->|"one bubble"| D1
+  B3 -->|"several bubbles"| E1
+  B4 -->|"not the ADF form"| G1
+  C4 -->|"same move later"| HUB
+  HUB -->|"over break dates τ*"| D3
+  HUB -->|"over start points t0"| E1
+  D4 -->|"three or more regimes"| E1
+  E1 -->|"takes extreme values"| F1
+  E1 -->|"same sup, with abs(β)"| G2
+  G4 -->|"tuned by φ"| CONC
+  A2 -.->|"the features sought"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class KEY key
-  class C1,D2,E3,F1,G2 trap
-  class E1,F2,G3,CONC win
+  class HUB key
+  class C1,C3,D2,D4,E0,E2,E4,F1,G3 trap
+  class C4,D3,E1,E3,F2,F3,G4,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: khi không biết break date, mọi test từ ③ tới ⑦ đều fit mọi cửa sổ ứng viên rồi lấy sup, theo $n$ ở CSW, $\tau^*$ ở SDFC và $t_0$ ở SADF, SMT. Màu đỏ (`trap`) là nhược điểm mà sách nêu. BDE ghi "no fix given" trong node, chi phí của SADF ghi "fix" trong node, còn ba nhược điểm còn lại có mũi tên tới cách sửa. Giả định chỉ có một break dẫn tới hub và SADF. Sup kém robust dẫn tới QADF và CADF. Thiên về bubble dài dẫn tới hệ số $\varphi$. Màu xanh (`win`) là câu trả lời: SADF, QADF/CADF, phạt $(t - t_0)^{\varphi}$ và các feature cho ML.
-- Hub và node đầu của ⑤ nối nhiều topic nhất: hub gom ý "scan rồi lấy sup" của ③, ④, ⑤ và ⑦, còn SADF là khuôn mà ⑥ sửa và ⑦ dùng lại với dạng hàm khác. Cách gom thành bảy topic, hub, chữ trên các cạnh và mạch "nhược điểm dẫn tới test sau" là của tôi (ngoài sách); nhãn "first: CUSUM tests" chỉ thứ tự của sách. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ. C(T−τ+2, 2) trong ⑤ là tổ hợp $\binom{T-\tau+2}{2}$, và "β below 0", "β above 0" là $\beta < 0$, $\beta > 0$.
-- Test: file này được build thành `ch17-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 10 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 7 subgraph, 19 node. Tôi đã nhìn bằng mắt phần đầu trang, gồm mục "Insights chính". Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: khi không biết điểm tham chiếu hoặc break date, test thử mọi ứng viên rồi lấy sup. Màu đỏ (`trap`) là nhược điểm mà sách nêu. Phần lớn các ô đỏ có mũi tên tới cách sửa màu xanh (`win`). Hai ô ghi cách xử lý ngay trong node: BDE ghi "no fix given", còn chi phí tính toán của SADF ghi cách sửa là HPC cluster. Ô "Assumes one break" có cách sửa nằm ở topic khác, là SADF ở ⑤. Màu xanh cũng dùng cho node kết luận về feature. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Ô "ADF on every window" ở ⑤ (định nghĩa của SADF) là node nối nhiều topic nhất. Nó nhận nhánh right-tail unit-root của ②, cách lấy sup của hub và giả định một break mà Chow-type test ở ④ không vượt qua được. Từ nó đi ra bốn hướng: chi phí tính toán, giả định ngầm khi dùng giá thô, sự kém robust ở ⑥, và cách tính SMT ở ⑦. Hub nối ba test: cách sửa của CSW ở ③, SDFC ở ④ theo $\tau^*$, và SADF ở ⑤ theo $t_0$.
+- Phần của tôi (ngoài sách) gồm cách gom thành bảy topic, ô hub và ba cạnh quanh hub. Sách nêu cách lấy sup riêng ở từng test, không gọi đó là một ý chung. Riêng SADF ở ⑤ thì sách nói là lấy cảm hứng từ Andrews [1993], nguồn của cách lấy sup trong SDFC ở ④, dù sơ đồ chỉ nối hai ô này qua hub. Cạnh nét đứt từ mục tiêu ở ① tới kết luận cũng là của tôi: sách nói tới feature ở cả Section 17.1 và 17.4.3 nhưng không tự nối hai chỗ. Trong ⑤, C(T−τ+2, 2) là tổ hợp $\binom{T-\tau+2}{2}$.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1433px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3646px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

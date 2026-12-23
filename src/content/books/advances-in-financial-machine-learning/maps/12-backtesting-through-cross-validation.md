@@ -11,72 +11,102 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 flowchart TD
   subgraph S1["① Two uses of the past (12.1)"]
     A1["Backtest: out-of-sample performance<br/>from past observations"]
-    A2["Narrow: historical simulation (WF)<br/>broad: scenarios that did not happen<br/>far less known; novel ways here"]
+    A2["Narrow: historical simulation (WF)<br/>so prevalent that 'backtest'<br/>almost means this"]
+    A3["Broad: scenarios that did not happen<br/>far less known; novel ways here"]
     A1 --> A2
+    A1 --> A3
   end
 
   subgraph S2["② Walk-forward (12.2)"]
-    B1["Pros: clear historical interpretation<br/>(paper trading); trailing data means<br/>no leakage, as long as purged"]
-    B2["Con 1: one scenario, easily overfit<br/>Con 2: data order can bias results<br/>fix: test many scenarios (③, ④)"]
-    B3["Con 3: early decisions on little data,<br/>first half uses T/4 + 3t0/4 on average<br/>longer warm-up: shorter backtest"]
-    B1 --> B2 --> B3
+    B1["WF: each decision uses only earlier data<br/>+ clear historical interpretation<br/>+ no leakage, as long as purged (Ch 7)"]
+    B2["Con 1: a single scenario is tested,<br/>the historical path<br/>it can be easily overfit"]
+    B3["Con 2: data order can bias results<br/>reversed sequence, inconsistent outcomes:<br/>evidence of overfitting"]
+    B4["Con 3: early decisions on little data,<br/>first half uses T/4 + 3t0/4 on average<br/>longer warm-up: shorter backtest"]
+    B1 --> B2
+    B1 --> B3
+    B1 --> B4
   end
 
   subgraph S3["③ Cross-validation (12.3)"]
     C1["Goal: infer future performance from<br/>out-of-sample scenarios (e.g. 2008),<br/>not historical accuracy"]
-    C2["Pros: k scenarios, equal training sets,<br/>every obs. tested once, no warm-up"]
-    C3["Cons: still one path, one forecast<br/>per obs.; leakage possible, so purge<br/>and embargo (Ch 7)"]
-    C1 --> C2 --> C3
+    C2["k scenarios, only one of them<br/>matches the historical sequence"]
+    C3["Equal training sets for every decision<br/>every obs. tested once, no warm-up"]
+    C4["Training set does not trail the testing set:<br/>leakage possible, extreme care needed<br/>purging and embargo can help (Ch 7)"]
+    C1 --> C2
+    C1 --> C3
+    C1 --> C4
   end
 
-  KEY{{"WF and CV both test a single path:<br/>one Sharpe ratio per strategy"}}
+  KEY{{"Main drawback of both WF and CV:<br/>they test a single path (12.4)<br/>one Sharpe ratio per strategy"}}
 
   subgraph S4["④ Combinatorial splits (12.4.1, 12.4.3)"]
-    D1["N groups, k tested per split<br/>splits = C(N, N−k)<br/>paths φ[N,k] = (k/N)·C(N, N−k)"]
-    D2["N = 6, k = 2: 15 splits, 5 paths<br/>(Fig 12.1, 12.2)"]
-    D3["θ = 1 − k/N, assume k ≤ N/2<br/>more paths as k → N/2, less training<br/>k = 1 is CV; k = 2 often enough"]
-    D1 --> D2 --> D3
+    D1["N groups, k tested per split<br/>all C(N, N−k) splits; each group is<br/>tested the same number of times"]
+    D2["Paths φ[N,k] = (k/N)·C(N, N−k)<br/>N = 6, k = 2: 15 splits, 5 paths<br/>(Fig 12.1, 12.2)"]
+    D3["k = 1: one path, CPCV reduces to CV"]
+    D4["Trade-off: each split trains on θ = 1 − k/N<br/>k → N/2: more paths, less training data<br/>φ has an upper bound, φ[T, T/2]"]
+    D5["Rule of thumb: k = 2, N = φ + 1 groups<br/>often enough; still trains on<br/>θ = 1 − 2/N of the data"]
+    D1 --> D2
+    D2 --> D3
+    D2 --> D4
+    D4 --> D5
   end
 
   subgraph S5["⑤ CPCV algorithm (12.4.2)"]
-    E1["groups → all splits → purge and<br/>embargo (PurgedKFold, Ch 7) →<br/>fit and forecast → build φ paths"]
-    E2["One Sharpe ratio per path:<br/>an empirical distribution,<br/>not a single Sharpe ratio"]
-    E1 --> E2
+    E1["Steps 1–3: groups → all splits →<br/>purge and embargo (PurgedKFold, Ch 7)"]
+    E2["Steps 4–5: fit and forecast on every<br/>split → build φ paths"]
+    E3["One Sharpe ratio per path:<br/>an empirical distribution,<br/>not a single Sharpe ratio"]
+    E1 --> E2 --> E3
   end
 
   subgraph S6["⑥ Why fewer false discoveries (12.5)"]
     F1["I zero-skill trials: expected max SR<br/>= E[max x]·σ[y], grows with I<br/>(Bailey et al. 2014)"]
-    F2["WF: high variance, few obs. weigh<br/>a lot; must control trials I<br/>for FWER, FDR, PBO (Ch 11)"]
-    F3["CV: fewer false discoveries than WF<br/>but one path, may be highly volatile"]
-    F4["CPCV: σ²[μ] = σ²(1 + (φ−1)ρ̄)/φ < σ²<br/>if ρ̄ < 1; less correlated paths, lower;<br/>zero variance in the limit φ → ∞"]
-    F1 --> F2 --> F3 --> F4
+    F2["WF: high variance, σ[y] ≫ 0<br/>a few observations weigh a lot<br/>on the Sharpe ratio"]
+    F5["The largest estimated SR is selected even if true SR<br/>is 0: false discoveries. WF must control for I,<br/>or FWER, FDR, PBO (Ch 11) cannot be determined"]
+    F3["CV: fewer false discoveries than WF<br/>but its estimate may be highly volatile"]
+    F4["CPCV: σ²[μ] = σ²(1 + (φ−1)ρ̄)/φ &lt; σ²<br/>if ρ̄ &lt; 1; less correlated paths, lower:<br/>fewer false discoveries than CV and WF"]
+    F1 --> F5
+    F2 --> F5
+    F5 -->|"fewer with"| F3
+    F3 -->|"fewer still with"| F4
   end
 
-  CONC(["Large φ: chance of a false discovery<br/>could be negligible; asked for CPCV, overfit<br/>WF efforts 'will be easily defeated'"])
+  J(["A journal could ask for CPCV with a given N, k:<br/>paths not known in advance, so overfitting<br/>efforts 'will be easily defeated'"])
 
-  A2 -- "narrow sense" ---> S2
-  A2 ~~~ B1
-  B3 -- "broad sense answers" ---> S3
-  B3 ~~~ C1
-  C3 -- "shared drawback" ---> KEY
-  KEY -- "CPCV: many paths" ---> S4
-  KEY ~~~ D1
-  D3 -- "run as" ---> S5
-  D3 ~~~ E1
-  E2 -- "why it helps" ---> S6
-  E2 ~~~ F1
-  F4 -- "so" --> CONC
+  CONC(["Zero variance is unachievable, but with φ<br/>large enough CPCV could make the chance<br/>of a false discovery negligible"])
+
+  A2 --->|"narrow sense"| B1
+  A3 -->|"broad sense"| C1
+  B2 -->|"k scenarios instead"| C2
+  B3 -.->|"not one sequence"| C2
+  B4 -->|"equal sets instead"| C3
+  B1 -.->|"no longer trailing"| C4
+  B2 -->|"one path"| KEY
+  C2 -->|"still one path"| KEY
+  KEY -->|"CPCV: φ paths"| D1
+  KEY -.->|"CV is this case"| D3
+  C4 -->|"same tools reused"| E1
+  D1 -->|"run as"| E1
+  D2 -->|"φ paths assembled"| E2
+  B4 -->|"source of variance"| F2
+  C3 --->|"addresses that source"| F3
+  KEY -->|"one path, may be volatile"| F3
+  E3 -->|"mean over φ paths"| F4
+  D4 -->|"φ is bounded"| CONC
+  F4 -->|"so"| CONC
+  F5 -.->|"undisclosed trials"| J
+  F4 -->|"in practice"| J
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class KEY key
-  class B2,B3,C3,F1,F2 trap
-  class D1,E2,F4,CONC win
+  class B2,B3,B4,C4,F1,F2,F5 trap
+  class D5,E3,F4,J,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: WF và CV cùng chỉ test một path, nên mỗi strategy chỉ có một Sharpe ratio. Màu đỏ (`trap`) là chỗ backtest dễ sai, kèm cách sửa ghi trong node hoặc mũi tên tới cách sửa: ba nhược điểm của WF, leakage và path duy nhất của CV, Sharpe ratio lớn nhất tăng theo số trial, và variance cao của WF. Màu xanh (`win`) là câu trả lời của CPCV: nhiều path, một phân phối Sharpe ratio thay vì một con số, và variance của mean thấp hơn. Node ③ tự ghi cách sửa leakage là purging và embargo (Ch 7).
-- Hub nối ③ với ④: nó gom nhược điểm chung mà Section 12.4 nêu làm lý do ra đời của CPCV. Node cuối của ⑥ nối công thức variance với kết luận và ứng dụng ở journal. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Ngoài sách, không vẽ trong map: theo công thức của node cuối ⑥, nếu $\bar\rho_i$ giữ nguyên trên 0 thì variance giảm về $\bar\rho_i\sigma_i^2$ chứ không về 0 (Section 12.5, Hình 6). Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ. C(N, N−k) trong node ④ là tổ hợp $\binom{N}{N-k}$.
-- Test: file này được build thành `ch12-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 6 subgraph, 19 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: nhược điểm chính mà Section 12.4 nêu cho cả WF lẫn CV, là chỉ test một path. Màu đỏ (`trap`) là chỗ backtest dễ sai: ba nhược điểm của WF, leakage của CV, và chuỗi lý do dẫn tới false discovery ở ⑥. Màu xanh (`win`) là điều CPCV mang lại, rule of thumb và hai kết luận. Mỗi trap có mũi tên tới điều đáp lại nó, hoặc ghi cách sửa trong node. Ở ⑥, hai trap đầu cùng dẫn tới trap thứ ba, ô "The largest estimated SR is selected". Ô này ghi rằng với WF bắt buộc phải kiểm soát số trial $I$, vì thiếu nó thì không thể xác định FWER, FDR hay PBO, rồi dẫn sang CV và CPCV. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nhận từ ② và ③ cùng một nhược điểm. Từ hub, một nhánh sang ④, nơi CPCV tạo ra $\varphi$ path, và một nhánh sang ⑥, nơi ước lượng từ một path duy nhất khiến CV vẫn có thể rất biến động. Ba nhược điểm của WF được đặt đối diện với các đặc điểm của CV ở ③. Ô "Con 3: early decisions on little data" còn đi thẳng xuống ⑥, vì đó là nguồn của variance cao trong WF. Ô "Training set does not trail the testing set" dẫn sang ⑤, nơi CPCV dùng lại purging và embargo.
+- Phần của tôi, không phải của sách: cách gom thành sáu topic, chữ trên các cạnh, và việc ghép từng nhược điểm của WF với từng ưu điểm của CV (sách liệt kê hai danh sách riêng). Ngoài sách, không vẽ trong map: theo công thức variance của CPCV ở ⑥, nếu $\bar\rho_i$ giữ nguyên trên 0 thì variance giảm về $\bar\rho_i\sigma_i^2$ chứ không về 0 (Section 12.5, Hình 6). Ô "Steps 1–3" ở ⑤ viết gọn: embargo chỉ áp trong trường hợp có testing sample đứng trước training sample (Section 12.4.2). C(N, N−k) trong ④ là tổ hợp $\binom{N}{N-k}$.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 27 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1666px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3524px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

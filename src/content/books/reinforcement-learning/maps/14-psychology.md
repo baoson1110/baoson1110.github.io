@@ -12,64 +12,98 @@ flowchart TD
   H{{"RL algorithms ↔ animal learning theory<br/>some correspondences borrowed, some independent<br/>RL is not meant to model animal details"}}
 
   subgraph S1["① Prediction vs control (14.1)"]
-    A1["prediction ↔ classical (Pavlovian) conditioning<br/>control ↔ instrumental conditioning<br/>key difference: reinforcer contingent on behavior?"]
+    A1["Prediction algorithms ↔ classical (Pavlovian)<br/>conditioning: both predict upcoming stimuli<br/>US comes whatever the animal does"]
+    A2["Control algorithms ↔ instrumental conditioning<br/>reinforcer contingent on behavior"]
+    A3["A convenient first approximation: classical<br/>conditioning also involves action, and both<br/>kinds are likely at work in most experiments"]
+    A1 --> A3
+    A2 --> A3
   end
 
   subgraph S2["② Classical conditioning models (14.2)"]
-    B1["US, UR, CS, CR; delay vs trace conditioning<br/>blocking and higher-order conditioning"]
-    B2["Rescorla–Wagner: learn only when surprised<br/>δ = R − v̂ ≈ LMS rule; explains blocking<br/>− trial-level, no higher-order conditioning"]
-    B3{{"TD model = TD(λ), Ch 12<br/>δ = R + γ v̂(S′) − v̂(S); γ = 0 gives RW"}}
-    B4(["bootstrapping: earlier CS takes precedence<br/>primacy overrides blocking (confirmed 1987)<br/>second-order conditioning"])
-    B5["stimulus representation shapes CR profiles<br/>CSC, microstimulus, presence<br/>far from a perfect model"]
-    B1 --> B2 --> B3 --> B4 --> B5
+    B0["CS comes to predict US: CR starts before it<br/>delay conditioning: CS lasts until US<br/>trace conditioning: gap after CS ends"]
+    B1["Blocking: light added to a trained tone<br/>gets little or no CR of its own<br/>challenges conditioning by contiguity alone"]
+    B6["Higher-order conditioning: a trained CS acts<br/>as the US for a new stimulus<br/>hard to show, especially beyond second order"]
+    B2["Rescorla–Wagner: learn only when surprised<br/>δ = R − v̂, essentially the LMS rule<br/>− trial-level, no higher-order conditioning"]
+    B3["TD model = TD(λ) (Ch 12), real-time<br/>δ = R + γv̂(S′) − v̂(S), with trace z<br/>γ = 0 gives Rescorla–Wagner, except in 2 details"]
+    B4["Bootstrapping: earlier CS takes precedence<br/>predicted: primacy overrides blocking<br/>confirmed by Kehoe et al. (1987)"]
+    B5["Far from a perfect model: CR profile depends on<br/>stimulus representation (CSC, MS, presence)<br/>no fix given; perhaps add model-based elements"]
+    B0 --> B1
+    B0 --> B6
+    B1 -->|"explained by"| B2
+    B2 -->|"extended by"| B3
+    B3 --> B4
+    B3 --> B5
+    B6 -->|"explained by"| B4
   end
 
   subgraph S3["③ Instrumental conditioning (14.3)"]
     C1["Thorndike's Law of Effect<br/>selectional + associative = search + memory<br/>exploration need not be blind groping"]
-    C2["Skinner: shaping ↔ easy-to-hard training<br/>sometimes indispensable for agents<br/>motivation ↔ state-dependent reward, values"]
-    C1 --> C2
+    C3["Rewarding situations are rare or hard<br/>to reach from the initial behavior"]
+    C4["Shaping (Skinner): reward closer and closer<br/>approximations; for agents, easy → hard tasks<br/>sometimes indispensable"]
+    C5["Motivation ↔ reward signal, which depends on<br/>state, internal parts included (hunger)<br/>value function: a more proximate motive"]
+    C1 --> C3
+    C1 --> C5
+    C3 -->|"fixed by"| C4
   end
 
   subgraph S4["④ Delayed reinforcement (14.4)"]
-    D1["credit assignment over a delay<br/>eligibility trace ↔ stimulus trace (Pavlov, Hull)"]
-    D2(["TD value function (②) ↔ conditioned reinforcement<br/>actor–critic: TD error reinforces the actor<br/>matches Hull's lengthened goal gradient"])
-    D1 --> D2
+    D1["Reinforcement arrives late: which earlier<br/>decisions get the credit? (Minsky 1961)"]
+    D2["Eligibility trace ↔ stimulus trace<br/>(Pavlov, Hull): fades with time"]
+    D3["Value function learned by TD ↔ conditioned<br/>reinforcement: almost immediate evaluation"]
+    D4["Actor–critic uses both: the critic's TD error<br/>is conditioned reinforcement for the actor<br/>matches Hull's lengthened goal gradient"]
+    D1 -->|"mechanism 1"| D2
+    D1 -->|"mechanism 2"| D3
+    D2 --> D4
+    D3 --> D4
   end
 
   subgraph S5["⑤ Cognitive maps (14.5)"]
-    E1["latent learning (Blodgett 1929, Tolman)<br/>cognitive map ↔ environment model<br/>learned by supervised learning, no reward needed"]
+    E1["Latent learning (Blodgett 1929): rats run<br/>unrewarded, then catch up quickly<br/>once food appears; challenges the S–R view"]
+    E2["Tolman's cognitive map ↔ environment model<br/>learned without reward, by supervised learning<br/>used later for planning"]
+    E1 -->|"interpreted as"| E2
   end
 
   subgraph S6["⑥ Habit vs goal-directed (14.6)"]
-    F1["model-free ↔ habitual: cached values, slow to adapt<br/>model-based ↔ goal-directed: replan on change"]
-    F2["outcome devaluation (Adams & Dickinson 1981)<br/>overtraining → habit (Adams 1982)<br/>cognitive account widely accepted, not universal"]
-    F3(["Daw, Niv, Dayan 2005: trust-based arbitration<br/>model-based early, model-free later"])
-    F1 --> F2 --> F3
+    F1["Habitual ↔ model-free: cached values or policy<br/>fast, but must re-experience a change"]
+    F2["Goal-directed ↔ model-based: replan when the<br/>model changes, no personal experience needed"]
+    F3["Outcome devaluation (Adams & Dickinson 1981):<br/>rats press less, though never ill after a press<br/>cognitive account widely accepted, not universal"]
+    F4["Overtrained rats (Adams 1982): devaluation<br/>has little effect, which suggests a habit"]
+    F5["Daw, Niv, Dayan (2005): the more trusted<br/>process acts: model-based early,<br/>model-free later"]
+    F2 --> F3
+    F1 --> F4
+    F3 -->|"train longer"| F4
+    F4 -->|"one proposed account"| F5
   end
 
-  subgraph S7["⑦ Terminology (14.7, remarks)"]
-    G1["reward signal ≠ reinforcement signal<br/>δ = primary R + conditioned γV′ − V (④)<br/>control: agent controls env, not the reverse"]
-    G2(["two-way flow of ideas will likely continue<br/>RL is not a tabula rasa view"])
-    G1 --> G2
+  subgraph S7["⑦ Terminology (remarks)"]
+    G1["Reward signal ≠ reinforcement signal<br/>TD error = primary R<br/>+ conditioned γV(S′) − V(S)"]
+    G2["Control: here the agent controls its environment<br/>in psychology, stimuli control the animal"]
+    G3["RL is more than S–R learning: also values,<br/>models, planning; one word, action, covers<br/>action, decision and response"]
   end
 
-  H ---> S1
-  A1 --->|"prediction side"| S2
-  B5 --->|"control side (①)"| S3
-  C2 --->|"delay problem"| S4
-  D2 --->|"beyond model-free"| S5
-  E1 --->|"model used for planning"| S6
-  F3 --->|"terms differ"| S7
-  A1 ~~~ B1
-  B5 ~~~ C1
-  C2 ~~~ D1
-  D2 ~~~ E1
-  E1 ~~~ F1
-  F3 ~~~ G1
+  K(["14.7: ideas flow both ways, expected to continue<br/>RL is by no means a tabula rasa view"])
+
+  H --->|"prediction"| A1
+  H --->|"control"| A2
+  A1 -->|"modeled in detail"| B0
+  A2 -->|"learn from consequences"| C1
+  C1 -->|"must act on the past"| D1
+  B0 -->|"trace gap: same problem"| D1
+  B6 -->|"instrumental version"| D3
+  C1 -.->|"memory may be a model (inferred)"| E2
+  E2 --->|"planning on it"| F2
+  E1 -->|"reward changed midway"| F3
+  A2 -.->|"control: opposite sense"| G2
+  D4 --->|"its TD error, split"| G1
+  E1 -.->|"not only S–R"| G3
+  F1 -.->|"response vs decision"| G3
+  B3 -->|"RL gives a learning model"| K
+  C4 -->|"useful for agents too"| K
+  F5 -->|"RL clarifies the question"| K
 
   class H,B3 key
-  class B2,B5 trap
-  class B4,D2,F3,G2 win
+  class B2,B5,C3,D1 trap
+  class B4,C4,D2,D3,F5,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
@@ -77,7 +111,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "RL algorithms ↔ animal learning theory" và TD model ở ②. Đỏ (`trap`) là giới hạn mà sách nêu: Rescorla–Wagner là trial-level và không có higher-order conditioning (TD model ngay bên dưới là cách sách giải quyết), và TD model "far from a perfect model", phụ thuộc mạnh vào stimulus representation (sách chỉ gợi hướng mở rộng, "perhaps" thêm yếu tố model-based, không đưa lời giải). Xanh (`win`) là kết quả: dự báo temporal primacy được thí nghiệm xác nhận, value function như conditioned reinforcement, ý tưởng phân xử của Daw, Niv và Dayan, và takeaway của 14.7.
-- **Node nối nhiều topic nhất.** TD model ở ② là gốc của higher-order conditioning trong ② và của value function như conditioned reinforcement ở ④ (ghi "(②)" trong node đó). Node value function/actor–critic ở ④ dẫn sang cognitive map ở ⑤, và cách đọc TD error như tổng của primary và conditioned reinforcement ở ⑦ quay lại chính node này (ghi "(④)").
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic chỉ đi theo thứ tự section của sách, và nhãn edge là cách tôi tóm chỗ chuyển ý (ngoài sách). Để map thành một cột, mỗi topic chỉ nối với topic kế tiếp. Vì thế edge "control side (①)" đi ra từ node cuối của ② dù quan hệ thật là giữa ① và ③, và edge "beyond model-free" từ ④ sang ⑤ là suy luận của tôi, sách không nêu quan hệ này. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Cụm "easy-to-hard training" ở ③ là cách tôi gọi điều sách mô tả.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Nền sáng ở độ rộng desktop: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, đã xem từng SVG (Hình 1–6) và toàn bộ chapter map theo từng đoạn (map là một cột, rộng 452px). Nền tối ở 375px: đã xem Hình 4, Hình 6 và phần giữa của map, chữ và mũi tên đọc được. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức trong ghi chú phạm vi, Hình 1 và phần cuối của chapter map hiển thị đúng; phần khác của bản publish chưa được xem. Ở 375px không có cuộn ngang ở cấp trang, sáu SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 3 rộng 410px nên cuộn ngang trong khung của nó, và chapter map phải cuộn ngang trong khung của nó. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "RL algorithms ↔ animal learning theory" và TD model ở ②. Đỏ (`trap`) là giới hạn hoặc vấn đề mà sách nêu, và mỗi ô đỏ có mũi tên tới cách sách xử lý, hoặc ghi trong node là chưa có cách sửa. Rescorla–Wagner là trial-level và không có higher-order conditioning, nên TD model mở rộng nó. TD model "far from a perfect model", và sách chỉ gợi ý "perhaps" thêm yếu tố model-based, không đưa cách sửa. Hai ô đỏ còn lại là reward hiếm gặp (xử lý bằng shaping) và reinforcement đến muộn (xử lý bằng hai cơ chế ở ④). Xanh (`win`) là cách xử lý hoặc kết quả. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub tách thành hai nhánh prediction và control, là hai cách ghép ở ①. Nhánh prediction đi vào classical conditioning (②), nhánh control đi vào instrumental conditioning (③). Hai nhánh gặp lại nhau ở delayed reinforcement (④), vì khoảng trễ là vấn đề của cả Law of Effect lẫn trace conditioning. TD model ở ② nối tới kết luận vì 14.7 nói rằng trong một số trường hợp, thuật toán RL đã góp phần phát triển mô hình học mới cho động vật. Lấy TD model làm ví dụ cho câu đó là cách tôi đọc. Higher-order conditioning ở ② trở lại ở ④ dưới dạng conditioned reinforcement.
+- **Nhánh cognitive map.** Latent learning ở ⑤ dẫn tới environment model, rồi planning trên model đó là cách goal-directed behavior ở ⑥ thích nghi. Cạnh "reward changed midway" dựa trên lời sách rằng outcome devaluation giống latent learning ở chỗ reward thay đổi giữa các giai đoạn.
+- **Phần không lấy từ sách.** Hai trong bốn cạnh nét đứt là do tôi nối. Cạnh "memory may be a model (inferred)" nối câu ở 14.3 rằng memory có thể có dạng environment model với cognitive map ở 14.5. Trên website (Mermaid 12.4.1), cạnh này bị vẽ thành nét liền. Cạnh "not only S–R" nối hai chỗ: 14.5 nói latent learning thách thức quan điểm S–R, còn Comments on Terminology nói RL rộng hơn học S–R, và sách không tự nối hai chỗ này. Cạnh nét liền "useful for agents too" cũng do tôi nối: 14.7 nói shaping là công cụ hiệu quả để huấn luyện agent RL, nhưng không lấy nó làm ví dụ cho dòng ý tưởng đi hai chiều. Cạnh "its TD error, split" nối hai chỗ dùng từ khác nhau: 14.4 gọi cả TD error của critic là conditioned reinforcement, còn Comments on Terminology chỉ gọi phần hiệu giá trị là conditioned và gọi R là primary. Mỗi ô giữ cách gọi của chỗ đó. Cụm "easy → hard tasks" ở ③ là cách tôi gọi điều sách mô tả. Cách gom thành bảy topic cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 1 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2038px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5506px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -12,62 +12,100 @@ flowchart TD
   H{{"Learning from interaction<br/>to maximize a numerical reward signal"}}
 
   subgraph S1["① What RL is (1.1)"]
-    A1["Problem, solution methods and field: keep apart<br/>trial-and-error search + delayed reward<br/>formalized as an incompletely known MDP (Ch 3)"]
+    A4["Trial-and-error search<br/>not told which action to take,<br/>must discover it by trying"]
+    A5["Delayed reward: an action may affect<br/>the next situation and, through it,<br/>all later rewards"]
+    A1["Formalized as optimal control of<br/>an incompletely known MDP (Ch 3)<br/>sensation, action, goal"]
     A2["Not supervised: no labeled correct actions<br/>not unsupervised: reward, not hidden structure<br/>a third paradigm, perhaps among others"]
-    A3["Exploration–exploitation dilemma<br/>neither can be pursued alone<br/>studied for decades, still unresolved"]
-    A1 --> A2 --> A3
+    A3["Exploration–exploitation dilemma<br/>neither can be pursued alone<br/>still unresolved, no fix given here"]
+    A2 -->|"a challenge only RL has"| A3
   end
 
   subgraph S2["② Examples (1.2)"]
-    B1["Chess, refinery, gazelle, robot, Phil's breakfast<br/>goal despite uncertainty, delayed effects<br/>monitor, react, improve with experience"]
+    B0["Chess, refinery, gazelle, robot, Phil's breakfast<br/>agent seeks a goal despite uncertainty"]
+    B2["Effects cannot be fully predicted:<br/>monitor and react<br/>improve with experience"]
+    B1["Actions affect future states:<br/>indirect, delayed consequences"]
+    B0 --> B2
+    B0 --> B1
   end
 
   subgraph S3["③ Four elements (1.3)"]
-    C1["Policy: perceived state → action<br/>Reward: one number per step, defines the goal"]
-    C2["Value: reward expected over the future<br/>decisions use values, not rewards<br/>much harder to estimate than rewards"]
+    C0["Reward: one number per time step<br/>defines the goal, what is good now"]
     C3["Model (optional): predicts next state, reward<br/>model-based planning vs model-free (Ch 8)"]
-    C1 --> C2 --> C3
+    C2["Value: reward expected over the future<br/>decisions use values, not rewards<br/>much harder to determine than rewards"]
+    C1["Policy: perceived state → action<br/>alone sufficient to determine behavior"]
+    C0 -->|"predicted by"| C2
+    C0 -->|"basis for changing"| C1
+    C2 -->|"guides choices"| C1
+    C3 -->|"used for planning"| C1
   end
 
   subgraph S4["④ Limits and scope (1.4)"]
-    D1["State = whatever information the agent has<br/>designing the state signal is not covered (17.3)"]
-    D2["Evolutionary methods: no value function<br/>ignore states and actions within a lifetime<br/>not covered in this book"]
-    D1 --> D2
+    D1["State = whatever information the agent has<br/>designing the state signal is not covered,<br/>except briefly in 17.3"]
+    D3["Evolutionary methods: no value function<br/>many static policies, keep the best + variants<br/>can be effective, e.g. in a small policy space"]
+    D4["Do not learn while interacting; ignore<br/>states and actions within a lifetime<br/>not covered in this book"]
+    D3 --> D4
   end
 
-  subgraph S5["⑤ Tic-tac-toe (1.5)"]
+  subgraph S5["⑤ Tic-tac-toe vs an imperfect opponent (1.5)"]
     E1["Minimax is not correct here<br/>DP needs a full spec of the opponent"]
-    E2["Table of values (③): 1 won, 0 lost or full,<br/>0.5 otherwise; mostly greedy moves,<br/>occasionally exploratory ones"]
+    E6["Evolutionary: policy fixed for many games<br/>only each game's final outcome is used<br/>even moves that never occurred get credit"]
+    E2["Table of values: 1 won, 0 lost or full,<br/>0.5 otherwise; mostly greedy moves,<br/>occasionally exploratory ones"]
     E3["TD update (Ch 6):<br/>V(S_t) ← V(S_t) + α[V(S_t+1) − V(S_t)]<br/>fixed opponent: converges if α reduced properly"]
-    E4["Uses information during play<br/>planning effects with no opponent model<br/>backgammon (about 10²⁰ states) needs generalization"]
-    E1 --> E2 --> E3 --> E4
+    E4["Learns while interacting<br/>planning effects with no opponent model"]
+    E5["Large state sets need generalization<br/>backgammon (about 10²⁰ states):<br/>same algorithm + neural network"]
+    E1 -->|"answered by"| E2
+    E6 -->|"unlike: judge each state"| E2
+    E2 --> E3
+    E3 --> E4
+    E3 --> E5
   end
 
-  subgraph S6["⑥ Early history (1.7)"]
-    F1["Optimal control: Bellman eq., DP, MDPs (1950s)<br/>Trial and error: Law of Effect, Minsky, Klopf<br/>Temporal difference: Samuel, Witten, Sutton"]
-    F2["1989 Watkins Q-learning joins the threads<br/>1992 TD-Gammon; TD and dopamine (Ch 15)"]
-    F1 --> F2
+  subgraph S6["⑥ Early history: three threads (1.7)"]
+    F1["Optimal control (1950s): Bellman eq., DP, MDPs<br/>almost all conventional methods require<br/>complete knowledge of the system"]
+    F2["Trial and error, from animal psychology<br/>Law of Effect (Thorndike, perhaps first)<br/>Minsky 1961: credit assignment"]
+    F3["Temporal difference: smaller, less distinct<br/>Samuel 1959: first to propose and implement<br/>Witten 1977: apparently first published TD rule"]
+    F5["RL confused with supervised learning<br/>partly why genuine trial-and-error research<br/>became rare in the 1960s and 1970s"]
+    F6["Klopf (1972–1982): most responsible<br/>for reviving trial and error in AI"]
+    F8["Actor–critic (1983)<br/>TD combined with trial and error"]
+    F7["Watkins's Q-learning (1989)<br/>TD and optimal control fully joined,<br/>work in all three threads integrated"]
+    F2 --> F5
+    F5 -->|"countered by"| F6
+    F6 -->|"influenced"| F8
+    F3 --> F8
+    F8 -.-> F7
+    F3 --> F7
+    F1 --> F7
   end
 
   K(["1.6: learning from direct interaction,<br/>without exemplary supervision or complete models;<br/>value functions for efficient search over policies"])
 
-  H --->|"defined in"| S1
-  H ~~~ A1
-  A3 ~~~ B1
-  A3 --->|"illustrated by"| S2
-  B1 ~~~ C1
-  B1 --->|"parts identified"| S3
-  C3 ~~~ D1
-  C3 --->|"all rely on state"| S4
-  D2 ~~~ E1
-  D2 --->|"contrasted in"| S5
-  E4 ~~~ F1
-  E4 --->|"TD's roots"| S6
-  F2 -->|"produced the field"| K
+  H -->|"by trying"| A4
+  H -->|"in the hardest cases"| A5
+  H -->|"formalized as"| A1
+  H -->|"so a paradigm apart"| A2
+  H --->|"five guiding examples"| B0
+  H -->|"signal sets the goal"| C0
+  A5 -.->|"seen in the examples"| B1
+  B1 -->|"may require planning"| C3
+  C1 -->|"takes state as input"| D1
+  C2 -->|"not strictly necessary"| D3
+  H -->|"focus excludes them"| D4
+  C2 -->|"here: chance of winning"| E2
+  C3 -.->|"model-free about opponent"| E4
+  D3 -->|"applied to this game"| E6
+  A2 -.->|"needed to generalize"| E5
+  A1 -->|"rooted in"| F1
+  A4 -->|"its own thread"| F2
+  A2 -->|"distinction blurred"| F5
+  E1 -.->|"same need in DP"| F1
+  E3 -->|"part of this thread"| F3
+  C2 -->|"key to most methods"| K
+  E4 -->|"no complete model"| K
+  F7 -->|"produced the modern field"| K
 
   class H,C2,E3 key
-  class A3,E1 trap
-  class E4,K win
+  class A3,E1,E6,F5 trap
+  class E2,E4,F6,F7,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
@@ -75,8 +113,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "learning from interaction", value function, và TD update. Đỏ (`trap`) là cái cản đường: thế khó exploration–exploitation mà sách nói vẫn chưa có lời giải, và các kỹ thuật cổ điển không giải thoả đáng tic-tac-toe (được giải quyết bằng value table và TD update ngay dưới). Xanh (`win`) là kết quả: những gì player tic-tac-toe cho thấy, và takeaway của 1.6.
-- **Node nối nhiều topic nhất.** Value function (③) xuất hiện lại trong value table của ⑤, là thứ evolutionary methods ở ④ không dùng, và nằm trong takeaway 1.6. TD update (⑤) là nhánh TD trong lịch sử ở ⑥.
-- **Edge giữa các topic.** Mỗi edge nối hai topic xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Edge nối cả topic với topic, không nối riêng node đó. Ví dụ, "illustrated by" không có nghĩa là các ví dụ minh hoạ riêng thế khó exploration–exploitation.
-- **Phần không lấy từ sách.** Edge "parts identified" là tôi suy ra: sách nêu bốn thành phần ở 1.3 nhưng không nối chúng với các ví dụ ở 1.2. Node 1.6 được đặt cuối, sau lịch sử, dù trong sách 1.6 đứng trước 1.7. Các liên kết `~~~` chỉ để xếp layout thành một cột và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, cả hai khối mermaid đều render, và tôi đã xem từng hình cùng chapter map (cả map thu nhỏ lẫn từng subgraph ở cỡ thật). Ở nền tối: đã xem Hình 1, Hình 3 và phần cuối của map. Ở 375px: ba bảng vừa khung, các hình SVG vừa khung nhưng chữ trong Hình 4 nhỏ, còn chapter map rộng 453px nên phải cuộn ngang trong khung của nó. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức inline, Hình 2 và chapter map hiển thị đúng. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "Learning from interaction", value function, và TD update. Đỏ (`trap`) là cái cản đường. Trong tic-tac-toe đó là các kỹ thuật cổ điển và evolutionary method, và cả hai có mũi tên tới bảng value. Trong lịch sử đó là việc nhầm RL với supervised learning, có mũi tên tới Klopf. Riêng thế khó exploration–exploitation ghi trong node là chưa có lời giải. Xanh (`win`) là cách xử lý hoặc kết quả. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub dẫn tới bốn topic đầu: cách sách định nghĩa RL (①), năm ví dụ (②), reward signal (③), và lý do sách không bàn evolutionary methods (④). Value function ở ③ là thứ evolutionary methods ở ④ không dùng, trở thành xác suất thắng trong bảng value ở ⑤, và nằm trong kết luận 1.6. Ba ý khác có gốc riêng trong lịch sử ở ⑥: trial-and-error search, optimal control của MDP, và TD update. Ba thread đó gặp nhau ở Q-learning của Watkins.
+- **Hai cạnh cần đọc kỹ.** Cạnh "takes state as input" vẽ từ policy, nhưng theo 1.4 value function cũng nhận state làm input, còn model có state ở cả input lẫn output. Cạnh "needed to generalize" nói về supervised learning: theo 1.5, RL cần supervised learning nhiều nhất ở việc generalize khi tập state lớn.
+- **Phần không lấy từ sách.** Năm cạnh là do tôi nối từ hai section khác nhau. Cạnh "seen in the examples" ghép delayed reward ở 1.1 với hậu quả đến muộn ở 1.2, còn sách nói về hai ý này ở hai chỗ riêng. Cạnh "same need in DP" ghép nhận xét về DP ở 1.5 với nhận xét ở 1.7 rằng phương pháp optimal control truyền thống cần tri thức đầy đủ về hệ thống. Cạnh "may require planning" ghép câu ở 1.2 rằng hậu quả đến muộn có thể cần planning với câu ở 1.3 rằng model được dùng cho planning. Cạnh "no complete model" ghép player không có model đối thủ ở 1.5 với câu ở 1.6 rằng RL không cần model đầy đủ của environment. Cạnh "produced the modern field" ghép ý ở 1.7, rằng ba thread hợp lại và tạo ra ngành RL hiện đại, với phần tổng kết ở 1.6. Hai cạnh trong ⑥ cũng có phần của tôi. Cạnh nét đứt không nhãn từ actor–critic tới Q-learning của Watkins là suy luận: sách chỉ nói công trình của Watkins mở rộng và tích hợp các công trình trước trong cả ba thread, không nêu riêng actor–critic. Nhãn "countered by" là cách tôi tóm việc Klopf nhận ra điều đang bị mất khi nghiên cứu tập trung gần như hoàn toàn vào supervised learning. Node 1.6 được đặt cuối, sau lịch sử, dù trong sách 1.6 đứng trước 1.7.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2363px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5692px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

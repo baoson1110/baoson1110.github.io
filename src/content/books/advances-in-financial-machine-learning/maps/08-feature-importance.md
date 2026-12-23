@@ -15,87 +15,102 @@ flowchart TD
     A1 --> A2
   end
 
-  KEY{{"Marcos' First Law (Snippet 8.1):<br/>Backtesting is not a research tool.<br/>Feature importance is."}}
-
   subgraph S2["② Before any backtest (8.2)"]
     B1["A classifier scores well in purged<br/>k-fold CV (Ch 7): which features drove<br/>it? maybe add signal, drop noise"]
     B2["Opens the black box: we can (and should)<br/>look at what the algorithm found"]
     B3["Then experiment on importance: over<br/>time, across instruments, asset classes,<br/>the whole investment universe"]
-    B1 --> B2 --> B3
+    B1 --> B2
+    B1 --> B3
   end
+
+  KEY(["Marcos' First Law (Snippet 8.1):<br/>Backtesting is not a research tool.<br/>Feature importance is."])
 
   HUB{{"Substitution effect (8.3): a feature's<br/>estimated importance is reduced by<br/>related ones (ML multicollinearity)"}}
 
   subgraph S3["③ MDI and MDA (8.3.1–8.3.2)"]
-    C1["MDI: in-sample, fast, trees only;<br/>importances sum to 1. Masking fix:<br/>max_features=1, zeros → NaN"]
-    C2["MDI caveats: every feature gets some<br/>importance (in-sample); biased toward<br/>some predictors (Strobl): no fix given"]
+    C1["MDI: in-sample, fast, trees only<br/>share of impurity decrease per feature,<br/>averaged over trees; sums to 1"]
+    C5["Masking: trees systematically ignore<br/>some features in favor of others<br/>fix: max_features=1 (then zeros → NaN)"]
+    C2["Every feature gets some importance<br/>(in-sample); biased toward some<br/>predictors (Strobl): no fix given"]
     C3["MDA: OOS, slow, any classifier/score<br/>fit → OOS score → permute → score loss<br/>can conclude no feature is important"]
     C4["Two identical features: MDI halves<br/>each one's importance; MDA makes both<br/>look irrelevant, even if critical"]
-    C1 --> C2 --> C3 --> C4
+    C1 --> C5
+    C1 --> C2
+    C1 --> C4
+    C3 --> C4
   end
 
   subgraph S4["④ SFI and orthogonal features (8.4)"]
+    D0["Can make us discard important features: not<br/>generally a problem for prediction, could mislead<br/>when understanding, improving, simplifying a model"]
     D1["SFI: OOS score of each feature alone<br/>no substitution effects; any classifier,<br/>any score; can conclude none important"]
     D2["Loses joint effects and hierarchical<br/>importance; scoring feature subsets gets<br/>intractable: no fix given"]
-    D3["PCA: Z = standardized X, Z′ZW = WΛ,<br/>P = ZW; keep the fewest components<br/>explaining at least 95% of variance"]
+    D3["PCA first, then MDI / MDA: Z = standardized<br/>X, Z′ZW = WΛ, P = ZW; keep the fewest<br/>components explaining at least 95%"]
     D4["Should alleviate linear substitution,<br/>not prevent all of it (partial solution);<br/>can also cut dimensionality"]
-    D1 --> D2 --> D3 --> D4
+    D0 -->|"so SFI can complement"| D1
+    D1 --> D2
+    D3 --> D4
+  end
+
+  subgraph S6["⑥ Across a universe (8.5)"]
+    F0["Importance over many instruments:<br/>at least two approaches"]
+    F1["Parallelized: λ(i,j,k) per instrument<br/>→ Λ(j,k), fast; important on many<br/>is more likely an underlying phenomenon"]
+    F2["Important features may swap ranks, raising<br/>the variance of λ(i,j,k); fix: average over<br/>a large enough universe, relatively minor"]
+    F3["Stacking (the author usually prefers it):<br/>one fit on all instruments at once;<br/>may use a lot of memory (HPC, Ch 20–22)"]
+    F4["Much larger dataset, no weighting scheme<br/>less biased by outliers or overfitting<br/>scores not averaged across instruments"]
+    F0 --> F1
+    F0 --> F3
+    F1 --> F2
+    F3 --> F4
+  end
+
+  subgraph S7["⑦ Synthetic data test (8.6)"]
+    G1["Known answer: 10 informative, 10 redundant<br/>(linear combinations), 20 noise features<br/>bagged trees (Ch 6), max_features=1"]
+    G2["MDI: all informative and redundant<br/>above the 1/40 line, except R_5<br/>(by a small margin)"]
+    G3["MDA: all I and R above noise except R_6;<br/>std somewhat higher: could go<br/>from 10 folds to 100"]
+    G4["SFI: decent, but I_6, I_2, I_9, I_1, I_3,<br/>R_5 rank below noise"]
+    G1 --> G2
+    G1 --> G3
+    G1 --> G4
   end
 
   subgraph S5["⑤ Is the ranking overfit? (8.4.2)"]
     E1["ML algorithms will always find a pattern,<br/>even a statistical fluke: be skeptical<br/>of MDI, MDA and SFI alike"]
     E2["PCA ranks features without labels;<br/>agreement with MDI / MDA / SFI is<br/>evidence it is not entirely overfit"]
     E3["Measure: weighted Kendall's tau vs<br/>inverse PCA rank. Fig 8.1: Pearson<br/>0.8491, weighted tau 0.8206"]
-    E1 --> E2 --> E3
-  end
-
-  subgraph S6["⑥ Across a universe (8.5)"]
-    F1["Parallelized: λ(i,j,k) per instrument<br/>→ Λ(j,k), fast; important on many<br/>is more likely an underlying phenomenon"]
-    F2["Substitution may swap ranks, raising<br/>the variance of λ(i,j,k); relatively minor<br/>if averaged over a large enough universe"]
-    F3["Stacking (the author usually prefers it):<br/>one fit on all instruments at once;<br/>may use a lot of memory (HPC, Ch 20–22)"]
-    F1 --> F2 --> F3
-  end
-
-  subgraph S7["⑦ Synthetic data test (8.6)"]
-    G1["Synthetic: 10 informative, 10 redundant,<br/>20 noise features; bagged trees (Ch 6)<br/>tests MDI, MDA (③) and SFI (④)"]
-    G2["MDI: all informative and redundant<br/>above the 1/40 line, except R_5<br/>(by a small margin)"]
-    G3["MDA: all I and R above noise except R_6,<br/>likely a substitution effect; std somewhat<br/>higher: could go from 10 folds to 100"]
-    G4["SFI: decent, but I_6, I_2, I_9, I_1, I_3,<br/>R_5 rank below noise, likely due to<br/>joint effects"]
-    G1 --> G2 --> G3 --> G4
+    E1 -->|"checked by"| E2
+    E2 --> E3
   end
 
   CONC(["SFI is useful as a complement to MDI<br/>and MDA: they are affected by different<br/>kinds of problems (8.6)"])
 
-  A2 -- "replace the cycle with" --> KEY
-  KEY -- "comes before any backtest" ---> S2
-  KEY ~~~ B1
-  B3 -- "methods split by" ---> HUB
-  HUB -- "affects MDI and MDA" ---> S3
-  HUB ~~~ C1
-  C4 -- "avoid or reduce it" ---> S4
-  C4 ~~~ D1
-  D4 -- "PCA ranks features too" ---> S5
-  D4 ~~~ E1
-  E3 -- "across a universe" ---> S6
-  E3 ~~~ F1
-  F3 -- "test on known data" ---> S7
-  F3 ~~~ G1
-  G4 -- "different problems" --> CONC
+  A2 -->|"the alternative"| B1
+  A2 -->|"so not a research tool"| KEY
+  B3 -->|"a much better way"| KEY
+  B1 -->|"methods split by"| HUB
+  HUB -->|"dilutes"| C1
+  HUB -->|"significantly underestimates"| C3
+  HUB -->|"why it matters"| D0
+  HUB -->|"may swap ranks"| F2
+  HUB -.->|"does not dampen scores"| F4
+  B3 -..->|"whole universe (inferred)"| F0
+  C4 -->|"partly eased by"| D3
+  D3 -->|"also ranks features"| E2
+  C5 -.->|"same setting reused"| G1
+  C4 -->|"likely explains R_6"| G3
+  D2 -->|"likely explains the six"| G4
+  C4 -->|"hurt by substitution"| CONC
+  G4 -->|"hurt by joint effects"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class KEY,HUB key
-  class A2,C2,C4,D2,E1,F2,G4 trap
-  class D4,E2,F3,CONC win
+  class A2,C2,C4,C5,D0,D2,E1,F2,G4 trap
+  class D4,E2,F4,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hai ý khung của chương: First Law (Snippet 8.1) và substitution effect, tiêu chí sách dùng để chia các method.
-- Màu đỏ (`trap`) là chỗ một cách làm hoặc một method đi sai. Thường mỗi trap có mũi tên tới cách sửa màu xanh (`win`), hoặc ghi "no fix given" trong node. Có ba ngoại lệ:
-  - *A2.* Node này dẫn tới First Law, vì sách thay vòng lặp backtest bằng feature importance chứ không sửa vòng lặp đó.
-  - *F2.* Node này ghi điều kiện sách nêu để nhược điểm tương đối nhỏ, và có mũi tên tới stacking (F3), cách tác giả thường ưa.
-  - *G4.* Node này dẫn tới kết luận, vì sách xử lý điểm yếu của SFI bằng cách dùng nó bổ sung cho MDI và MDA, không sửa nó.
-- Hub substitution effect là ý nối nhiều topic nhất: nó làm méo MDI và MDA ở ③ (C4), vắng mặt trong SFI và được giảm bằng PCA ở ④, có thể làm đổi rank ở cách parallelized ở ⑥ (F2), và nhiều khả năng giải thích R_6 ở ⑦ (G3). Ngoài sách: cách gom thành bảy topic là của tôi. Hai mũi tên "across a universe" và "test on known data" chỉ nối các topic theo thứ tự section, không phải một quan hệ sách nêu. Ghi chú "(③)" và "(④)" trong G1 thay cho mũi tên quay ngược lên. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch08-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 4 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 7 subgraph, 26 node. Tôi đã nhìn bằng mắt phần đầu trang, gồm mục "Insights chính". Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý khung của chương: First Law (Snippet 8.1) và substitution effect, tiêu chí sách dùng để chia các method. Màu đỏ (`trap`) là chỗ một cách làm hoặc một method đi sai. Mỗi ô đỏ có mũi tên tới cách sách xử lý nó, hoặc ghi "fix: …" hay "no fix given" ngay trong ô. Riêng hai ô về joint effects của SFI (ở ④ và ⑦) dẫn tới kết luận, vì sách dùng SFI để bổ sung cho MDI và MDA chứ không sửa điểm yếu đó. Màu xanh (`win`) là cách sửa, lợi ích hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub substitution effect là node nối nhiều topic nhất. Nó làm loãng importance của MDI và làm MDA đánh giá thấp đáng kể ở ③, và nó là lý do chương giới thiệu SFI ở ④. Ở ⑥, nó có thể làm các feature quan trọng đổi rank trong cách parallelized, còn trong stacking thì nó không kéo thấp score. Ô "Two identical features" ở ③ cho thấy hậu quả cụ thể. Từ ô đó có mũi tên tới PCA ở ④, tới R_6 ở ⑦ và tới kết luận. Kết luận có hai tiền đề: MDI và MDA bị ảnh hưởng bởi substitution effects, còn SFI mất joint effects. First Law nhận hai mũi tên, từ ① và từ ②.
+- Ngoài sách: cách gom thành bảy topic là của tôi. Cạnh ghi "(inferred)" từ ② sang ⑥ cũng là của tôi. Section 8.2 hỏi feature nào relevant nhất trên cả universe và Section 8.5 đưa ra cách nghiên cứu câu đó, nhưng sách không tự nối hai chỗ. Hai cạnh "so not a research tool" và "methods split by" cũng do tôi nối. Sách phát biểu First Law ngay sau khi nói feature importance là cách nghiên cứu tốt hơn nhiều so với vòng lặp backtest, chứ không suy nó trực tiếp từ nguy cơ false discovery ở ①. Sách cũng không nói thẳng rằng các method ở Section 8.3 là cách trả lời câu hỏi "feature nào tạo ra performance" của Section 8.2.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2776px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4156px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

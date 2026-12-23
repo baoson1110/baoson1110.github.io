@@ -12,73 +12,103 @@ flowchart TD
   H{{"Each update s ↦ u is a supervised training example<br/>v̂(s,w) ≈ v_π with d ≪ |S| weights<br/>one update generalizes to many states"}}
 
   subgraph T1["① Objective (9.1–9.2)"]
-    A1["Needs online learning, nonstationary targets<br/>VE(w) = Σ μ(s)[v_π(s) − v̂(s,w)]²<br/>μ = on-policy distribution"]
-    A2["Not clear VE is the right goal for control<br/>nonlinear: local optimum at best<br/>some methods may diverge"]
-    A1 --> A2
+    A0["RL needs methods that learn online from<br/>incremental data and handle<br/>nonstationary targets"]
+    A1["μ(s) = on-policy distribution<br/>fraction of time spent in each state"]
+    A2["VE(w) = Σ μ(s)[v_π(s) − v̂(s,w)]²<br/>says which errors matter most"]
+    A3["Not clear VE is the right goal for control<br/>nor what would be better<br/>no fix given, VE used for now"]
+    A1 -->|"weights the errors"| A2
+    A2 --> A3
   end
 
   subgraph T2["② Gradient vs semi-gradient (9.3)"]
-    B1["SGD (9.7): w ← w + α[U_t − v̂]∇v̂<br/>unbiased U_t = G_t → local optimum<br/>gradient MC"]
-    B2["Bootstrapping target depends on w<br/>ignores its effect on the target<br/>semi-gradient: not true gradient"]
-    B3["Yet often preferred: faster, online (Ch 6–7)<br/>semi-gradient TD(0), state aggregation"]
-    B1 --> B2 --> B3
+    B1["SGD (9.7): w ← w + α[U_t − v̂]∇v̂<br/>small steps balance errors across states"]
+    B4["Gradient MC: U_t = G_t is unbiased<br/>converges to a local optimum (decreasing α)<br/>nonlinear v̂: typically the best one can say"]
+    B2["Bootstrapping target depends on w<br/>its effect on the target is ignored<br/>semi-gradient: not true gradient descent"]
+    B3["Yet often preferred: typically faster (Ch 6–7),<br/>also continual and online<br/>e.g. semi-gradient TD(0)"]
+    B1 -->|"unbiased target"| B4
+    B1 -->|"bootstrapping target"| B2
+    B2 --> B3
   end
 
   subgraph T3["③ Linear case (9.4)"]
-    C1{{"v̂ = wᵀx(s), ∇v̂ = x(s)<br/>one optimum: gradient MC → global"}}
+    C1["v̂ = wᵀx(s), ∇v̂ = x(s)<br/>only one optimum: local = global"]
     C2["Linear TD(0) → TD fixed point w_TD = A⁻¹b<br/>A positive definite under on-policy μ"]
-    C3["VE(w_TD) ≤ 1/(1−γ) · min VE (continuing)<br/>but TD has lower variance"]
-    C4["Other update distributions:<br/>may diverge (Ch 11)"]
-    C1 --> C2 --> C3
-    C2 -.-> C4
+    C3["VE(w_TD) ≤ 1/(1−γ) · min VE (continuing)<br/>factor can be large, but TD often has<br/>vastly lower variance than MC"]
+    C4["Other update distributions: bootstrapping<br/>may diverge to infinity<br/>fix: deferred to Ch 11"]
+    C5["n-step semi-gradient TD (9.15)<br/>1000-state walk: strikingly similar<br/>to the tabular results of Ch 7"]
+    C1 --> C2
+    C2 --> C3
+    C2 -->|"if not on-policy"| C4
   end
 
   subgraph T4["④ Feature construction (9.5–9.6)"]
-    D1["Linear cannot capture interactions<br/>features = prior domain knowledge"]
-    D2["Polynomials: poor online (authors)<br/>Fourier: global, trouble at discontinuities"]
-    D3["Coarse / tile coding: overlapping fields<br/>width sets early generalization, not acuity<br/>RBF: smooth, mostly no practical gain"]
-    D4["Step size α = (τ E[xᵀx])⁻¹<br/>tile coding: α = 1/(10n)"]
-    D1 --> D2 --> D3 --> D4
+    D0["Features decide how well linear methods work<br/>an important way to add domain knowledge"]
+    D1["Linear form cannot represent<br/>interactions between features"]
+    D2["Polynomials: generally not recommended online<br/>Fourier: better, but global, trouble at<br/>discontinuities; order-n basis: (n+1)^k features"]
+    D4["Coarse coding: overlapping receptive fields<br/>width sets early generalization;<br/>acuity depends more on number of features"]
+    D5["Tile coding: offset tilings, binary features<br/>cheap and flexible; may be the most<br/>practical on sequential computers"]
+    D6["RBF: graded, smooth features<br/>main advantage rarely matters in practice"]
+    D7["Step size α = (τ E[xᵀx])⁻¹<br/>best if feature length varies little"]
+    D0 --> D1
+    D1 -->|"combined features"| D2
+    D1 -->|"combined features"| D4
+    D4 -->|"grid version"| D5
+    D4 -->|"continuous version"| D6
+    D5 -.->|"α = 1/(10n) fits (inferred)"| D7
   end
 
   subgraph T5["⑤ Beyond simple linear SGD (9.7–9.10)"]
-    E1["ANN: learns features, backprop<br/>deep nets: overfitting, vanishing gradients<br/>fixes: dropout, batch norm, residual"]
-    E2["LSTD: w = Â⁻¹b̂ directly, O(d²)<br/>most data-efficient linear TD<br/>no step size, but ε and never forgets"]
-    E3["Memory-based, kernel regression<br/>k(s,s') = x(s)ᵀx(s'): kernel trick"]
-    E1 --> E2 --> E3
+    E2["LSTD: w = Â⁻¹b̂ directly, O(d²) per step<br/>most data-efficient linear TD<br/>no step size, but ε and never forgets"]
+    E3["Memory-based: store examples, compute locally<br/>at query time; no global approximation<br/>open issue: fast enough answers"]
+    E4["Kernel k(s,s') = strength of generalization<br/>kernel trick: skip the feature space"]
+    E1["ANN: hidden layers create features<br/>automatically; trained by backpropagation"]
+    E5["Deep nets: overfitting,<br/>vanishing or exploding gradients<br/>partial fix: dropout, batch norm, residual"]
+    E3 -->|"weights by k"| E4
+    E1 --> E5
   end
 
   subgraph T6["⑥ Interest and emphasis (9.11)"]
-    F1["Interest I_t: which states we care about<br/>emphasis M_t = I_t + γⁿ M_(t−n) scales update<br/>Example 9.4: (3.5, 1.5) → (4, 2)"]
+    F1["Interest I_t: how much we care about<br/>valuing the state at time t"]
+    F2["Emphasis M_t = I_t + γⁿ M_(t−n)<br/>multiplies the learning update"]
+    F3["Example 9.4 (two-step TD): (3.5, 1.5) → (4, 2)<br/>first state, the one of interest, now exact"]
+    F1 --> F2
+    F2 --> F3
   end
 
-  W(["Linear semi-gradient n-step TD converges for all n<br/>bound tighter as n grows; very high n learns slowly<br/>some bootstrapping (n < ∞) usually preferable"])
+  W(["Linear semi-gradient n-step TD converges for all n<br/>bound tighter as n grows; very high n learns slowly<br/>some bootstrapping (n &lt; ∞) usually preferable"])
 
-  H --> T1
-  A2 -- "still minimize VE by" --> T2
-  B3 -- "simplest analyzable case" --> T3
-  C3 -- "quality depends on" --> T4
-  D4 -- "other approximators" --> T5
-  E3 -- "next: interest reweights μ" --> T6
-  F1 --> W
-
-  A2 ~~~ B1
-  B3 ~~~ C1
-  C3 ~~~ D1
-  D4 ~~~ E1
-  E3 ~~~ F1
+  H -->|"not every method fits"| A0
+  H -->|"not all states can be exact"| A2
+  H -->|"or just store examples"| E3
+  A0 -->|"SGD suits online RL"| B1
+  A2 -->|"minimized by"| B1
+  A0 -.->|"changing π: cannot forget"| E2
+  A1 -->|"needed for convergence"| C2
+  A1 -->|"reweighted by interest"| F1
+  B4 -->|"linear: reaches global"| C1
+  B2 -->|"linear: still converges"| C2
+  B4 -->|"n = ∞"| C5
+  B3 -->|"n = 1"| C5
+  C1 -->|"success depends on x(s)"| D0
+  C1 -->|"k = x(s)ᵀx(s')"| E4
+  C2 -->|"solve for it directly"| E2
+  D0 -->|"learned, not only hand-crafted"| E1
+  D5 -.->|"offsets shape the kernel"| E4
+  C5 -->|"update scaled by M"| F2
+  C3 -->|"asymptotic error"| W
+  C5 -->|"which n to use"| W
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class H,C1 key
-  class A2,B2,C4 trap
-  class C2,W win
+  class H,A1,C1 key
+  class A3,B2,C4,D1,E5 trap
+  class C2,D5,F3,W win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "mỗi update là một ví dụ huấn luyện", và dạng tuyến tính $\hat v = \mathbf{w}^\top\mathbf{x}(s)$ ở ③. Đỏ (`trap`) là cái cản đường. "Not clear VE is the right goal" và "may diverge" ở ① là những điều sách để ngỏ. "Semi-gradient: not true gradient" ở ② được giải quyết bởi kết quả TD fixed point ở ③. "May diverge" khi update theo phân phối khác được sách để lại cho Chapter 11. Xanh (`win`) là kết quả: TD fixed point, và takeaway của 9.12.
-- **Node nối nhiều topic nhất.** Dạng tuyến tính (③, C1) là nơi semi-gradient ở ② có đảm bảo hội tụ, là lý do cả ④ tồn tại (chất lượng phụ thuộc vào feature), và là nền của LSTD và kernel regression ở ⑤ ($k(s,s') = \mathbf{x}(s)^\top\mathbf{x}(s')$). On-policy distribution $\mu$ xuất hiện ở ① (định nghĩa $\overline{\text{VE}}$), ③ (điều kiện để $\mathbf{A}$ positive definite) và ⑥ (được tổng quát hoá bằng interest).
-- **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic nối cả topic với topic, theo thứ tự section của sách, và xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Gộp 9.5 với 9.6, và 9.7–9.10 vào một subgraph, là lựa chọn của tôi để giữ map dưới bảy subgraph.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, không có chữ SVG nào tràn khung (đo bằng JS), đã xem từng hình trong năm hình và toàn bộ chapter map, cả thu nhỏ lẫn từng đoạn ở cỡ thật. Ở nền tối: đã xem Hình 1 và phần giữa của map. Ở 375px: không có cuộn ngang của trang, mọi hình vừa khung nhưng chữ trong hình nhỏ (đã xem Hình 3), Bảng 1 và Bảng 3 cuộn ngang trong khung của chúng, và chapter map rộng khoảng 670px nên phải cuộn trong khung. Phép tính của Hình 1 trong `make_figures.py` in ra các số kiểm tra mỗi lần build (1,37%, 0,17%, 0,0147%, tỷ số 3,15), và chúng khớp sách. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md. Lượt này có sửa chữ trong mermaid map, và map chưa được render lại.
+- **Màu.** Vàng (`key`) là ba ý mà phần còn lại dựa vào: hub "mỗi update là một ví dụ huấn luyện", on-policy distribution $\mu$ ở ①, và dạng tuyến tính $\hat v = \mathbf{w}^\top\mathbf{x}(s)$ ở ③. Đỏ (`trap`) là cái cản đường. Ô "semi-gradient: not true gradient descent" ở ② có mũi tên tới kết quả hội tụ của trường hợp tuyến tính ở ③. Ô "Linear form cannot represent interactions" ở ④ có mũi tên tới các cách dựng feature tổ hợp. Ba ô đỏ còn lại ghi cách xử lý ngay trong ô: sách không đưa mục tiêu nào thay $\overline{\text{VE}}$, việc phân kỳ được để lại cho Chapter 11, và mạng sâu có một số kỹ thuật riêng. Xanh (`win`) là kết quả hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** On-policy distribution $\mu$ ở ① là trọng số trong $\overline{\text{VE}}$, là điều kiện để TD hội tụ ở ③, và được đặt lại trọng số bằng interest ở ⑥. Dạng tuyến tính ở ③ nhận kết quả của gradient Monte Carlo từ ②, là lý do việc chọn feature ở ④ quan trọng, và viết lại được thành kernel regression ở ⑤. TD fixed point ở ③ là nghiệm mà LSTD ở ⑤ tính thẳng.
+- **Phần không lấy từ sách.** Cạnh có chữ "(inferred)" từ tile coding tới công thức step size là phép nối của tôi: với $n$ tiling thì $\mathbf{x}^\top\mathbf{x} = n$, nên (9.19) với $\tau = 10$ cho $\alpha = 1/(10n)$. Cạnh từ hub sang ô "Memory-based" cũng là cách tôi đọc: sách chỉ nói phương pháp này lưu các ví dụ huấn luyện $s \mapsto g$. Cạnh "which n to use" xuất phát từ ô "n-step semi-gradient TD" cũng là tôi chọn: để ủng hộ một mức bootstrapping vừa phải, sách dẫn các so sánh dạng bảng ở Chapter 7 và Chapter 6, không dẫn ví dụ 1000 state. Cách gom 9.5 với 9.6, và 9.7–9.10 vào một subgraph, là của tôi. Nhãn cạnh là cách tôi tóm quan hệ mà sách nói trong chữ.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2304px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5284px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

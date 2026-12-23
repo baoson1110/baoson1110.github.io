@@ -11,8 +11,7 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 flowchart TD
   subgraph S1["① Why n-step (opening)"]
     A1["Neither MC nor one-step TD is always best<br/>the best methods are often in between"]
-    A2["One-step TD: one time step sets both<br/>how often actions change and the bootstrap span"]
-    A1 --> A2
+    A2["One-step TD: one time step sets both<br/>how often actions change and the bootstrap span<br/>so the two must be compromised"]
   end
 
   H{{"n-step return G(t:t+n)<br/>n discounted rewards + γⁿ V(S(t+n))<br/>n = 1: TD(0) … n = ∞: Monte Carlo"}}
@@ -20,64 +19,87 @@ flowchart TD
   subgraph S2["② n-step TD prediction (7.1)"]
     B1["Update V(Sₜ) at time t+n toward G(t:t+n)<br/>no update in the first n−1 steps"]
     B2["Error reduction: max error of E[G] ≤ γⁿ × that of V<br/>all n-step TD converge (technical conditions)"]
-    B3(["19-state walk: intermediate n worked best<br/>outside the book, my rerun: n = 4, α about 0.4"])
-    B1 --> B2 --> B3
+    B3["19-state walk: intermediate n worked best<br/>outside the book, my rerun: n = 4, α about 0.4"]
+    B1 -->|"tested on"| B3
   end
 
   subgraph S3["③ Control: n-step Sarsa (7.2)"]
-    C1["States → state–action pairs, ε-greedy<br/>gridworld: last n actions learned in one episode"]
-    C2["n-step Expected Sarsa: last step uses<br/>expected V(s) = Σ π(a|s) Q(s,a)"]
-    C1 --> C2
+    C1["n-step Sarsa: states → state–action pairs<br/>ε-greedy policy, update (7.5)"]
+    C3["Gridworld: one-step strengthens the last action,<br/>n-step the last n actions of the episode<br/>much more learned from one episode"]
+    C2["n-step Expected Sarsa: last step uses<br/>expected V̄(s) = Σ π(a|s) Q(s,a)"]
+    C1 --> C3
+    C1 -->|"last step: expectation"| C2
   end
 
   subgraph S4["④ Importance sampling (7.3–7.4)"]
-    D1["Weight by ρ = Π π(A|S) / b(A|S)<br/>TD: ρ(t:t+n−1), Sarsa: ρ(t+1:t+n)<br/>Expected Sarsa: one factor fewer"]
-    D2["High variance → small α → slow learning<br/>slower than on-policy: probably inevitable"]
-    D3(["Per-decision + control variate: ρ = 0 leaves<br/>the estimate unchanged, same expectation<br/>Autostep, invariant updates: possible further fixes"])
-    D1 --> D2 --> D3
+    D1["Weight the update by ρ = Π π(A|S) / b(A|S)<br/>π never takes an action: weight 0<br/>on-policy: ρ is always 1"]
+    D5["Which actions ρ corrects<br/>TD: ρ(t:t+n−1), Sarsa: ρ(t+1:t+n)<br/>Expected Sarsa: ρ(t+1:t+n−1)"]
+    D2["High variance → small α → slow learning<br/>ρ = 0 zeroes the return: could cause high variance<br/>slower than on-policy: probably inevitable"]
+    D3["Per-decision + control variate (7.13), (7.14)<br/>in (7.13), ρ = 0 leaves the estimate unchanged<br/>expected update stays the same"]
+    D4["Other possible improvements: Autostep step sizes,<br/>invariant updates (promising), usage technique"]
+    D1 --> D5
+    D1 --> D2
+    D2 -->|"reduced by"| D3
+    D2 -.->|"may also help"| D4
   end
 
   subgraph S5["⑤ Tree backup, no ρ (7.5)"]
-    E1["Target uses all leaves of the tree<br/>each weighted by π probabilities<br/>multi-step extension of Q-learning"]
-    E2["If π and b differ a lot, bootstrapping<br/>may span only a few steps even if n is large<br/>no fix given"]
-    E1 --> E2
+    E0["Off-policy over many steps without ρ?<br/>Q-learning and Expected Sarsa<br/>already do it for one step"]
+    E1["Tree backup: target uses all leaves of the tree<br/>each weighted by π probabilities<br/>multi-step extension of Q-learning"]
+    E0 -->|"answered by"| E1
   end
 
   subgraph S6["⑥ Unifying: n-step Q(σ) (7.6)"]
-    F1["σ = 1 sample (Sarsa), σ = 0 expectation (tree)<br/>chosen per step, or anywhere in [0, 1]<br/>ratios inside the return, update (7.5)"]
+    F2["Choose per step: sample the action,<br/>or take the expectation over all actions"]
+    F3["Tree-backup return rewritten with V̄:<br/>same form as (7.14), with π(A|S)<br/>in place of ρ"]
+    F1["Q(σ), (7.17): slide linearly between ρ and π(A|S)<br/>σ = 1 full sampling, σ = 0 pure expectation<br/>generalizes Expected Sarsa and Q-learning (7.7)"]
+    F2 --> F1
+    F3 -->|"σ = 0: uses π(A|S)"| F1
   end
 
-  subgraph S7["⑦ Costs (7.7)"]
-    G1["Delay of n steps, more computation and memory<br/>fix: eligibility traces (Ch 12), but always<br/>some additional computation"]
+  subgraph S7["⑦ Costs and limits (7.7)"]
+    G2["If π and b differ a lot (no fix given)<br/>ρ: probably needs new algorithmic ideas<br/>tree: may span only a few steps even if n is large"]
+    G1["Delay of n steps, more computation,<br/>and memory for the last n steps"]
+    G3["Eligibility traces (Ch 12): minimal memory and<br/>computation, but there will always be<br/>some additional computation"]
+    G1 -->|"memory, computation reduced by"| G3
   end
 
   K(["Intermediate n will typically beat both extremes<br/>costs can be well worth paying to escape<br/>the tyranny of the single time step"])
 
-  A2 -->|"motivates"| H
-  H --->|"predict v(π)"| S2
-  B3 ~~~ C1
-  B3 --->|"same idea, actions"| S3
-  C2 ~~~ D1
-  C2 --->|"learn off-policy"| S4
-  D3 ~~~ E1
-  D3 --->|"or avoid ρ"| S5
-  E2 ~~~ F1
-  E2 --->|"unify with Sarsa"| S6
-  F1 ~~~ G1
-  F1 --->|"price of n steps"| S7
-  G1 --> K
+  A1 -->|"fill the middle"| H
+  A2 -->|"bootstrap over n steps"| H
+  H --->|"target for V"| B1
+  H -->|"better in worst-state sense"| B2
+  H -->|"rewritten with Q"| C1
+  B1 -->|"off-policy: multiply by ρ"| D1
+  C1 -->|"ρ starts one step later"| D5
+  C2 -->|"last action needs no ρ"| D5
+  D2 -->|"or avoid ρ"| E0
+  C2 -->|"n = 1: same return"| E1
+  C1 -->|"every step sampled"| F2
+  C2 -->|"sampled except the last"| F2
+  E1 -->|"never sampled"| F2
+  D3 -->|"same form"| F3
+  D3 -->|"σ = 1: uses ρ"| F1
+  E1 -->|"rewritten"| F3
+  B1 -->|"must wait n steps"| G1
+  D2 -->|"if policies differ"| G2
+  E1 -->|"if policies differ"| G2
+  B3 -.->|"can potentially do better"| K
+  A2 -->|"tyranny to escape"| K
+  G3 -->|"cost that remains"| K
 
-  class H,D1,F1 key
-  class D2,E2,G1 trap
-  class B3,D3,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,F1 key
+  class A2,D2,G1,G2 trap
+  class D3,E1,G3,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "n-step return", importance sampling ratio $\rho$, và Q(σ). Đỏ (`trap`) là cái cản đường: variance cao của importance sampling (được giảm bằng control variate ngay trong cùng subgraph, theo sách là một trong vài cách), khoảng bootstrap ngắn của tree backup khi hai policy khác xa nhau (sách không đưa cách sửa), và cái giá về độ trễ, tính toán và bộ nhớ (Chapter 12 giảm nhưng không xoá). Xanh (`win`) là kết quả: $n$ trung gian tốt nhất ở random walk, control variate, và takeaway của 7.7.
-- **Node nối nhiều topic nhất.** Hub n-step return là thứ mọi subgraph dùng lại: ② dùng nó với $V$, ③ với $Q$ hoặc $\bar V$, ④ nhân nó với $\rho$, ⑤ thay đuôi của nó bằng cả cây, và ⑥ trượt giữa ③ và ⑤. Node $\rho$ ở ④ xuất hiện lại trong (7.17) của ⑥, nơi xác suất $\pi(A \mid S)$ của tree backup đứng thay cho nó.
-- **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic nối cả topic với topic, theo thứ tự section của sách; nó xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Dòng "my rerun: n = 4, α about 0.4" ở ② là kết quả simulation của tôi, ngoài sách.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, không công thức display nào tràn khung, khối mermaid render, không có cuộn ngang, chữ trong mọi SVG nằm trong khung hình (đo bằng JS), tôi đã xem Hình 2, 4, 6, 7 trong trang và cả bảy hình dưới dạng file SVG, và xem toàn bộ chapter map theo từng đoạn. Ở nền tối: đã xem Hình 2, Hình 6 và phần giữa của map. Ở 375px: mọi hình và Bảng 1 vừa khung, nhưng chữ trong các hình nhỏ; 17 trên 22 công thức display và chapter map (rộng 432px) phải cuộn ngang trong khung của chúng. Simulation của Hình 4 được kiểm tra với dạng của Figure 7.2 (n trung gian tốt nhất) mỗi lần build. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức ở 7.5, Hình 7 và chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "n-step return" và Q(σ). Đỏ (`trap`) là cái cản đường, và mỗi ô đỏ có mũi tên tới cách xử lý hoặc ghi rõ sách chưa có cách sửa. Ràng buộc của một time step được gỡ bằng n-step return. Variance cao của importance sampling được giảm bằng control variate, theo sách là một trong vài cách, hoặc tránh hẳn bằng tree backup. Cái giá về tính toán và bộ nhớ được Chapter 12 giảm nhưng không xoá. Với độ trễ $n$ bước, 7.7 không nói là Chapter 12 có giảm. Trường hợp $\pi$ và $b$ khác nhau nhiều thì sách không đưa cách sửa. Xanh (`win`) là cách sửa hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub "n-step return" nhận hai động cơ ở ①, là target của ② và được viết lại theo $Q$ ở ③. Ô "n-step Expected Sarsa" ở ③ dẫn tới ba chỗ: bớt một thừa số $\rho$ ở ④, trùng với tree backup ở ⑤ khi $n = 1$, và là một trường hợp của lựa chọn lấy mẫu hay lấy kỳ vọng ở ⑥. Ô "Tree backup" ở ⑤ và ô "Per-decision + control variate" ở ④ gặp nhau ở Q(σ), vì (7.17) trượt giữa $\rho$ và $\pi(A \mid S)$. Hai cách học off-policy ở ④ và ⑤ cũng gặp nhau ở ô "If π and b differ a lot" của ⑦.
+- **Phần không lấy từ sách.** Dòng "my rerun: n = 4, α about 0.4" ở ② là kết quả simulation của tôi. Việc gom hai giới hạn của 7.7 (một của importance sampling, một của tree backup) vào một ô là của tôi, còn từng giới hạn là của sách. Ô này dùng chung chữ "differ a lot", trong khi sách nói hai policy "rất khác nhau" với importance sampling và "khác nhau đáng kể" với tree backup. Cạnh nét đứt từ random walk ở ② tới kết luận cũng là phép nối của tôi: Example 7.1 và 7.7 nói cùng một ý, nhưng 7.7 không nhắc lại ví dụ đó. Các cạnh khác giữa hai topic dựa trên chữ của section tương ứng, và nhãn cạnh là cách tôi tóm quan hệ đó.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 23 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1925px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4767px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

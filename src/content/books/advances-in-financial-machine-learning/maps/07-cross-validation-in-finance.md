@@ -10,80 +10,110 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
   subgraph S1["① What CV is for (7.1–7.2)"]
-    A1["Standard CV fails in finance (7.1):<br/>overfitting goes undetected, and<br/>tuning makes CV add to it"]
     A2["Goal: the generalization error<br/>testing on the training data: extreme<br/>fidelity, zero forecasting power"]
-    A3["k-fold CV: each of k subsets is tested<br/>once, k×1 array of scores (Fig 7.1)<br/>each obs. in one set: prevents leakage"]
-    A4["Assumes IID draws; typically used for<br/>model development (this chapter)<br/>and backtesting (Ch 10–16)"]
-    A1 --> A2 --> A3 --> A4
+    A3["k-fold CV: each of k subsets is tested<br/>once, k×1 array of scores (Fig 7.1)<br/>each obs. in one set: to prevent leakage"]
+    A4["Assumes observations<br/>drawn from an IID process"]
+    A5["Typically used in finance for model<br/>development (this chapter), e.g. tuning,<br/>and backtesting (Ch 10–16)"]
+    A1["Standard CV fails in finance (7.1):<br/>overfitting goes undetected, and<br/>tuning makes CV add to it"]
+    A2 --> A3
+    A3 -->|"rests on"| A4
+    A3 -->|"used for"| A5
+    A5 -->|"through tuning"| A1
   end
 
   subgraph S2["② Why k-fold CV fails (7.3)"]
-    B1["k-fold evidence in finance papers:<br/>'almost certain' to be wrong"]
+    B0["k-fold evidence in finance papers:<br/>almost certain to be wrong (author)"]
     B2["Cause 2: test set used many times,<br/>multiple testing and selection bias<br/>no fix given here (Ch 11–13)"]
-    B3["Cause 1, this chapter: obs. not IID<br/>Xt ≈ Xt+1 (serial correlation)<br/>Yt ≈ Yt+1 (labels on overlapping data)"]
-    B4["Leakage: t in train, t+1 in test<br/>more likely right even if X irrelevant<br/>→ false discoveries"]
-    B5["Fix 2, avoid overfitting: early stopping<br/>(Ch 6), bagging with max_samples or<br/>sequential bootstrap (Ch 4)"]
-    B1 --> B2 --> B3 --> B4 --> B5
+    B3["Cause 1, this chapter: obs. cannot be<br/>assumed drawn from an IID process"]
+    BX["Serially correlated feature:<br/>Xt ≈ Xt+1"]
+    BY["Labels formed on overlapping data:<br/>Yt ≈ Yt+1"]
+    B0 --> B3
+    B0 --> B2
+    B3 -->|"example"| BX
+    B3 -->|"example"| BY
   end
 
   KEY{{"Leakage needs (Xi, Yi) ≈ (Xj, Yj),<br/>i in train, j in test: Xi ≈ Xj alone,<br/>or even Yi ≈ Yj alone, does not suffice"}}
 
-  subgraph S3["③ Purging (7.4, 7.4.1)"]
+  subgraph S3["③ Leakage: harm, two ways out (7.3)"]
+    L1["Leakage: t in train, t+1 in test<br/>classifier more likely right<br/>even if X is irrelevant"]
+    L2["Irrelevant X: false discoveries (the problem)<br/>predictive X: enhances an already<br/>valuable strategy"]
+    W1["Way 1: drop train i if Yi is a function of<br/>information used to determine Yj<br/>(sample uniqueness, Ch 4)"]
+    W2["Way 2: avoid overfitting, so leaks bring no profit<br/>early stopping (Ch 6); bagging with max_samples<br/>or sequential bootstrap (Ch 4)"]
+    L1 --> L2
+    L1 -->|"less likely with"| W1
+    L1 -->|"less likely with"| W2
+  end
+
+  subgraph S4["④ Purging (7.4, 7.4.1)"]
     C1["Purge train i when Yi, Yj concurrent,<br/>i.e. share at least one random draw (Ch 4)<br/>label Yj spans bars tj,0 to tj,1"]
     C2["Overlap if i starts inside j, ends<br/>inside j, or envelops j (sufficient)<br/>Snippet 7.1 getTrainTimes"]
     C3["Fig 7.2: a test set between two train<br/>sets gives two overlaps to purge"]
-    C1 --> C2 --> C3
+    C1 --> C2
+    C1 --> C3
   end
 
   DIAG{{"Leak check: raise k toward T (bars)<br/>keeps improving: leakage<br/>flat beyond some k∗: no profit from leaks"}}
 
-  subgraph S4["④ Embargo (7.4.2)"]
+  subgraph S5["⑤ Embargo (7.4.2)"]
     D1["Some cases: purging cannot stop all<br/>leakage; features often serially<br/>correlated (e.g. ARMA)"]
     D2["Embargo train obs. right after test,<br/>not before: labels ending before tj,0<br/>hold info available at test time"]
     D3["Extend Yj to tj,1 + h, then purge<br/>h ≈ 0.01T often suffices (Fig 7.3)<br/>Snippet 7.2 getEmbargoTimes"]
-    D1 --> D2 --> D3
+    D1 -->|"fixed by"| D2
+    D2 -->|"implemented as"| D3
   end
 
-  subgraph S5["⑤ The PurgedKFold class (7.4.3)"]
+  subgraph S6["⑥ The PurgedKFold class (7.4.3)"]
     E1["In general, purge and embargo on every<br/>train/test split: hyper-parameter fitting,<br/>backtesting, performance evaluation"]
     E2["Snippet 7.3 PurgedKFold extends KFold:<br/>t1 series, pctEmbargo, no shuffle,<br/>contiguous test sets"]
     E3["Left train: labels end by test start<br/>right train: after the last test label<br/>ends, plus embargo (after test only)"]
-    E1 --> E2 --> E3
+    E1 -->|"done by one class"| E2
+    E2 --> E3
   end
 
-  subgraph S6["⑥ sklearn bugs and cvScore (7.5)"]
+  subgraph S7["⑦ sklearn bugs and cvScore (7.5)"]
     F1["Must always read all the code you run:<br/>CV not perfectly implemented in sklearn"]
-    F2["Bug 1: scorers do not know classes_<br/>Bug 2: cross_val_score weights fit,<br/>not log_loss, so results differ"]
+    F2["Bug 1: scoring functions<br/>do not know classes_"]
+    F4["Bug 2: cross_val_score passes weights to<br/>fit, not to log_loss, so results differ"]
     F3["Snippet 7.4 cvScore: PurgedKFold by<br/>default, weights in fit and score,<br/>log_loss gets labels = classes_"]
-    F1 --> F2 --> F3
+    F1 --> F2
+    F1 --> F4
+    F2 -->|"fixed by"| F3
+    F4 -->|"fixed by"| F3
   end
 
   CONC(["When labels overlap: split with<br/>PurgedKFold, score with cvScore,<br/>avoid cross_val_score until fixed"])
 
-  A4 -- "IID fails in finance" ---> S2
-  A4 ~~~ B1
-  B5 -- "which pairs leak?" ---> KEY
-  KEY -- "fix 1 becomes purging" ---> S3
-  KEY ~~~ C1
-  C3 -- "is purging enough?" ---> DIAG
-  DIAG -- "where purging falls short" ---> S4
-  DIAG ~~~ D1
-  D3 -- "built into one class" ---> S5
-  D3 ~~~ E1
-  E3 -- "default splitter of" ---> S6
-  E3 ~~~ F1
-  F3 -- "so, in practice" --> CONC
+  A1 -->|"why? two causes"| B0
+  A4 -->|"does not hold in finance"| B3
+  BX -->|"X side of the pair"| KEY
+  BY -->|"Y side of the pair"| KEY
+  KEY --->|"split across the sets"| L1
+  W1 --->|"becomes purging"| C1
+  C1 -->|"is purging enough?"| DIAG
+  DIAG --->|"if leakage remains"| D1
+  BX -.->|"serial correlation again"| D1
+  C2 -->|"purge on the extended Yj"| D3
+  DIAG -->|"same check confirms h"| D3
+  A5 -.->|"both uses need it"| E1
+  C2 -->|"purge every split"| E1
+  D3 --->|"embargo every split"| E1
+  E2 --->|"default splitter of"| F3
+  E2 -->|"split"| CONC
+  F3 -->|"score"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class KEY,DIAG key
-  class B2,B4,D1,F2 trap
-  class B5,C2,D2,D3,E2,F3,CONC win
+  class A1,B2,L1,D1,F2,F4 trap
+  class W1,W2,C1,D2,D3,E2,F3,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hai hub nối các topic: điều kiện chính xác của leakage, và phép kiểm tra tăng $k$ về $T$. Màu đỏ (`trap`) là chỗ CV đi sai: nguyên nhân 2, leakage, những trường hợp purging không ngăn hết leakage, và hai bug của sklearn. Mỗi trap có mũi tên tới cách sửa màu xanh (`win`), trừ nguyên nhân 2: node của nó ghi "no fix given here", vì sách để nguyên nhân này cho Chapter 11–13.
-- Hub leakage nối ② với ③: nó nhận câu hỏi cặp observation nào gây leakage ở cuối Section 7.3, và dẫn Cách 1 sang purging. Hub leak check nối ③ với ④, vì cùng một phép kiểm tra cho biết purging đã đủ chưa và $h$ đã đủ chưa. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Node kết luận gộp khuyến nghị của Section 7.4.3 và 7.5. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch07-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 5 khối figure (tính cả sơ đồ Mermaid), 0 bảng, và chapter map đủ 6 subgraph, 24 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai hub: điều kiện chính xác của leakage, và phép kiểm tra tăng $k$ về $T$. Màu đỏ (`trap`) là chỗ CV đi sai: standard CV thất bại trong finance, nguyên nhân 2, leakage, những trường hợp purging không ngăn hết leakage, và hai bug của sklearn. Màu xanh (`win`) là cách sửa hoặc kết luận. Mỗi ô đỏ có đường dẫn tới cách sửa, trừ nguyên nhân 2: node của nó ghi "no fix given here", vì sách để nguyên nhân này cho Chapter 11–13. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub leakage nhận hai vế từ ②: feature có serial correlation cho vế $X$, label chồng nhau cho vế $Y$. Phải có cả hai vế thì mới có leakage ở ③. Hub leak check nối ④ với ⑤ bằng hai cạnh, vì cùng một phép kiểm tra cho biết purging đã đủ chưa và $h$ đã đủ chưa.
+- Ba ý quay lại ở topic khác. Serial correlation ở ② là lý do cần embargo ở ⑤. Embargo ở ⑤ được cài bằng cách kéo dài label test rồi mới chạy purging của ④. Hai chỗ dùng CV ở ① đều cần purge và embargo, như ⑥ nói.
+- Phần của tôi, không phải của sách: cách gom thành bảy topic (Section 7.3 được tách thành ② và ③), node kết luận gộp khuyến nghị của Section 7.4.3 và 7.5, và cạnh "serial correlation again" (sách nêu serial correlation ở cả Section 7.3 và 7.4 nhưng không tự nối hai chỗ). Hai cạnh "example" từ nguyên nhân 1 ở ② cũng do tôi nối: sách nêu feature có serial correlation và label chồng nhau làm ví dụ của leakage, chứ không gọi chúng là ví dụ của việc observations không IID. Việc `cvScore` sửa từng bug bằng thay đổi nào cũng là cách tôi đọc code. Sách chỉ nói Snippet 7.4 xử lý cả hai bug.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1298px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 2526px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

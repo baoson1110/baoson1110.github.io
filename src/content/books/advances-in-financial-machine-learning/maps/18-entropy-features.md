@@ -16,66 +16,91 @@ flowchart TD
   end
 
   subgraph S2["② Measuring information (18.2)"]
-    B1["H[X] = −Σ p log2 p, 0 ≤ H ≤ log2‖A‖<br/>rare outcomes carry more information"]
-    B2["Redundancy R = 1 − H / log2‖A‖<br/>MI: zero iff X, Y independent<br/>Normal: MI = −½ log(1 − ρ²)"]
+    B1["H[X] = −Σ p log2 p, 0 ≤ H ≤ log2‖A‖<br/>rare outcomes carry more information<br/>maximum when all letters equally likely"]
+    B2["Redundancy R = 1 − H / log2‖A‖"]
+    B3["Mutual information: zero iff independent<br/>linear or nonlinear association<br/>Normal: MI = −½ log(1 − ρ²)"]
     B1 --> B2
+    B1 --> B3
   end
 
-  KEY{{"Entropy rate of a string: high means<br/>little redundancy, hard to predict;<br/>low means redundant, compressible"}}
+  HUB{{"Entropy rate of a string: high means<br/>little redundancy, hard to predict;<br/>low means redundant, compressible"}}
+
+  subgraph S4["④ Encoding returns (18.5)"]
+    D0["Discretize a continuous variable: one code<br/>per value, from a finite alphabet<br/>advice: use a fracdiff series (Ch 5)"]
+    D1["Binary: sign of the return<br/>natural for price bars"]
+    D2["Two codes discard potentially useful<br/>information when return size varies widely,<br/>e.g. intraday time bars"]
+    D3["Trade or volume bars (Ch 2):<br/>steadier return size,<br/>less need for a large alphabet"]
+    D4["Quantile: equal counts per code in-sample<br/>readings tend to be higher"]
+    D5["Sigma: equal widths per code<br/>readings tend to be lower,<br/>but a rare code causes a spike"]
+    D0 --> D1
+    D1 --> D2
+    D2 -->|"partly fixed by"| D3
+    D2 -->|"more codes"| D4
+    D2 -->|"more codes"| D5
+  end
 
   subgraph S3["③ Estimating the entropy rate (18.3–18.4)"]
     C1["Plug-in: frequencies of words of length w<br/>needs w large and n ≫ w (Snippet 18.1)"]
-    C2["Lempel-Ziv, Kontoyiannis: match lengths L<br/>L / log2 n → 1/H as n → ∞<br/>N ≈ n + (log2 n)² (Snippets 18.2–18.4)"]
-    C3["Caveats: defined in the limit, odd length,<br/>final bits ignored; possible fixes: repeat<br/>the message, drop first bit, reverse it"]
-    C1 --> C2 --> C3
-  end
-
-  subgraph S4["④ Encoding returns (18.5)"]
-    D1["Binary: sign of r<sub>t</sub>, natural for price bars;<br/>loses information when |r<sub>t</sub>| varies widely<br/>partial fix: trade or volume bars (Ch 2)"]
-    D2["Quantile: equal counts, readings tend higher<br/>Sigma: equal widths, tend lower, rare codes<br/>spike; advice: fracdiff series (Ch 5)"]
-    D1 --> D2
+    C2["Lempel-Ziv dictionary: complex message,<br/>large dictionary for its length"]
+    C3["Kontoyiannis: longest match lengths L<br/>L / log2 n → 1/H as n → ∞<br/>high entropy, short matches"]
+    C4["Average log2 n / L instead: no Doeblin<br/>condition; can choose n so that<br/>N ≈ n + (log2 n)²"]
+    C5["Entropy rate is defined in the limit<br/>possible fix: repeat a short message"]
+    C6["Symmetric window: odd length drops the last bit,<br/>final bits can be ignored. Possible fix: drop the<br/>first bit; for the end bits, reverse the message"]
+    C2 -->|"used more efficiently"| C3
+    C3 --> C4
+    C3 --> C5
+    C3 --> C6
   end
 
   subgraph S5["⑤ Benchmark and meaning (18.6–18.7)"]
-    E1["IID Normal: H = ½ log(2πeσ²) ≈ 1.42<br/>Fig 18.1: 10 letters right, too few letters<br/>underestimate; σ<sub>H</sub> = e<sup>H−½</sup> / √(2π)"]
-    E2["Generalized mean: H = log of effective<br/>number N<sub>q</sub> as q → 1, so entropy is<br/>a measure of diversity"]
-    E1 --> E2
+    E1["IID Normal: H = ½ log(2πeσ²)<br/>standard Normal: H ≈ 1.42"]
+    E2["Fig 18.1: at least 10 letters gives the<br/>right answer; too few letters discard<br/>information and underestimate H"]
+    E3["Entropy-implied volatility, if returns<br/>are Normal: σ<sub>H</sub> = e<sup>H−½</sup> / √(2π)"]
+    E4["Generalized mean: H = log of effective<br/>number N<sub>q</sub> as q → 1, so entropy is<br/>a measure of diversity"]
+    E1 -->|"benchmark"| E2
+    E1 -->|"inverted"| E3
   end
 
   subgraph S6["⑥ Financial applications (18.8)"]
     F1["Market efficiency: high entropy, efficient;<br/>bubbles form in compressed (low entropy)<br/>markets, per the author"]
     F2["Fiedor: the max-entropy outcome may be<br/>the most profitable: the black swan most<br/>likely to trigger stop losses"]
-    F3["Meucci: concentration H = 1 − e<sup>−Σθ log θ</sup> / N<br/>θ = risk share of each principal component"]
-    F4["Adverse selection: quantize buy share v<sup>B</sup>,<br/>LZ entropy, its CDF as a feature<br/>(VPIN, Ch 19)"]
-    F1 --> F2 --> F3 --> F4
+    F3["Meucci, portfolio concentration:<br/>1 − e<sup>−Σθ log θ</sup> / N<br/>θ = risk share of each principal component"]
+    F4["Persistent order flow imbalance (VPIN, Ch 19):<br/>necessary, not sufficient for adverse<br/>selection; must also be hard to predict"]
+    F5["Quantize buy share v<sup>B</sup> → LZ entropy<br/>→ its CDF is a feature<br/>to predict adverse selection"]
+    F4 -->|"so measure that"| F5
   end
 
   CONC(["Entropy features: how much information<br/>and redundancy a price or order-flow<br/>string carries at each point in time"])
 
-  A2 -- "needs a measure" ---> S2
-  A2 ~~~ B1
-  B2 -- "applied to strings" --> KEY
-  KEY -- "estimate it" ---> S3
-  KEY ~~~ C1
-  C3 -- "needs encoded message" ---> S4
-  C3 ~~~ D1
-  D2 -- "check against theory" ---> S5
-  D2 ~~~ E1
-  E2 -- "used in" ---> S6
-  E2 ~~~ F1
-  E2 -. "explains Meucci" .-> F3
-  F4 -- "so" --> CONC
+  A2 --->|"needs a measure"| B1
+  B2 -->|"applied to strings"| HUB
+  B1 -->|"closed form if Normal"| E1
+  B1 -->|"as an effective number"| E4
+  HUB --->|"needs an encoding"| D0
+  HUB -->|"count words"| C1
+  HUB -->|"or track repetition"| C2
+  HUB -->|"compressible = inefficient"| F1
+  HUB -->|"measures predictability"| F5
+  C3 ---->|"tested on Normal draws"| E2
+  C3 -->|"1997 paper, proposed for prices"| F2
+  C3 -->|"estimates H[X]"| F5
+  D2 -.->|"same loss, few letters"| E2
+  D4 -.->|"same encoding (inferred)"| F5
+  E4 ---->|"links θ to entropy"| F3
+  F1 -->|"for prices"| CONC
+  F5 -->|"for order flow"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class KEY key
-  class C3,D1 trap
-  class C2,CONC win
+  class HUB key
+  class D2,C5,C6 trap
+  class D3,C3,C4,F5,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: entropy rate cao nghĩa là chuỗi ít redundancy và khó dự đoán, thấp nghĩa là chuỗi dư thừa và nén được. Mọi phần sau đều dựa trên ý này. Màu đỏ (`trap`) là hai chỗ ước lượng dễ sai, mỗi node tự ghi cách sửa sách gợi ý, ở đúng mức sách nói: "possible fixes" cho các caveat của Kontoyiannis' estimator (sách viết "a solution may be"), "partial fix" cho việc binary encoding bỏ mất thông tin (sách viết "partially address"). Màu xanh (`win`) là estimator chính của chương (LZ theo Kontoyiannis) và kết luận.
-- Hub nối ② với ③: nó biến định nghĩa entropy của một random variable thành đại lượng cần ước lượng trên một chuỗi. Node generalized mean ở ⑤ nối với hai topic: nó dẫn sang các ứng dụng ở ⑥, và cạnh nét chấm cho thấy nó giải thích định nghĩa concentration của Meucci. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch18-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 9 khối figure (tính cả sơ đồ Mermaid), 3 bảng, và chapter map đủ 6 subgraph, 17 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: entropy rate cao nghĩa là chuỗi ít redundancy và khó dự đoán, thấp nghĩa là chuỗi dư thừa và nén được. Màu đỏ (`trap`) là ba ô ghi chỗ ước lượng dễ sai. Binary encoding bỏ mất thông tin có mũi tên tới cách sửa một phần và tới hai encoding nhiều code hơn. Ba caveat của Kontoyiannis' estimator nằm trong hai node và ghi cách sửa ngay trong node, ở mức "possible fix" vì sách viết "a solution may be". Màu xanh (`win`) là cách sửa, estimator chính của chương (Kontoyiannis), feature của order flow và node kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối bốn topic: nó nhận redundancy từ ②, cần message đã encode ở ④, được ước lượng ở ③, và cho cách đọc market efficiency cùng adverse selection ở ⑥. Ô "Kontoyiannis" ở ③ là node nối nhiều thứ hai, vì chính estimator này được benchmark ở ⑤ và được dùng cho hai ứng dụng ở ⑥. Ô định nghĩa $H[X]$ ở ② đi thẳng tới hai ý của ⑤: công thức đóng của Normal và effective number. Ý effective number lại giải thích định nghĩa concentration của Meucci.
+- Phần của tôi (ngoài sách) gồm cách gom thành sáu topic, câu chữ của hub, node kết luận và hai cạnh nét đứt. Cạnh "same loss, few letters" nối hai câu mà sách viết ở hai nơi: binary encoding bỏ mất thông tin, và alphabet quá nhỏ làm mất thông tin. Cạnh "same encoding (inferred)" là nhận xét của tôi rằng bước quantize order flow giống quantile encoding. Cạnh từ ô "Kontoyiannis" sang ô "Fiedor" coi hai bài Kontoyiannis [1997] và [1998] là cùng một phương pháp, và đó cũng là cách đọc của tôi: Fiedor đề xuất dùng bài [1997], còn sách không nói hai bài liên hệ thế nào. Hai cạnh "more codes" ở ④ cũng là cách tôi nối: sách chỉ nói rằng trừ khi dùng price bars, khả năng cao là sẽ cần hơn hai code (18.5.2), rồi giới thiệu sigma encoding như một cách thay thế (18.5.3). Hub dẫn tới ④ và ③ song song; theo tôi hiểu, khi làm thật thì bước encode ở ④ đi trước bước ước lượng ở ③, dù sách trình bày ③ trước.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2877px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4451px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -9,72 +9,109 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Context C: learn U × I × C → rating (Ch 8)<br/>time: recency, period or model variable"}}:::key
+  H{{"Time and location as context (Ch 8):<br/>learn U × I × C → rating, not U × I"}}
+  T{{"Time comes in two kinds of data (9.1)<br/>dated ratings: generally much harder to use<br/>action sequences: rich literature, Web logs"}}
 
-  subgraph T1["① Recency (9.2.1)"]
-    R1["Decay: w = exp(−λ(t_f − t_uj))<br/>weights only the prediction step"]
-    R2["Item discount D_ui from deviation (Eq 9.4)<br/>window = binary decay; similarity on all data"]
-    R1 --> R2
+  subgraph S1["① Recency (9.2.1)"]
+    R0["Recent ratings matter more than old ones<br/>+ simple, easy to implement<br/>− misses finer temporal patterns"]
+    R1["Decay by age: w = exp(−λ(t_f − t_uj))<br/>weights only the prediction step"]
+    R2["Window = decay with weight 0 or 1<br/>common proposal [131]: similarity on all data,<br/>sometimes more robust on sparse ratings"]
+    R3["Discount D_ui by deviation, not by age:<br/>how far r_ui is from the user's own mean<br/>on similar items (Eq 9.4)"]
+    R0 --> R1
+    R0 --> R3
+    R1 -->|"binary case"| R2
   end
 
-  subgraph T2["② Periodic context (9.2.2)"]
-    P1["Pre-filter: keep ratings of context C<br/>− sparser data, overfitting<br/>fix: coarser hierarchy (7 AM → 6–9 AM)"]:::trap
-    P2["Post-filter: r̂_uj · P(u, j, C) or drop item<br/>uses global and pruned data"]
-    P3["Direct: user × item × context<br/>inside the model (Ch 8)"]
-    P1 --> P2 --> P3
+  subgraph S2["② Periodic context (9.2.2)"]
+    P0["Target time sets the context:<br/>hour, weekday, season, holiday"]
+    P1["Pre-filter: keep only ratings of context C,<br/>then any non-contextual model"]
+    PT["Pruned data are even sparser:<br/>overfitting, lower accuracy; hard to use for<br/>fine contexts such as day of the year"]
+    PF["Hierarchy on the context:<br/>for 7 AM, use ratings from 6 to 9 AM"]
+    P2["Post-filter: CF on all data, then re-rank by<br/>r̂_uj · P(u, j, C) or drop items<br/>uses both global and pruned data"]
+    P3["Direct: context inside the model<br/>e.g. a modified distance<br/>between users"]
+    P0 --> P3
+    P0 --> P1
+    P0 --> P2
+    P1 --> PT
+    PT -->|"eased by"| PF
+    PT -->|"no need to choose"| P2
   end
 
-  subgraph T3["③ Time-SVD++ (9.2.3)"]
-    S1["o_i(t), p_j(t), u_is(t) vary; v_js, y_hs fixed<br/>item bias: 30 bins of about 10 weeks"]
-    S2["User drift dev_i(t), β around 0.4<br/>ε_it absorbs bad days; set to 0 to predict"]
-    S3["Many parameters: overfitting risk<br/>fix: enough data (Netflix is large)"]:::trap
-    S4(["Considered state of the art:<br/>long-term trend apart from noise"]):::win
-    S1 --> S2 --> S3 --> S4
+  subgraph S3["③ Time-SVD++ (9.2.3)"]
+    V1["SVD++ (Ch 3) with parameters that change:<br/>o_i(t), p_j(t), u_is(t)<br/>item factors v_js, implicit feedback y_hs: fixed"]
+    V2["Item bias: time bins, 30 on Netflix<br/>works because most items usually<br/>have enough ratings"]
+    V3["User bias, factors: drift dev_i(t) + daily noise ε<br/>many users may have too few ratings for bins<br/>ε absorbs bad days, set to 0 to predict"]
+    V4["Many more parameters than Ch 3 models<br/>fix: enough data, a problem on small sets"]
+    V5(["Considered state of the art: separates<br/>long-term trends from noise,<br/>has forecasting built in"])
+    V1 --> V4
+    V1 --> V2
+    V1 --> V3
+    V2 -->|"item trend"| V5
+    V3 -->|"drift apart from noise"| V5
   end
 
-  subgraph T4["④ Markov models (9.3.1)"]
-    M1["Order-k state = last k actions<br/>P(σ | S) = f(S, σ) / F(S), Laplacian smoothing"]
-    M2["States grow as (size of Σ)^k; uncovered tests<br/>fix: back off to lower order"]:::trap
-    M3["Selective pruning: support, confidence, error<br/>error pruning gave the greatest advantage"]:::win
-    M1 --> M2 --> M3
+  subgraph S4["④ Markov models (9.3.1)"]
+    M1["Order-k: state = the last k actions<br/>P(σ | S) = f(S, σ) / F(S), take the top r<br/>short memory: often a fair approximation"]
+    M2["Up to |Σ|^k states, many rare or never seen:<br/>costly training, estimates may be unreliable,<br/>uncovered test sequences"]
+    M3["Laplacian smoothing if F(S) is small<br/>uncovered: use the highest order<br/>that covers the test, down to order 1"]
+    M4["Prune states by support, confidence or error<br/>error pruning (vs lower orders) gave<br/>the greatest advantage in [182]"]
+    M1 --> M2
+    M2 -->|"eased by"| M3
+    M2 -->|"cut by"| M4
   end
 
-  subgraph T5["⑤ Sequential patterns (9.3.2)"]
-    Q1["Subsequence allows gaps; rule a1…ak ⇒ ak+1<br/>needs min support s and min confidence c"]
-    Q2["Rank consequents by confidence<br/>long sequences: max gap δ, recent window"]
+  subgraph S5["⑤ Sequential patterns (9.3.2)"]
+    Q1["Rules a₁…a_k ⇒ a_k+1, gaps allowed<br/>keep those with support ≥ s, confidence ≥ c<br/>temporal version of rule-based CF (Ch 3)"]
+    Q2["Match the test sequence, then<br/>rank consequents by confidence"]
+    Q3["Very long sequences<br/>fix: maximum gap δ, or only a recent<br/>window of the test sequence"]
     Q1 --> Q2
+    Q1 --> Q3
   end
 
-  subgraph T6["⑥ Location (9.4)"]
-    L1["Preference locality: users spatial<br/>LARS pyramid tree, 4^h cells, CF per cell"]
-    L2["Travel locality: items spatial<br/>r̂ − F(Δ); F heuristic, likely data-specific"]
-    L3["Both: pyramid by home address,<br/>then travel penalty by query location"]
-    L1 --> L2 --> L3
+  subgraph S6["⑥ Location (9.4)"]
+    L1["Preference locality: location of the user<br/>Wisconsin prefers War, Florida Fantasy"]
+    L2["Travel locality: location of the item<br/>r̂_ij − F(Δ): CF on all data, then a penalty<br/>the best F is an open problem"]
+    LT["One slice per state is rather crude,<br/>but a small region may have<br/>too few ratings to be robust"]
+    LF["LARS pyramid tree: 4^h cells at level h,<br/>one CF model per cell; a query uses<br/>the lowest maintained cell"]
+    L3["Both: pyramid tree by home location,<br/>then travel penalty by query location"]
+    L1 --> LT
+    LT -->|"handled by"| LF
+    LF -->|"first"| L3
+    L2 -->|"then"| L3
   end
 
-  C(["Time and location as context:<br/>ratings get weights or models; actions get sequences"]):::win
+  C(["Time and location are largely context (9.5),<br/>but forecasting and sequence methods do not<br/>easily generalize to other contexts (9.1)"])
 
-  H --->|"weight by age"| T1
-  R2 --->|"window ≈ pre-filter"| T2
-  P3 --->|"add forecasting"| T3
-  S4 --->|"no ratings, only actions"| T4
-  M3 --->|"allow gaps"| T5
-  Q2 --->|"location as context"| T6
-  L3 --> C
-
-  R2 ~~~ P1
-  P3 ~~~ S1
-  S4 ~~~ M1
-  M3 ~~~ Q1
-  Q2 ~~~ L1
+  H -->|"time"| T
+  H -->|"location of user"| L1
+  H -->|"location of item"| L2
+  T --->|"weight by age"| R0
+  T -->|"season as context"| P0
+  T -->|"variable of the model"| V1
+  T -->|"last k actions"| M1
+  T --->|"frequent subsequences"| Q1
+  R2 -->|"can be seen as a case of"| P1
+  R0 -->|"lacks forecasting"| V1
+  P1 -->|"same slice, by place"| LT
+  PF -.->|"hierarchy again"| LF
+  P2 -.->|"also adjusts after (inferred)"| L2
+  V5 -->|"forecasting"| C
+  M1 -->|"sequence method"| C
+  Q1 -->|"sequence method"| C
+  L3 -->|"special case of Ch 8"| C
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,T key
+  class PT,V4,M2,Q3,LT trap
+  class PF,P2,V5,M3,M4,LF,C win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý gốc của chương: thời gian và vị trí là context, nên bài toán là học ánh xạ từ $U \times I \times C$ sang rating. Đỏ (`trap`) là ba chỗ dễ hỏng mà sách nêu: pre-filtering làm dữ liệu thưa, time-SVD++ có rất nhiều tham số, và số state của Markov model tăng theo hàm mũ. Cách sách xử lý ghi ngay trong node bằng "fix:", và với Markov model còn có node M3 (pruning) ngay sau. Xanh (`win`) là các kết luận của sách: time-SVD++ được xem là state-of-the-art, error pruning cho lợi thế lớn nhất, và node kết luận ở cuối.
-- Các node nối nhiều topic nhất là R2 (window là decay nhị phân, đồng thời là một dạng pre-filtering, nối ① với ②), P3 (sau ba cách xử lý periodic context là model có forecasting) và S4 (từ rating chuyển sang chuỗi hành động). Các cạnh giữa các subgraph theo thứ tự section của sách. Nhãn "add forecasting", "no ratings, only actions" và "allow gaps" là cách tôi đọc mối nối giữa hai section (ngoài sách), dựa trên các câu so sánh của §9.1, §9.2 và §9.3.1.2. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột và không được vẽ ra. Cách gom node thành sáu topic là của tôi (ngoài sách).
-- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 369 công thức không có lỗi KaTeX, mermaid block có SVG, trang không cuộn ngang. Đã xem từng SVG ở bề rộng 820px (hình hiện đúng cỡ gốc 600–680px như ở desktop; bản 1280px không chụp được trọn vì pane hẹp) và sửa năm chỗ: Hình 2 tràn mép phải, nhãn vòng tự lặp ở Hình 4, hai nhãn đè đường ở Hình 5, dòng support bị dính chữ ở Hình 6, điểm query nằm trên ranh giới ô ở Hình 7. Chapter map xem toàn cảnh và từng subgraph: một cột, tiêu đề subgraph đọc đủ. Dark mode: đã xem chapter map, Hình 3 và Hình 4, mũi tên và chữ đều thấy rõ. Ở 375px: mọi hình vừa chiều ngang (đo bằng script), và Hình 2 được vẽ lại thành ba cột hẹp để đọc được. Các hình khác bị thu còn khoảng một nửa cỡ gốc nên chữ nhỏ; chỉ Hình 2, Hình 3 và các bảng được chụp màn hình ở bề rộng này. Bảng 1 và Bảng 4 được rút về ba cột, bốn bảng đều không bị ép thành một từ một dòng. Chapter map cuộn ngang trong khung của nó.
+- **Màu.** Vàng (`key`) là hai ý khung: thời gian và vị trí là context, và thời gian đến dưới hai loại dữ liệu (rating có ngày tháng và chuỗi hành động). Đỏ (`trap`) là chỗ dễ hỏng, phần lớn là do quá ít dữ liệu cho một context hẹp hay một state hiếm. Mỗi ô đỏ có mũi tên tới cách sách xử lý, hoặc ghi "fix:" ngay trong ô. Xanh (`win`) là cách xử lý hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Nút nối nhiều topic nhất.** Hub "Time comes in two kinds of data" tách thành năm hướng. Ba hướng dùng rating có ngày tháng: trọng số theo tuổi (①), context chu kỳ (②), biến của model (③). Hai hướng dùng chuỗi hành động: Markov model (④) và sequential pattern (⑤). Năm topic này là các lựa chọn song song, không phải các bước nối tiếp nhau. Ô "Pre-filter" ở ② nhận window ở ①, vì sách nói có thể xem window là trường hợp đặc biệt của pre-filtering hay post-filtering, và sơ đồ chỉ vẽ vế pre-filtering. Ngoài ra, cách cắt lát của pre-filtering được dùng lại theo vị trí ở ⑥.
+- **Kết luận.** Ô cuối nhận ba loại tiền đề. Vị trí là một trường hợp của context ở Ch 8. Forecasting ở ③ và các phương pháp chuỗi ở ④ ⑤ thì không dễ mang sang context khác, và đó là một lý do sách tách thời gian thành chương riêng.
+- **Phần của tôi, không phải của sách.** Cách gom thành sáu topic là của tôi. Cạnh "also adjusts after (inferred)" là nhận xét của tôi: travel penalty chỉnh rating sau khi CF đã chạy trên toàn bộ dữ liệu, giống post-filtering, nhưng sách không gọi nó như vậy. Cạnh "hierarchy again" cũng là tôi nối: §9.2.2.1 dùng hierarchy cho giờ, §9.4 dùng taxonomy phân cấp cho vùng lưới, và sách không so hai chỗ. Cạnh "same slice, by place" nối hai mục mà sách đều dẫn về cách reduction ở Ch 8, nhưng không nối trực tiếp với nhau. Cạnh "handled by" cũng là cách tôi nối: §9.4.1 trình bày pyramid tree của LARS ngay sau sự đánh đổi giữa độ chi tiết và lượng rating, nhưng không nói cấu trúc này giải quyết xong sự đánh đổi đó. Việc gộp một câu của §9.5 và một câu của §9.1 vào ô kết luận cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3098px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4924px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

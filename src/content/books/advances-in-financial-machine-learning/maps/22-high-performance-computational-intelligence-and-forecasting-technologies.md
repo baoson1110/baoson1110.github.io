@@ -11,75 +11,110 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 flowchart TD
   subgraph S1["① Why CIFT<br/>(22.1–22.2)"]
     A1["Flash Crash, May 6 2010: DJIA nearly −10%<br/>regulators' report took about 5 months;<br/>data volume (about 20 TB) blamed"]
-    A2["NERSC routinely handles hundreds of TB<br/>in minutes → CIFT at LBNL:<br/>HPC tools for streaming data"]
-    A1 --> A2
+    A2["NERSC routinely handles hundreds of TB<br/>in minutes; authors: market data<br/>should have been no problem"]
+    A3["CIFT at LBNL: HPC tools and techniques<br/>for analyzing streaming data"]
+    A1 -->|"authors' reply"| A2
+    A2 --> A3
   end
 
-  H{{"Streaming data needs timely answers;<br/>few objects at a time → split one<br/>time step across many cores"}}
+  H{{"Streaming data (22.3): timely answers needed;<br/>few objects at a time → split the analysis<br/>of one object across many cores"}}
 
   subgraph S2["② HPC vs cloud<br/>(22.3–22.4)"]
-    B1["Cloud: throughput on independent objects<br/>HPC: large-scale simulation<br/>authors believe HPC offers more for streams"]
-    B2["Same commodity parts; differ in storage<br/>(outside vs on the nodes) and network"]
-    B3["Virtualization overhead (circa 2010):<br/>2–10× slower in text; PARATEC 53×<br/>authors: will shrink, some will remain"]
-    B4["Cost: cloud 50% to 7× dearer<br/>(Magellan 2011, Holzman 2017, NAS 2016)"]
-    B1 --> B2 --> B3 --> B4
+    B1["Cloud: built for many independent objects,<br/>throughput, not real-time response<br/>HPC: typically large-scale simulation"]
+    B2["Neither is ideal for streams, but authors<br/>believe HPC has more to offer"]
+    B3["Same commodity parts, arranged differently:<br/>HPC storage outside the nodes, strong network;<br/>cloud storage on the nodes"]
+    B4["Cloud virtualization adds overhead<br/>fix: research to reduce it; authors:<br/>some will inevitably remain"]
+    B6["Scientific codes slower on commercial cloud,<br/>circa 2010: 2–10× in the text, untuned instances;<br/>PARATEC 53× (network virtualization)"]
+    B5["Cost: cloud may cost 50% more, in some cases<br/>up to 7× (Magellan 2011, Holzman 2017, NAS 2016)"]
+    B1 --> B2
+    B1 -->|"hardware"| B3
+    B1 -->|"software layer"| B4
+    B1 -->|"economics"| B5
+    B3 -.->|"can affect speed"| B6
+    B4 -->|"likely the bigger cause"| B6
   end
 
   subgraph S3["③ HPC software<br/>(22.5)"]
-    C1["MPI: point-to-point + collective messages<br/>authors: all HPC systems support it"]
-    C2["HDF5: arrays in data sets and groups<br/>compression → less network traffic, I/O"]
-    C3["In situ (ADIOS): analyze the I/O stream,<br/>drop irrelevant data in flight<br/>CPU ×2 per 18 months, disk < 5% a year"]
-    C4["Convergence with cloud appears inevitable<br/>authors: keep the HPC tools' advantages"]
-    C1 --> C2 --> C3 --> C4
+    C0["The real power of supercomputers lies<br/>in their specialized software (authors)"]
+    C1["MPI: processors exchange data,<br/>point-to-point and collective;<br/>all HPC systems support it"]
+    C2["HDF5: arrays in data sets and groups<br/>compression → less network traffic, less I/O"]
+    C3["In situ (ADIOS): analyze the I/O stream,<br/>drop irrelevant data in flight<br/>CPU ×2 per 18 months, disk &lt; 5% a year"]
+    C4["Convergence with cloud software appears<br/>inevitable; authors: keep the advantages<br/>of these HPC tools"]
+    C0 --> C1
+    C0 --> C2
+    C0 --> C3
+    C0 -->|"small market, pressure"| C4
   end
 
   subgraph S4["④ Science use cases<br/>(22.6.1–22.6.3)"]
-    D1["Supernova (PTF): images every 45 min,<br/>automated ML classification, 3.8% error;<br/>SN 2011fe found 11 h after explosion"]
-    D2["Fusion blobs (KSTAR): 10–30 min per run gap<br/>ICEE + ADIOS in transit; MPI + shared memory<br/>blobs found in a few ms per time step"]
-    D3["Electricity baseline: GTB needs lagged usage<br/>→ errors accumulate after a month or so"]
-    D4["LTAP: daily use piecewise linear in temperature,<br/>split by a fixed hourly profile<br/>active-group cut 0.164 kWh vs 0.277 / 0.198"]
-    D1 --> D2 --> D3 --> D4
+    D0["Data-driven research: many recent<br/>advances are based on machine learning"]
+    D1["Supernova (PTF): too many images to inspect,<br/>automated ML classification, 3.8% error;<br/>SN 2011fe found 11 h after first evidence"]
+    D2["Fusion blobs (KSTAR): 10–30 min between runs<br/>blobs found in a few ms per time step"]
+    D3["Electricity baseline: best ML model, GTB,<br/>needs lagged usage; with predicted lags errors<br/>accumulate, unrealistic after about a month"]
+    D4["LTAP: daily use piecewise linear in temperature,<br/>assumed fixed hourly profile; active-group cut<br/>0.164 kWh vs 0.277 / 0.198 (control group)"]
+    D0 --> D1
+    D0 --> D3
+    D3 -->|"fixed by white-box"| D4
   end
 
   subgraph S5["⑤ Flash Crash indicators<br/>(22.6.4–22.6.5)"]
-    E1["VPIN (Ch 19) + HHI variant (fragmentation)<br/>in C++ with MPI; 10 years of SP500 data"]
-    E2["HDF5 vs ASCII: 21× (603.98 s vs about 3.5 h)<br/>512 cores: 2.58 s (234×); indexing: 3.7×"]
-    E3["VPIN on 100 futures, 67 months: 720×<br/>(18 min → 1.5 s, no parallelization)"]
-    E4["False positive rate 20% → 7%,<br/>one parameter set for all contracts"]
-    E1 --> E2 --> E3 --> E4
+    E1["Early-warning indicators: VPIN (Ch 19)<br/>and an HHI variant (market fragmentation),<br/>in C++, for the earliest possible signal"]
+    E2["10 years of S&amp;P 500 trades, HDF5 vs ASCII:<br/>21× (603.98 s vs about 3.5 h)<br/>512 cores: 2.58 s (234×)"]
+    E3["VPIN on 100 futures, 67 months: 720×<br/>(about 18 min → 1.5 s per contract)<br/>better algorithm, no parallelization"]
+    E4["Finer parameter search: false positive<br/>rate 20% → 7%, one parameter set<br/>for all contracts"]
+    E5["Events are intrinsic: CDF threshold<br/>0.9 → 0.99 changes their number<br/>only slightly, not by 10×"]
+    E1 --> E2
+    E1 --> E3
+    E3 -->|"faster program allows"| E4
+    E3 -->|"faster program allows"| E5
   end
 
   subgraph S6["⑥ High-frequency events<br/>(22.6.6)"]
-    F1["Non-uniform FFT, natural gas futures 2012:<br/>top peaks 366 (leap year), 732, 52"]
-    F2["Once-per-minute peak > 10× neighbours<br/>authors: strong evidence of TWAP (Ch 19)"]
-    F1 --> F2
+    F0["HFT is widespread: cascading effects like<br/>the Flash Crash may become more likely"]
+    F1["Trades uneven in clock time → non-uniform FFT<br/>natural gas futures 2012; expected peaks<br/>366 (leap year), 732, 52 validate it"]
+    F3["High-frequency components increasingly<br/>prominent: strong evidence of HFT"]
+    F4["Once-per-minute peak &gt; 10× neighbours:<br/>strong evidence of TWAP (Ch 19)"]
+    F0 --> F1
+    F1 --> F3
+    F1 --> F4
   end
 
-  W(["Authors: HPC better suited than cloud<br/>for complex, time-critical analytics;<br/>cost edge anticipated; call to collaborate"])
+  W(["Authors: HPC better suited than cloud<br/>for complex, time-critical analytics;<br/>call to collaborate (22.7)"])
 
-  A2 -- "streams + deadlines" --> H
-  H -- "which platform?" ---> S2
-  B4 -- "software may matter more" ---> S3
-  C3 -- "ICEE engine, MPI" ---> S4
-  D4 -. "back to finance" .-> S5
-  E4 -- "volume vs clock time" ---> S6
-  F2 -- "authors conclude" --> W
-  A2 ~~~ H
-  B4 ~~~ C1
-  C4 ~~~ D1
-  D4 ~~~ E1
-  E4 ~~~ F1
+  A3 -->|"streams with deadlines"| H
+  A1 -->|"original motivation"| E1
+  A1 -.->|"similar effects may recur"| F0
+  A3 -->|"source of many cases"| D0
+  H -->|"two reasons for HPC"| B2
+  H -->|"could be critical here"| B4
+  H -->|"early signal needed"| E1
+  H -->|"same split (inferred)"| D2
+  B6 --->|"software may matter more"| C0
+  B3 -.->|"different I/O libraries"| C2
+  C1 -->|"between nodes"| D2
+  C3 -->|"ICEE engine, in transit"| D2
+  C1 -->|"parallel code"| E1
+  C2 -->|"faster data access"| E2
+  C2 -->|"faster I/O"| E3
+  E1 -->|"clock time, unlike VPIN"| F1
+  B2 -->|"response time"| W
+  B5 -->|"cost edge anticipated"| W
+  D4 -->|"peak use predicted"| W
+  E2 -->|"21× shown"| W
+  E3 -->|"720× shown"| W
 
-  class H key
-  class A1,B3,D3 trap
-  class D4,E2,E3,W win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H key
+  class A1,B4,D3 trap
+  class D4,E2,E3,E4,W win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý nối các topic: streaming data cần trả lời kịp thời, và vì mỗi lúc chỉ có ít object, việc trên một time step phải được chia cho nhiều core. Màu đỏ (`trap`) là ba trở ngại, mỗi cái kèm câu trả lời của sách: báo cáo chậm vì khối dữ liệu (dẫn tới CIFT), overhead của virtualization (câu trả lời ghi trong node), và việc GTB cần biến trễ (dẫn tới LTAP). Màu xanh (`win`) là các kết quả nhóm báo cáo và kết luận của các tác giả.
-- Node nối nhiều topic nhất là hub ở giữa ① và ②, và node in situ (ADIOS) ở ③, nơi công cụ HPC dẫn tới các use case ở ④. Mũi tên nét đứt "back to finance" từ ④ sang ⑤ chỉ thứ tự section, không phải quan hệ nhân quả (ngoài sách). Các liên kết `~~~` chỉ để xếp bố cục, không được vẽ.
-- Test: file này được build thành `ch22-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 12 khối figure (tính cả sơ đồ Mermaid), 5 bảng, và chapter map đủ 6 subgraph, 22 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: streaming data cần câu trả lời kịp thời, và mỗi lúc chỉ có ít object, nên việc phân tích một object phải chia cho nhiều core. Màu đỏ (`trap`) là ba trở ngại: báo cáo Flash Crash chậm vì khối dữ liệu (mũi tên tới lời đáp của các tác giả), overhead của virtualization (câu trả lời ghi trong ô), và việc GTB cần biến trễ (mũi tên tới LTAP). Màu xanh (`win`) là các kết quả nhóm báo cáo và kết luận của các tác giả. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub dẫn sang ba topic. Nó cho lý do chọn HPC và cho thấy vì sao overhead của virtualization có thể thành vấn đề then chốt (②), nó là cách chia việc của ví dụ blob (④), và là lý do cần tín hiệu cảnh báo sớm nhất có thể (⑤). Ô "Flash Crash, May 6 2010" ở ① đi xa nhất: nó dẫn tới CIFT, là động lực gốc của các chỉ báo ở ⑤, và quay lại ở ⑥, nơi các tác giả nói HFT có thể làm những hiệu ứng tương tự dễ xảy ra hơn. Ba công cụ ở ③ là cầu nối sang các use case. HDF5 đứng sau mức tăng tốc 21 lần ở ⑤, và là một trong hai kỹ thuật đứng sau mức 720 lần, cùng với một cấu trúc dữ liệu gọn hơn. MPI được dùng ở cả ④ và ⑤. ICEE, một transport engine của ADIOS, phục vụ việc phát hiện blob ở ④.
+- Kết luận nhận năm ý: lý do về thời gian phản hồi và lợi thế chi phí (②), dự đoán mức dùng điện cao điểm (④), và hai mức tăng tốc (⑤). Section 22.7 nhắc lại cả năm. Topic ⑥ không nối vào kết luận vì 22.7 không nhắc tới nó.
+- Ba phần là của tôi, ngoài sách. Mũi tên "same split (inferred)" từ hub tới ô fusion blob là do tôi suy ra, vì sách không tự nối cách chia việc của 22.3 với ví dụ này. Mũi tên "peak use predicted" từ ô LTAP tới kết luận cũng là cách nối của tôi: Section 22.7 nhắc tới thuật toán dự đoán mức dùng điện cao điểm nhưng không gọi tên LTAP. Cách gom thành sáu topic cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3037px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4712px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

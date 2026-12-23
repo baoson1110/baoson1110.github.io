@@ -11,81 +11,112 @@ Tên mỗi subgraph ghi trong ngoặc số section của sách mà nó tóm tắ
 flowchart TD
   subgraph SG1["① Speed is not frequency (opening)"]
     A1["High-speed = low-latency trading:<br/>reach markets and act with minimal delay;<br/>needed far beyond HFTs, gives rise to HFT"]
-    A2["Speed always split strong from weak:<br/>firms sit near exchanges; pigeon networks<br/>(Rothschild 1815, Reuters 1845)"]
-    A1 --> A2
+    A2["Speed always helped split strong from weak (author):<br/>firms sit near exchanges; fast links between<br/>centers (pigeons: Rothschild 1815, Reuters 1845)"]
   end
 
   subgraph SG2["② Orders, books and liquidity (14.1)"]
-    B1["Passive = limit order not fillable now;<br/>aggressive = immediately actionable;<br/>price/time priority (Ex. 14.1–14.3)"]
-    B2["Join = add at the best price, last in line;<br/>improve = better price, first in line<br/>(Ex. 14.4–14.5)"]
-    B3["Liquidity = units available now at a fair price;<br/>passive ≠ providing, aggressive can add<br/>(flash crash Ch 13, Aug 2007 Ch 10)"]
-    B1 --> B2 --> B3
+    B1["Passive = limit order not fillable now<br/>it can also be canceled later"]
+    B2["Aggressive = fillable at once: market order,<br/>or limit order at the other side's best price"]
+    B3["Order book: best price first, then arrival time<br/>join = add at the best price, last in line;<br/>improve = better price, first in line"]
+    B4["Liquidity = units available now at a fair price;<br/>passive ≠ providing, aggressive can add<br/>(flash crash Ch 13, Aug 2007 Ch 10)"]
+    B1 -->|"collected in"| B3
+    B1 -->|"mistaken for providing"| B4
+    B2 -->|"mistaken for taking"| B4
   end
 
-  H{{"Adverse selection, the 'unifying theme':<br/>the slow order tends to get the bad fill,<br/>like a low-paying job drawing weak applicants"}}
+  H{{"Adverse selection, the unifying theme of 14.1:<br/>the slow order tends to get the bad fill,<br/>like a low-paying job drawing weak applicants"}}
 
-  subgraph SG3["③ Each order type needs speed (14.1.1–14.1.3)"]
-    C1["Passive: all passive orders about −0.2 cent/share<br/>(Tradeworx, 2010, exit at mid after 1 min);<br/>first vs last in the queue: about 1.7 cents"]
+  subgraph SG3["③ What slowness costs each order (14.1.1–14.1.3)"]
+    C1["Passive: about −0.2 cent/share on average<br/>(Tradeworx, 2010, most liquid stocks, no rebate)<br/>first vs last in the queue: about 1.7 cents"]
     C2["Need = f(adverse selection, volume,<br/>cost of top-tier speed); smaller, longer-term<br/>investors typically need less"]
-    C3["Aggressive limit: beaten to the price;<br/>market order: worse fill and slippage,<br/>more costly the more accurate the forecast"]
-    C4["Cancel: a stale offer is lifted before it is pulled;<br/>one order may not matter, a year of them<br/>'no doubt' costs dearly"]
-    C1 --> C2 --> C3 --> C4
+    C3["Aggressive limit: beaten to the price, then<br/>an adverse fill, a higher price, or no fill"]
+    C4["Market order: basically always filled,<br/>but a slow one likely gets a worse price"]
+    C6["Slippage: another order is filled first<br/>the more accurate the forecast,<br/>the bigger the worry"]
+    C5["Cancel: a stale offer is lifted before it is pulled;<br/>one order may not matter, a year of them<br/>no doubt costs dearly"]
+    C1 --> C2
+    C4 --->|"also exposed to"| C6
   end
+
+  L{{"Low-latency platform (14.2): clearly important<br/>for any trader with reasonably large volume<br/>the delay has several sources a trader can control"}}
 
   subgraph SG4["④ Distance, near and far (14.2.1–14.2.2)"]
-    D1["Colocation, cross-connect, proximity hosting;<br/>NY–SF fiber about 100 ms round trip;<br/>EBAY: 0 to 40+ msgs per 100 ms (99th pct)"]
-    D2["Chicago–NY one way: fiber 7–8 ms,<br/>Spread Networks about 6.5, McKay microwave<br/>about 4.5; air limit just under 4"]
-    D3["Arms race 'appears to be nearing an end':<br/>microwave less reliable, low bandwidth;<br/>London–NY about 65 → 59.6 ms (Hibernia)"]
-    D1 --> D2 --> D3
+    D1["To and from a venue: colocation, cross-connect,<br/>proximity hosting; NY–SF about 100 ms round trip;<br/>EBAY: 0 to 40+ msgs per 100 ms (99th pct)"]
+    D2["Between venues: US stocks trade on 13 exchanges<br/>and about 70 dark pools; all the data<br/>has to be in one place physically"]
+    D3["ES futures (Chicago) tend to lead SPY and<br/>S&P 500 stocks (NY); a fast route gains value from<br/>how the instruments at its two ends relate"]
+    D4["'Arms race to zero', Chicago–NY one way:<br/>fiber 7–8 ms, Spread Networks about 6.5,<br/>microwave about 4.5; air limit just under 4"]
+    D5["It appears to be nearing an end: microwave<br/>may be less reliable and carries little data<br/>London–NY about 65 → 59.6 ms (Hibernia)"]
+    D3 -->|"drives"| D4
+    D4 --> D5
   end
 
   subgraph SG5["⑤ Handling the data (14.2.3–14.2.5)"]
-    E1["Build books from messages: none dropped,<br/>fast, timestamped, no industry standard;<br/>consolidate venues, allow for feed delays"]
+    E1["Build books from messages: none dropped,<br/>fast, timestamps in order;<br/>no industry-standard algorithm"]
     E2["Bursts: trades trigger trades, no stationarity;<br/>EBAY 99.99th: 56 msgs per ms vs about 2<br/>if the rate were constant (Ex. 14.11)"]
-    E3(["'Responsible people engineer for<br/>the 99th percentile' (Beller, 14.3)"])
-    E1 --> E2 --> E3
+    E4["Consolidate books across venues:<br/>same difficulties multiplied<br/>ignore a feed's delay and events look misordered"]
+    E1 --> E4
+    E2 -->|"could overwhelm"| E4
   end
 
   subgraph SG6["⑥ Deciding and checking (14.2.6–14.2.7)"]
-    F1["Signal construction: same strategy, faster<br/>or slower algorithms; index arbitrage =<br/>simple idea, very fast infrastructure (Ch 15)"]
-    F2["Risk check (Market Access Rule, July 2011):<br/>the broker's check adds a hop, e.g. 50 µs<br/>against a 10 µs tick-to-trade goal"]
-    F3["Naked access banned: big HFTs built their<br/>own broker-dealers; race for fast commercial<br/>checks (roughly 3 top-tier solutions)"]
-    F1 --> F2 --> F3
+    F1["Signal: deciding takes time; same strategy,<br/>faster or slower algorithms; splitting it across<br/>servers is preferred but adds latency (14.2.5)"]
+    F4["Index arbitrage: SPY vs its 500 stocks (Ch 15)<br/>simple idea, very fast infrastructure:<br/>the difficulty is doing it very quickly"]
+    F2["Market Access Rule (July 2011) bans naked access:<br/>the broker's check adds a hop, e.g. 50 µs<br/>against a 10 µs tick-to-trade goal"]
+    F3["Some of the largest HFTs built their own<br/>broker-dealers; race for fast commercial<br/>checks (roughly 3 top-tier solutions)"]
+    F1 -->|"e.g."| F4
+    F2 -->|"answered by"| F3
   end
 
   subgraph SG7["⑦ The author's verdict (14.3)"]
-    G1["Speed edge = any industry's edge;<br/>a 'double standard' against HFT;<br/>legal, ethical and fair (author's view)"]
-    G2["No guaranteed payoff: many HFTs fail;<br/>build vs buy, few 'HFT-in-a-box' vendors<br/>deliver; Knight 2012 hurt Knight (author)"]
+    G4["'Responsible people engineer for<br/>the 99th percentile', not averages (Beller)"]
+    G2["No guaranteed payoff: countless HFTs invested, then<br/>lacked returns; few 'HFT-in-a-box' vendors deliver,<br/>and just when trading is most frenzied, few are fast"]
+    G1["Speed edge = any industry's edge;<br/>a double standard against HFT;<br/>legal, ethical and fair (author's view)"]
+    G5["Knight 2012: its own bug nearly ruined it;<br/>it hurt Knight, not the market (author)"]
     G3(["A successful US equity HFT expects about<br/>0.001 USD/share; for year-long holders<br/>HFTs add liquidity (author)"])
-    G1 --> G2 --> G3
+    G1 -.->|"also called fair"| G3
+    G2 -->|"risk taken for"| G3
+    G5 -->|"risk taken for"| G3
   end
 
-  A2 --->|"today it acts through"| SG2
-  B3 -->|"speed matters because of"| H
-  H --->|"shows up in"| SG3
-  C4 --->|"so cut latency at"| SG4
-  D3 --->|"then the data"| SG5
-  E2 --->|"then decide and check"| SG6
-  F3 --->|"weighed in 14.3"| SG7
-
-  A2 ~~~ B1
-  B3 ~~~ H
-  H ~~~ C1
-  C4 ~~~ D1
-  D3 ~~~ E1
-  E3 ~~~ F1
-  F3 ~~~ G1
+  A1 --->|"matters when placing"| B1
+  A1 --->|"matters when placing"| B2
+  A1 -.->|"not only HFTs"| C2
+  A2 -.->|"near the exchange"| D1
+  A2 -.->|"fast links"| D4
+  B1 -->|"every one risks"| H
+  B2 -->|"a slow one risks"| H
+  B3 -->|"sets the queue"| C1
+  H -->|"placing passive"| C1
+  H -->|"placing a limit"| C3
+  H --->|"placing at market"| C4
+  H -->|"canceling"| C5
+  H -.->|"being near can help avoid it"| D1
+  C2 --->|"enough volume needs"| L
+  C5 -->|"fix: react faster"| L
+  L -->|"trip to the venue"| D1
+  L -->|"venue to venue"| D2
+  L -->|"reading messages"| E1
+  L -->|"traffic spikes"| E2
+  L -->|"deciding"| F1
+  L -->|"last step"| F2
+  D1 -->|"peak traffic matters most"| E2
+  D2 -->|"then merged in"| E4
+  E2 --->|"can add delay here"| F1
+  E2 -->|"fix: design for it"| G4
+  E2 -.->|"when vendors fall short"| G2
+  F4 -->|"solving such problems earns"| G1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class H key
-  class C4,E2,F2 trap
-  class E3,F3,G3 win
+  class H,L key
+  class C5,E2,F2 trap
+  class F3,G4,G3 win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub adverse selection, ý mà sách gọi là chủ đề thống nhất của 14.1. Màu đỏ (`trap`) là ba chỗ latency gây thiệt hại: lệnh hủy chậm bị khớp, data burst, và hop của risk check. Mỗi bẫy có mũi tên tới thứ sách đưa ra để xử lý nó: giảm latency ở các nguồn của 14.2, thiết kế cho percentile 99, và tự lập broker-dealer hoặc dùng risk check thương mại nhanh. Màu xanh (`win`) là các kết luận và cách xử lý đó. Node bo tròn là kết luận. Chuỗi mũi tên chính đi theo thứ tự của sách, từ ① đến ⑦. Các đường `~~~` chỉ để sắp bố cục cho thẳng cột và không được vẽ ra.
-- Hub adverse selection nối ② với ③: các định nghĩa về lệnh và liquidity ở ② dẫn tới nó, và cả bốn trường hợp ở ③ là các biểu hiện của nó. Node C4 (hủy lệnh chậm) là cầu nối sang phần thứ hai của chapter, nơi sách chuyển từ "vì sao cần speed" sang "trễ ở đâu". Câu của Beller nằm ở 14.3 trong sách, nhưng được đặt ở ⑤ vì nó là bài học của phần data burst; vị trí này là lựa chọn của tôi. Node F2 dùng con số 10 µs của bản text; con số trong ngoặc "(0.1 milliseconds)" của sách không khớp với nó (xem 14.2.7).
-- Đã render bằng Mermaid 11.4.1 và KaTeX 0.16.9 trong built-in browser của Claude desktop app, ở 1280px và 375px. Ở 1280px: 16 công thức không lỗi, cả hai mermaid block đều ra hình, trang không cuộn ngang, và một script kiểm tra cho thấy không có hai nhãn chữ nào trong sáu SVG chồng lên nhau. Chapter map ra một cột rộng khoảng 670px; không label cạnh nào đè lên node hay tiêu đề subgraph, và không tiêu đề nào bị ngắt giữa phần số section. Các SVG được xem qua bản render PNG của Quick Look (macOS) và trong trang. Trong dark mode đã xem Hình 1, 2, 5, 6, 7 và chapter map. Ở 375px mọi hình vừa chiều ngang và hai bảng không bị ép một chữ mỗi dòng, nhưng chữ trong Hình 1–5 nhỏ (khoảng 7–8px), và chapter map phải cuộn ngang. Trang đã publish được mở trong Chrome ở độ rộng desktop, theme sáng: công thức, Hình 3 và chapter map (đến hết subgraph ④) hiển thị đúng. Lượt sửa ngày 10/12/2026 thêm liên kết `H ~~~ C1` từ hub tới node đầu của ③, chữ không đổi. Lý do là website vẽ map bằng Mermaid 12.4.1 (`look: 'neo'`), và ở đó ③ đến ⑦ lệch sang phải so với ① và ② (viewBox rộng 594px, tâm các subgraph lệch nhau 182px). Map được đo bằng script ở cả hai bản. Ở Mermaid 11.4.1 (trang này), vị trí các subgraph không đổi: tâm các subgraph lệch nhau 18px, viewBox rộng 673px. Ở 12.4.1 (bản local của website), map hẹp lại còn 432px và thành một cột, tâm các subgraph lệch nhau 25px. Không cạnh hay nhãn cạnh nào cắt qua tiêu đề subgraph ở cả hai bản. Bản 12.4.1 được xem bằng mắt ở mức thu nhỏ 16%, từ đầu tới cuối map. Hình và công thức không được xem lại trong lượt này.
+- Màu vàng (`key`) là hai hub: adverse selection, ý mà sách gọi là chủ đề thống nhất của 14.1, và nền tảng giao dịch latency thấp, ý mở đầu 14.2. Màu đỏ (`trap`) là ba chỗ latency gây thiệt hại: lệnh hủy chậm bị khớp, data burst, và hop của risk check. Mỗi ô đỏ có mũi tên tới cách sách xử lý nó: giảm latency ở các nguồn của 14.2, thiết kế cho percentile 99, và tự lập broker-dealer hoặc chạy đua làm risk check thương mại nhanh. Màu xanh (`win`) là các cách xử lý đó và kết luận của chapter. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub adverse selection nhận hai loại lệnh ở ② và tách ra bốn trường hợp ở ③. Nó còn nối sang ④, vì sách nói ở gần hay ở xa sàn ảnh hưởng đến việc lệnh có bị adverse selection hay không. Slippage không nối thẳng với hub, vì sách tách nó khỏi adverse selection. Hub thứ hai nhận ý "khối lượng đủ lớn thì cần speed" từ ③ và tách ra các nguồn latency ở ④, ⑤ và ⑥. Ô "Bursts" ở ⑤ nối nhiều topic nhất trong phần sau: nó giải thích vì sao ④ quan tâm percentile 99, có thể làm quá tải việc gom sổ lệnh, có thể thêm latency cho phần tính signal ở ⑥, và dẫn tới hai ý ở ⑦. Theo 14.2.5, burst còn có thể làm nghẽn cross-connect, network switch, đường nối giữa các tòa nhà, data feed handler và code dựng sổ lệnh, nhưng map không vẽ các liên hệ đó.
+- Mạch chính đi từ câu hỏi "vì sao cần speed" (①, ②, ③) sang "trễ ở đâu" (④, ⑤, ⑥), rồi tới đánh giá của tác giả (⑦). Các nguồn latency là những nhánh song song. Sách chỉ nói hai điều về thứ tự: việc tính signal đến sau khi dữ liệu đã được xử lý, và risk check là bước cuối.
+- Hai thứ là của tôi. Cạnh "solving such problems earns" xuất phát từ ô "Index arbitrage", trong khi câu của sách ở 14.3 nói về mọi bài toán khó đã nêu trong chapter. Cách gom thành bảy topic cũng là của tôi. Con số 10 µs lấy theo bản text, và không khớp với phần trong ngoặc "(0.1 milliseconds)" của chính câu đó (xem 14.2.7). Con số "40+" message cũng không khớp với Exhibit 14.11 (xem 14.2.1).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 6 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2394px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4457px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

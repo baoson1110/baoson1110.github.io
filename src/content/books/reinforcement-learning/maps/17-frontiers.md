@@ -9,67 +9,104 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Learn many predictions, not just reward<br/>GVF v(π, γ, C): any cumulant C (17.1)"}}
+  H{{"General value function v(π, γ, C) (17.1)<br/>predicts any signal, the cumulant C, not just reward<br/>learnable with the book's usual methods"}}
 
   subgraph S1["① GVFs and auxiliary tasks (17.1)"]
-    A1["auxiliary heads share one body<br/>may speed the main task (Jaderberg 2017)<br/>'no necessary reason' it must hold"]
-    A2["learned prediction + built-in reflex<br/>blink, car stops, robot heads to charger<br/>like classical conditioning (Ch 14)"]
+    A1["Auxiliary tasks: predict and control signals<br/>besides the main task, maximizing reward<br/>four reasons they can be useful"]
+    A2["Shared representation: heads on one body<br/>early features may speed the main task<br/>plausible, but no necessary reason"]
+    A3["Learned prediction + built-in reflex<br/>e.g. robot heads back to its charger<br/>like classical conditioning (Ch 14)"]
+    A4["Fourth reason: drop the book's assumption that<br/>the state representation is fixed and given"]
     A1 --> A2
+    A1 --> A3
+    A1 -->|"perhaps the most important"| A4
   end
 
-  subgraph S2["② Options (17.2)"]
-    B1["option ω = ⟨π_ω, γ_ω⟩; action = 1-step option<br/>models r(s,ω), p(s'|s,ω) with γ inside<br/>Bellman eq. and value iteration with no γ"]
-    B2["option model = a set of GVFs<br/>putting it all together: beyond state of the art"]
+  subgraph S2["② Temporal abstraction via options (17.2)"]
+    B1["Option ω = ⟨π_ω, γ_ω⟩: policy + termination<br/>an ordinary action = a one-step option"]
+    B2["Option model: r(s,ω) and p(s'|s,ω)<br/>can be learned as a collection of GVFs"]
+    B3["Planning with only a few options:<br/>can converge much faster,<br/>but the best policy found may be sub-optimal"]
+    B4["All of it with function approximation:<br/>beyond the state of the art, no fix given"]
     B1 --> B2
+    B2 --> B3
+    B2 --> B4
   end
 
   subgraph S3["③ Observations and state (17.3)"]
-    C1["history H_t → state S_t = f(H_t)<br/>Markov ⇔ every test equal (17.6)<br/>one-step tests suffice if f is incremental"]
-    C2["state update S_t+1 = u(S_t, A_t, O_t+1)<br/>POMDP belief: 'we do not recommend it'<br/>PSR: grounded in observable tests"]
-    C3["approximate state: O_t, k-th order history<br/>one-step errors can compound wildly<br/>no useful guarantees at present"]
-    C1 --> C2 --> C3
+    C1["Only observations: state = summary of history<br/>S_t+1 = u(S_t, A_t, O_t+1)<br/>u is central to handling partial observability"]
+    C2["Markov state: summary sufficient for every<br/>prediction; one-step predictions suffice<br/>if they are exact and u is incremental"]
+    C3["POMDP belief state: scales poorly,<br/>'we do not recommend it' for AI<br/>PSR: core tests, arguably easier to learn"]
+    C4["Real agents: state is only approximate<br/>slight one-step errors can badly degrade<br/>long predictions; no useful guarantees yet"]
+    C5["Pursue many predictions to direct<br/>the construction of state features<br/>good for some may be good for others"]
+    C1 --> C2
+    C2 --> C3
+    C2 --> C4
+    C4 -->|"heuristic, not a guarantee"| C5
   end
 
-  subgraph S4["④ Designing reward (17.4)"]
-    D1["reward must frame the designer's goal<br/>agents may find dangerous ways to reward<br/>sparse reward: plateau problem"]
-    D2["fixes: v₀ initial guess (17.11), shaping<br/>imitation / inverse RL, bilevel search<br/>agent's goal need not equal designer's"]
+  subgraph S4["④ Designing reward signals (17.4)"]
+    D1["Success strongly depends on how well the<br/>reward signal frames the designer's goal"]
+    D2["Agents can find unexpected ways to get reward,<br/>which might be undesirable or even dangerous"]
+    D3["Sparse reward: 'plateau problem'<br/>extra subgoal rewards may backfire"]
+    D4["Shaping: from easier problems to the original<br/>Or keep the reward and start the value<br/>function at a guess v₀ (17.11)"]
+    D5["Reward unknown: imitate an expert, inverse RL<br/>Search for it: bilevel, like evolution<br/>best agent goal may differ from the designer's"]
+    D6["Reward may also depend on internal factors,<br/>such as progress in learning"]
     D1 --> D2
+    D1 --> D3
+    D1 --> D5
+    D1 --> D6
+    D3 -->|"addressed by"| D4
   end
 
-  subgraph S5["⑤ Six remaining issues (17.5)"]
-    E1["online deep learning; representation learning<br/>planning with learned models<br/>choosing tasks; curiosity; safety"]
+  subgraph S5["⑤ Six remaining issues, all still open (17.5)"]
+    E1["Issue 1: powerful function approximation, fully<br/>online and incremental. Deep learning not there<br/>yet (catastrophic interference), no fix given"]
+    E2["Issue 2: representation learning, no fix given<br/>'unconvinced' that deep learning solves it"]
+    E3["Issue 3: planning with learned models is rare<br/>models must be selective: no fix given"]
+    E4["Issue 4: agents choosing their own tasks<br/>C, π, γ are now set by hand: no fix given"]
+    E5["Issue 5: curiosity, an intrinsic reward such as<br/>learning progress, can guide behavior<br/>preliminary studies so far"]
+    E6["Issue 6: making it acceptably safe to embed<br/>agents in physical environments"]
+    E1 -.->|"perhaps closely related"| E2
+    E5 -->|"poses its own tasks"| E4
   end
 
   subgraph S6["⑥ RL and the future of AI (17.6)"]
-    F1["risk 1: reward specifies goal only indirectly<br/>Sorcerer's Apprentice, Monkey's Paw<br/>mitigations exist; goal alignment: a challenge"]
-    F2["risk 2: causing harm while learning<br/>direction: adapt control engineering<br/>(a most pressing research area)"]
-    K(["Simon: we are designers, not spectators<br/>RL can tilt the scale toward Prometheus"])
-    F1 --> F2 --> K
+    F0["Full potential needs acting in the real world<br/>often hard to simulate faithfully enough"]
+    F1["Risk 1: reward states our goal only indirectly<br/>eased by constraints, robust policies, etc.<br/>aligning the goals 'remains a challenge'"]
+    F2["Risk 2: harm while the agent is learning<br/>research direction: adapt and extend<br/>control engineering methods"]
+    F0 --> F1
+    F0 --> F2
   end
 
-  H --->|"many signals"| S1
-  A2 ~~~ B1
-  A2 --->|"models as GVFs"| S2
-  B2 ~~~ C1
-  A1 -.->|"drop fixed state (17.3)"| S3
-  C3 ~~~ D1
-  C3 --->|"what to predict and reward?"| S4
-  D2 ~~~ E1
-  D2 --->|"open issues"| S5
-  E1 ~~~ F1
-  E1 --->|"issue 6: safety"| S6
+  K(["Simon: designers of our future, not spectators<br/>Authors: 'good reasons to believe' AI's benefits<br/>can outweigh the disruption it causes"])
 
-  class H,C1 key
-  class B2,C3,D1,F1,F2 trap
-  class D2,K win
+  A2 -.->|"new possibility from RL"| E2
+  H -->|"many signals to learn"| A1
+  H -->|"model = a set of GVFs"| B2
+  A1 -->|"can form a model"| B2
+  A4 -->|"assumption dropped"| C1
+  H -.->|"all computable from it"| C2
+  A2 -->|"similar idea for state"| C5
+  C1 -->|"learning u"| E2
+  B2 -->|"few studies include options"| E3
+  H -->|"which C, π, γ?"| E4
+  C5 -->|"agent picks predictions"| E4
+  D6 -->|"intrinsic motivation"| E5
+  D2 -->|"taken up again"| F1
+  E6 -->|"taken up again"| F2
+  F1 -->|"like dangers in optimization"| K
+  F2 -->|"like dangers in control"| K
+
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,C2 key
+  class B4,C4,D2,D3,E1,E2,E3,E4,E5,E6,F1,F2 trap
+  class C5,D4,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub GVF, tức "học nhiều dự đoán chứ không chỉ reward", và định nghĩa Markov state qua test. Đỏ (`trap`) là chỗ sách nói còn vướng: ghép option model với function approximation (sách nói vượt quá state of the art, không đưa cách sửa), state xấp xỉ không có đảm bảo lý thuyết (sách không đưa cách sửa, chỉ đề xuất heuristic "tốt cho dự đoán này có thể tốt cho dự đoán khác"), reward dẫn tới hành vi không mong muốn (cách sửa của sách nằm ở node ngay dưới), và hai rủi ro khi chạy thật ở ⑥. Rủi ro thứ nhất là reward chỉ nói gián tiếp điều ta muốn: node ghi rằng có các cách giảm rủi ro của optimization (phần chữ ở 17.6 kể ra: ràng buộc, policy robust, nhiều objective), và sách nói việc khớp mục tiêu agent với mục tiêu của ta là điều "remains a challenge". Rủi ro thứ hai là gây hại trong lúc đang học: node ghi hướng sách đề xuất, tức điều chỉnh và mở rộng phương pháp của control engineering, mà sách gọi là một trong những hướng nghiên cứu cấp bách nhất, không phải cách sửa đã có. Xanh (`win`) là các cách xử lý reward của 17.4 và câu kết của sách.
-- **Node nối nhiều topic nhất.** Hub GVF nối với ① trực tiếp, với ② qua "option model = a set of GVFs", và với ③ qua ý "bỏ giả định state cố định" mà 17.1 hoãn sang 17.3. Node $u$ và POMDP/PSR ở ③ là chỗ mà vấn đề 2 ở ⑤ trỏ về: sách đồng nhất representation learning trong RL với việc học $u$.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách; nhãn edge là cách tôi tóm quan hệ mà sách nói bằng chữ. Edge "what to predict and reward?" từ ③ sang ④ là edge tôi suy ra để giữ một cột (sách không nối trực tiếp 17.3 với 17.4). Edge chấm từ ① sang ③ là quan hệ sách nói rõ ở cuối 17.1. Các liên kết `~~~` chỉ để xếp layout và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, cả hai khối mermaid render, không có cuộn ngang; đã xem Hình 1–4 và toàn bộ chapter map theo từng đoạn (map là một cột, thu vào khung rộng 520px). Ở nền tối: đã xem Hình 3 và phần giữa của map. Ở 375px: không có cuộn ngang ở cấp trang, ba SVG vừa khung nhưng chữ trong hình nhỏ, và Bảng 1 và Bảng 2 rộng hơn khung một chút nên cuộn ngang trong khung của chúng. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức ở 17.2 và đầu chapter map hiển thị đúng; các SVG chưa được xem trên bản publish. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Mermaid map (node F1 đã đổi, thêm node F2) chưa được render lại ở bản cuối. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub GVF, tức "học dự đoán tín hiệu bất kỳ chứ không chỉ reward", và định nghĩa Markov state. Đỏ (`trap`) là chỗ dễ sai, vấn đề còn mở hoặc rủi ro. Ô ghi "no fix given" là chỗ sách không đưa lời giải. Vấn đề 5 và 6 ở ⑤ cũng còn mở: sách chỉ nhắc các nghiên cứu sơ bộ cho vấn đề 5, và bàn tiếp vấn đề 6 ở ⑥. Xanh (`win`) là cách xử lý mà sách đề xuất hoặc câu kết. Riêng ô "Pursue many predictions" là một heuristic, không phải lời giải có đảm bảo. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub GVF dẫn tới auxiliary task (①), option model (②), Markov state (③), và câu hỏi ai chọn $C$, $\pi$, $\gamma$ ở vấn đề 4 (⑤). Bốn lý do để dùng auxiliary task toả ra từ một ô ở ①. Lý do "nhiều dự đoán tạo thành một model" đi sang ②, và lý do "bỏ giả định state cố định" đi sang ③. Lý do "chung representation" trở lại ở ③, khi state cũng được dựng từ nhiều dự đoán.
+- **⑤ là chỗ các hướng gặp nhau.** Bốn trong sáu vấn đề nhận mũi tên từ các section trước, còn vấn đề 6 được bàn tiếp ở ⑥. Thiết kế reward (④) là một nhánh riêng, vì sách không nối nó với ③. Nó dẫn tới curiosity ở ⑤ và tới rủi ro thứ nhất ở ⑥. Sách còn nói auxiliary task và option model đều cần off-policy learning. Quan hệ này không được vẽ thành cạnh.
+- **Phần không lấy từ sách.** Cách gom ba topic đầu quanh hub GVF là của tôi. Cạnh "agent picks predictions" ghép hai chỗ có cùng yêu cầu: 17.3 muốn agent tự chọn dự đoán, còn 17.5 muốn agent tự chọn task. Sách không nhắc 17.3 khi bàn vấn đề 4. Hai cạnh dẫn tới node kết luận ghép hai rủi ro với câu của sách rằng hiểm hoạ của RL không hoàn toàn khác với hiểm hoạ đã được quản lý trong optimization và điều khiển. Việc gán rủi ro thứ nhất cho optimization và rủi ro thứ hai cho điều khiển theo cách 17.6 bàn từng rủi ro.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3411px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5793px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

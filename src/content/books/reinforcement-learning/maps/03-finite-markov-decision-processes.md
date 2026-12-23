@@ -15,66 +15,100 @@ flowchart TD
         A1["Agent selects A_t; environment returns R_t+1, S_t+1<br/>trajectory S0, A0, R1, S1, …"]
         A2["Markov property: state holds all of the past<br/>that matters for the future"]
         A3["Boundary = limit of the agent's control,<br/>not of its knowledge"]
-        A1 --> A2 --> A3
+        A1 --> A2
+        A1 --> A3
     end
 
     subgraph S2["② Goal = reward (3.2)"]
         B1["Reward hypothesis: goals = maximize expected<br/>cumulative sum of a scalar reward"]
-        B2["Reward says what to achieve, not how<br/>reward subgoals → agent may win them, lose the game"]
+        B2["Reward for subgoals: the agent might find<br/>a way to reach them and still lose the game"]
+        B3["Reward says what to achieve, not how<br/>prior knowledge: better in the initial<br/>policy or initial value function"]
         B1 --> B2
+        B2 -->|"fixed by"| B3
     end
 
     subgraph S3["③ Return (3.3–3.4)"]
-        C1["Episodic: G_t = R_t+1 + … + R_T<br/>Continuing: discounted, G_t = Σ γ^k R_t+k+1"]
-        C2["Recursion: G_t = R_t+1 + γ G_t+1<br/>absorbing state unifies both task kinds"]
-        C1 --> C2
+        C0["Return G_t: a function of future rewards<br/>agent maximizes expected return"]
+        C1["Episodic task: ends in a terminal state<br/>G_t = R_t+1 + … + R_T"]
+        C2["Continuing task: T = ∞<br/>the plain sum could easily be infinite"]
+        C3["Discounting: G_t = Σ γ^k R_t+k+1<br/>finite if γ &lt; 1 and rewards are bounded"]
+        C4["Absorbing state with reward 0:<br/>one definition covers both task kinds (3.11)<br/>T = ∞ or γ = 1, but not both"]
+        C5["Recursion: G_t = R_t+1 + γ G_t+1 (3.9)"]
+        C0 --> C1
+        C0 --> C2
+        C2 -->|"fixed by"| C3
+        C1 --> C4
+        C3 --> C4
+        C3 --> C5
     end
 
     subgraph S4["④ Policies and value functions (3.5)"]
-        D1["π(a|s); v_π(s) = E_π[G_t | S_t = s]<br/>q_π(s, a) = E_π[G_t | S_t = s, A_t = a]"]
-        D2{{"Bellman equation for v_π<br/>v_π(s) = Σ π Σ p [r + γ v_π(s′)]<br/>unique solution; drawn as a backup diagram"}}
-        D3["Gridworld, random policy: A worth less than +10,<br/>B worth more than +5"]
-        D1 --> D2 --> D3
+        D1["v_π(s) = E_π[G_t | S_t = s]<br/>q_π(s, a) = E_π[G_t | S_t = s, A_t = a]<br/>expected return under policy π(a|s)"]
+        D2["Bellman equation for v_π (3.14)<br/>v_π(s) = Σ π Σ p [r + γ v_π(s′)]<br/>v_π is its unique solution"]
+        D4["Estimate from experience: average actual<br/>returns = Monte Carlo (Ch 5)<br/>very many states: parameterized functions"]
+        D3["Gridworld, random policy, γ = 0.9:<br/>A is worth 8.8, less than its reward 10<br/>B is worth 5.3, more than its reward 5"]
+        D1 --> D2
+        D1 --> D4
+        D2 --> D3
     end
 
     subgraph S5["⑤ Optimality (3.6)"]
-        E1["v_* = max over π of v_π; q_* likewise<br/>several optimal policies may share them"]
-        E2{{"Bellman optimality equation<br/>v_*(s) = max_a Σ p [r + γ v_*(s′)]"}}
-        E3(["Greedy w.r.t. v_* is optimal (one-step search)<br/>q_* needs no search and no model"])
-        E1 --> E2 --> E3
+        E1["v_*, q_*: best over all policies, unique<br/>there may be several optimal policies"]
+        E2["Bellman optimality equation (3.19)<br/>v_*(s) = max_a Σ p [r + γ v_*(s′)]"]
+        E3["With v_*: any greedy policy is optimal,<br/>after a one-step search"]
+        E4["With q_*: just take the best action,<br/>no search, no knowledge of the dynamics"]
+        E5["Gridworld, optimal policy:<br/>A is worth 24.4, B is worth 19.4"]
+        E1 --> E2
+        E2 --> E3
+        E2 --> E4
+        E2 --> E5
     end
 
     subgraph S6["⑥ Why approximate (3.6–3.7)"]
-        F1["Exact solve rarely useful: needs known dynamics,<br/>enough compute, Markov states<br/>backgammon: about 10^20 states"]
-        F2(["Approximate: tabular only for small sets,<br/>else parameterized functions;<br/>effort on frequent states (TD-Gammon)"])
-        F1 --> F2
+        F1["Explicit solution: rarely directly useful<br/>assumptions rarely true in practice: known<br/>dynamics, enough compute, Markov states"]
+        F3["Compute and memory limits, even with a<br/>perfect model; backgammon: about 10²⁰<br/>states, would take thousands of years"]
+        F7["Heuristic search, DP (Ch 4), many RL methods<br/>can be viewed as approximate solutions; RL uses<br/>experienced, not known expected, transitions"]
+        F5["Tables only for small state sets, else<br/>compact parameterized functions (Part II)"]
+        F6["Learning online: more effort on states met<br/>often, less on rare ones (TD-Gammon)<br/>a key property that sets RL apart"]
+        F1 --> F3
+        F1 -->|"approximated by"| F7
+        F3 -->|"memory: eased by"| F5
+        F3 -->|"forces approximation"| F6
     end
 
-    HUB ---> S1
-    A3 -- "reward sits outside agent" ---> S2
-    B2 -- "made precise as" ---> S3
-    C2 -- "same recursion for" ---> S4
-    D3 -- "best policy gives" ---> S5
-    E3 -- "but solving exactly" ---> S6
-    F2 -.-> OUT(["Next: DP (Ch 4), Monte Carlo (Ch 5),<br/>Q-learning (Ch 6), approximation (Part II)"])
+    OUT(["Optimality is an ideal: it organizes the approach,<br/>but RL agents can only approximate it<br/>to varying degrees (3.7–3.8)"])
 
-    A3 ~~~ B1
-    B2 ~~~ C1
-    C2 ~~~ D1
-    D3 ~~~ E1
-    E3 ~~~ F1
+    HUB --->|"as an interaction loop"| A1
+    HUB -->|"supplies p"| D2
+    HUB -->|"p must be known"| F1
+    A3 --->|"reward sits outside agent"| B1
+    A2 -->|"assumed by exact solution"| F1
+    B1 -->|"made precise as"| C0
+    C4 -->|"its expectation is value"| D1
+    C5 -->|"same recursion"| D2
+    D1 -->|"maximize over policies"| E1
+    D2 -->|"max replaces policy average"| E2
+    D3 -->|"same grid, solved"| E5
+    D4 -->|"same fix for many states"| F5
+    E2 -->|"solve it exactly"| F1
+    E2 -->|"or approximately"| F7
+    E1 -->|"defines the ideal"| OUT
+    F5 -->|"approximate storage"| OUT
+    F6 -->|"good on frequent states"| OUT
+    F7 -->|"approximate solving"| OUT
 
     classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
     classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
     classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
     class HUB,D2,E2 key
-    class B2,F1 trap
-    class E3,F2 win
+    class B2,C2,F1,F3 trap
+    class B3,C3,E3,E4,F5,F6,F7,OUT win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là các ý cả chapter dựa vào: bài toán finite MDP ở hub, Bellman equation cho $v_\pi$ và Bellman optimality equation. Đỏ (`trap`) là chỗ dễ sai hoặc cản đường: thưởng cho mục tiêu con, và việc giải chính xác hiếm khi làm được. Xanh (`win`) là kết luận: greedy theo $v_*$ là tối ưu, và cách RL xấp xỉ.
-- **Node nối nhiều chủ đề nhất.** Hai node Bellman (④ và ⑤) nối return ở ③ với optimality ở ⑤ và với lý do phải xấp xỉ ở ⑥. Trap ở ② được sách giải bằng một điều kiện dùng ("reward says what, not how"), ghi ngay trong node. Trap ở ⑥ dẫn tới node xấp xỉ F2.
-- **Phần ngoài sách và các mũi tên bố cục.** Nhãn trên các cạnh nối subgraph và node "Next" là cách tôi nối các phần (ngoài sách). Các cạnh `~~~` chỉ dùng để xếp các subgraph thành một cột và không được vẽ.
-- **Kiểm tra.** Trang được render với KaTeX 0.16.9 và Mermaid 11.4.1 trong in-app browser (Chromium). Đã kiểm tra: không có lỗi KaTeX, map có SVG, không có cuộn ngang; xem từng hình ở 1280×800; xem Hình 2 và chapter map ở dark mode; ở 375px mọi hình và hai bảng vừa chiều rộng, chữ nhỏ trong Hình 2 hơi nhỏ nhưng vẫn đọc được, và chapter map nằm trong hộp cuộn. Ở 1280px không công thức display nào tràn hay bị số phương trình đè lên (đo bằng script). Trang publish được mở trong Chrome ở desktop, theme sáng: công thức, SVG và chapter map đều hiện. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là các ý cả chapter dựa vào: bài toán finite MDP ở hub, Bellman equation cho $v_\pi$ và Bellman optimality equation. Đỏ (`trap`) là chỗ dễ sai hoặc cản đường, và mỗi node đỏ có mũi tên tới cách sách xử lý: thưởng cho mục tiêu con (②), tổng reward có thể bằng vô cùng trong continuing task (③), và việc giải chính xác hiếm khi làm được (⑥). Xanh (`win`) là cách xử lý hoặc kết luận. Mọi cạnh trong sơ đồ này là quan hệ chính, nên không có nét đứt.
+- **Node nối nhiều topic nhất.** Bellman equation ở ④ nhận dynamics $p$ từ hub và quan hệ đệ quy của return từ ③, rồi thành Bellman optimality equation ở ⑤ khi phép lấy trung bình theo policy được thay bằng maximum. Từ phương trình đó có hai đường sang ⑥: giải chính xác hoặc giải xấp xỉ. Đường giải chính xác nhận hai giả định từ phía trên, là $p$ được biết chính xác (hub) và Markov property (①). Giả định thứ ba, đủ tài nguyên tính toán, nằm trong ⑥.
+- **Hai cặp node cần đọc cùng nhau.** Gridworld xuất hiện ở ④ với random policy và ở ⑤ với optimal policy, nên có thể so value của A và B giữa hai policy. Hàm có tham số xuất hiện ở ④ khi ước lượng value từ kinh nghiệm và ở ⑥ khi bảng không đủ chỗ, vì cùng một lý do là có quá nhiều state.
+- **Phần không lấy từ sách.** Cách gom section thành sáu topic là của tôi, và sách không tự nối hai chỗ nói về hàm có tham số ở 3.5 và 3.7. Các số "(Ch 4)" và "(Ch 5)" chỉ chapter mà sách trình bày phương pháp đó.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1747px và có 7 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3432px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

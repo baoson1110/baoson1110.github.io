@@ -4,7 +4,7 @@ chapter: 5
 ---
 ## Mermaid diagram: big picture của Chapter 5
 
-Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách.
+Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Trong node, "eq." đứng trước số phương trình.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
@@ -12,71 +12,106 @@ flowchart TD
   H{{"Monte Carlo: average complete sample returns<br/>episodic tasks only, update after each episode<br/>no model of the dynamics, no bootstrapping"}}
 
   subgraph S1["① MC prediction (5.1)"]
-    A1["First-visit vs every-visit MC<br/>average of i.i.d. returns → v_π, error ∝ 1/√n<br/>backup diagram: one whole episode"]
-    A2(["Estimates per state are independent<br/>cost of one state independent of state count<br/>blackjack: easy to simulate, hard for DP"])
+    A1["First-visit vs every-visit MC: both → v_π<br/>first-visit: average of i.i.d. returns,<br/>error falls as 1/√n"]
+    A2["Sample episodes are enough<br/>blackjack: easy to simulate, hard for DP"]
+    A3["Estimates per state are independent<br/>cost of one state independent of state count<br/>so a few states can be studied alone"]
     A1 --> A2
+    A1 --> A3
   end
 
   subgraph S2["② Action values and exploration (5.2)"]
-    B1["Without a model, estimate q_π, not v_π"]
-    B2["Deterministic π never tries other actions<br/>fix: exploring starts, or soft policies"]
+    B1["Without a model, state values cannot<br/>pick actions: estimate q_π, not v_π"]
+    B2["Deterministic π never tries other actions:<br/>no returns to average, no improvement"]
+    B3["Continual exploration must be assured (Ch 2)<br/>the chapter gives three ways"]
     B1 --> B2
+    B2 -->|"fixed by"| B3
   end
 
   subgraph S3["③ MC control with exploring starts (5.3)"]
-    C1["GPI episode by episode: Monte Carlo ES<br/>greedy π(s) = argmax_a Q(s,a), no model needed"]
-    C2["Convergence to optimum seems inevitable<br/>not formally proved: open question"]
-    C3(["Blackjack: matches Thorp's basic strategy<br/>except one notch (usable ace)"])
-    C1 --> C2 --> C3
+    C0["Exploring starts: every state–action pair<br/>can be the start of an episode"]
+    C1["Monte Carlo ES = GPI (Ch 4) episode by episode,<br/>no wait for a complete evaluation<br/>greedy π(s) = argmax_a Q(s,a)"]
+    C2["Cannot settle on a suboptimal policy<br/>convergence to optimum seems inevitable, not<br/>formally proved; partial fix: Tsitsiklis (2002)"]
+    C3["Blackjack: matches Thorp's basic strategy<br/>except one notch (usable ace)"]
+    C4["Exploring starts are unlikely when<br/>learning from real interaction"]
+    C0 --> C1
+    C0 --> C4
+    C1 --> C2
+    C1 --> C3
   end
 
   subgraph S4["④ On-policy control without ES (5.4)"]
-    D1["ε-greedy toward greedy, not all the way<br/>improves any ε-soft policy (eq. 5.2)"]
-    D2(["Best among ε-soft policies<br/>exploring starts no longer needed"])
+    D1["ε-greedy: toward greedy, not all the way<br/>improves any ε-soft policy (eq. 5.2)"]
+    D2["Finds the best among ε-soft policies<br/>exploring starts no longer needed"]
+    D3["A compromise (5.5): learns values of a<br/>near-optimal policy that still explores"]
     D1 --> D2
+    D1 --> D3
   end
 
   subgraph S5["⑤ Off-policy prediction (5.5–5.6)"]
-    E1{{"Target π, behavior b, coverage<br/>ρ = Π π(A|S)/b(A|S): the MDP cancels out"}}
-    E2["Ordinary IS: unbiased, variance often unbounded<br/>Example 5.5: infinite variance with loops"]
-    E3(["Weighted IS: biased, bias → 0<br/>usually far lower variance, preferred<br/>incremental update eq. 5.8, cumulative weight C"])
-    E1 --> E2 --> E3
+    E1["Target π is learned, behavior b explores<br/>coverage: π(a|s) &gt; 0 ⇒ b(a|s) &gt; 0"]
+    E2["Importance-sampling ratio<br/>ρ = Π π(A|S)/b(A|S): the MDP cancels out<br/>corrects the expected return from b to π"]
+    E3["Ordinary IS: unbiased (first-visit),<br/>variance in general unbounded<br/>Example 5.5: infinite variance with loops"]
+    E4["Weighted IS: biased, bias → 0<br/>usually far lower variance, preferred<br/>incremental update (eq. 5.8), cumulative weight C"]
+    E5["One blackjack state, value about −0.27726<br/>both close after 1,000 off-policy episodes<br/>weighted: much lower error at the start"]
+    E1 --> E2
+    E2 --> E3
+    E2 --> E4
+    E3 -->|"avoided by"| E4
+    E3 --> E5
+    E4 --> E5
   end
 
-  subgraph S6["⑥ Off-policy control and variance fixes (5.7–5.9)"]
+  subgraph S6["⑥ Off-policy control (5.7)"]
     F1["Greedy target π, soft b, weighted IS"]
-    F2["Learns only from episode tails<br/>may slow learning; fix probably TD (Ch 6)"]
-    F3["Discounting-aware IS (γ < 1)<br/>per-decision IS (even γ = 1)"]
-    F1 --> F2 --> F3
+    F2["Learns only from episode tails: may slow<br/>learning; how serious is not yet known<br/>fix: probably TD (Ch 6)"]
+    F1 --> F2
+  end
+
+  subgraph S7["⑦ Look inside the return (5.8–5.9)"]
+    G0["Return = sum of rewards, but ρ weights it whole:<br/>factors after a reward have mean 1<br/>and can add a lot of variance"]
+    G1["Discounting-aware IS (γ &lt; 1):<br/>ratio only up to each horizon"]
+    G2["Per-decision IS (even γ = 1): ratio only up<br/>to each reward; still unbiased (first-visit),<br/>might sometimes have lower variance"]
+    G0 -->|"eased by"| G1
+    G0 -->|"eased by"| G2
   end
 
   K(["5.10: vs DP: sample experience, no bootstrap<br/>the two are separable<br/>Ch 6: learn from experience and bootstrap"])
 
-  H --->|"first, evaluate"| S1
-  H ~~~ A1
-  A2 ~~~ B1
-  A2 --->|"need action values"| S2
-  B2 ~~~ C1
-  B2 --->|"assume exploring starts"| S3
-  C3 ~~~ D1
-  C3 --->|"drop exploring starts"| S4
-  D2 ~~~ E1
-  D2 --->|"stop compromising"| S5
-  E3 ~~~ F1
-  E3 --->|"use for control"| S6
-  F3 -->|"what MC shares"| K
+  H -->|"value = expected return"| A1
+  H -->|"no model to look ahead"| B1
+  B3 -->|"way 1: exploring starts"| C0
+  B3 -->|"way 2: on-policy, soft π"| D1
+  B3 -->|"way 3: off-policy"| E1
+  B1 -->|"greedy needs no model"| C1
+  A2 -.->|"simulated, so ES is easy"| C3
+  C4 -->|"fixed by soft policies"| D1
+  C1 -.->|"same improvement theorem"| D1
+  D3 --->|"use two policies instead"| E1
+  D1 -.->|"special case π = b"| E1
+  A3 -->|"one state is enough"| E5
+  E4 -->|"used for control"| F1
+  C1 -.->|"GPI again"| F1
+  E2 -->|"weights the whole return"| G0
+  F2 -.->|"may help if γ &lt; 1"| G1
+  A2 -->|"learns from experience"| K
+  A3 -->|"no bootstrap"| K
+  F2 -->|"probably eased by TD"| K
 
-  class H,E1 key
-  class B2,C2,E2,F2 trap
-  class A2,C3,D2,E3,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,B3,E2 key
+  class B2,C2,C4,D3,E3,F2,G0 trap
+  class D1,E4,G1,G2,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "average complete sample returns" và importance-sampling ratio ở ⑤. Đỏ (`trap`) là cái cản đường: action không được thử (giải quyết ngay trong node bằng "fix"), hội tụ của Monte Carlo ES chưa được chứng minh (sách để mở), variance vô hạn của ordinary IS (giải quyết bằng weighted IS ở node kế), và việc chỉ học từ đuôi episode (sách gợi ý TD ở Chapter 6). Xanh (`win`) là kết quả và takeaway.
-- **Node nối nhiều topic nhất.** Ý "không bootstrap" trong hub quay lại ở A2 (ước lượng mỗi state độc lập) và ở takeaway K. Bất đẳng thức (5.2) ở ④ là cùng policy improvement theorem đã dùng ở ③. Importance-sampling ratio ở ⑤ là nền cho cả ⑥.
-- **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic theo thứ tự section của sách, và xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Ví dụ, "stop compromising" dựa trên câu của 5.5 rằng cách on-policy là một thoả hiệp. Gộp 5.5 với 5.6, và 5.7 với 5.8–5.9, là lựa chọn của tôi để giữ map dưới bảy subgraph.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, chữ trong mọi SVG nằm trong khung hình (đo bằng JS), đã xem từng hình trong bảy hình và toàn bộ chapter map (một cột, 6 subgraph, 17 node). Năm công thức hiển thị vẫn rộng hơn khung chữ vài chục pixel và cuộn ngang trong khung của chúng. Ở nền tối: đã xem Hình 2, Hình 5 và phần giữa của map. Ở 375px: mọi hình và hai bảng vừa khung, nhưng chữ trong Hình 1 và Hình 3 nhỏ, và chapter map rộng 430px nên phải cuộn ngang trong khung của nó. `simulate.py` tự kiểm tra policy của Monte Carlo ES với policy DP chính xác (trùng cả 200 state). Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức, Hình 4, Hình 5 và đầu chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md. Lượt này có sửa chữ trong mermaid map, và map chưa được render lại.
+- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "average complete sample returns", yêu cầu thăm dò liên tục ở ②, và importance-sampling ratio ở ⑤. Đỏ (`trap`) là vấn đề hoặc giới hạn của một cách làm. Ô đỏ nào sách có cách xử lý thì có mũi tên tới cách đó, hoặc ghi "fix" trong node. Riêng việc Monte Carlo ES hội tụ về tối ưu là câu hỏi còn mở, nên ô đó ghi "partial fix", tức mới có lời giải một phần của Tsitsiklis (2002). Xanh (`win`) là cách xử lý và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.**
+  - *Yêu cầu thăm dò liên tục (②).* Ba cách của chapter rẽ ra từ ô này: exploring starts ở ③, on-policy với soft policy ở ④, và off-policy ở ⑤. Đây là ba dòng của Bảng 2.
+  - *Monte Carlo ES (③).* Nó dùng action value của ② để cải thiện policy mà không cần model. Policy improvement theorem của nó dùng lại được ở ④, và khuôn GPI của nó quay lại ở ⑥.
+  - *Importance-sampling ratio (⑤).* Ordinary và weighted importance sampling là hai cách dùng ratio này. Việc nó nhân cả return như một khối là vấn đề mà ⑦ tìm cách giảm.
+  - *Kết luận 5.10.* Nó nhận hai tiền đề từ ① là học từ experience và không bootstrap. Nó cũng nhận từ ⑥ gợi ý rằng TD của Chapter 6 có lẽ là cách xử lý quan trọng nhất cho việc chỉ học từ đuôi episode.
+- **Phần không lấy từ sách.** Cách chia thành bảy topic là của tôi, gồm việc gộp 5.5 với 5.6 và 5.8 với 5.9. Mỗi cạnh dựa trên phần chữ của sách. Chữ "way 1", "way 2", "way 3" là cách tôi đánh số ba cách mà Section 5.10 nêu.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 26 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1692px và có 8 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3390px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

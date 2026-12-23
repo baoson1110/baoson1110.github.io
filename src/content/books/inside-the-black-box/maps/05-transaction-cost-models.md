@@ -12,76 +12,108 @@ flowchart TD
   subgraph S1["① Why model trading costs? (intro)"]
     A1["Trading costs money: many highly successful<br/>quants estimate costs eat 20–50% of returns"]
     A2["Only 2 reasons to trade:<br/>more alpha or less risk<br/>benefit must clear the cost hurdle"]
-    A3["Wrong estimate hurts either way<br/>under: too many trades → 'bleeding' losses<br/>over: too little trading → held too long"]
-    A1 --> A2 --> A3
+    A3["Wrong estimate hurts either way<br/>under: may overtrade → 'bleeding' losses<br/>over: may trade too little, often held too long"]
+    A4["Trade-off: complex models describe cost better,<br/>simple ones run faster and cheaper"]
+    A1 --> A2
+    A2 -->|"hurdle misjudged"| A3
   end
 
   HUB{{"T-cost model: cost of a trade of given size<br/>an INPUT to portfolio construction<br/>describes cost, does not minimize it"}}
 
   subgraph S2["② What does one trade cost? (5.1)"]
-    B1["Commissions and fees<br/>broker, clearing/settlement, exchange<br/>+ basically fixed, easy to model"]
+    B0["Three major components"]
+    B1["Commissions and fees<br/>broker, clearing/settlement, exchange<br/>basically fixed, easy to model"]
+    B3["Market impact: order at market → execution<br/>perhaps the most important component<br/>price pushed by demand for liquidity"]
     B2["Slippage: decision → order at market<br/>tends to hurt trend followers most<br/>grows with latency, volatility"]
-    B3["Market impact: order at market → execution<br/>'perhaps the most important'<br/>models use size vs liquidity at the time"]
     B4["Slippage and impact can blur together<br/>sell in uptrend: −0.05 and −0.15<br/>no fix given"]
-    B1 ~~~ B2 --> B3 --> B4
-  end
-
-  subgraph S3["③ Can trading earn money instead? (5.1.3)"]
-    C1["Most equity ECNs, per share (about):<br/>taker pays 0.3¢, maker earns 0.2¢<br/>ECN keeps 0.1¢"]
-    C2["Passive execution (usually mean reversion)<br/>models the rebate as profit"]
-    C3["Dark pools: anonymous, invitation-only<br/>large orders less likely to move price<br/>− use lit prices, 'somewhat controversial'"]
-    C1 --> C2 ~~~ C3
+    B5["Hard to quantify: known only once the trade<br/>is done; other orders and news mix in"]
+    B0 --> B3
+    B0 --> B2
+    B0 --> B1
+    B3 --> B5
+    B3 --> B4
+    B2 --> B4
   end
 
   subgraph S4["④ How does cost grow with size? (5.2)"]
-    D1["Fixed costs = floor of the curve<br/>slippage, impact = variable"]
-    D2["Generally accepted: quadratic in size<br/>cost rises ever faster, due to market impact<br/>Note 2: 'good evidence' for 1.5 (US equities)"]
-    D1 --> D2
+    D1["Fixed costs = floor of the curve"]
+    D2["Variable costs, known exactly only afterwards<br/>slippage: volatility, trend<br/>impact: size, liquidity, imbalance"]
+    D3["Generally accepted: quadratic in size<br/>cost rises ever faster, due to market impact<br/>Note 2: good evidence for 1.5 (US equities)"]
+    D1 --> D3
+    D2 --> D3
+  end
+
+  subgraph S3["③ Can trading earn money instead? (5.1.3)"]
+    C0["Whoever needs liquidity pays,<br/>whoever provides it is paid"]
+    C1["Most equity ECNs, per share (about):<br/>taker pays 0.3¢, maker earns 0.2¢<br/>ECN keeps 0.1¢"]
+    C2["Passive execution (usually mean reversion)<br/>models the rebate as profit"]
+    C3["Dark pools: anonymous, invitation-only<br/>large orders less likely to move price<br/>− use lit prices, 'somewhat controversial'"]
+    C0 --> C1
+    C1 --> C2
   end
 
   subgraph S5["⑤ Which model shape? (5.2–5.2.4)"]
-    E1["Flat: same cost at any size, 'rarely correct'<br/>main use: size ~always same, liquidity steady"]
-    E2["Linear: constant slope<br/>over at small, under at large sizes<br/>mostly a shortcut"]
+    E0["Four models, simplest to most complex<br/>accuracy vs simplicity: the quant's judgment"]
+    E1["Flat: same cost at any size, rarely correct<br/>main use: size nearly always the same,<br/>liquidity steady"]
+    E2["Linear: constant slope, mostly a shortcut<br/>over at small, under at large sizes"]
+    EX["Close to right where the line crosses<br/>the true cost: may be fine if trade<br/>sizes stay near that point"]
     E3["Piecewise-linear<br/>much better over a wider range<br/>'rather popular' middle ground"]
-    E4["Quadratic: most 'accurate', hardest<br/>still a forecast vs observed cost"]
+    E4["Quadratic: most 'accurate', hardest<br/>still a forecast vs observed cost:<br/>liquidity, volatility, trader mix change"]
     E5["Per instrument: each trades differently<br/>one empirical model per name, refreshed<br/>to stay current and flag research needs"]
-    E1 --> E2 --> E3 --> E4
+    E0 --> E1
+    E0 --> E2
+    E0 --> E4
+    E1 -->|"acceptable if"| EX
+    E2 -->|"acceptable if"| EX
+    E2 -->|"new slope as cost steepens"| E3
     E4 -->|"eased by (inferred)"| E5
   end
 
-  subgraph S6["⑥ Who cuts cost, which model fits? (5.3)"]
+  subgraph S6["⑥ Who cuts the cost? (5.3)"]
     F1["Step 1: portfolio construction (Ch 6)<br/>accounts for cost in target portfolio"]
     F2["Step 2: execution algorithms (Ch 7)<br/>trade as cheaply as possible"]
-    F3["Simple: same-size or small trades<br/>complex: large or variable size, short period"]
-    F1 --> F2 ~~~ F3
+    F1 --> F2
+  end
+
+  subgraph S7["⑦ Which model fits whom? (5.3)"]
+    G1["Simpler models: about the same size<br/>every time, or very small trades"]
+    G2["More complex models: large or<br/>variable size in a short period"]
   end
 
   TAKE(["Any of the 4 can be valid:<br/>pick the model that fits the application"])
 
+  A2 -->|"measures the hurdle"| HUB
   A3 -->|"fix: estimate correctly"| HUB
-  HUB --->|"cost is made of"| S2
-  B3 -.->|"liquidity side"| S3
-  B4 --->|"cost vs trade size"| S4
-  D2 --->|"approximated by"| S5
-  E5 --->|"input to"| S6
-  F3 --> TAKE
-  HUB ~~~ B1
-  B4 ~~~ D1
-  D2 ~~~ E1
-  E5 ~~~ F1
+  HUB -->|"cost is made of"| B0
+  HUB -->|"advises only"| F1
+  A4 -->|"same trade-off"| E0
+  A3 -.->|"linear makes both errors"| E2
+  B2 -->|"varies"| D2
+  B1 -->|"fixed, known upfront"| D1
+  B3 -->|"bends the curve"| D3
+  B5 -.->|"so models use size"| D3
+  D3 -->|"approximated by"| E0
+  B3 -.->|"seen from the other side"| C0
+  B3 -.->|"worry over large orders"| C3
+  D2 -->|"forecast unlikely perfect"| E4
+  E5 --->|"how much of each name"| F1
+  EX -->|"same-size trades"| G1
+  E4 -->|"complex end (inferred)"| G2
+  G1 -->|"fits some traders"| TAKE
+  G2 -->|"fits others"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,B3,D2 key
-  class A3,B4,E1,E4 trap
-  class C2,E3,E5,TAKE win
+  class HUB,B3,D3 key
+  class A3,B4,B5,E1,E4 trap
+  class EX,E3,E5,TAKE win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "t-cost model là input, không phải bộ phận giảm chi phí", market impact và đường chi phí dạng bậc hai. Đỏ (`trap`) là bẫy. Mỗi node đỏ có mũi tên tới cách xử lý, hoặc ghi ngay trong node: "fix: …" khi cách xử lý của sách là một điều kiện dùng (node Flat), "no fix given" khi sách để ngỏ (node slippage và impact lẫn vào nhau). Xanh (`win`) là cách xử lý hoặc kết luận. Mũi tên đứt là quan hệ yếu hơn. Trong code, dấu `~~~` chỉ để xếp các node thành một cột và không được vẽ, nên hai node nối bằng nó không có quan hệ gì với nhau.
-- Các node nối nhiều topic nhất là hub (nhận từ ① và nối sang ②), `Market impact` (nối sang ③, và cùng slippage dẫn tới node lẫn vào nhau, từ đó sang ④) và `Per instrument` (nhận từ các model của ⑤ và nối sang ⑥).
-- Phần ngoài sách: hai tên taker và maker trong node ECN, và mũi tên "eased by (inferred)". Sách khuyên làm mới ước lượng để model theo kịp điều kiện thị trường, và nêu thay đổi theo thời gian là nguyên nhân làm dự báo lệch. Việc nối hai ý đó thành "làm mới giúp giảm sai lệch" là suy luận của tôi.
-- Kiểm tra: diagram này (22 node, 6 subgraph) và 30 công thức LaTeX render không lỗi với Mermaid 11.4.1 và KaTeX 0.16.9, trong browser tích hợp của Claude app (trang chạy qua một http server cục bộ). Ở khổ 1280px, light mode: diagram được xem cả khung rồi từng đoạn ở cỡ thật, không trang cuộn ngang, và một script xác nhận không nhãn mũi tên nào đè lên tên subgraph hay lên node. Tám hình SVG và ba bảng được xem từng cái. Dark mode (đã reload sau khi đổi): xem phần trên và phần giữa của diagram, Hình 2, Hình 5 và Hình 8, chữ và mũi tên đều thấy rõ. Khổ điện thoại (375px): xem từng hình và Bảng 1–3. Các hình vừa chiều ngang và đọc được, nhưng chữ ở vạch chia trục của Hình 3 khá nhỏ. Chapter map rộng hơn khung nên phải cuộn ngang trong hộp của nó, và không được xem từng đoạn ở khổ này. Trang đã publish được mở trong Chrome (khổ desktop, light): Hình 5, công thức trong chú thích của nó và chapter map đều hiển thị đúng.
-- Kiểm tra lại sau khi thêm bốn link `~~~` giữa các subgraph (`HUB ~~~ B1`, `B4 ~~~ D1`, `D2 ~~~ E1`, `E5 ~~~ F1`). Website render map bằng Mermaid 12.4.1 (look neo), và ở bản đó các subgraph trôi dần sang phải khi chưa có bốn link này. Ở Mermaid 11.4.1, vị trí sáu subgraph và kích thước diagram không đổi so với trước khi thêm. Trên website (local dev server, khổ 1280px): ④, ⑤ và ⑥ nằm trên một cột, ③ nằm bên trái, và map rộng 760px thay vì 1114px. Một script xác nhận không nhãn mũi tên nào đè lên tên subgraph hay lên node. Dark mode trên website chỉ được xem ở đoạn ③–⑤, và chữ cùng mũi tên ở đó đều thấy rõ.
+- Vàng (`key`) là ý nền: hub "t-cost model là input, không phải bộ phận giảm chi phí", market impact và đường chi phí dạng bậc hai. Đỏ (`trap`) là bẫy hoặc khó khăn. Mỗi node đỏ có mũi tên tới cách sách xử lý, trừ node slippage và impact lẫn vào nhau, nơi sách để ngỏ và node ghi "no fix given". Xanh (`win`) là cách xử lý, điều kiện dùng được, hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Node nối nhiều topic nhất là "Market impact" ở ②. Nó làm đường chi phí ở ④ cong lên, dẫn sang phía được trả tiền để cung liquidity ở ③, và là một phần lý do dark pools ra đời. Hub nhận hai ý từ ①, tách chi phí thành ba thành phần ở ②, và chỉ báo chi phí cho portfolio construction ở ⑥. Hai ý khác của ① quay lại ở ⑤: đánh đổi giữa chính xác và tốc độ, và hai hướng ước lượng sai.
+- Ở ⑤, flat, linear và quadratic là ba cách xấp xỉ song song của cùng một đường chi phí. Piecewise-linear phát triển từ linear. Flat và linear dùng chung một điều kiện: kích thước lệnh nằm quanh điểm mà đường model cắt đường chi phí thật.
+- Phần ngoài sách: cách gom thành bảy topic, và năm cạnh sau. Cạnh "eased by (inferred)" nối hai ý mà sách nêu riêng: thay đổi theo thời gian làm dự báo lệch, và quant nên làm mới ước lượng. Sách nói quant phải mô tả chi phí cho từng instrument dù dùng model nào, nên ô "Per instrument" không chỉ dành cho quadratic. Cạnh "complex end (inferred)" xếp quadratic vào nhóm "more complex models", vì Section 5.3 không gọi tên từng model. Cạnh "same-size trades" xếp flat và linear vào nhóm "simpler models" cũng vì lý do đó. Piecewise-linear không có cạnh tới ⑦, vì sách không nói nó thuộc nhóm nào. Cạnh "linear makes both errors" nối hai hướng sai ở phần mở đầu với linear model, vì sách mô tả cả hai chỗ nhưng không tự nối chúng. Cạnh "forecast unlikely perfect" ghép câu ở đầu Section 5.2 (chi phí biến đổi chỉ biết chính xác sau khi phát sinh) với lời giải thích ở Section 5.2.4 (model là dự báo, chi phí thật là quan sát). Hai tên taker và maker trong node ECN cũng là ngoài sách.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2056px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4298px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

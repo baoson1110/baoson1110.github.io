@@ -9,83 +9,112 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách. Subgr
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"RL application = algorithm + domain knowledge<br/>+ representation; algorithms more complex here<br/>'as much art as science' (opening)"}}
+  H{{"Case studies show real trade-offs (opening)<br/>how domain knowledge enters the problem<br/>representation: so often critical to success"}}
 
   subgraph S1["① Self-play TD in board games (16.1–16.2)"]
-    A1["Samuel: minimax + TD-like updates, no reward<br/>may have lacked a tie to true values<br/>got worse in self-play; Samuel reset top weight"]
-    A2["TD-Gammon: TD(λ) + ANN, self-play, afterstates<br/>198 near-raw inputs, reward only on a win<br/>0.0 ties best programs after 300,000 games"]
-    A3["1.0 adds expert features; 2.x–3.x add 2–3 ply search<br/>3.0 'close to, or possibly better than' top humans<br/>top humans now play some openings its way"]
-    A1 --> A2 --> A3
+    A1["Samuel's checkers player: minimax search<br/>+ value updates after each move, much like TD"]
+    A2["No reward: may have lacked a tie to true values<br/>got worse in long self-play sessions<br/>Samuel's fix: set the largest weight to 0"]
+    A3["TD-Gammon: TD(λ) + multilayer ANN, self-play<br/>picks the move with the best afterstate value<br/>reward only on a win"]
+    A4["0.0, near-raw input: about ties the best programs<br/>1.0, plus expert features: clearly better<br/>than all earlier programs"]
+    A5["2.x–3.x add selective 2- to 3-ply search<br/>3.0 'close to, or possibly better than'<br/>the best human players"]
+    A1 -->|"precursor of"| A3
+    A1 --> A2
+    A3 --> A4
+    A3 --> A5
   end
 
   subgraph S2["② Learned values for a risky bet (16.3)"]
-    B1["Watson DD: q̂ = pDD·v̂(right) + (1−pDD)·v̂(wrong)<br/>v̂ by TD(λ) + ANN against models of humans<br/>self-play rejected: unlike humans, hidden info"]
-    B2["pure max q̂: 'a frightening amount of risk'<br/>fix: subtract part of the std, floor on loss<br/>simulated win rate 61% → 64% → 67%"]
+    B1["Watson's Daily-Double bet: pick the max of<br/>q̂ = p_DD·v̂(right) + (1 − p_DD)·v̂(wrong)<br/>v̂ on features designed for Jeopardy!"]
+    B2["Self-play would not work well: Watson is<br/>unlike any human, and information is imperfect"]
+    B3["Train against models of human contestants<br/>also used to test: simulated win rate<br/>61% → 64% → 67%"]
+    B4["Pure max q̂: 'a frightening amount of risk'<br/>fix: subtract part of the std,<br/>no bet that leaves v̂(wrong) below a floor"]
     B1 --> B2
+    B1 --> B4
+    B2 -->|"fixed by"| B3
   end
 
   subgraph S3["③ An MDP for hardware (16.4)"]
-    C1["DRAM scheduler: Sarsa + tile coding, 6 features<br/>actions precharge, activate, read, write, NoOp<br/>reward 1 only for read or write"]
-    C2["legal action sets A(Sₜ) keep exploration safe<br/>on-chip: up to 12 actions per DRAM cycle"]
-    C3["simulated: +19% over FR-FCFS (7% to 33%)<br/>closes 27% of the gap to Optimistic<br/>online learning +8% over a fixed policy"]
-    C1 --> C2 --> C3
+    C1["DRAM scheduler: Sarsa + tile coding, 6 features<br/>precharge, activate, read, write, NoOp<br/>reward 1 only for read or write"]
+    C2["Only legal actions A(Sₜ) are allowed<br/>so exploration cannot harm the hardware<br/>and learning stays in a 'safe' region"]
+    C3["Simulated: +19% over FR-FCFS (7% to 33%)<br/>online learning +8% over a fixed policy<br/>never built: chip fabrication costs too much"]
+    C1 --> C2
+    C1 --> C3
   end
 
   subgraph S4["④ Features learned from pixels (16.5)"]
-    D1["DQN: semi-gradient Q-learning + deep conv ANN<br/>same 84×84×4 input and settings for 49 games<br/>Q-learning: no afterstates, replay needs off-policy"]
-    D2["experience replay + target network q̃<br/>TD error clipped to [−1, 1]<br/>replay and target net: each helps, both far more"]
-    D3["at least 75% of human score on 29 of 46 games<br/>Montezuma's Revenge: about random play<br/>no fix given: needs deeper planning"]
-    D1 --> D2 --> D3
+    D1["Most successful applications owe much to<br/>hand-crafted features; before DQN, so did the most<br/>impressive ANN results the authors know of"]
+    D2["DQN: semi-gradient Q-learning + deep conv ANN<br/>same raw 84×84×4 input and settings, 49 games<br/>learns features specific to each game"]
+    D3["Atari gives no afterstates,<br/>and replay needs an off-policy method"]
+    D4["Can be unstable: target depends on the weights<br/>being updated; correlated updates raise variance"]
+    D5["Experience replay + target network q̃<br/>each helps significantly, both far more<br/>TD error clipped to [−1, 1]"]
+    D6["29 of 46 games: at least 75% of human score<br/>Montezuma's Revenge: about random play<br/>no fix given: needs deeper planning"]
+    D1 -->|"can be automated by"| D2
+    D3 -->|"so Q-learning"| D2
+    D2 --> D4
+    D2 --> D6
+    D4 -->|"fixed by"| D5
   end
 
   subgraph S5["⑤ Networks guide search in Go (16.6)"]
-    E1["Go: no good evaluation function (experts)<br/>MCTS helped, master level still out of reach"]
-    E2["AlphaGo: SL policy → RL policy → value net<br/>APV-MCTS mixes vθ and rollouts, best η = 0.5<br/>beat Fan Hui 5–0 and Lee Sedol 4–1"]
-    E3["AlphaGo Zero: self-play only, one two-head net<br/>MCTS in training as policy improvement<br/>Elo 5,185; beat AlphaGo Master 89–11"]
-    E2 --> E3
+    E1["Go: no adequate position evaluation function,<br/>the main obstacle according to experts<br/>MCTS helped, master level still out of reach"]
+    E2["AlphaGo, trained before play: human moves<br/>→ SL policy → RL policy (policy gradient)<br/>→ self-play → value net (MC evaluation)"]
+    E3["APV-MCTS in live play: SL policy expands,<br/>value net + rollouts evaluate, best η = 0.5<br/>beat Fan Hui 5–0 and Lee Sedol 4–1"]
+    E4["AlphaGo Zero: self-play RL only, raw input<br/>one two-head net, no rollouts<br/>MCTS in training improves the policy"]
+    E1 -->|"answered by"| E2
+    E2 -->|"guides"| E3
+    E2 -->|"drops human data"| E4
+    E3 -->|"MCTS used in training too"| E4
   end
 
   subgraph S6["⑥ Long-term value from logged data (16.7)"]
-    F1["contextual bandit is greedy, ignores repeat visits<br/>MDP + fitted Q iteration = LTV optimization<br/>clicks sparse, returns high-variance"]
-    F2["high-confidence off-policy evaluation, bank data<br/>greedy best on CTR, LTV best on LTV metric<br/>Adobe 2016: LTV made a standard component"]
-    F1 --> F2
+    F1["Contextual bandit personalizes but is greedy:<br/>treats each visit as a new visitor,<br/>ignores long-term effects"]
+    F2["MDP + fitted Q iteration = LTV optimization<br/>aims at more clicks over repeat visits"]
+    F3["Deploying a new policy is risky:<br/>it may perform poorly"]
+    F4["High-confidence off-policy evaluation:<br/>greedy best on CTR, LTV best on LTV metric<br/>Adobe 2016: LTV made a standard component"]
+    F1 -->|"recast as an MDP"| F2
+    F2 --> F3
+    F3 -->|"fixed by"| F4
   end
 
   subgraph S7["⑦ RL as a scientific tool (16.8)"]
-    G1["thermal soaring: Sarsa, state aggregation, 9 actions<br/>altitude-only reward failed; per-step wind reward<br/>soft-max on normalized q̂, τ from 2.0 to 0.2"]
-    G2["best cues: vertical wind acceleration + torque<br/>altitude gain rises with γ, peak at γ = 0.99<br/>serves bird science and glider engineering"]
+    G1["Thermal soaring: Sarsa, state aggregation<br/>on a simulated glider, 9 actions<br/>goal: which cues do birds sense?"]
+    G2["Reward on altitude at the end: learning failed<br/>fix: per-step reward from vertical wind<br/>velocity and acceleration"]
+    G3["Best cues: vertical wind acceleration + torque<br/>altitude gain peaks at γ = 0.99<br/>serves bird science and glider engineering"]
     G1 --> G2
+    G1 --> G3
   end
 
-  K(["games: less hand design, raw input + self-play<br/>elsewhere: knowledge via models, rewards, constraints<br/>deployment needs safety checks (②, ③, ⑥)"])
+  K(["Toward less problem-specific design<br/>deep learning can reduce, possibly remove it (16.5)<br/>superhuman Go with minimal knowledge (16.6)"])
 
-  H --->|"first case study"| S1
-  A3 ~~~ B1
-  A3 --->|"TD-Gammon method adapted"| S2
-  B2 ~~~ C1
-  B2 --->|"limits again (inferred)"| S3
-  C3 ~~~ D1
-  C3 --->|"hand features vs learned (inferred)"| S4
-  D3 ~~~ E1
-  D3 --->|"DeepMind built upon"| S5
-  E3 ~~~ F1
-  E3 --->|"beyond games (inferred)"| S6
-  F2 ~~~ G1
-  F2 --->|"long horizon again (inferred)"| S7
-  G2 -->|"taken together (inferred)"| K
-  E1 -->|"resolved by"| E2
+  H -->|"how much knowledge?"| A4
+  H -->|"knowledge as action limits"| C2
+  H -->|"representation is the challenge"| D1
+  H --->|"bandit or MDP?"| F1
+  H --->|"which cues suffice?"| G1
+  A3 -->|"TD method adapted"| B1
+  A3 -.->|"unlike TD-Gammon"| B2
+  A3 -.->|"unlike backgammon"| D3
+  A3 -->|"same TD + ANN idea"| D2
+  A4 -->|"features made the difference"| D1
+  B1 -.->|"hand-crafted input too"| D1
+  A3 -->|"descendant, via self-play"| E2
+  A5 -.->|"learned value + search (inferred)"| E3
+  D2 -->|"DeepMind built upon"| E2
+  D2 -->|"one agent, no tuning per game"| K
+  E4 -->|"no human data or features"| K
 
-  class H,A2 key
-  class A1,B2,D3,E1 trap
-  class A3,C3,E3,F2,G2,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,A3 key
+  class A2,B2,B4,D1,D4,D6,E1,F1,F3,G2 trap
+  class B3,D2,D5,E4,F2,F4,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub ở đầu (RL application là thuật toán cộng domain knowledge cộng representation, theo đoạn mở đầu của sách) và TD-Gammon: Watson điều chỉnh lại phương pháp của nó, DQN chịu ảnh hưởng của nó, và sách gọi AlphaGo cùng AlphaGo Zero là hậu duệ của nó. Đỏ (`trap`) là chỗ vướng: value function của Samuel có thể đã thiếu mối nối với value thật (sách nói cái còn thiếu là gắn value với reward, với discounting hoặc value cố định của terminal state, và cách Samuel tự xử lý khi chương trình tệ đi là đặt weight lớn nhất về 0), rủi ro của việc cược theo max $\hat q$ (Tesauro và cộng sự sửa bằng hai biện pháp giảm rủi ro), các game Atari cần planning sâu (sách không đưa cách sửa), và việc thiếu hàm đánh giá tốt cho Go (AlphaGo giải bằng value network). Xanh (`win`) là kết quả của từng case và takeaway.
-- **Node nối nhiều topic nhất.** TD-Gammon ở ① là gốc của ②, và qua ảnh hưởng tới DQN ở ④ là gốc của ⑤ (Hình 1 vẽ đủ các quan hệ này). Các node về giới hạn và kiểm tra an toàn (biện pháp giảm rủi ro ở ②, tập action hợp lệ ở ③, high-confidence off-policy evaluation ở ⑥) cùng dẫn tới dòng cuối của takeaway.
-- **Edge và phần không lấy từ sách.** Ba edge "TD-Gammon method adapted", "DeepMind built upon" và "resolved by" là quan hệ sách nói. Năm edge ghi "(inferred)" là cách tôi nối các case theo chủ đề, sách không nói: "limits again", "hand features vs learned", "beyond games", "long horizon again" và "taken together". Takeaway là tổng hợp của tôi (ngoài sách), ghép nhận định của sách ở 16.5 (deep learning có thể giảm, và có thể loại bỏ, việc thiết kế riêng cho bài toán) và ở 16.6.2 (tri thức tối thiểu về lĩnh vực) với các ví dụ của ②, ③, ⑥. Các liên kết `~~~` chỉ để xếp layout và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, cả năm khối mermaid render, không có cuộn ngang, đã xem Bảng 1, 2, 4 và 5, Hình 1–8 và toàn bộ chapter map theo từng đoạn (map là một cột, rộng khoảng 450px). Ở nền tối: đã xem đầu chapter map, Hình 2 và Hình 3. Ở 375px: không có cuộn ngang ở cấp trang, bốn SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 1, 3 và 5 rộng hơn khung một chút nên cuộn ngang trong khung của chúng, và chín công thức display dài cuộn ngang trong khung của chúng (đã xem một công thức, ở Section 16.1). Hình 1 và Hình 5 vừa khung nhưng chữ rất nhỏ, cần phóng to để đọc. Chưa xem Bảng 6 và 7 ở cấp màn hình nào. `make_figures.py` tự kiểm tra mỗi lần build rằng Hình 8 có đúng 17 lượt và 6 click, và rằng bốn số G-Mean cho ra 27%. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức (16.1), Hình 1, Hình 2 và Bảng 3 và phần ④, ⑤ và ⑦ của chapter map (phần ⑥ chưa xem trên bản publish) hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub ở đầu và TD-Gammon. Đỏ (`trap`) là chỗ vướng của từng case. Phần lớn ô đỏ có mũi tên tới cách xử lý màu xanh, hoặc ghi "fix" ngay trong ô. Hai ô cần đọc kỹ: khó khăn của Go dẫn tới AlphaGo, còn Montezuma's Revenge được ghi là sách không đưa cách sửa. Xanh (`win`) là cách xử lý, kết quả, hoặc kết luận. Nét liền là quan hệ chính, nét đứt là đối chiếu hoặc liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub nêu hai chủ đề mà đoạn mở đầu của sách nhấn mạnh: domain knowledge được đưa vào bài toán ra sao, và representation. Năm mũi tên từ hub chỉ tới năm chỗ trong các case minh hoạ hai chủ đề đó. TD-Gammon ở ① là nút giữa của nhánh trò chơi, với Samuel's player là tiền thân. Watson ở ② dùng lại cách học của nó nhưng bỏ self-play. DQN ở ④ dùng cùng semi-gradient TD với ANN nhưng phải đổi sang Q-learning. AlphaGo ở ⑤ là hậu duệ của nó và cũng xây trên DQN.
+- **Các case song song.** DRAM (③), web (⑥) và thermal soaring (⑦) chỉ nối với hub, vì sách không nói chúng kế thừa case nào khác. Số thứ tự ở tiêu đề là thứ tự của sách, không phải quan hệ giữa các case.
+- **Phần không lấy từ sách.** Sách nêu hai chủ đề của hub, còn việc chọn node nào minh hoạ chủ đề nào là của tôi, trừ cạnh "representation is the challenge" (16.5 nói representation là một trong những thách thức lớn nhất). Node kết luận cũng là của tôi: nó ghép một nhận định ở 16.5 với một nhận định ở 16.6.2, và sách không tự ghép hai câu đó. Cạnh "learned value + search (inferred)" cũng ghép hai chỗ: 16.1 nói TD-Gammon kết hợp value function học được với search lúc ra quyết định như ở MCTS, còn 16.6.1 tả MCTS của AlphaGo mà không nhắc lại ý đó. Cạnh này là nét đứt trong code, nhưng trên website (Mermaid 12.4.1) nó bị vẽ thành nét liền. Sơ đồ không vẽ một điểm chung khác do tôi thấy: 16.4, 16.7 và 16.8 đều nói rằng cần tính tới hiệu ứng dài hạn của quyết định, nhưng sách không nối ba case này với nhau.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 1 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3315px và có 7 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5476px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

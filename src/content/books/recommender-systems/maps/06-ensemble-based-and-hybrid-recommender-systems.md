@@ -9,71 +9,110 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  subgraph S1["① Why hybrids (6.1)"]
-    A1["CF, content-based, knowledge-based (Ch 2–5)<br/>use different data, so differ in strengths<br/>knowledge-based: + cold start, − personalization"]
-    A2["Ensemble: off-the-shelf parts, one score<br/>monolithic: parts merged or modified<br/>mixed: lists shown side by side"]
-    A1 --> A2
+  HUB{{"CF, content-based, knowledge-based (Ch 2–5)<br/>use different data, so differ in strengths<br/>hybrid = use their complementary strengths"}}
+
+  subgraph S1["① Three ways to build a hybrid (6.1)"]
+    A1["Ensemble: off-the-shelf parts,<br/>one unified score or ranking"]
+    A3["Mixed: off-the-shelf parts,<br/>items shown side by side"]
+    A4["Parallel: run independently,<br/>combine at the end"]
+    A5["Sequential: one recommender's<br/>output feeds the next"]
+    A2["Monolithic: one integrated algorithm<br/>parts merged or modified, not black boxes"]
+    A1 --> A4
+    A1 --> A5
   end
-  HUB{{"Hybrid = combine recommenders<br/>to use complementary strengths<br/>Burke's 7 types, tree of Figure 6.1"}}
-  A2 -->|"three ways to"| HUB
-  HUB --->|"why it works"| S2
+
+  COLD{{"Cold start: too few ratings<br/>knowledge-based handles it much better,<br/>but is weaker at persistent personalization"}}
+
   subgraph S2["② Classification view (6.2)"]
-    B1["CF generalizes classification (Ch 1)<br/>but missing cells sit in any row or column"]
-    B2["Error = Bias² + Variance + Noise<br/>bagging cuts variance, boosting can cut bias"]
+    B1["CF generalizes classification (Ch 3)<br/>so bias-variance theory applies to it too"]
+    B2["Error = Bias² + Variance + Noise<br/>cutting bias or variance cuts error"]
+    B3["Missing cells sit in any row or column,<br/>so classification ensembles are<br/>sometimes hard to carry over"]
     B1 --> B2
+    B1 --> B3
   end
-  B2 --->|"averaging cuts variance"| S3
-  subgraph S3["③ Weighted hybrids (6.3)"]
+
+  subgraph S3["③ Weighted (6.3)"]
     C1["r̂ = Σ αᵢ r̂ⁱ, α fit on held-out ratings<br/>then retrain every model on all ratings<br/>MSE fit hurt by outliers; fix: MAE"]
-    C2["Bagging: row- or entry-wise, simple average<br/>− little gain if bagged models correlate<br/>e.g. factorized neighborhood model [67]"]
+    C4["Several models on one data source, or<br/>one model per source: there careful<br/>weighting is especially important"]
+    C2["Bagging: resample rows or entries,<br/>simple average; best with uncorrelated,<br/>low-bias, high-variance base models"]
+    C5["Bagging can fail when base predictors are<br/>highly correlated (possibly the case for the<br/>factorized neighborhood model [72])"]
     C3["Randomness injection, like random forests<br/>random neighbors, random MF starts"]
-    C1 --> C2
-    C2 -->|"fix"| C3
+    C1 --> C4
+    C1 -->|"equal weights"| C2
+    C2 --> C5
+    C5 -->|"often eased by"| C3
   end
-  C3 --->|"or pick one model"| S4
+
   subgraph S4["④ Switching (6.4)"]
-    D1["Cold start: knowledge-based first<br/>(content-based for new items), CF later<br/>Daily Learner: still needs some data"]
-    D2["Bucket-of-models: keep the model with<br/>lowest MSE or MAE = weights 0 or 1 (③)<br/>'single most useful' ensemble (author)"]
-    D1 --> D2
+    D1["Knowledge-based first, CF once ratings grow;<br/>content-based for new items<br/>Daily Learner: still needs some data"]
+    D2["Bucket-of-models: keep the model with<br/>lowest held-out MSE or MAE<br/>'single most useful' ensemble (author)"]
+    D1 -->|"wider sense: model selection"| D2
   end
-  D2 --->|"one feeds the next"| S5
-  subgraph S5["⑤ Sequential: cascade, augmentation (6.5–6.6)"]
-    E1["Cascade: stage 2 only refines stage 1<br/>EntreeC: knowledge-based buckets,<br/>CF breaks ties inside each bucket"]
-    E2["Boosting [67]: one weight per rating<br/>correct ones × εₜ, rounds weighted log(1/εₜ)<br/>can cut bias (②), needs weighted base models"]
+
+  subgraph S5["⑤ Sequential (6.5–6.6)"]
     E3["Feature augmentation, like stacking<br/>Libra: Amazon CF output → content features<br/>pseudo-ratings: content fills, CF predicts"]
-    E1 --> E2 --> E3
+    E1["Refinement: stage 2 only refines stage 1<br/>EntreeC: knowledge-based buckets,<br/>CF breaks ties inside each bucket"]
+    E2["Boosting [67]: one weight per rating<br/>correct ones × εₜ, rounds weighted log(1/εₜ)"]
+    E4["Weighted base models: weights enter<br/>the similarity (neighborhood) or<br/>the squared error (latent factors)"]
+    E2 -->|"needs"| E4
   end
-  E3 --->|"parts must be modified"| S6
+
   subgraph S6["⑥ Monolithic, meta-features (6.7–6.8)"]
-    F1["Meta-level: user-word profiles pick peers,<br/>peers' ratings give the prediction<br/>CF is modified, so not a true ensemble"]
+    F1["Meta-level: user-word profiles pick peers,<br/>peers' ratings give the prediction<br/>CF is modified: often not seen as a true ensemble"]
     F2["Feature combination: merged inputs, one model<br/>J = collaborative + β·content + regularization<br/>SLIM + content; MF with shared item factor V"]
-    F3["FWLS: weights per entry from meta-features<br/>wᵢᵘᵗ = Σⱼ vᵢⱼ zⱼᵘᵗ: q×l, not m×n×q params<br/>extends weighted stacking (③)"]
-    F1 --> F2 --> F3
+    F4["Own weights for every rating entry:<br/>m×n×q parameters → overfitting"]
+    F3["FWLS: weights = linear in meta-features<br/>wᵢᵘᵗ = Σⱼ vᵢⱼ zⱼᵘᵗ, only q×l parameters"]
+    F4 -->|"fixed by"| F3
+    F2 -.->|"closest Burke type"| F3
   end
-  F3 --->|"present, don't combine"| S7
+
   subgraph S7["⑦ Mixed (6.9)"]
-    G1["Combine presentation, not scores<br/>TV schedule slots; tourism bundles<br/>knowledge base keeps a bundle consistent"]
+    G1["Combine presentation, not scores<br/>TV schedule slots; tourism bundles"]
+    G2["Bundle items may not fit together<br/>(activity far from the hotel)<br/>fix: knowledge base of constraints"]
+    G1 --> G2
   end
-  G1 --->|"summing up"| T
+
   T(["Top Netflix Prize entries were all ensembles<br/>strength = complementary strengths (6.10)"])
-  A2 ~~~ B1
-  B2 ~~~ C1
-  C3 ~~~ D1
-  D2 ~~~ E1
-  E3 ~~~ F1
-  F3 ~~~ G1
-  G1 ~~~ T
+
+  HUB -->|"combine inside one model"| A2
+  HUB -->|"combine outputs"| A1
+  HUB -->|"combine on screen"| A3
+  HUB -->|"strengths differ here"| COLD
+  HUB -->|"also for same-type models"| B1
+  HUB -.->|"complementary sources"| C4
+  A4 --->|"weighted"| C1
+  A4 -->|"switching"| D1
+  A5 -->|"cascade: refine"| E1
+  A5 -->|"cascade: boosting"| E2
+  A5 -->|"augmentation"| E3
+  A2 -.->|"if parts must be modified"| E3
+  A2 -->|"meta-level"| F1
+  A2 -->|"feature combination"| F2
+  A3 ---->|"mixed"| G1
+  COLD -->|"switch by rating count"| D1
+  COLD -.->|"new items: less sensitive"| F2
+  COLD ---->|"new items: often eased"| G1
+  B2 -->|"bagging cuts variance"| C2
+  B2 -->|"boosting can cut bias"| E2
+  B3 -->|"resample rows or entries"| C2
+  B3 -->|"weight ratings, not rows"| E2
+  C2 -->|"entry-wise also needs"| E4
+  C1 -->|"on static data: weights 0/1"| D2
+  C1 -->|"make weights local"| F4
+  C1 -.->|"in many top entries"| T
+  F3 -->|"meta-features: both winners"| T
+
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,B2 key
-  class C2 trap
-  class C3,F3,T win
+  class COLD,B3,C5,F4,G2 trap
+  class C3,F3,D1,T win
 ```
 
 **Cách đọc:**
 
-- Màu: vàng (`key`) là hai ý cả chương dựa vào, gồm hub "combine recommenders to use complementary strengths" và phân rã Error = Bias² + Variance + Noise. Đỏ (`trap`) là bagging mất tác dụng khi các model bagged tương quan cao, với mũi tên "fix" sang randomness injection. Xanh (`win`) là cách sửa đó, FWLS và kết luận về Netflix Prize.
-- Nút nối nhiều topic nhất là phân rã bias-variance ②: nó giải thích vì sao lấy trung bình giúp ở ③ và vì sao boosting giúp ở ⑤ (ghi "(②)" trong nút boosting). Weighted hybrid ③ là nút nối thứ hai: bucket-of-models ④ là trường hợp trọng số 0 hoặc 1, và FWLS ⑥ mở rộng nó (ghi "(③)" trong hai nút đó).
-- Phần ngoài sách: mũi tên giữa hai subgraph đi ra từ nút cuối của subgraph trên nhưng nói về cả topic. Mũi tên "one feeds the next" từ ④ sang ⑤ chỉ đánh dấu bước chuyển từ thiết kế parallel sang sequential theo thứ tự section, không phải quan hệ sách nêu. Các liên kết `~~~` chỉ để sắp bố cục thành một cột và không được vẽ. Việc đặt FWLS chung subgraph với monolithic theo câu của sách rằng nó gần feature combination nhất.
-- Đã render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong in-app browser của Claude desktop. Ở 1280px, light mode: đã xem từng hình trong 12 hình và chapter map sau lần sửa cuối, không còn nhãn đè hay chữ bị cắt. Dark mode: đã xem chapter map và ba SVG (Hình 1, 3, 8). Ở 375px: page không cuộn ngang, các SVG vừa khung nhưng chữ trong hình nhỏ (Hình 1 được vẽ lại thành cây dọc vì bản mermaid ngang bị thu còn chữ khoảng 6px), bảng không bị bóp thành một chữ mỗi dòng, công thức dài cuộn ngang trong khung riêng. Chapter map rộng 438px nên ở 375px phải cuộn ngang trong khung của nó.
+- **Màu.** Vàng là hai ý cả chương dựa vào: các loại recommender có điểm mạnh bổ sung cho nhau, và phân rã Error = Bias² + Variance + Noise. Đỏ là chỗ gặp khó, và mỗi ô đỏ có mũi tên tới cách sách xử lý, hoặc ghi "fix: …" ngay trong ô. Xanh lá là cách khắc phục và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn. Riêng cạnh nét đứt "if parts must be modified" (đường đứt trong Figure 6.1 của sách) bị vẽ thành nét liền trên website (Mermaid 12.4.1).
+- **Nút nối nhiều topic nhất.** Nút vàng trên cùng tách thành ba cách xây hybrid ở ①, và tên các loại của Burke nằm trên những mũi tên đi từ ① xuống ③ – ⑦. Phân rã bias-variance ở ② giải thích vì sao bagging giúp ở ③ và vì sao boosting có thể giúp ở ⑤. Ô weighted $\hat r = \sum_i \alpha_i \hat r^{\,i}$ ở ③ là gốc của bucket-of-models ở ④ (với dữ liệu tĩnh, trọng số là 0 hoặc 1) và của FWLS ở ⑥ (trọng số riêng cho từng ô rating). Ô đỏ "Cold start" dẫn tới switching ở ④, feature combination ở ⑥ và mixed ở ⑦.
+- **Phần của tôi, không phải của sách.** Việc gom các chỗ sách nhắc đến cold start về một ô chung là của tôi: §6.4 nói về cold start nói chung, còn §6.8 và §6.9 chỉ nói về item mới. FWLS được đặt chung topic với monolithic theo câu của sách rằng nó gần feature combination nhất. Mũi tên "meta-features: both winners" chỉ nói về meta-feature: sách không nói cả hai bài thắng Netflix Prize đều dùng chính FWLS.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 1 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3359px và có 8 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 6154px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

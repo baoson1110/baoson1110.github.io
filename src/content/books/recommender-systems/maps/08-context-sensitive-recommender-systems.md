@@ -9,83 +9,112 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Context changes preferences:<br/>map U × I × C → rating, not U × I"}}:::key
+  H{{"The same user can like an item more or less<br/>depending on the context:<br/>learn U × I × C → rating, not U × I"}}
 
-  subgraph T1["① Context as a cube (8.1–8.2)"]
+  subgraph S1["① Context cube (8.1–8.2)"]
     A1["Context: time, location, social (Ch 9–11)<br/>collected implicitly, explicitly or inferred"]
-    A2["Cube g_R: D1 × … × Dw → rating<br/>partial: only observed cells defined"]
-    A3["Query: top-k 'what' tuples for a 'for whom' tuple<br/>user–item is a special case; RQL"]
-    A1 --> A2 --> A3
+    A2["Cube g_R: D1 × … × Dw → rating<br/>partial: defined only where a rating is observed<br/>user–item is the special case w = 2"]
+    A3["Query: top-k 'what' tuples<br/>for a given 'for whom' tuple<br/>any split of dimensions; language RQL"]
+    A1 -->|"one dimension each"| A2
+    A2 --> A3
   end
 
-  subgraph T2["② Hierarchies (8.2.1)"]
-    B1["Taxonomies: age, genre, time of day<br/>roll-up by average, not sum (Eq 8.2)"]
-    B2["Ratings very sparse at the bottom level<br/>task: estimate ratings at every level"]:::trap
+  subgraph S2["② Hierarchies and sparsity (8.2.1)"]
+    B1["Taxonomies: age, genre, time of day<br/>roll up by average, more meaningful than sum"]
+    B2["Ratings usually very sparse at the lowest level<br/>task: estimate the missing ones at all levels"]
     B1 --> B2
   end
 
-  K{{"Three families by where context enters<br/>trade-off: local relevance vs sparsity"}}:::key
+  K{{"Three families of methods,<br/>by the point where context enters"}}
 
-  subgraph T3["③ Pre-filtering (8.3)"]
-    C1["Reduction: R′(t) = π_U,I(σ_T=t(R))<br/>2-D CF on the slice; + relevant ratings only"]
-    C2["Slice may hold too few ratings<br/>overfitting more likely"]:::trap
-    C3["Ensemble: per context, pick the generalization<br/>by CV (bucket-of-models, Ch 6); or min count"]:::win
-    C4["Multi-level: children average = parent rating<br/>no algorithm given in [6]"]
-    C1 --> C2 --> C3 --> C4
+  subgraph S3["③ Pre-filtering (8.3)"]
+    C1["Reduction: fix the context, take one 2-D slice<br/>R′(t) = π_U,I(σ_T=t(R)), then ordinary CF<br/>+ uses only the relevant ratings"]
+    C2["One slice may hold too few ratings<br/>overfitting becomes more likely"]
+    C5["Average nearby slices, or all of them (global)<br/>more ratings, but less relevant ones"]
+    C3["Ensemble: per context, keep the generalization<br/>with the best cross-validated accuracy (Ch 6–7)<br/>or the lowest one with enough ratings"]
+    C4["Ratings given higher up, e.g. for a genre:<br/>children should average to the parent<br/>no algorithm given in [6]"]
+    C1 --> C2
+    C2 -->|"eased by"| C5
+    C1 -->|"local slice"| C3
+    C5 -->|"wider segment"| C3
   end
 
-  subgraph T4["④ Post-filtering (8.4)"]
-    D1["Aggregate the cube: average, or sum if implicit<br/>global 2-D CF gives r̂_uj"]
-    D2["Adjust: P(u, j, C) · r̂_uj → re-rank or filter<br/>can be more robust than pre-filtering"]:::win
+  subgraph S4["④ Post-filtering (8.4)"]
+    D1["Ignore context first: average the cube,<br/>or sum it for implicit feedback<br/>→ 2-D CF gives r̂_uj"]
+    D2["Adjust: P(u, j, C) · r̂_uj → re-rank or filter<br/>local + global information, so it can be<br/>more robust than pre-filtering"]
+    D3["Very little data for context C:<br/>P(∗, j, C) from item attributes,<br/>learned on all users"]
     D1 --> D2
+    D2 --> D3
   end
 
-  subgraph T5["⑤ Neighbors and factors (8.5–8.5.2)"]
-    E1["Neighborhood: Dist = Σ w · Dist per dimension<br/>collaborative, content-based or combined"]
-    E2["Higher-order tensors (Multiverse, Tucker)<br/>overkill in most cases, per [496]"]:::trap
-    E3["Pairwise: r̂_ijc = u·v + v·w + u·w (Eq 8.6)<br/>SGD as in Ch 3"]
-    E1 --> E2 --> E3
+  subgraph S5["⑤ Neighbors and factors (8.5–8.5.2)"]
+    E0["Pre and post both fall back to 2-D CF:<br/>context is not tightly integrated"]
+    M["Contextual modeling: extend the model to w dims<br/>the most flexible and general view"]
+    E1["Neighborhood: weighted distance over<br/>user, item and context dimensions<br/>collaborative, content-based or combined"]
+    E2["Higher-order tensor factorization<br/>(Multiverse, Tucker): very costly,<br/>overkill in most cases, per [496]"]
+    E3["Pairwise terms only (Eq 8.6)<br/>r̂_ijc = u·v + v·w + u·w<br/>can work especially well on sparse data"]
+    E0 -->|"fixed by"| M
+    M --> E1
+    M --> E2
+    E2 -->|"fixed by"| E3
   end
 
-  subgraph T6["⑥ FM and low rank (8.5.2.1–8.5.2.3)"]
-    F1["Flatten cube to sparse one-hot rows<br/>ŷ = g + Σ b_i x_i + Σ (v_i · v_j) x_i x_j"]
-    F2["= polynomial regression + low-rank W = V Vᵀ<br/>O(p²) → O(p·k) coefficients"]:::win
-    F3["δ_ij allows chosen pairs → exactly SVD++<br/>same low-rank idea in RBMs: W = U Vᵀ"]
-    F1 --> F2 --> F3
+  subgraph S6["⑥ Factorization machines (8.5.2.1–8.5.2.3)"]
+    F0["Flatten the cube: one row per rating,<br/>only three nonzeros in each row<br/>plain regression will not work very well"]
+    F1["FM: ŷ = g + Σ b_i x_i + Σ (v_i · v_j) x_i x_j<br/>inputs need not be one-hot<br/>effort goes into feature engineering"]
+    F2["Low rank: W = V Vᵀ, O(p²) → O(p·k)<br/>helps reduce overfitting; gives Jim–Terminator<br/>a weight even if Jim never rated it"]
+    F3["δ_ij: only chosen pairs may interact<br/>with the right choice, exactly SVD++"]
+    F4["Same principle in RBMs for CF: W = U Vᵀ<br/>[519] shows gains in accuracy and run time"]
+    F0 -->|"fixed by"| F1
+    F1 -->|"assumes"| F2
+    F1 -->|"generalized with"| F3
+    F2 -->|"same idea, used earlier in"| F4
   end
 
-  subgraph T7["⑦ Content-based models (8.5.3)"]
-    G1["SVM per user; one regression for all users<br/>Kronecker features (Eq 8.16), any learner"]
-    G2["More dimensions: more overfitting,<br/>worse scalability"]:::trap
-    G1 --> G2
+  subgraph S7["⑦ Content-based models (8.5.3)"]
+    G1["Attributes of any dimension as features<br/>e.g. one SVM per user for restaurants"]
+    G3["One regression for all users and items<br/>Kronecker features (Eq 8.16)<br/>the recipe works with any learner"]
+    G2["More dimensions: overfitting more likely,<br/>scalability suffers"]
+    G1 -->|"one global model"| G3
+    G3 --> G2
   end
 
-  Z(["Enough data: contextual modeling likely most robust<br/>computationally intensive, best potential (8.6)"]):::win
+  Z(["With enough ratings, contextual modeling<br/>is likely to be the most robust; costly,<br/>but the best potential on large data (8.6)"])
 
-  H --->|"represented as"| T1
-  A3 --->|"add levels"| T2
-  B2 --->|"estimated by"| K
-  K --->|"context before CF"| T3
-  C4 --->|"context after CF"| T4
-  D2 --->|"context inside model"| T5
-  E3 --->|"generalized by"| T6
-  F3 --->|"same form as"| T7
-  G2 --> Z
-
-  A3 ~~~ B1
-  K ~~~ C1
-  C4 ~~~ D1
-  D2 ~~~ E1
-  E3 ~~~ F1
-  F3 ~~~ G1
+  H --->|"what counts as context"| A1
+  H -->|"matrix becomes a cube"| A2
+  A2 -->|"dimensions have levels"| B1
+  A2 -->|"partial, so sparse"| B2
+  B2 -->|"estimated by"| K
+  K -->|"before CF"| C1
+  K -->|"after CF"| D1
+  K -->|"inside the model"| M
+  B2 ----->|"fewer per slice"| C2
+  B1 -->|"levels to choose from"| C3
+  B1 -->|"ratings at several levels"| C4
+  C5 -.->|"global average, again"| D1
+  C1 -->|"can supply P(u, j, C)"| D2
+  C1 -->|"2-D only"| E0
+  D1 -->|"2-D only"| E0
+  B2 -->|"too sparse for it"| E2
+  E3 -->|"special case of"| F1
+  M -->|"via attributes"| G1
+  F3 -->|"similar if W₇ = 0"| G3
+  M -->|"works in w dimensions"| G2
+  G2 -->|"needs enough data"| Z
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,K key
+  class B2,C2,E0,E2,F0,G2 trap
+  class C3,D2,M,E3,F1,F2,Z win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là hai ý mà cả chương dựa vào: context làm đổi sở thích nên rating phải là hàm của cả context, và ba họ kỹ thuật khác nhau ở chỗ context đi vào, cùng chịu trade-off giữa relevance cục bộ và sparsity. Đỏ (`trap`) là những gì cản đường: cube thưa ở mức thấp, lát quá ít rating, tensor bậc cao quá đắt, và overfitting khi thêm chiều. Mỗi trap có node giải quyết ngay sau nó trong cùng subgraph, hoặc dẫn tới node kết luận. Xanh (`win`) là cách giải của sách: chọn mức tổng quát bằng cross-validation, post-filtering bằng $P(u, j, C) \cdot \hat r_{uj}$, giả định low-rank của FM, và kết luận ở §8.6.
-- Node nối nhiều topic nhất là hub K: nó nhận cube thưa từ ② và mở ra ba họ ③, ④, ⑤. Tiếp theo là E3 (model pairwise, được FM ở ⑥ tổng quát hoá) và F3 ($\delta_{ij}$, có cùng dạng với regression bỏ số hạng bậc ba ở ⑦). Các cạnh "context after CF" và "context inside model" chỉ thứ tự của ba họ trong sách, xuất phát từ node cuối của subgraph trước. Chúng không có nghĩa là họ trước dẫn tới họ sau. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Cách gom node thành bảy topic là của tôi (ngoài sách).
-- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 401 công thức không có lỗi KaTeX, mermaid block có SVG, trang không cuộn ngang ở 1280×800 và ở 375px. Đã xem từng SVG ở desktop và sửa các chỗ chồng hoặc bị cắt chữ. Chapter map xem ở desktop và ở dark mode, cùng với Hình 6. Ở 375px, 8 SVG vừa bề rộng và Bảng 1 đọc được. 20 trong 27 công thức display rộng hơn màn hình nên cuộn ngang trong khung riêng, và chapter map cũng cuộn trong khung riêng. Lượt sửa ngày 10/12/2026 thêm liên kết `K ~~~ C1` từ hub K tới node đầu của ③, chữ không đổi. Website vẽ map bằng Mermaid 12.4.1 (`look: 'neo'`), và ở đó ③ đến ⑦ lệch sang phải so với ① và ② (map rộng 664px, tâm các subgraph lệch nhau 159px). Sau khi sửa, map ở 12.4.1 hẹp lại còn 513px và thành một cột, tâm các subgraph lệch nhau 36px, không nhãn cạnh nào đè lên tiêu đề subgraph. Ở Mermaid 11.4.1 (trang này), vị trí các subgraph không đổi: một cột, viewBox rộng 520px. Cả hai bản được đo bằng script trong in-app browser qua localhost, và bản 12.4.1 được xem bằng mắt từ đầu tới cuối map ở mức thu nhỏ 17%. Dark mode, 375px và bản publish không được xem lại trong lượt này.
+- **Màu.** Vàng (`key`) là hai ý khung: sở thích đổi theo context nên phải học hàm có cả context, và ba họ phương pháp khác nhau ở chỗ context đi vào. Đỏ (`trap`) là chỗ khó, và mỗi ô đỏ có mũi tên tới cách sách xử lý. Riêng ô "More dimensions" không có cách sửa trong chương: sách chỉ nói contextual modeling có khả năng tốt nhất khi đủ dữ liệu. Xanh (`win`) là cách xử lý hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Nút nối nhiều topic nhất.** Ô "Ratings usually very sparse" ở ② là cái khó đi suốt chương. Nó dẫn tới hub ba họ phương pháp, làm mỗi lát ở ③ có quá ít rating, và làm tensor bậc cao ở ⑤ không đáng dùng. Hub thứ hai mở ra ba họ: ③, ④ và ô "Contextual modeling" ở ⑤. Ô "Contextual modeling" lại tách thành neighborhood và latent factor (⑤), rồi content-based (⑦). Ô "Reduction" ở ③ có hai liên hệ ra ngoài: nó có thể cung cấp $P(u, j, C)$ cho post-filtering, và cùng post-filtering nó chịu nhược điểm chỉ dùng CF hai chiều.
+- **Mạch chính.** Context biến ratings matrix thành cube (①), cube có hierarchy và rất thưa (②), rồi ba họ phương pháp (③ ④ ⑤). Từ ⑤, model pairwise được factorization machine tổng quát hoá (⑥), và regression ở ⑦ có dạng gần giống factorization machine khi bỏ số hạng bậc ba.
+- **Phần của tôi, không phải của sách.** Cách gom thành bảy topic là của tôi. Cạnh nét đứt "global average, again" cũng vậy: §8.3 và §8.4 đều lấy trung bình rating trên mọi giá trị context, nhưng sách không tự nối hai chỗ. Tôi cũng nối độ thưa nói ở §8.2.1 với lát mỏng ở §8.3 và với tensor bậc cao ở §8.5.2, là những chỗ sách nhắc lại độ thưa mà không dẫn về §8.2.1.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1350px và có 7 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 2106px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

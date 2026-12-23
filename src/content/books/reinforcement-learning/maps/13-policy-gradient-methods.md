@@ -9,58 +9,96 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-  H{{"Learn π(a|s,θ) directly; θ ← θ + α·(estimate of ∇J)<br/>value function optional, only to learn θ (13.1)"}}
+  H{{"Learn π(a|s,θ) directly, without consulting values<br/>θ ← θ + α·(estimate of ∇J) (13.1)<br/>value function optional, only to learn θ"}}
 
   subgraph S1["① Why parameterize the policy (13.1)"]
-    A1["soft-max in action preferences h(s,a,θ) (13.2)<br/>can approach deterministic; ε-greedy cannot<br/>arbitrary probabilities: optimum may be stochastic"]
-    A2["Example 13.1: states look identical<br/>ε-greedy: below −44 / −82<br/>best Pr(right) about 0.59 → about −11.6"]
+    A1["Any π differentiable in θ will do<br/>common for discrete actions: soft-max<br/>in action preferences h(s,a,θ) (13.2)"]
+    A2["Can approach a deterministic policy<br/>ε-greedy: always ε left for random actions"]
+    A3["Arbitrary action probabilities: the best<br/>approximate policy may be stochastic"]
+    A4["Policy may be the simpler function<br/>its form can carry prior knowledge, often<br/>the most important reason to use it"]
+    A5["Example 13.1: all states look identical<br/>ε-greedy, ε = 0.1: only two policies<br/>value below −44 / −82"]
+    A6["Learn a specific Pr(right):<br/>best about 0.59 → value about −11.6"]
     A1 --> A2
+    A1 --> A3
+    A1 --> A4
+    A3 -->|"shown by"| A5
+    A5 -->|"fixed by"| A6
   end
 
   subgraph S2["② Policy gradient theorem (13.2)"]
-    B1["J depends on state distribution,<br/>whose dependence on θ is typically unknown"]
+    B0["Action probabilities change smoothly with θ<br/>(ε-greedy: may jump) → stronger convergence<br/>guarantees, largely because of this"]
+    B3["Episodic case: J = v_π(s₀),<br/>value of the start state (13.4)"]
+    B1["J also depends on the state distribution<br/>effect of θ on it: typically unknown"]
     B2["∇J ∝ Σ μ(s) Σ q(s,a) ∇π(a|s,θ) (13.5)<br/>no derivative of the state distribution<br/>constant: mean episode length (episodic)"]
-    B1 --> B2
+    B3 --> B1
+    B1 -->|"answered by"| B2
   end
 
-  subgraph S3["③ REINFORCE<br/>(13.3–13.4)"]
-    C1["sample s, then a → θ += α G_t ∇ln π (13.8)<br/>Monte Carlo: update after episode<br/>may be of high variance → slow"]
-    C2["baseline b(s): expectation unchanged (13.10)<br/>b = v̂(S_t,w): can learn much faster<br/>α^θ hard to set; α^w easier"]
-    C1 --> C2
+  subgraph S3["③ REINFORCE and its baseline (13.3–13.4)"]
+    C0["Following π meets states in proportion μ(s)<br/>so the sum over s is an expectation (13.6)"]
+    C1["All-actions method (13.7): learned q̂,<br/>every action in the update<br/>promising, deserves further study"]
+    C2["REINFORCE: θ += α G_t ∇ln π(A_t|S_t,θ) (13.8)<br/>expected update: same direction as ∇J"]
+    C4["Monte Carlo: full return, episodic only,<br/>updates after the episode ends<br/>may be of high variance → slow"]
+    C5["Baseline b(s), e.g. v̂(S_t,w) (13.10–13.11)<br/>lower variance, no bias added (Sec 13.8)<br/>α^θ much less clear to set than α^w"]
+    C7["Corridor again (Fig 13.1–13.2): with a good α<br/>reward per episode approaches about −11.6<br/>a baseline can make it learn much faster"]
+    C0 -->|"keep all actions"| C1
+    C0 -->|"sample A_t too"| C2
+    C2 --> C4
+    C4 -->|"variance reduced by"| C5
+    C2 --> C7
+    C5 --> C7
   end
 
   subgraph S4["④ Actor–critic (13.5)"]
-    D1["critic v̂ also on the next state:<br/>δ = R + γv̂(S') − v̂(S) (13.13)<br/>fully online; traces z^θ, z^w (Ch 12)"]
-    D2["critic adds bias via v̂(S') ≠ v_π(S') (outside the book)<br/>not bootstrapping as such: MC critic too<br/>often worth it: much lower variance (13.8)"]
+    D0["v̂ as baseline only: estimates the first state,<br/>before the action, so cannot assess the action"]
+    D1["Critic: v̂ also on the second state<br/>δ = R + γv̂(S') − v̂(S) (13.13)<br/>one-step return assesses the action"]
+    D2["Fully online and incremental<br/>analog of TD(0), Sarsa(0), Q-learning"]
+    D3["Critic biases the actor's gradient<br/>not due to bootstrapping as such:<br/>also with a Monte Carlo critic"]
+    D4["Often desirable all the same: variance<br/>substantially reduced, as with TD (Sec 13.8)"]
+    D5["n-step returns, eligibility traces z^θ, z^w<br/>(Ch 7, 12): amount of bias adjustable"]
+    D0 -->|"fixed by"| D1
     D1 --> D2
+    D1 --> D3
+    D3 -->|"often worth it"| D4
+    D3 -->|"adjusted by"| D5
   end
 
   subgraph S5["⑤ Continuing case (13.6)"]
-    E1["J = r(π), average reward (Ch 10)<br/>differential return; δ = R − R̄ + v̂(S') − v̂(S)<br/>(13.5) holds with equality"]
+    E0["No episode boundaries:<br/>J = r(π), average reward per step (Ch 10)<br/>steady-state μ assumed to exist"]
+    E1["Values from the differential return (13.17)<br/>theorem (13.5) still holds, with equality"]
+    E2["Actor–critic with traces, no γ:<br/>δ = R − R̄ + v̂(S') − v̂(S), R̄ also learned"]
+    E0 --> E1
+    E1 --> E2
   end
 
   subgraph S6["⑥ Continuous actions (13.7)"]
-    F1["Gaussian policy: μ(s,θ) linear,<br/>σ(s,θ) = exp(linear) (13.20)<br/>same algorithms, eligibility from Ex 13.4"]
+    F1["Learn statistics of the distribution,<br/>not one probability per action"]
+    F2["Gaussian policy: μ(s,θ) linear,<br/>σ(s,θ) = exp(linear), always positive (13.20)<br/>all the chapter's algorithms then apply"]
+    F1 --> F2
   end
 
-  K(["13.8: gradient → REINFORCE → baseline → critic<br/>different strengths from action-value methods<br/>less well understood in some respects"])
+  K(["Sec 13.8: different strengths and weaknesses<br/>from action-value methods<br/>less well understood in some respects"])
 
-  H --->|"advantages"| S1
-  A2 ~~~ B1
-  A2 --->|"but can we ascend?"| S2
-  B2 ~~~ C1
-  B2 --->|"sample it"| S3
-  C2 ~~~ D1
-  C2 --->|"assess the action"| S4
-  D2 ~~~ E1
-  D2 --->|"no episodes"| S5
-  E1 ~~~ F1
-  E1 -..->|"any action space"| S6
-  F1 -->|"sums up"| K
+  H -->|"requires that ∇π exists"| A1
+  H -->|"θ moves π smoothly"| B0
+  H -->|"J if episodic"| B3
+  H -->|"J if continuing"| E0
+  B2 -->|"sample it"| C0
+  B2 -->|"still true minus b(s)"| C5
+  B2 -->|"constant is 1"| E1
+  A6 -.->|"same task, same target"| C7
+  C4 -->|"full → one-step return"| D1
+  C5 -->|"v̂ not yet a critic"| D0
+  D5 -->|"same traces, differential δ"| E2
+  A1 -->|"infinitely many actions"| F1
+  C2 -->|"only ∇ln π changes"| F2
+  A2 -->|"ε-greedy: awkward or impossible"| K
+  B2 -->|"theoretical foundation"| K
+  F2 -->|"handled naturally"| K
 
   class H,B2 key
-  class B1,C1,D2 trap
-  class A2,C2,K win
+  class A5,B1,C4,D0,D3 trap
+  class A6,C5,D1,D4,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
@@ -68,7 +106,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "học thẳng $\pi(a \mid s, \boldsymbol\theta)$ bằng gradient ascent" và policy gradient theorem (13.5). Đỏ (`trap`) là chỗ vướng, mỗi cái có lời giải của sách ngay bên dưới: ảnh hưởng chưa biết lên state distribution (giải bằng định lý), variance cao của REINFORCE (giải bằng baseline, rồi critic), và bias do critic đưa vào (sách nói thường đáng đổi, vì variance giảm). Xanh (`win`) là kết quả: policy stochastic trong Example 13.1, baseline học nhanh hơn, và takeaway của 13.8.
-- **Node nối nhiều topic nhất.** Node định lý ở ② là nền cho REINFORCE ở ③, và qua đó cho actor–critic ở ④ và continuing case ở ⑤ (nơi định lý vẫn đúng). Node critic ở ④ nối ý variance của ③ với takeaway.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách. Nhãn edge là cách tôi tóm quan hệ mà sách nói bằng chữ. Edge chấm từ ⑤ sang ⑥ là quan hệ yếu hơn: 13.7 áp dụng cho mọi thuật toán trước đó, không riêng continuing case. Dòng "often worth it: much lower variance (13.8)" trong ④ lấy từ Summary. Phần "via v̂(S') ≠ v_π(S')" trong ④ là giải thích của tôi về nguồn của bias (ngoài sách), như ở 13.5. Các liên kết `~~~` chỉ để xếp layout và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, đã xem Hình 1–3, Bảng 1 và toàn bộ chapter map theo từng đoạn (map là một cột, rộng khoảng 440px). Ở nền tối: đã xem Hình 1, Hình 2 và nửa dưới của map. Ở 375px: không có cuộn ngang ở cấp trang, ba SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 1 vừa khung, và chapter map phải cuộn ngang trong khung của nó. `make_figures.py` tự kiểm tra mỗi lần build rằng phép tính chính xác cho $-82.1$ và $-44.2$ ở hai policy $\varepsilon$-greedy, khớp với số của sách. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức (13.1)–(13.3) và (13.19), Hình 3, và phần ① đến ③ của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Mermaid map (node D2 đã đổi) chỉ được một subagent render thử bằng mermaid-cli, không phải trong trang. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "học thẳng $\pi(a \mid s, \boldsymbol\theta)$ bằng gradient ascent" và policy gradient theorem (13.5). Đỏ (`trap`) là chỗ vướng. Mỗi ô đỏ có mũi tên tới cách sách xử lý: hai policy $\varepsilon$-greedy kém trong Example 13.1, ảnh hưởng chưa biết của $\boldsymbol\theta$ lên state distribution, return đầy đủ của Monte Carlo, baseline không đánh giá được action, và bias do critic đưa vào. Riêng bias của critic không bị xoá. Sách nói critic vẫn thường đáng dùng vì variance giảm, và mức bias điều chỉnh được. Xanh (`win`) là cách xử lý hoặc kết quả. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub đặt điều kiện cho cách tham số hoá ở ①, và cần một thước đo $J$. Sách định nghĩa $J$ khác nhau cho episodic case (②) và continuing case (⑤), nên hub có một mũi tên tới mỗi bên. Định lý ở ② là gốc của REINFORCE và của baseline ở ③, vẫn đúng ở ⑤ với hằng số tỉ lệ bằng 1, và là nền tảng lý thuyết mà 13.8 nhắc lại. Ô "Monte Carlo: full return" ở ③ có hai cách xử lý: baseline ngay trong ③, và one-step return của critic ở ④.
+- **Hai cạnh cần đọc kỹ.** Cạnh "only ∇ln π changes" vẽ từ REINFORCE, vì 13.3 nói eligibility vector là chỗ duy nhất cách tham số hoá policy xuất hiện trong thuật toán. Theo 13.7, Gaussian policy dùng được với mọi thuật toán của chapter, không riêng REINFORCE. Cạnh "same task, same target" nối Example 13.1 ở 13.1 với hai lần chạy ở Figure 13.1 và 13.2.
+- **Phần không lấy từ sách.** Cách gom thành sáu topic là của tôi, gồm việc đặt 13.3 và 13.4 vào cùng ③. Việc dùng lời của 13.7 (phân phối thay cho xác suất từng action) làm nhánh rẽ từ soft-max cho action rời rạc cũng là của tôi, vì sách chỉ nêu hai cách ở hai section riêng.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2119px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4893px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

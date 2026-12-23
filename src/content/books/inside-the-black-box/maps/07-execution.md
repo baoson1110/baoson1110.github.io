@@ -10,83 +10,110 @@ Số trong ngoặc ở tên mỗi subgraph là số section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
   subgraph S1["① Why execution? (opening)"]
-    A1["Target portfolio on paper ≠ owning it<br/>execution = last module of the black box"]
-    A2["Most quants trade electronically via DMA<br/>algorithms far more commonly work orders now<br/>portfolio bid: pay broker for price certainty"]
-    A1 --> A2
+    A1["Target portfolio on paper ≠ owning it<br/>execution = last module of the black box,<br/>where the rubber meets the road (7.3)"]
+    A2["Most quants trade electronically via DMA<br/>algorithms far more commonly<br/>work orders now"]
+    A3["Portfolio bid, not quantitative:<br/>pay the broker a fee for price certainty"]
+    A1 -->|"mostly"| A2
+    A1 -->|"at times"| A3
   end
 
   HUB{{"Execution algorithm goals:<br/>trade as completely and as cheaply as possible<br/>the more you trade, the more savings matter"}}
 
   subgraph S2["② How is execution judged? (7.1)"]
-    B1["Footprint: detectable pattern<br/>others may react → more impact, slippage (Ch 5)"]
-    B2["Mid-market = (best bid + best offer) / 2<br/>buying at the best bid = favourable price"]
-    B3["VWAP: most standard benchmark over trades<br/>a huge buyer moves VWAP himself<br/>no fix given"]
-    B1 --> B2 --> B3
+    B1["Footprint: detectable pattern<br/>others may well react<br/>→ more impact, slippage (Ch 5)"]
+    B2["One trade: against the mid-market<br/>= (best bid + best offer) / 2<br/>many trades: VWAP, most standard"]
+    B3["VWAP can fool: a huge buyer's volume<br/>most likely moves VWAP itself<br/>no fix given"]
+    B2 --> B3
   end
 
   subgraph S3["③ Aggressive or passive? (7.1.1)"]
+    C7["Generally: momentum → aggressive,<br/>mean reversion → passive; stronger, surer<br/>signal → probably more aggressive"]
+    C8["Shape of the order book → micro price<br/>e.g. 10,000 bid vs 1 offered"]
     C1["Spectrum: market order → lift the offer<br/>→ improve → join → limit far from market"]
-    C2["Passive: better price + rebate (about 0.2¢)<br/>− may not fill, adverse selection (Ch 14)"]
-    C3["Pro rata: bids of 100 and 900, sell 100<br/>→ fills of 10 and 90<br/>oversizing vs overtrading"]
-    C4["Generally: momentum → aggressive<br/>mean reversion → passive<br/>stronger signal → probably more aggressive"]
-    C1 --> C2 --> C3 --> C4
+    CA["Aggressive: fills now at the available price<br/>a large order walks through worse levels<br/>on many exchanges, pays a fee"]
+    CP["Passive: better price if filled, and on many<br/>exchanges a rebate (typically about 0.2¢)<br/>− may not fill, or only in part"]
+    C5["Limit order book = queue: best price first,<br/>then visible before hidden (most exchanges),<br/>then most often earliest"]
+    C6["Some markets, pro rata: bids of 100 and 900,<br/>sell 100 → fills of 10 and 90<br/>dilemma: oversizing vs overtrading"]
+    C3["Adverse selection (Ch 14): whoever crosses<br/>the spread may well know something<br/>price likely to move against you after the fill"]
+    C4["Middle ground: a limit order inside the spread<br/>front of the queue, likelier to fill,<br/>less likely to be adversely selected"]
+    C7 --> C1
+    C8 -->|"sometimes"| C1
+    C1 --> CA
+    C1 --> CP
+    CP -->|"waits in"| C5
+    CP --> C3
+    C5 -->|"or by size"| C6
+    C6 -->|"long wait"| C3
+    C3 -->|"eased by"| C4
   end
 
   subgraph S4["④ Which order type? (7.1.2)"]
-    D1["Hidden order, iceberging: hide intent<br/>− lose priority vs visible orders"]
+    D1["Hidden order, iceberging: hide intent<br/>− lose priority vs visible orders<br/>→ lower chance of a fill"]
     D2["Reg NMS bans locked markets, SIP is slow<br/>WXYZ: 2,000 bid waits, fast firm jumps ahead"]
-    D3["ISO: own compliance on direct feeds<br/>2,000 bid posted at once, top priority"]
-    D1 --> D2 --> D3
+    D3["ISO: own compliance on direct feeds,<br/>only for traders their broker approves<br/>2,000 bid posted at once, top priority"]
+    D2 -->|"fixed by"| D3
   end
 
   subgraph S5["⑤ How big, and where? (7.1.3–7.1.4)"]
-    E1["Large orders cost disproportionately more<br/>slice: 100,000 shares → 1,000 × 100<br/>− price may move meanwhile"]
-    E2["Smart order routing: send to best pool<br/>Reg NMS (2007) somewhat reduces its role<br/>depth, rebates still differ (7.1.1)"]
-    E3["Dark pools: orders not revealed<br/>est. over 30% of US equity volume<br/>(2012 source; Ch 5: almost 39%, 2019)"]
-    E1 --> E2 --> E3
+    E1["Large orders cost<br/>disproportionately more (Ch 5)"]
+    E2["Slice over time: 100,000 → 1,000 × 100<br/>chunk size from cost model (Ch 5)<br/>generally useful; price may move meanwhile"]
+    E3["Smart order routing: typically, send to the<br/>pool with the better price; US equities:<br/>depth, fees still differ by pool"]
+    E4["Dark pools: orders not revealed<br/>est. over 30% of US equity volume<br/>(2012 source; Ch 5: almost 39%, 2019)"]
+    E1 -->|"reduced by"| E2
+    E1 --->|"helped by"| E4
+    E4 -->|"must be covered by"| E3
   end
 
   subgraph S6["⑥ What infrastructure? (7.2)"]
-    F1["DMA via broker: 10–30 ms (typical)<br/>colocation: a fraction of a ms"]
-    F2["FIX protocol (since 1992): free standard<br/>FIX engines differ, HFT will likely build"]
-    F3["Custom chips: faster but rigid<br/>Linux/UNIX, GPUs"]
-    F1 --> F2 --> F3
+    F0["Three needs: connection, message protocol,<br/>hardware and software"]
+    F1["DMA through the broker: easy access<br/>but typically 10–30 ms of latency"]
+    F2["Colocation: server next to the exchange<br/>a fraction of a ms if well designed"]
+    F3["FIX protocol (since 1992): free standard<br/>FIX engines differ, HFT will likely build"]
+    F4["Custom chips: generally faster but rigid<br/>leaner software, Linux/UNIX, GPUs"]
+    F0 --> F1
+    F0 --> F3
+    F0 --> F4
+    F1 -->|"latency cut by"| F2
   end
 
   subgraph S7["⑦ Build or buy? (7.3)"]
-    G1["Buy: longer-term or smaller portfolios<br/>third-party algos can often cost<br/>five or more times as much per share"]
-    G2["Build: can be worthwhile with<br/>expertise and significant sums"]
+    G1["The very first choice:<br/>build or buy a trading solution"]
+    G2["Buy: longer-term or smaller portfolios<br/>third-party algos can often cost<br/>five or more times as much per share"]
+    G3(["Build: can be worthwhile with<br/>expertise and significant sums"])
     G1 --> G2
+    G1 --> G3
+    G2 -->|"costly per share, so"| G3
   end
 
-  TAKE(["Execution: where the rubber meets the road<br/>completes the black box (Exhibit 7.1, Ch 8 next)"])
-
   A2 -->|"what algorithms aim for"| HUB
-  HUB --->|"judged by"| S2
-  B3 --->|"decision 1"| S3
-  C4 --->|"decision 2"| S4
-  D3 --->|"decisions 3 and 4"| S5
-  E3 --->|"runs on"| S6
-  F3 --->|"build or buy each"| S7
-  G2 --> TAKE
-  HUB ~~~ B1
-  B3 ~~~ C1
-  C4 ~~~ D1
-  D3 ~~~ E1
-  E3 ~~~ F1
-  F3 ~~~ G1
+  A2 -->|"electronic trading needs"| F0
+  HUB -->|"cheapness hurt by"| B1
+  HUB -->|"measured by"| B2
+  HUB -->|"decision 1"| C1
+  HUB -->|"decision 2"| S4
+  HUB -->|"decision 3: size"| E1
+  HUB -->|"decision 4: where"| E3
+  HUB -->|"speed pays only with frequency"| F2
+  C5 -->|"hidden ranks lower"| D1
+  C5 -.->|"time priority lost"| D2
+  C7 -->|"very attractive: more, faster"| E2
+  C8 -->|"so unrevealed orders help"| E4
+  CP -.->|"rebates differ by venue"| E3
+  D2 -.->|"display rule: somewhat less need (US)"| E3
+  F0 -->|"build or buy each"| G1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,C1 key
-  class B3,D2 trap
-  class D3,TAKE win
+  class B3,C3,D2,E1 trap
+  class C4,D3,E2,G3 win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "khớp đủ và khớp rẻ, giao dịch càng nhiều thì tiết kiệm càng quan trọng" và phổ aggressive–passive của 7.1.1. Đỏ (`trap`) là vấn đề: node VWAP ghi "no fix given" vì sách không nêu cách khắc phục, còn node Reg NMS có mũi tên tới ISO, cách sách giải quyết. Xanh (`win`) là cách giải quyết hoặc kết luận. Trong code, dấu `~~~` chỉ để xếp các subgraph thành một cột và không được vẽ, nên hai node nối bằng nó không có quan hệ gì với nhau.
-- Hub nối phần "vì sao" (①) với phần "làm thế nào" (② trở xuống): mục tiêu khớp đủ và khớp rẻ là thứ mà cách đo ở ② chấm điểm và bốn quyết định ở ③–⑤ phục vụ. Các mũi tên từ ② tới ⑤ đi theo thứ tự bốn quyết định mà sách nêu cuối phần đầu 7.1 ("decision 1" là aggressive hay passive, "decision 2" là loại lệnh, "decisions 3 and 4" là kích thước và nơi gửi). Rebate của node `Passive` ở ③ được nhắc lại trong node `Smart order routing` ở ⑤ bằng "(7.1.1)", như sách dẫn lại 7.1.1.
-- Phần ngoài sách: "(Ch 8 next)" và các số chapter khác lấy từ mục lục. Mọi node khác tóm tắt lời của sách, và giữ các chữ chừng mực của sách ("generally", "probably", "can often", "will likely", "typical").
-- Kiểm tra: chapter map (22 node, 7 subgraph), Hình 2 và 30 công thức LaTeX render không lỗi với Mermaid 11.4.1 và KaTeX 0.16.9. Bản cục bộ được xem trong browser tích hợp của Claude app, qua một http server cục bộ, và console không có lỗi. Ở khổ 1280px, light mode, trang không cuộn ngang, map được xem từng đoạn ở cỡ thật, và một script xác nhận không nhãn mũi tên nào đè lên tên subgraph hay lên node, ở cả map lẫn Hình 2. Ba hình SVG và Bảng 2–4 được xem từng cái ở khổ này. Dark mode (đã reload sau khi đổi): xem Hình 1, Hình 3 và đoạn ④–⑤ của map, chữ và mũi tên đều thấy rõ. Hình 2 chỉ được xem ở dark mode khi còn là bản hai cột cũ, chưa xem bản một cột hiện tại. Khổ điện thoại (375px): xem Hình 1–4 và Bảng 2–4. Các hình vừa chiều ngang, nhưng chữ phụ của Hình 1 và Hình 3 khá nhỏ. Hình 2 ban đầu rộng hai cột và quá nhỏ ở khổ này, nên đã được xếp lại thành một cột. Chapter map rộng hơn khung nên phải cuộn ngang trong hộp của nó, và không được xem từng đoạn ở khổ này. Trang đã publish được mở trong Chrome, khổ desktop, light mode: xem Bảng 1 cùng các công thức trong đó, Hình 1, Hình 2 bản một cột, Bảng 2–4 và phần cuối của map (node Buy, node Build, node kết luận), tất cả hiện đúng. Hình 3 và Hình 4 chưa được xem trên trang đã publish.
+- Màu vàng (`key`) là hai ý khung của chapter: mục tiêu của execution algorithm (hub) và phổ aggressive–passive ở ③. Màu đỏ (`trap`) là vấn đề, màu xanh (`win`) là cách xử lý hoặc kết luận. Ba ô đỏ có mũi tên tới cách xử lý: adverse selection, locked market của Reg NMS, và chi phí của lệnh lớn. Với adverse selection, sách chỉ nói cách đặt lệnh vào giữa spread làm nó ít xảy ra hơn, nên mũi tên ghi "eased by". Với lệnh lớn, sách nói chia nhỏ lệnh nhìn chung là một cách hữu ích để giảm chi phí, nên mũi tên ghi "reduced by". Ô VWAP ghi "no fix given" vì sách không nêu cách khắc phục. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối nhiều topic nhất. Từ mục tiêu khớp đủ và khớp rẻ, sách đi tới cách đo ở ② và tới bốn quyết định ở ③–⑤. Số của mỗi "decision" theo thứ tự sách liệt kê ở cuối phần đầu của 7.1. Mũi tên "decision 2" dừng ở viền của ④, vì nó nói về cả topic chọn loại lệnh.
+- Ba ô ở ③ quay lại trong các topic sau. Thứ tự ưu tiên trong sổ lệnh giải thích cái giá của hidden order và việc bid 2,000 cổ phiếu bị xếp sau. Hình dạng sổ lệnh là lý do sách nói giấu lệnh trong dark pool có lợi. Rebate của passive order khác nhau giữa các sàn, nên nó được tính vào việc chọn nơi gửi lệnh. Ô Reg NMS ở ④ cũng nối tới ô chọn nơi gửi lệnh, nhưng lý do là một quy định khác của Reg NMS: mọi pool phải cùng hiển thị best bid và best offer. Lệnh cấm locked market không phải là lý do.
+- Bốn chỗ là cách nối của tôi (ngoài sách). Thứ nhất là cách gom thành bảy topic. Thứ hai, mũi tên "speed pays only with frequency" dừng ở ô colocation, trong khi câu gốc ở 7.1 nói về hạ tầng tốc độ cao nói chung. Thứ ba, mũi tên "time priority lost" nối quy tắc ưu tiên theo thời gian ở 7.1.1 với ví dụ WXYZ ở 7.1.2, còn sách chỉ nói lệnh bị xếp sau dù có trước. Thứ tư, mũi tên "helped by" nối chi phí của lệnh lớn ở 7.1.3 với dark pool ở 7.1.4, còn sách chỉ nói dark pool tạo điều kiện khớp lệnh lớn.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3221px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 6496px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

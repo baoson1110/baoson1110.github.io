@@ -10,76 +10,102 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
   subgraph S1["① Why parallelize<br/>(20.1–20.3)"]
-    A1["Author: multiprocessing is essential to ML;<br/>most functions in the book are built for it<br/>(mpPandasObj, used in earlier chapters)"]
-    A2["Vectorization: one operation on all values;<br/>product() replaces nested for-loops<br/>for any number of dimensions"]
-    A3["GIL: one thread per core may write (book)<br/>fix: Python parallelizes with processes;<br/>cost: objects are harder to share"]
-    A4["Single-thread uses a fraction of the machine;<br/>barrier touch split into 24 tasks;<br/>5,000 CPUs: about 1/5000 of the time"]
+    A1["Multiprocessing is essential to ML (author):<br/>algorithms are computationally intensive;<br/>most functions in the book are built for it"]
+    A2["Vectorization, the simplest parallelization:<br/>one operation on all values; product()<br/>replaces nested loops for any dimensions"]
+    A0["Single-thread code uses only<br/>a fraction of the machine's power"]
+    A3["Multithreading: shared memory, risk of<br/>overwriting; GIL gives write access<br/>to one thread per core (book)"]
+    A4["Python uses processes: no shared memory,<br/>so no overwriting risk;<br/>cost: objects are harder to share"]
     A5["Three levels at once: vectorized code<br/>inside processes, processes on cores,<br/>nodes of an HPC cluster"]
-    A1 --> A2 --> A3 --> A4 --> A5
+    A6["Barrier touch (Ch 3) split into 24 tasks,<br/>one per processor; on 5,000 CPUs<br/>about 1/5000 of the single-thread time"]
+    A1 --> A2
+    A1 --> A0
+    A1 --> A3
+    A0 -->|"answered by"| A6
+    A3 -->|"fixed by"| A4
+    A2 -->|"first level"| A5
+    A4 -->|"next two levels"| A5
+    A4 -->|"example"| A6
   end
 
-  HUB{{"Atoms and molecules: group indivisible tasks;<br/>each molecule runs sequentially in one thread;<br/>parallelism happens at the molecule level"}}
+  HUB{{"Atoms and molecules (20.4)<br/>atom: indivisible task; molecule: group of atoms<br/>parallelism happens at the molecule level"}}
 
-  subgraph S2["② Partitioning atoms (20.4)"]
-    B1["linParts: equal-size subsets, min of<br/>processors and atoms; Fig 20.1:<br/>20 tasks into 6 molecules"]
-    B2["Two nested loops (SADF Ch 17, barriers Ch 3):<br/>equal counts, unequal work;<br/>run time set by the heaviest molecule"]
+  subgraph S2["② Partitioning atoms (20.4.1–20.4.2)"]
+    B1["linParts: equal-size subsets, min of<br/>processors and atoms; Fig 20.1:<br/>20 equal tasks into 6 molecules"]
+    B2["Two nested loops (SADF Ch 17, barriers Ch 3):<br/>linear split gives unequal work;<br/>run time set by the heaviest molecule"]
     B3["Partial fix: jobs a multiple of processors,<br/>front-load the heavy molecules"]
     B4["nestedParts: rows of the triangle, each<br/>molecule about N(N+1)/(2M) atoms;<br/>r_m = positive root, then rounded"]
-    B5["Fig 20.2: 6 molecules with similar work,<br/>though tasks are up to 20× harder<br/>(totals 36, 30, 39, 31, 35, 39)"]
-    B1 --> B2 --> B3
-    B3 -->|"more complete"| B4
+    B5["Fig 20.2: 6 molecules with similar work,<br/>though some tasks are up to 20× harder<br/>(totals 36, 30, 39, 31, 35, 39)"]
+    B1 -->|"inefficient for"| B2
+    B2 -->|"partly fixed by"| B3
+    B2 -->|"more complete fix"| B4
     B4 --> B5
   end
 
   subgraph S3["③ The engine<br/>(20.5.1–20.5.4)"]
-    C1["Author: a mistake to write one wrapper<br/>per function; build one engine for<br/>unknown functions"]
-    C2["mpPandasObj: atoms → molecules → jobs<br/>(dicts) → run → stitch and sort"]
-    C3["mpBatches: more molecules than cores;<br/>book: 10 → 100 molecules, half the time;<br/>outside the book: 1.1 vs 2 units"]
-    C4["Bugs hard to catch in parallel (Heisenbugs)<br/>fix: numThreads = 1 runs processJobs_"]
-    C5["processJobs: Pool.imap_unordered(expandCall)<br/>expandCall turns a dict into a task"]
-    C6["Bound methods not picklable (book)<br/>fix: Snippet 20.11 at the engine's top"]
-    C1 --> C2 --> C3 --> C4 --> C5 --> C6
+    C1["A mistake (author): one parallel<br/>wrapper per function"]
+    C2["One engine for unknown functions: mpPandasObj<br/>atoms → molecules → jobs (dicts) → run<br/>→ stitch and sort"]
+    C3["10 molecules on 10 cores, molecule 1 twice<br/>as long: 9 cores idle half of the runtime"]
+    C8["mpBatches = 10: 100 molecules, half the time<br/>(book); outside the book: 1.1 vs 2 units"]
+    C4["Bugs hard to catch in parallel (Heisenbugs)<br/>fix: numThreads = 1 runs processJobs_,<br/>one job after another"]
+    C5["numThreads &gt; 1: processJobs<br/>Pool.imap_unordered(expandCall, jobs),<br/>asynchronous"]
+    C7["expandCall, the trick at the engine's core:<br/>takes the callback out of the dict,<br/>turns a dict into a task"]
+    C6["Methods must be pickled; bound methods<br/>cannot be (book)<br/>fix: Snippet 20.11 at the engine's top"]
+    C1 -->|"fixed by"| C2
+    C2 -->|"one molecule per core"| C3
+    C3 -->|"fixed by"| C8
+    C2 -->|"to debug"| C4
+    C2 -->|"in parallel"| C5
+    C4 --> C7
+    C5 --> C7
+    C5 --> C6
   end
 
   subgraph S4["④ Output reduction (20.5.5)"]
-    D1["Outputs kept in a list: fine when small;<br/>large outputs may cause a memory error"]
+    D1["All outputs kept in a list: fine when small;<br/>large outputs to be combined<br/>may cause a memory error"]
     D2["processJobsRedux: reduce on the fly<br/>with redux, reduxArgs, reduxInPlace"]
-    D3["mpJobList = mpPandasObj + redux args;<br/>book: saves memory and time"]
-    D1 -->|"fix"| D2
+    D3["mpJobList = mpPandasObj + 3 redux arguments;<br/>no output list to process:<br/>saves memory and time"]
+    D1 -->|"fixed by"| D2
     D2 --> D3
   end
 
   subgraph S5["⑤ Memory example: PCA (20.6)"]
-    E1["P = Z W~ = Σ_b Z_b W~_b (Ch 8, 8.4.2)<br/>columns of Z split into B files"]
-    E2["getPCs: one file at a time, Z_b times<br/>its rows of W~; redux = DataFrame.add"]
-    E3["Large B: RAM not exhausted;<br/>molecules run in parallel"]
-    E1 --> E2 --> E3
+    E1["P = Z times the kept eigenvectors (Ch 8, 8.4.2)<br/>= sum over B column blocks Z_b,<br/>each block stored as one file"]
+    E2["getPCs: one file at a time, Z_b times its<br/>rows of the eigenvector matrix;<br/>redux = DataFrame.add"]
+    E3["Memory: with B large enough,<br/>RAM is not exhausted"]
+    E4["Speed: molecules run in parallel"]
+    E1 --> E2
+    E2 --> E3
+    E2 --> E4
   end
 
-  CONC(["Author: many problems could not be solved<br/>without parallelization, because of memory,<br/>even if we were willing to wait longer"])
+  CONC(["Many problems could not be solved without<br/>parallelization, because of memory limits,<br/>even if we were willing to wait longer (author)"])
 
-  A5 -->|"how to split work"| HUB
-  HUB ~~~ B1
-  HUB --->|"form molecules"| S2
-  B5 ~~~ C1
-  B5 -->|"partitions feed"| S3
-  B3 -.->|"same idea (inferred)"| C3
-  C6 ~~~ D1
-  C6 -->|"outputs come back"| S4
-  D3 ~~~ E1
-  D3 -->|"used in"| S5
-  E3 -->|"author concludes"| CONC
+  A4 -->|"how to split work"| HUB
+  A1 -->|"uses, now explained"| C2
+  HUB -->|"simplest grouping"| B1
+  HUB -->|"one job per molecule"| C2
+  HUB -.->|"molecule = file names"| E2
+  B1 -->|"linMols = True"| C2
+  B4 -->|"linMols = False"| C2
+  B3 -.->|"same idea (inferred)"| C8
+  C5 -->|"collects outputs"| D1
+  C2 -.->|"extended into"| D3
+  D3 -->|"runs, adds on the fly"| E2
+  E3 -->|"the second motive"| CONC
+  A6 -.->|"not the only benefit"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,C5 key
-  class A3,B2,C4,C6,D1 trap
-  class B5,D2,CONC win
+  class HUB,C7 key
+  class A0,A3,B2,C1,C3,C4,C6,D1 trap
+  class A4,B4,C8,D2,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý nền: hub "atoms and molecules" của Section 20.4 và `expandCall` ở ③, hàm mà sách gọi là mẹo ở lõi engine. Màu đỏ (`trap`) là chỗ có vấn đề, mỗi chỗ kèm cách sách xử lý: GIL, bug khó bắt và bound method (ghi "fix: …" trong node), chia tuyến tính cho hai vòng lồng nhau (mũi tên tới giải pháp một phần rồi tới `nestedParts`), và list output gây memory error (mũi tên "fix" tới `processJobsRedux`). Màu xanh (`win`) là kết quả của Figure 20.2, cách gộp output tại chỗ và câu kết của chương. Mũi tên nét đứt là quan hệ yếu hơn.
-- Hub nối ① với ②, và molecule là đơn vị việc của mọi topic sau nó: engine ở ③ nhận molecule từ `linParts` hay `nestedParts`, ④ gộp output của molecule, và ở ⑤ mỗi molecule là một nhóm file. Mũi tên nét đứt từ "partial fix" tới `mpBatches` là liên hệ do tôi suy ra, ngoài sách: sách không nối hai chỗ này. Node `mpBatches` có ghi phép tính ngoài sách (1.1 so với 2 đơn vị). Cách gom thành năm topic, chữ trên các cạnh, hub và node kết luận là của tôi (ngoài sách), nhưng nội dung mỗi node là của sách. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ. Trong node của ⑤, `W~` là $\tilde W$.
-- Test: file này được build thành `ch20-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 3 bảng, và chapter map đủ 5 subgraph, 24 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý nền: hub "Atoms and molecules" của Section 20.4 và `expandCall` ở ③, hàm mà sách gọi là mẹo ở lõi engine. Màu đỏ (`trap`) là chỗ có vấn đề, màu xanh (`win`) là cách sửa hoặc câu kết của chương. Mỗi ô đỏ có mũi tên tới cách xử lý, hoặc ghi "fix: …" ngay trong ô (bug khó bắt và bound method). Ô `partial fix` không tô xanh vì sách gọi nó là giải pháp một phần. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Ô `mpPandasObj` ở ③ nối nhiều nhất. Nó gom atom bằng `linParts` hoặc `nestedParts` của ② tùy `linMols`, lập một job cho mỗi molecule của hub, và là hàm mà ① nói đã dùng nhiều lần mà chưa định nghĩa. Từ nó tách ra ba nhánh: `mpBatches` để cân bằng tải, chạy tuần tự để debug, và chạy song song. Ở ④, `mpJobList` là chính hàm này có thêm ba đối số gộp. Hub cũng dẫn thẳng tới ⑤, vì ở đó molecule là một danh sách tên file.
+- Kết luận nhận hai ý: bộ nhớ không bị cạn (⑤) là động lực thứ hai của multiprocessing, và thời gian chạy ngắn hơn (①) không phải lợi ích duy nhất.
+- Vài phần là của tôi, ngoài sách. Mũi tên "same idea (inferred)" từ `partial fix` tới `mpBatches` là do tôi suy ra, vì sách không nối hai chỗ này. Con số 1.1 so với 2 đơn vị trong ô `mpBatches` là phép tính của tôi. Ba mũi tên từ ô đầu tiên xuống các ô khác trong ① chỉ là cách tôi xếp nội dung của Section 20.2 và 20.3. Tôi cũng chọn ví dụ double barrier của Section 20.3 làm đại diện cho lợi ích thời gian ở kết luận. Cách gom thành năm topic cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1749px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4208px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

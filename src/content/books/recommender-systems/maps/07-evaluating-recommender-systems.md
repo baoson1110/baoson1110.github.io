@@ -9,76 +9,115 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Goal: conversion rate on profitable items<br/>One criterion cannot capture all goals"}}:::key
+  H{{"Ultimately the most important goal (7.1):<br/>higher conversion rate on profitable items<br/>a single criterion cannot capture many goals"}}
 
-  subgraph T1["① Paradigms (7.1–7.2)"]
-    P1["User studies: recruited testers<br/>− aware of the test, costly, unrepresentative"]:::trap
-    P2["Online A/B test: split users → run A, B → compare<br/>+ most accurate for long-term profit<br/>− needs many users; owner only"]
-    P3["Multi-arm bandit: per-interaction choice<br/>gambler example: explore 10%, exploit 90%"]
-    P4["Offline on historical data (Netflix Prize)<br/>+ standard benchmark, many domains<br/>− no future reactions, no novelty"]
-    P1 --> P2 --> P3 --> P4
+  subgraph S1["① Three ways to evaluate (7.1–7.2)"]
+    P1["User study: recruited testers<br/>+ shows interaction, can vary the interface<br/>− aware of the test, costly, unrepresentative"]
+    P2["Online A/B test on live users<br/>+ most accurate for long-term profit<br/>− needs many users; only the owner can run it"]
+    P3["Multi-arm bandit: random pick per interaction<br/>gambler example: explore 10%, exploit 90%"]
+    P4["Offline on historical data: most popular<br/>+ standard benchmark, many domains"]
+    P5["Blind spots: no future user reactions<br/>accuracy misses serendipity and novelty"]
+    P1 -->|"on real users"| P2
+    P2 -->|"no user split needed"| P3
+    P2 -->|"often out of reach, so"| P4
+    P4 --> P5
   end
 
-  subgraph T2["② Goals beyond accuracy (7.3)"]
-    G1["Accuracy: e_uj = r̂_uj − r_uj<br/>obvious hits may add little conversion"]
-    G2["Coverage: user-space; catalog CC = |∪T_u| / n<br/>always traded off against accuracy"]
-    G3["Confidence (system) vs trust (user)<br/>trust can conflict with novelty"]
-    G4["Novelty: offline split at time t0<br/>Serendipity: novel and non-obvious, useful"]
-    G5["Diversity: average pairwise similarity<br/>Robustness (Ch 12), scalability"]
-    G1 --> G2 --> G3 --> G4 --> G5
+  subgraph S2["② Goals of the design (7.3)"]
+    G0["Some goals measurable, others subjective<br/>also robustness to fake ratings (Ch 12)<br/>and scalability"]
+    G1["Accuracy: most fundamental measure<br/>often misses real effectiveness:<br/>obvious hits may add little conversion"]
+    G3["Confidence: the system's faith in a rating<br/>Trust: the user's faith in the system<br/>trust: ask users; hard to measure offline"]
+    G5["Diversity within one list<br/>low average pairwise similarity"]
+    G2["Coverage of users, items, catalog<br/>CC = |∪T_u| / n"]
+    G4["Novelty: the user did not know the item<br/>Serendipity is stronger: also non-obvious;<br/>must be measured with usefulness"]
+    G0 --> G3
+    G0 --> G5
+    G0 --> G1
+    G3 -.->|"trust can conflict"| G4
+    G5 -->|"can often raise"| G4
+    G5 -->|"can raise catalog"| G2
+    G1 -->|"trade-off must be evaluated"| G2
   end
 
-  subgraph T3["③ Offline design (7.4)"]
-    D1["Train : validation : test, 2:1:1 common<br/>test used once, at the very end"]
-    D2["Netflix Prize: probe = validation<br/>quiz on leaderboard; hidden test decides prize"]:::win
-    D3["Hold-out (pessimistic) or q-fold CV<br/>split entries, not rows as in classification"]
-    D1 --> D2 --> D3
+  C(["Offline, accuracy alone is dangerous (7.7):<br/>maximizing it does not always maximize<br/>long-term conversion rate"])
+
+  subgraph S3["③ Offline design (7.4)"]
+    D0["Same ratings to train and to test,<br/>or test data used for tuning:<br/>accuracy greatly overestimated"]
+    D1["Train : validation : test, often 2:1:1<br/>test data used once, at the very end"]
+    D2["Netflix Prize: probe set as validation set<br/>leaderboard shows the quiz half only,<br/>the prize is decided on the test half"]
+    D3["Hide entries, not rows: any entry may be missing<br/>hold-out: underestimates accuracy<br/>q-fold CV: can be close to it when q is large"]
+    D0 -->|"fixed by"| D1
+    D1 -->|"case study"| D2
+    D1 -->|"each split made by"| D3
   end
 
-  subgraph T4["④ Rating accuracy (7.5.1)"]
-    A1["MSE, RMSE, MAE; NRMSE, NMAE<br/>RMSE penalises large errors more"]
-    A2["Long tail: popular items dominate the error<br/>fix: per-item weighted RMSE or MAE"]:::trap
+  subgraph S4["④ Accuracy of rating values (7.5.1)"]
+    A1["RMSE, MAE on the hidden entries<br/>RMSE is hit harder by large errors<br/>which one to use: no clear answer"]
+    A2["Long tail: popular items dominate the error<br/>yet tail items often bring most of the profit"]
+    A3["RMSE or MAE per item,<br/>then an average weighted by item importance"]
     A1 --> A2
+    A2 -->|"fixed by"| A3
   end
 
-  subgraph T5["⑤ Ranking (7.5.2–7.5.5)"]
-    K1["Rank correlation: Spearman, Kendall τ<br/>ties get average ranks or C = 0"]
-    K2["Utility: R-score (half-life α), DCG, NDCG<br/>ARHR (1/v), HR, MAP"]
-    K3["Precision, recall, F1 at list size t<br/>ROC = TPR vs FPR, AUC; A and B cross"]
-    K4(["Users see the top only:<br/>NDCG-type utility beats ROC and Kendall"]):::win
-    K1 --> K2 --> K3 --> K4
+  subgraph S5["⑤ Accuracy of rankings (7.5.2–7.5.5)"]
+    K0["Many systems output only a top-k list<br/>and users look only at the top-k"]
+    K1["Rank correlation: Spearman, Kendall τ<br/>should not penalize ties in the ground truth"]
+    K2["Utility, discounted by rank v<br/>R-score: exponential, half-life α<br/>DCG, NDCG: log₂(v+1) · ARHR: 1/v"]
+    K3["Binary ground truth: precision, recall, F1<br/>ROC plots TPR against FPR over list size t<br/>AUC sums up the curve"]
+    K4(["Utility measures such as NDCG tell high from<br/>low ranks much better than rank correlation<br/>or ROC (7.5.5)"])
+    K0 --> K1
+    K0 --> K2
+    K0 --> K3
+    K1 -->|"all ranks alike"| K4
+    K2 -->|"top counts more"| K4
+    K3 -->|"ROC: all ranks alike"| K4
   end
 
-  subgraph T6["⑥ Limits (7.6)"]
-    L1["MNAR: users rate what they expect to like<br/>hold-out (③) hides only observed ratings"]:::trap
-    L2["Fixes: model-based test choice; temporal split<br/>bias-corrected metrics, but can be gamed"]
-    L3["Gaming: known test coordinates as<br/>implicit feedback (3.6.4.6); fix: spurious entries"]
-    L1 --> L2 --> L3
+  subgraph S6["⑥ Limits of offline measures (7.6)"]
+    L4["User preferences may change over time<br/>so hold-out may not reflect the future"]
+    L1["MNAR: users rate what they expect to like<br/>hidden ratings likely higher than missing ones<br/>can mislead comparisons of algorithms"]
+    L3["Split by time: test on newer ratings<br/>seems a reasonable choice, not perfect"]
+    L2["Model which ratings get tested, or the metric's bias<br/>the latter may favor algorithms with a similar model<br/>added assumptions make gaming more likely"]
+    L5["Gaming: known user–item coordinates of the<br/>test set used as implicit feedback (3.6.4.6)<br/>arguably an unfair advantage"]
+    L6["Score all entries (may be impractical),<br/>or mix unrated entries into the test set"]
+    L7(["Limits are inherent, set by ground-truth quality<br/>yet on Netflix data RMSE on observed ratings often<br/>correlates quite well with precision on all items"])
+    L4 -->|"eased by"| L3
+    L1 -->|"one solution"| L3
+    L1 -->|"other solutions"| L2
+    L1 -->|"makes possible"| L5
+    L5 -->|"fixed by"| L6
+    L1 --> L7
   end
 
-  C(["Accuracy alone is dangerous:<br/>out-of-sample design, several goals"]):::win
-
-  H --->|"measured by"| T1
-  P4 --->|"offline needs goals"| T2
-  T2 -->|"accuracy needs careful design"| T3
-  D3 --->|"score the test set"| T4
-  A2 --->|"users see top-k"| T5
-  K4 --->|"ground truth is biased"| T6
-  L3 --> C
-
-  P4 ~~~ G1
-  G5 ~~~ D1
-  D3 ~~~ A1
-  A2 ~~~ K1
-  K4 ~~~ L1
+  H -->|"tested on recruits"| P1
+  H -->|"measured directly"| P2
+  H -->|"needs several goals"| G0
+  P5 -->|"offline estimates exist"| G4
+  P4 -->|"must split the data"| D0
+  P5 -->|"data can change"| L4
+  G1 -->|"obvious hits"| C
+  G4 -->|"long-term benefit"| C
+  G1 -->|"of rating values"| A1
+  G1 -->|"of ranked lists"| K0
+  D3 -->|"supplies hidden entries"| A1
+  A1 -->|"RMSE ignores rank"| K2
+  D3 -->|"hides only observed ratings"| L1
+  A2 -->|"long tail worsens it"| L1
+  D2 -->|"tested on newer ratings"| L3
+  D2 -->|"coordinates were given"| L5
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,G1 key
+  class P5,D0,A2,L1,L4,L5 trap
+  class D1,A3,K4,L3,L6,L7,C win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là mục tiêu gốc: conversion rate trên item có lãi, thứ mà một tiêu chí đơn lẻ không nắm hết. Đỏ (`trap`) là những gì làm phép đo lệch: user study thiên lệch, long tail bị lấn át trong RMSE, và MNAR. Xanh (`win`) là thiết kế hay kết luận của sách: cách chia Netflix Prize, NDCG cho người dùng chỉ xem đầu danh sách, và kết luận ở §7.7. Long tail có cách sửa ghi ngay trong node. User study được giải bằng chính hai node kế tiếp (online và offline).
-- Các node nối nhiều topic nhất là G1 accuracy (từ ② sang thiết kế ③), D3 hold-out và cross-validation (sang ④, và được nút MNAR ở ⑥ nhắc lại bằng "(③)") và K4 (từ ranking sang giới hạn). Cạnh "accuracy needs careful design" nói về G1 nhưng xuất phát từ cả subgraph ②, và MNAR ghi "(③)" thay cho một đường chấm từ D3. Hai chỗ này chỉ để map giữ một cột: cạnh đi ra từ đầu ② và đường chấm vượt qua ④, ⑤ làm các subgraph lệch zigzag. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Các mũi tên trong cùng một subgraph chỉ thứ tự section, không phải quan hệ nhân quả. Cách gom node thành sáu topic là của tôi (ngoài sách).
-- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 233 công thức không có lỗi KaTeX, cả hai mermaid block đều có SVG, trang không cuộn ngang. Đã xem từng SVG ở desktop và sửa bốn chỗ chồng hoặc bị cắt chữ. Chapter map xem toàn cảnh và từng subgraph ở desktop: một cột, tiêu đề subgraph đọc đủ. Sau khi sửa hai cạnh nói trên, tâm sáu subgraph lệch nhau không quá 43px ở Mermaid 11.4.1 (trước là khoảng 210px, map rộng khoảng 790px thành 687px) và 24px ở Mermaid 12.4.1, bản trên website (trước là 182px, 627px thành 557px). Dark mode: đã xem chapter map, Hình 1, Hình 4 và Hình 8. Ở 375px mọi hình vừa chiều ngang nhưng chữ trong SVG nhỏ, và Bảng 1, 2, 5 không bị ép thành một từ một dòng. Trang publish đã mở trong Chrome (desktop, light theme): công thức ở §7.3.1 và §7.5.3 render đúng, SVG Hình 2 hiện đủ, chapter map xem hết từ hub qua sáu subgraph tới node kết luận, chữ và nhãn cạnh đọc được. Dark mode và 375px chưa xem trên trang publish.
+- **Màu.** Vàng (`key`) là hai ý khung: mục tiêu gốc là conversion rate trên item có lãi (hub), và accuracy, thước đo cơ bản nhất nhưng thường không đo được hiệu quả thật. Đỏ (`trap`) là những gì làm phép đo sai lệch hoặc không thấy được. Các ô đỏ có mũi tên tới cách sách xử lý, trừ ô "Blind spots" ở ①: sách nêu đó là giới hạn của offline evaluation, và hai mũi tên đi ra từ ô này là do tôi nối. Xanh (`win`) là cách xử lý hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Nút nối nhiều topic nhất.** Ô "Accuracy" ở ② tách thành hai cách đo: độ đúng của giá trị rating (④) và độ đúng của ranking (⑤). Ô này cũng là một tiền đề của kết luận ở §7.7. Hai ô "Netflix Prize" và "Hide entries, not rows" ở ③ dẫn sang ⑥: hold-out chỉ giấu được rating đã có nên vướng MNAR, còn Netflix Prize vừa là ví dụ tốt về chia theo thời gian, vừa là nơi toạ độ của test entry bị lộ. Ô "Long tail" ở ④ quay lại ở ⑥ vì nó làm vấn đề MNAR nặng thêm.
+- **Mạch chính.** Mục tiêu dẫn tới ba cách đánh giá (①) và nhiều mục tiêu thiết kế (②). Online thường khó làm với người nghiên cứu, nên phần còn lại của chương nói về offline: cách chia dữ liệu (③), hai nhóm metric (④ ⑤), rồi giới hạn của chúng (⑥).
+- **Phần của tôi, không phải của sách.** Cách gom thành sáu topic là của tôi. Cạnh "offline estimates exist" cũng là cách tôi nối: §7.2.3 nói accuracy không nắm được serendipity và novelty, §7.3.4 và §7.3.5 đưa ra cách ước lượng offline cho hai tính chất này, nhưng sách không tự nối hai chỗ. Cạnh "data can change" nối ví dụ ở §7.2.3 với đoạn về sở thích thay đổi ở §7.6 cũng vậy.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2952px và có 7 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4443px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

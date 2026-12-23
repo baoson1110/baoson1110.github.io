@@ -11,9 +11,15 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 flowchart TD
   subgraph S1["① Three sources of error (6.1–6.2)"]
     A0["Goal (6.1): what makes ensembles effective,<br/>how to avoid their misuse in finance"]
-    A1["Bias → underfit · variance → overfit<br/>noise: irreducible, no model explains it"]
-    A2["MSE = bias² + variance + σ²ε, never 0<br/>ensemble: weak learners, same algorithm<br/>helps reduce bias and/or variance"]
-    A0 --> A1 --> A2
+    A2["MSE = bias² + variance + σ²ε, never 0<br/>noise: irreducible, no model explains it"]
+    A3["Bias: unrealistic assumptions<br/>high bias → underfit"]
+    A4["Variance: sensitive to small changes<br/>in the training set; high → overfit"]
+    AE["Ensemble: weak learners, same algorithm<br/>helps reduce bias and/or variance"]
+    A0 --> A2
+    A2 --> A3
+    A2 --> A4
+    A3 --> AE
+    A4 --> AE
   end
 
   HUB{{"Bagged variance (6.3.1)<br/>V = σ̄²·(ρ̄ + (1 − ρ̄)/N)<br/>bagging works only to the extent ρ̄ &lt; 1"}}
@@ -21,34 +27,42 @@ flowchart TD
   subgraph S2["② Bagging: variance more likely than bias (6.3–6.3.2)"]
     B1["N bootstrap sets → N fits in parallel<br/>→ simple average, or majority vote"]
     B2["Vote of N classifiers over k classes:<br/>X &gt; N/k is necessary, not sufficient<br/>N large, p &gt; 1/k ⇒ P[X &gt; N/k] &gt; p"]
-    B3["Poor classifiers (p ≪ 1/k) stay poor,<br/>only with lower variance<br/>no fix within bagging, unlike boosting ⑤"]
+    B3["Poor classifiers (p ≪ 1/k) stay poor,<br/>only with lower variance<br/>no fix within bagging"]
     B4["Easier to get ρ̄ ≪ 1 than p &gt; 1/k:<br/>more likely to cut variance than bias"]
-    B1 --> B2 --> B3 --> B4
+    B1 --> B2
+    B2 --> B3
+    B2 --> B4
   end
 
   subgraph S3["③ Redundancy breaks bagging (6.3.3)"]
-    C1["Overlapping labels: obs. not IID (Ch 4)<br/>bootstrap samples near-identical, ρ̄ ≈ 1<br/>e.g. label t → t+100: sample 1%, not more"]
-    C2["Fix (Ch 4): max_samples = avg uniqueness<br/>better: sequential bootstrap"]
+    C0["Financial observations cannot be assumed IID<br/>overlapping labels (Ch 4): redundant observations"]
+    C1["Bootstrap samples likely virtually identical:<br/>ρ̄ ≈ 1, no variance reduction regardless of N<br/>e.g. label t → t+100: sample 1%, not more"]
+    C2["Fix (Ch 4): max_samples = avg uniqueness<br/>better: sequential bootstrap (helps lower ρ̄)"]
     C3["OOB accuracy inflated: in-bag samples<br/>very similar to the out-of-bag ones"]
     C4["Fix: StratifiedKFold, shuffle=False;<br/>ignore OOB accuracy; prefer a low k"]
-    C1 --> C2
-    C2 ~~~ C3
-    C3 --> C4
+    C0 --> C1
+    C0 --> C3
+    C1 -->|"fixed by"| C2
+    C3 -->|"fixed by"| C4
   end
 
   subgraph S4["④ Random forest shares the trap (6.4)"]
-    D1["RF = bagging + random feature subset<br/>at each node split: decorrelate trees"]
+    D1["RF = bagging + random feature subset<br/>at each node split: decorrelate trees further"]
+    D5["Like bagging: lower variance without<br/>overfitting, to the extent ρ̄ &lt; 1<br/>adds feature importance (Ch 8)"]
+    D4["Limits: OOB accuracy likely inflated in<br/>finance; bias not necessarily lower<br/>than an individual tree"]
     D2["Redundant samples: many near-identical<br/>trees (ρ̄ ≈ 1), each one overfit<br/>RF keeps bootstrap size = training size"]
     D3["Fixes: lower max_features; early stop<br/>(min_weight_fraction_leaf, e.g. 5%);<br/>max_samples = avgU; sequential bootstrap"]
-    D4["Gains feature importance (Ch 8), but<br/>OOB likely inflated in finance, and bias<br/>not necessarily lower than one tree"]
-    D1 --> D2 --> D3 --> D4
+    D1 --> D5
+    D1 --> D4
+    D1 --> D2
+    D2 -->|"fixed by"| D3
   end
 
   subgraph S5["⑤ Boosting cuts bias too, at a cost (6.5–6.6)"]
-    E1["Boosting (AdaBoost): weighted sample → fit<br/>→ keep if accuracy &gt; threshold → reweight<br/>→ accuracy-weighted average"]
+    E1["Boosting (e.g. AdaBoost): weighted sample → fit<br/>→ keep if accuracy &gt; threshold → reweight<br/>→ accuracy-weighted average"]
     E2["Reduces both variance and bias, but<br/>correcting bias costs a greater<br/>risk of overfitting"]
     E3["Finance: low signal-to-noise ratio, so<br/>overfitting is often the greater concern"]
-    E1 --> E2 --> E3
+    E1 --> E2
   end
 
   CONC(["It could be argued: in finance, bagging is<br/>generally preferable to boosting (6.6)<br/>it addresses overfitting, can be parallelized"])
@@ -57,21 +71,24 @@ flowchart TD
     F1["Some estimators do not scale: an SVM on<br/>a million obs. may take a while to converge"]
     F2["Fix: bag SVMs with a tight early stop<br/>max_iter say 1E5, or tol above 1E-3"]
     F3["Early stop raises each one's variance,<br/>can be more than offset by more estimators<br/>fast, robust estimates on huge datasets"]
-    F1 --> F2 --> F3
+    F1 -->|"fixed by"| F2
+    F2 --> F3
   end
 
-  A2 -- "bagging targets variance" --> HUB
-  HUB -- "needs ρ̄ &lt; 1" ---> S2
-  HUB ~~~ B1
-  B4 -- "ρ̄ ≈ 1 if labels overlap" ---> S3
-  B4 ~~~ C1
-  C4 -- "same trap in RF" ---> S4
-  C4 ~~~ D1
-  D4 -- "bias not necessarily lower" ---> S5
-  D4 ~~~ E1
-  E3 -- "so, in finance" --> CONC
-  CONC -. "parallelism put to use" ..-> S6
-  CONC ~~~ F1
+  AE -->|"bagging: mainly variance"| HUB
+  AE -->|"boosting: bias too"| E1
+  HUB ---->|"variance of this average"| B1
+  HUB -->|"ρ̄ ≪ 1 is the easier one"| B4
+  HUB -->|"fails when ρ̄ ≈ 1"| C1
+  B1 -->|"plus random feature subsets"| D1
+  C1 -->|"same trap in RF"| D2
+  C2 -.->|"two fixes reused"| D3
+  C3 -.->|"same inflation"| D4
+  B3 -.->|"unlike boosting"| E2
+  E2 -->|"the cost"| CONC
+  E3 -->|"so, in finance"| CONC
+  CONC -.->|"parallelism put to use"| F2
+  HUB -.->|"variance reduction can offset it"| F3
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -83,6 +100,7 @@ flowchart TD
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hai ý khung của chương: công thức MSE (A2) và công thức variance của bagged prediction (hub). Màu đỏ (`trap`) là chỗ ensemble đi sai hoặc bị cản trong finance. Mỗi trap có mũi tên tới cách sửa màu xanh (`win`), hoặc ghi trong node cách sách xử lý: B3 không có cách sửa trong bagging và chỉ sang boosting, E3 dẫn tới kết luận.
-- Hub là node nối nhiều topic nhất: nó nhận ý "bagging nhắm vào variance" từ ①, đặt điều kiện $\bar\rho < 1$ cho ②, và chính điều kiện đó bị redundancy phá ở ③ rồi lặp lại trong random forest ở ④. Node kết luận nối ⑤ với ⑥, vì Section 6.7 dùng đúng lợi thế song song hoá mà Section 6.6 nêu. Mỗi node và mỗi cạnh dựa trên một câu của sách; cách gom thành sáu topic là của tôi. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch06-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 5 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 6 subgraph, 23 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý khung của chương: công thức MSE ở ① và công thức variance của bagged prediction (hub). Màu đỏ (`trap`) là chỗ ensemble đi sai hoặc bị cản trong finance. Mỗi trap có mũi tên tới cách sửa màu xanh (`win`), hoặc ghi trong node cách sách xử lý: ô "Poor classifiers" ghi không có cách sửa trong bagging và có cạnh nét đứt sang boosting, ô "Finance: low signal-to-noise ratio" dẫn tới kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub là node nối nhiều topic nhất. Nó nhận từ ① ý bagging chủ yếu giảm variance, là variance của phép lấy trung bình ở ②, có điều kiện $\bar\rho < 1$ bị redundancy phá ở ③, và mức giảm variance của nó bù cho early stopping ở ⑥. Ô "Bootstrap samples likely virtually identical" ở ③ dẫn sang cùng cái bẫy trong random forest ở ④, và hai cách sửa của ③ được dùng lại ở đó. Ô "N bootstrap sets" ở ② là gốc của random forest. Node kết luận nhận hai tiền đề từ ⑤ rồi nối sang ⑥, vì Section 6.7 dùng đúng lợi thế song song hoá mà Section 6.6 nêu.
+- Mỗi node và mỗi cạnh có nhãn dựa trên một câu của sách. Ba thứ là của tôi: cách gom thành sáu topic, cạnh từ ô "Goal" xuống công thức MSE (chỉ là thứ tự trình bày), và việc nối kết luận ở 6.6 với Section 6.7 (sách nêu tính song song ở cả hai chỗ nhưng không tự nối chúng).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 27 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1974px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4638px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -9,66 +9,109 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Shilling: fake profiles push or nuke an item<br/>more knowledge → generally more efficient"}}:::key
+  HUB{{"Shilling: fake profiles push or nuke an item<br/>efficient = needs few fakes, often hard to detect<br/>more knowledge → generally more efficient"}}
 
-  subgraph T1["① Why attacks work (12.1–12.2)"]
-    A1["Open platforms: almost anyone can rate<br/>efficient attack = few fake profiles<br/>so often hard to detect"]
-    A2["Table 12.1, single item: Mary unaffected<br/>Table 12.2, random fillers: Fake-3 close<br/>by chance, so inefficient"]
-    A3["Table 12.3, correlated fillers: Fake-3, 4, 5<br/>very close: efficient but needs knowledge"]
-    A4["Item-based: Mary's own ratings predict<br/>so not affected very significantly"]
-    A1 --> A2 --> A3 --> A4
+  subgraph S1["① Why attacks work (12.1–12.2)"]
+    A1["Open platforms: almost anyone can rate<br/>motives: personal gain or malice"]
+    A2["Example: push item 3 for Mary, user-based CF<br/>a fake moves her prediction significantly<br/>only if it is close to her"]
+    A3["Table 12.1, single item: no fake near Mary<br/>her prediction is not affected"]
+    A4["Table 12.2, random fillers: only Fake-3<br/>is close, by chance → quite inefficient"]
+    A5["Table 12.3, correlated fillers: Fake-3, 4, 5<br/>very close → very efficient, but needs<br/>knowledge that is not always available"]
+    A6["Item-based: Mary's own ratings predict<br/>fakes can only change the peer items<br/>so not affected very significantly"]
+    A1 --> A2
+    A2 --> A3
+    A2 --> A4
+    A2 --> A5
+    A5 -->|"same fakes, item-based"| A6
   end
 
-  subgraph T2["② Measuring impact (12.2.1)"]
-    M1["Prediction shift δ: prediction after − before<br/>averaged over test users, then test items<br/>(Eq 12.1, 12.2)"]
-    M2["Large shift may not reach the top-k<br/>fix: hit-ratio (Eq 12.3), before and after"]:::trap
+  subgraph S2["② Measuring impact (12.2.1)"]
+    M1["Prediction shift δ: prediction after − before<br/>averaged over test users, then test items<br/>depends on both algorithm and attack"]
+    M2["A large shift may still not reach the top-k,<br/>which is what end users care about"]
+    M3["Hit-ratio: share of test users with the item<br/>in their top-k; plot before and after"]
     M1 --> M2
+    M2 -->|"fixed by"| M3
   end
 
-  subgraph T3["③ Attack types (12.3)"]
-    K1["Filler items make a profile look real<br/>fillers correlated with the target work best"]
-    K2["Random: fillers near the global mean<br/>Average: fillers at each item's mean<br/>Bandwagon: widely liked items at r_max"]
-    K3["Popular: many-rated fillers at r_min, r_min+1<br/>Probe: fillers from the system's predictions<br/>Love/hate nuke: target r_min, fillers r_max"]
-    K4["Aimed at item-based: segment (genre at max)<br/>reverse bandwagon nuke (disliked fillers)"]
-    K1 --> K2 --> K3 --> K4
+  subgraph S3["③ Attack types differ in their fillers (12.3)"]
+    K1["Filler items: other items rated by a fake<br/>most effective when correlated<br/>with the target item"]
+    K2["Random: fillers near the global mean<br/>Average: fillers at each item's own mean,<br/>which takes more knowledge than random"]
+    K3["Sparse ratings: a few random fillers may share<br/>too few items with the target user<br/>too many fillers → conspicuous"]
+    K4["Bandwagon: widely liked items at r_max<br/>known from outside sources; often almost<br/>as good as average, mainly on user-based"]
+    K5["Popular (push): widely liked or disliked items<br/>at r_min or r_min + 1; always needs<br/>more knowledge than bandwagon"]
+    K6["Probe: a seed profile queries the system<br/>for related items and realistic ratings"]
+    K7["Love/hate (nuke): target r_min, others r_max<br/>very little knowledge, very effective, but<br/>almost completely ineffective on item-based"]
+    K8["Reverse bandwagon (nuke):<br/>widely disliked items, rated low"]
+    K9["Segment (mostly push): same-genre items<br/>at max, sampled fillers at min"]
+    K1 --> K2
+    K1 --> K7
+    K2 -->|"weakened by"| K3
+    K3 -->|"fixed by"| K4
+    K4 -->|"variant"| K5
+    K4 -->|"nuke variant"| K8
+    K5 -->|"avoids identical ratings"| K6
   end
 
-  subgraph T4["④ Detection (12.4)"]
-    D1["Removal trades precision against recall<br/>measure: ROC (Ch 7) or MAE before and after"]
-    D2["Individual: NPD, DD, RDMA, SN high, σ low<br/>supervised on these features: SVM best"]
-    D3["Group: tightest cluster (PLSA, Mahalanobis)<br/>PCA small eigenvectors, UnRAP H_v top-10<br/>− PLSA way: not necessarily for subtle ones"]
-    D4["Online: split the neighborhood in two<br/>drop the cluster with smaller variance"]
-    D1 --> D2 --> D3 --> D4
+  subgraph S4["④ Detection (12.4)"]
+    D1["Detect, then remove fakes<br/>precision vs recall: removing too many<br/>real profiles is counterproductive"]
+    D2["What gives fakes away: often injected<br/>as groups of very similar profiles,<br/>unlike those of other users"]
+    D3["Individual: NPD, DD, RDMA, SN high; σ low<br/>supervised: generally better, but known<br/>attack examples are often hard to get"]
+    D4["Group, offline: tightest cluster (PLSA),<br/>PCA, UnRAP; PLSA way not necessarily<br/>good against subtle attacks"]
+    D5["Online: split the active user's neighborhood<br/>in two; if item means differ enough, drop<br/>the cluster with the smaller variance"]
+    D1 --> D2
+    D2 --> D3
+    D2 --> D4
+    D2 --> D5
   end
 
-  subgraph T5["⑤ Robust design (12.5)"]
-    R1["CAPTCHA: needing 3–5% fakes is not uncommon<br/>(up to 50,000 for over 1M users), often bots"]
-    R2["Social trust (Ch 11), influence limiter<br/>clustered aggregate profiles, rules (Ch 3)<br/>rules robust to average attack below 15%"]
-    R3["Robust MF: ε damps errors above Δ<br/>gradient capped at min(|e|, Δ)<br/>− fails when attack profiles are many"]:::win
-    R1 --> R2 --> R3
+  subgraph S5["⑤ Robust design (12.3.9, 12.5)"]
+    R1["CAPTCHA: 3–5% fakes is not uncommon,<br/>so attackers often use automated systems"]
+    R2["Social trust (Ch 11), influence limiter:<br/>users unlikely to trust contrived fakes<br/>weight users by learned reputation"]
+    R0["The algorithm matters: item-based and<br/>model-based generally more robust than<br/>user-based; hybrids tend to be more robust"]
+    R3["Clusters inside user-based CF: predict from<br/>aggregate profiles, or drop the<br/>attack cluster at recommendation time"]
+    R4["Association rules (Ch 3): fakes generally<br/>lack the support to succeed"]
+    R5["Matrix factorization: generally more robust,<br/>but fakes often cause large errors that<br/>change the factors significantly"]
+    R6["Robust MF: cap the gradient at threshold Δ<br/>works only while fakes are few<br/>relative to the correct entries"]
+    R0 --> R3
+    R0 --> R4
+    R0 --> R5
+    R5 -->|"fixed by"| R6
   end
 
-  C(["A perpetual game: attackers and designers<br/>keep inventing cleverer moves"]):::win
+  C(["A perpetual game (12.6): attackers and designers<br/>keep finding cleverer measures"])
 
-  H --->|"shown by"| T1
-  A4 --->|"quantified by"| T2
-  M2 --->|"compares attacks"| T3
-  K4 --->|"profiles leave traces"| T4
-  D4 --->|"built into recommender"| T5
-  R3 --> C
-
-  A4 ~~~ M1
-  M2 ~~~ K1
-  K4 ~~~ D1
-  D4 ~~~ R1
+  A4 -->|"without knowledge, inefficient"| HUB
+  A5 -->|"with knowledge, efficient"| HUB
+  HUB --->|"impact measured by"| M1
+  HUB -->|"best prevented by"| D1
+  HUB -->|"in most cases, many fakes"| R1
+  HUB -->|"unlikely to be trusted"| R2
+  A3 -->|"shows fillers are needed"| K1
+  A5 -->|"correlation works best"| K1
+  A6 -->|"attack the peer items"| K9
+  A6 -->|"works very well here"| K8
+  A6 -->|"algorithms differ in robustness"| R0
+  M3 -.->|"nuke can move it more"| K7
+  K5 -.->|"tend to be conspicuous"| D2
+  K2 -.->|"average: robust below 15%"| R4
+  K9 -.->|"segment: not immune"| R4
+  D4 -.->|"PLSA clustering again"| R3
+  D5 -->|"same method, now robust CF"| R3
+  D3 -.->|"attackers might use criteria (12.7)"| C
+  R6 -->|"designers' countermeasure"| C
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB,A6 key
+  class M2,K3,R5 trap
+  class M3,K4,R3,R6,C win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý mà cả chương dựa vào: shilling attack dùng profile giả để push hay nuke một item, và kẻ tấn công biết càng nhiều thì attack "nói chung" càng efficient. Đỏ (`trap`) là chỗ phép đo có thể sai: prediction shift lớn chưa chắc đưa item vào top-k, và cách sửa của sách (hit-ratio) ghi ngay trong node. Xanh (`win`) là robust matrix factorization, kèm giới hạn của nó, và kết luận của §12.6. Các dòng bắt đầu bằng "−" là giới hạn mà sách nêu.
-- Các node nối nhiều topic nhất là A4 (item-based khó bị tấn công, dẫn sang phép đo ở ② và quay lại ở K4 của ③), M2 (thước đo dùng để so các attack ở ③) và D4 (phương pháp online, vừa phát hiện vừa là thuật toán robust ở ⑤). Hai cạnh "compares attacks" và "profiles leave traces" là cách tôi nối các section (ngoài sách). Mũi tên trong cùng một subgraph chỉ thứ tự section. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Cách gom node thành năm topic là của tôi (ngoài sách), và ③ không xếp hạng các attack theo lượng hiểu biết vì sách chỉ so theo từng cặp (Bảng 2).
-- Test: build với KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), xem trong in-app browser của Claude (Chromium). 205 công thức không có lỗi KaTeX, chapter map có SVG, trang không cuộn ngang. Đã xem từng SVG ở desktop 1280px và sửa ba chỗ: khung cột item 3 ở Hình 1 cắt qua tiêu đề, chú thích Hình 1 tràn mép phải, nhãn $\epsilon^2$ ở Hình 5 nằm trên đường cong. Chapter map xem từng đoạn ở desktop: một cột (tâm năm subgraph trùng nhau), tiêu đề subgraph đọc đủ. Dark mode: đã xem Hình 1, Hình 4 và chapter map. Ở 375px mọi hình vừa chiều ngang nhưng chữ trong Hình 2 và Hình 5 nhỏ, chapter map nằm trong hộp cuộn ngang, và Bảng 2 đã rút còn ba cột để không bị ép một từ một dòng. Trang publish: mở trong Chrome (desktop, light theme), đã xem Eq 12.1–12.3, Hình 2 và đầu chapter map, tất cả hiển thị đúng. Console của tab không báo lỗi khi tải lại trang.
+- **Màu.** Vàng (`key`) là hai ý mà các phần sau dựa vào: attack dùng profile giả, "nói chung" càng biết nhiều thì càng efficient, và item-based algorithm dự đoán bằng chính rating của target user nên khó bị tấn công hơn. Đỏ (`trap`) là chỗ một cách làm gặp khó, và mỗi ô đỏ có mũi tên "fixed by" tới cách xử lý màu xanh (`win`). Ô đỏ "Sparse ratings" là khó khăn của kẻ tấn công, nên ô xanh "Bandwagon" là cách kẻ tấn công vượt qua nó, không phải cách phòng thủ. Xanh còn dùng cho cách gợi ý robust dựa trên cluster và cho kết luận của §12.6. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub nhận hai tiền đề từ ví dụ ở ① (Table 12.2 không có hiểu biết thì kém efficient, Table 12.3 có hiểu biết thì efficient), rồi dẫn tới phép đo ở ②, detection ở ④, CAPTCHA và social trust ở ⑤. Ô "Item-based" ở ① giải thích vì sao segment attack phải nhắm vào các peer item và vì sao việc chọn thuật toán quan trọng ở ⑤. Nó cũng nối tới reverse bandwagon, attack mà sách nói chạy rất tốt với item-based. Ô "Clusters inside user-based CF" ở ⑤ dùng lại hai ý của ④: phương pháp online và clustering bằng PLSA. Ô "Association rules" nhận hai cạnh từ ③, vì sách nói nó chịu được average attack khi kích thước attack dưới 15% nhưng không miễn nhiễm với segment attack.
+- **Mạch chính.** Đọc từ trên xuống: ví dụ cho thấy attack chạy được khi nào (①), đo tác động (②), các loại attack (③), phát hiện (④), thiết kế robust (⑤), rồi kết luận rằng đây là một cuộc chơi không hồi kết.
+- **Phần của tôi, không phải của sách.** Cách gom thành năm topic là của tôi, gồm cả việc đưa nhận xét của §12.3.9 về độ robust của từng thuật toán sang ⑤. Cạnh "nuke can move it more" nối tới love/hate attack vì đó là attack chuyên để nuke, còn sách nói câu này về nuke attack nói chung. Cạnh "PLSA clustering again" cũng là cách tôi nối: sách dùng PLSA ở cả §12.4.2.1 và §12.5.3.1 nhưng không tự nối hai chỗ. Cạnh "attackers might use criteria" xuất phát từ ô phát hiện từng profile là lựa chọn của tôi, vì §12.7 chỉ nói kẻ tấn công có thể dùng hiểu biết về tiêu chí phát hiện nói chung. Cạnh "designers' countermeasure" xuất phát từ ô robust matrix factorization nhưng đại diện cho cả ⑤, vì §12.6 nói về biện pháp của người thiết kế nói chung. Mũi tên từ ô "Open platforms" xuống ô ví dụ chỉ là thứ tự trình bày. Sơ đồ không xếp hạng mọi attack theo lượng hiểu biết, vì sách chỉ so theo từng cặp (Bảng 2).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 6 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2034px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5474px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

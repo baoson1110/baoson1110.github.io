@@ -10,74 +10,108 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 0, "bottom": 50}}}}%%
 flowchart TD
   subgraph S1["① Why synthetic data (13.1–13.2)"]
-    A1["Strategy: postulates a market inefficiency<br/>Trading rule: the tactic to enter and exit<br/>(e.g. sell off-the-run bonds a day early)"]
-    A2["Exit thresholds usually calibrated by<br/>historical simulation: attached to the past,<br/>unfit for the future"]
+    A1["Strategy: postulates a market inefficiency<br/>Trading rule: the tactic to enter and exit"]
     A3["Question: how to exit an existing position<br/>(execution trader), not when to enter"]
-    A1 --> A2 --> A3
+    A2["Rules usually calibrated by historical<br/>simulation: attached to the past,<br/>unfit for the future"]
+    A4["PBO (Ch 11) evaluates overfitting: useful,<br/>but better to avoid the risk, at least<br/>when calibrating a trading rule"]
+    A1 --> A3
+    A1 --> A2
+    A2 --> A4
   end
 
   subgraph S2["② The problem (13.3)"]
     B1["π = m(P_t − P_0); exit at profit-taking<br/>or stop-loss; R = (stop-loss, profit-taking)<br/>= horizontal barriers (Ch 3)"]
-    B2["Brute force: R* = argmax SR_R over Ω<br/>two free variables, I bets:<br/>easy to overfit (a few outliers)"]
-    B3["Overfit R*: OOS below the median rule of Ω<br/>(same definition as PBO, Ch 11);<br/>serial dependence: negative OOS"]
-    B1 --> B2 --> B3
+    B2["Brute force: R* = argmax SR_R over Ω,<br/>each R backtested on the I past bets"]
+    B3["Two free variables, chosen independently<br/>of the strategy: easy to overfit, profits<br/>from random in-sample noise"]
+    B4["Definition of an overfit R*: expected to do<br/>worse than the median rule of Ω<br/>out-of-sample"]
+    B5["Serial dependence in P&L changes:<br/>overfitting leads to negative<br/>out-of-sample performance"]
+    B1 --> B2
+    B2 --> B3
+    B3 --> B4
+    B3 --> B5
   end
 
-  KEY{{"Derive R* from the process that<br/>generates the data, not from<br/>one historical path"}}
+  KEY{{"In theory, derive R* from the process<br/>that generates the data, not from<br/>one historical path"}}
 
   subgraph S3["③ O-U framework (13.4)"]
     C1["P_t = (1 − φ)·E0[P] + φ·P_t−1 + σε<br/>π is Gaussian (eq. 13.4);<br/>stationary iff φ in (−1, 1)"]
-    C2["Given {σ, φ}: is there an OTR?<br/>Best stop-loss for a given target?<br/>If yes, no backtest is needed"]
+    C2["Given {σ, φ}: is there an OTR?<br/>If yes, no backtest is needed to choose R*"]
+    C3["Given a profit target:<br/>what is the optimal stop-loss?"]
     C1 --> C2
+    C1 --> C3
   end
 
   subgraph S4["④ Numerical algorithm (13.5)"]
-    D1["OLS → σ̂, φ̂ → 20×20 mesh → e.g. 100,000 paths,<br/>max holding period 100 (vertical barrier)<br/>→ Sharpe ratio per node"]
-    D2["5a: best pair; 5b: stop-loss for a target;<br/>5c: profit-taking under a max stop-loss"]
-    D3["Half-life τ = −log 2 / log φ, φ = 2^(−1/τ)<br/>Snippets 13.1–13.2: σ = 1, P_0 = 0,<br/>5 forecasts × 5 half-lives"]
-    D1 --> D2 --> D3
+    D1["Step 1: OLS → σ̂, φ̂"]
+    D2["Steps 2–4: 20×20 mesh, e.g. 100,000 paths,<br/>max holding period 100 (vertical barrier)<br/>→ Sharpe ratio per node"]
+    D3["5a: optimal pair in the mesh"]
+    D4["5b: stop-loss for a given target<br/>5c: profit-taking under a max stop-loss"]
+    D5["25 cases: 5 forecasts × 5 half-lives τ<br/>φ = 2^(−1/τ), σ = 1, P_0 = 0<br/>(Snippets 13.1–13.2)"]
+    D1 --> D2
+    D2 --> D3
+    D2 --> D4
+    D2 --> D5
   end
 
   subgraph S5["⑤ Experimental results (13.6)"]
     E1["Forecast 0 (market maker), τ = 5:<br/>small profit-taking, large stop-loss,<br/>Sharpe ratio around 3.2"]
     E2["Forecast 5 (position taker), τ = 5:<br/>profit-taking around 6, stop-loss 4–10,<br/>Sharpe ratio around 12"]
     E3["Forecast −5: resembles a rotated negative,<br/>worst region, Sharpe ratio around −12<br/>(gambler's loss is the house's gain)"]
-    E4["τ up, closer to a random walk:<br/>regions spread, Sharpe ratio falls<br/>(forecast 5: from around 12 to 0.32)"]
-    E5["φ → 1: no consistent pattern, so<br/>no optimal rule; a historical fit<br/>would pick a statistical fluke"]
-    E1 --> E2 --> E3 --> E4 --> E5
+    E4["τ up, closer to a random walk:<br/>regions spread, best Sharpe ratio falls<br/>(forecast 5: from around 12 to 0.32)"]
+    E5["Calibrated on a random walk by historical<br/>simulation: picks a statistical fluke"]
+    E6["Synthetic data: no consistent pattern,<br/>so no optimal rule; prevents overfitting"]
+    E2 --> E3
+    E1 --> E4
+    E2 --> E4
+    E3 -->|"less negative"| E4
+    E4 -->|"as φ → 1"| E5
+    E5 --> E6
   end
 
   subgraph S6["⑥ Conclusion (13.7)"]
-    F1["OTR conjecture (unproven): O-U price →<br/>a unique (profit-taking, stop-loss) pair<br/>maximizing Sharpe ratio; results 'seem to support'"]
-    F2["Numerical OTR in a few seconds:<br/>little incentive for a closed form;<br/>all experiments so far confirm it (author)"]
+    F1["OTR conjecture: O-U price → a unique<br/>(profit-taking, stop-loss) pair<br/>maximizing the Sharpe ratio"]
+    F2["Numerical OTR in a few seconds:<br/>little incentive for a closed form"]
+    F3["Unproven; all experiments so far confirm it<br/>chance it is wrong: negligible relative to<br/>the chance of overfitting without it (author)"]
     F1 --> F2
+    F1 --> F3
   end
 
   CONC(["Assume the conjecture, get the OTR from<br/>synthetic data: worst case suboptimal,<br/>but almost surely beats an overfit rule"])
 
-  A3 -- "formalised as" ---> S2
-  A3 ~~~ B1
-  B3 -- "avoid it" ---> KEY
-  KEY -- "assume O-U" ---> S3
-  KEY ~~~ C1
-  C2 -- "answer numerically" ---> S4
-  C2 ~~~ D1
-  D3 -- "run 25 cases" ---> S5
-  D3 ~~~ E1
-  E5 -- "generalised as" ---> S6
-  E5 ~~~ F1
-  F2 -- "so" --> CONC
+  A3 -->|"exit rule defined"| B1
+  A2 -->|"formalised as"| B2
+  A4 -.->|"essentially PBO's definition"| B4
+  A4 -->|"how to avoid it"| KEY
+  B3 -->|"avoided by"| KEY
+  B5 --->|"most damaging, so studied"| C1
+  KEY -->|"assume O-U"| C1
+  KEY -->|"history used to fit it"| D1
+  C1 -->|"rewritten as a regression"| D1
+  B2 -->|"same SR_R, synthetic paths"| D2
+  C2 -->|"answered numerically"| D3
+  C3 -->|"answered numerically"| D4
+  D5 -->|"forecast 0"| E1
+  D5 --->|"forecast 5"| E2
+  B3 -.->|"same trap"| E5
+  C2 -->|"conjectured answer: yes"| F1
+  E1 -->|"seems to support"| F1
+  E2 -->|"seems to support"| F1
+  F2 -->|"easy to compute"| CONC
+  F3 -->|"so"| CONC
+  E6 -->|"avoids the fluke"| CONC
+  KEY --->|"no single path to overfit"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class KEY key
-  class A2,B2,B3,E5 trap
-  class D1,E2,CONC win
+  class A2,B3,B5,E5 trap
+  class D3,D4,E6,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: suy ra trading rule tối ưu từ process sinh ra dữ liệu, thay vì từ một path lịch sử. Màu đỏ (`trap`) là chỗ overfitting xuất hiện: calibrate ngưỡng thoát bằng historical simulation, brute force trên hai biến tự do, định nghĩa overfit của Definition 2, và trường hợp gần random walk, nơi không có rule tối ưu và một historical fit chỉ chọn được sự tình cờ. Cả ba trap của ① và ② dẫn tới hub qua mũi tên "avoid it". Trap ở ⑤ là câu trả lời của sách: synthetic data cho thấy không có pattern nên không chọn rule nào. Màu xanh (`win`) là thuật toán, kết quả tốt nhất (forecast 5, $\tau = 5$) và kết luận.
-- Hub nối ② với ③: nó là ý mà Section 13.2 và 13.3 nêu làm lý do cho framework của Section 13.4. Node cuối của ⑤ nối kết quả thực nghiệm với conjecture ở ⑥. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Ngoài sách, không vẽ trong map: conjecture nói có một rule tối ưu duy nhất, còn node cuối của ⑤ nói không có rule tối ưu khi $\varphi \to 1$. Theo tôi hiểu, hai câu không mâu thuẫn vì $\varphi = 1$ nằm ngoài điều kiện stationary (Section 13.7). Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch13-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 8 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 6 subgraph, 20 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: về lý thuyết có thể suy ra trading rule tối ưu từ process sinh ra dữ liệu, thay vì từ một path lịch sử. Màu đỏ (`trap`) là chỗ overfitting xuất hiện: calibrate bằng historical simulation, hai biến tự do của trading rule, P&L có serial dependence, và calibrate trên random walk. Màu xanh (`win`) là câu trả lời mà thuật toán cho ra, việc synthetic data ngăn overfitting khi không có rule tối ưu, và kết luận. Đi theo mũi tên từ mỗi trap thì tới điều sách đưa ra để đáp lại. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nhận từ ① ý tránh rủi ro overfitting thì tốt hơn là đo nó, và từ ② lý do trading rule dễ overfit. Từ hub, một nhánh sang giả định O-U ở ③, một nhánh sang bước OLS ở ④, nơi lịch sử chỉ được dùng để ước lượng process. Nhánh thứ ba đi thẳng xuống kết luận: rule không đến từ historical simulation, nên tránh được rủi ro overfit vào một path duy nhất. Hai câu hỏi ở ③ được trả lời bằng hai ô kết quả riêng ở ④. Riêng câu hỏi "có tồn tại một OTR không?" cũng đi thẳng tới conjecture ở ⑥. Ô "Two free variables" ở ② dẫn xuống ⑤, vì cùng cái bẫy đó xuất hiện khi calibrate trên random walk. Ba trường hợp forecast ở ⑤ cùng dẫn tới một ô, vì $\tau$ tăng thì cả ba đều tiến gần random walk.
+- Phần của tôi, không phải của sách: cách gom thành sáu topic, chữ trên các cạnh và node kết luận (gộp các câu cuối của Section 13.7). Hai cạnh "same trap" và "conjectured answer: yes" cũng là của tôi: sách nêu ý ở cả hai đầu nhưng không tự nối chúng. Sách nói kết quả thực nghiệm nói chung có vẻ ủng hộ conjecture, còn map vẽ ý đó từ hai trường hợp có vùng tối ưu được nêu rõ ở ⑤. Ngoài sách, không vẽ trong map: conjecture nói có một rule tối ưu duy nhất, còn ⑤ nói không có rule tối ưu khi $\varphi \to 1$. Theo tôi hiểu, hai câu không mâu thuẫn vì $\varphi = 1$ nằm ngoài điều kiện stationary (Section 13.7).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1667px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3714px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

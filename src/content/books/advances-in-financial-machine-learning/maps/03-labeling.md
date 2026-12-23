@@ -7,20 +7,24 @@ chapter: 3
 Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Topic ② gom phần "hai cách làm tốt hơn" và "lỗi chính" của Section 3.2 với Section 3.3.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 50}}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
   subgraph T1["① Fixed-time horizon labels (3.1–3.2)"]
     A1["Supervised learning needs a label yᵢ<br/>for every row Xᵢ of the features matrix<br/>(X built in Ch 2)"]
-    A2["Fixed-time horizon (virtually all ML papers):<br/>yᵢ from the return over h bars vs a fixed τ;<br/>time bars: poor statistical properties (Ch 2)"]
+    A2["Fixed-time horizon (virtually all ML papers in<br/>finance): yᵢ from the h-bar return vs a fixed τ<br/>author: avoid it in most cases"]
+    A2B["Time bars: poor statistical<br/>properties (Ch 2)"]
     A3["Same τ whatever the volatility (τ = 1E−2,<br/>σ = 1E−4 at night): the large majority<br/>of labels will be 0"]
-    A1 --> A2 --> A3
+    A1 --> A2
+    A2 -->|"flaw 1"| A2B
+    A2 -->|"flaw 2"| A3
   end
 
   subgraph T2["② Better thresholds, one flaw left (3.2–3.3)"]
-    B1["Alternatives: threshold σ from a rolling<br/>EW std of returns, or volume/dollar bars<br/>(volatility much closer to constant)"]
-    B2["Limits as a function of the bet's risk;<br/>getDailyVol (Snippet 3.1): EW std of daily<br/>returns, span0 = 100; can set default limits"]
+    B1V["Volume or dollar bars: volatility<br/>much closer to constant"]
+    B1["Threshold σ: rolling EW std of returns,<br/>as limits should follow the bet's risk<br/>getDailyVol (Snippet 3.1), span0 = 100"]
     B3["Key flaw left: the path is ignored.<br/>Author: every strategy has stop-loss limits;<br/>profits from stopped-out bets are unrealistic"]
-    B1 --> B2 --> B3
+    B1V -->|"still misses"| B3
+    B1 -->|"still misses"| B3
   end
 
   H{{"Triple-barrier method (3.4): label by the<br/>first barrier touched: profit taking,<br/>stop-loss or expiration"}}
@@ -28,8 +32,7 @@ flowchart TD
   subgraph T3["③ Triple barrier in detail (3.4)"]
     C1["Horizontal widths: dynamic function of<br/>estimated volatility (realized or implied);<br/>vertical: bars elapsed since entry"]
     C2["Upper → 1, lower → −1; vertical → sign of<br/>return (author's preference) or 0.<br/>Path-dependent: t(i,1) ≤ t(i,0) + h"]
-    C3["Eight [pt,sl,t1] configurations: 3 useful<br/>([1,1,1] standard), 3 less realistic,<br/>2 illogical; [0,0,1] = fixed-time horizon"]
-    C1 --> C2 --> C3
+    C3["Eight [pt,sl,t1] configurations: 3 useful<br/>([1,1,1] standard), 3 less realistic,<br/>2 illogical"]
   end
 
   subgraph T4["④ Learning side and size (3.5)"]
@@ -41,49 +44,71 @@ flowchart TD
 
   subgraph T5["⑤ Meta-labeling, side known (3.6–3.7)"]
     E1["Primary model sets the side; secondary ML<br/>learns only the size, incl. no bet;<br/>barriers need not be symmetric"]
-    E2["Meta-label 1 if side × ret is positive, else 0;<br/>if 1 is predicted, its probability<br/>sets the bet size"]
+    E2["Meta-label 1 if side × ret is positive, else 0;<br/>if 1 is predicted, its probability<br/>sets the bet size (Ch 10)"]
+    E0["Trade-off: higher precision often<br/>comes with lower recall"]
     E3["Use: a primary model with high recall;<br/>meta-labeling filters false positives<br/>→ higher F1 (Ch 14)"]
-    E4["Four more reasons: ML on top of a white box;<br/>overfitting effects limited (ML sets no side);<br/>long/short models apart; sizing (Ch 10)"]
+    EW["ML can sit on top of a white box,<br/>e.g. a model founded on economic theory"]
+    E5["Side apart from size: overfitting effects<br/>limited (ML sets no side); long and short<br/>models can differ; sizing gets its own ML"]
     Z(["Author's experience: meta-labeling models<br/>can deliver more robust and reliable<br/>outcomes than standard labeling"])
-    E1 --> E2 --> E3 --> E4 --> Z
+    E1 --> E2
+    E1 --> EW
+    E1 --> E5
+    E2 -->|"act or pass"| E3
+    E0 -->|"handled in two steps"| E3
+    E3 --> Z
+    E5 --> Z
   end
 
   subgraph T6["⑥ The quantamental way (3.8)"]
+    F0["Features but no model: fit once for the side,<br/>fit again for the size, combine both"]
     F1["Any primary model: ML, econometric equation,<br/>technical rule, fundamental analysis,<br/>or a discretionary PM's call"]
     F2["A secondary model may find PMs tend to call well<br/>at structural breaks (Ch 17), poorly under<br/>stress: possibilities, not results"]
     F3(["Author's forecast: every discretionary<br/>hedge fund will become quantamental;<br/>meta-labeling offers a clear path"])
-    F1 --> F2 --> F3
+    F1 -->|"when it is a PM"| F2
+    F2 --> F3
   end
 
   subgraph T7["⑦ Dropping rare labels (3.9)"]
-    G1["Some classifiers do poorly on very<br/>imbalanced classes. fix: dropLabels drops<br/>classes under minPct until two remain"]
-    G2["Also a known sklearn bug (issue 8566).<br/>Author: a fix is unlikely soon.<br/>fix: drop labels; later chapters extend sklearn"]
-    G1 --> G2
+    G1["Some classifiers do poorly on<br/>very imbalanced classes"]
+    G2["Known sklearn bug (issue 8566)<br/>author: a fix is unlikely soon"]
+    G3["dropLabels: drops classes under<br/>minPct until two remain"]
+    G1 -->|"fixed by"| G3
+    G2 -->|"avoided by"| G3
   end
 
-  A3 -- "fix: scale to volatility" --> T2
-  B3 -- "fix: follow the path" --> H
-  H -- "three barriers" ---> T3
-  C3 -- "side unknown" ---> T4
-  C3 -- "side known" ---> T5
-  D3 -. "labels may be imbalanced" .-> T7
-  Z -- "what funds waited for" ---> T6
-  A3 ~~~ B1
-  H ~~~ C1
-  C3 ~~~ E1
-  Z ~~~ F1
+  A2B -->|"fixed by"| B1V
+  A3 --->|"or steadier volatility"| B1V
+  A3 -->|"fix: scale to volatility"| B1
+  A2 -.->|"same as [0,0,1]"| C3
+  B3 -->|"fix: follow the path"| H
+  B1 -.->|"can set default widths"| C1
+  H --->|"how wide"| C1
+  H --->|"which label"| C2
+  H --->|"which barriers are on"| C3
+  H -->|"side unknown"| D1
+  H -->|"side known"| E1
+  C2 -->|"sign of the return"| D3
+  D1 -->|"symmetry no longer needed"| E1
+  D3 -->|"getBins extended"| E2
+  D3 -->|"first model learns side"| F0
+  E2 -->|"refit on meta-labels"| F0
+  E1 -->|"a layer on any model"| F1
+  EW -.->|"e.g. a fundamental model"| F1
+  D3 -..->|"if imbalanced (inferred)"| G1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class H key
-  class A3,B3,G1,G2 trap
-  class Z,F3 win
+  class A2B,A3,B3,E0,G1,G2 trap
+  class E3,G3,Z,F3 win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là triple-barrier method, ý mà phần còn lại của chapter dựa vào. Màu đỏ (`trap`) là điều làm label sai hoặc khó dùng: ngưỡng cố định, bỏ qua đường đi của giá, class mất cân bằng và bug của sklearn. Hai node đỏ đầu có cạnh "fix" tới chỗ sách giải quyết, hai node đỏ cuối ghi "fix:" ngay trong node. Màu xanh (`win`) là hai kết luận của tác giả về meta-labeling, cả hai đều là kinh nghiệm hoặc dự báo của ông.
-- Node nối nhiều topic nhất là hub triple-barrier và node "Eight configurations" ở cuối ③. Từ đó map tách theo câu hỏi "đã biết side chưa": chưa biết thì đi ④ (Section 3.5), đã biết thì đi ⑤ rồi ⑥ (Section 3.6–3.8).
-- Phần là của tôi, không phải của sách: cạnh đứt ④ → ⑦ là cách đọc của tôi, vì `dropLabels` làm việc trên cột `bin` mà `getBins` của cả hai cách gán label đều tạo ra. Node "Key flaw left" lấy từ Section 3.2 nhưng đặt sau node của Section 3.3, để lỗi đó dẫn thẳng tới hub. Các liên kết `~~~` trong code chỉ để sắp layout, không được vẽ ra.
-- Test: file này được build thành `ch03-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 6 khối figure (tính cả sơ đồ Mermaid), 3 bảng, và chapter map đủ 7 subgraph, 23 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là triple-barrier method, ý mà phần còn lại của chapter dựa vào. Màu đỏ (`trap`) là điều làm label sai hoặc khó dùng: time bars, ngưỡng cố định, bỏ qua đường đi của giá, đánh đổi giữa precision và recall, class mất cân bằng và bug của sklearn. Mỗi ô đỏ có mũi tên tới chỗ sách xử lý nó. Màu xanh (`win`) là cách xử lý và hai kết luận của tác giả về meta-labeling. Hai kết luận đó là kinh nghiệm và dự báo của ông. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub triple-barrier nối nhiều topic nhất. Nó nhận lỗi còn lại của ②, tách thành ba phần chi tiết ở ③ (độ rộng, label, barrier nào bật), rồi chia theo câu hỏi "đã biết side chưa": chưa biết thì đi ④ (Section 3.5), đã biết thì đi ⑤ (Section 3.6–3.7).
+- ④ và ⑤ không phải hai đường tách hẳn. Biết side thì hai barrier ngang không cần đối xứng nữa, và `getBins` của ④ được mở rộng để tạo meta-label. Khi có feature mà chưa có model, Section 3.8 dùng cả hai: model thứ nhất học side theo ④, model thứ hai học size trên meta-label của ⑤.
+- Fixed-time horizon method ở ① quay lại ở ③ dưới dạng cấu hình [0,0,1], một trong ba cấu hình kém thực tế.
+- Phần của tôi, không phải của sách: cạnh "if imbalanced (inferred)" từ ④ tới ⑦, vì `dropLabels` làm việc trên cột `bin` mà `getBins` tạo ra, còn sách không gắn Section 3.9 với cách gán label nào. Hai cạnh đi vào ô "Author's experience" cũng là của tôi: sách kể các lý do rồi nêu kinh nghiệm của tác giả, không nói cái sau suy ra từ cái trước.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2078px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3639px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

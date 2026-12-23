@@ -10,86 +10,119 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
   subgraph S0["① Why quants are disliked (opening)"]
-    O1["Blamed for 1987, 1998 (LTCM), summer 2007<br/>author: involved at most, not the cause"]
-    O2["Some dislike likely from math, fear of unknown<br/>criticisms slightly abated in the age of AI"]
-    O1 --> O2
+    O1["Blamed for 1987 and 1998 (LTCM): not the cause<br/>(1987: involved). Summer 2007: opinion might<br/>well have turned overtly negative"]
+    O2["Likely some hatred of math, fear of the<br/>unknown, blowups; criticisms slightly<br/>abated as quant methods spread"]
+    O1 -->|"possible reasons"| O2
   end
 
   H{{"Criticisms range from entirely valid<br/>to utterly ridiculous<br/>quant has pluses and minuses, like any trading"}}
 
+  AUG{{"August 2007 (Ch 10)<br/>quant liquidation crisis"}}
+
   subgraph S1["② Trading is an art? (11.1)"]
-    A1["Critics: human behaviour can't be modelled<br/>CEO-fired example: no answer ex ante"]
-    A2["Best case against: markets quasi-efficient,<br/>nonlinear, dynamic, adversarial = hard"]
-    A3["Reply: behaviour is modelled (Amazon, CRM)<br/>best quant funds' long record<br/>caveat: computers asked wrong questions"]
-    A1 --> A2 --> A3
+    A1["Critics: trading is an art; markets are driven<br/>by humans, whose behaviour can't be modelled<br/>CEO fired: no answer provable ex ante"]
+    A2["Best case against: markets quasi-efficient,<br/>nonlinear, dynamic, adversarial<br/>so extremely hard to forecast"]
+    A3["Unlikely to be true: Amazon, CRM, HR,<br/>password crackers handle human behaviour"]
+    A4["Best quant funds' sustained record:<br/>evidence enough that the difficulty<br/>is not insurmountable"]
+    A5["Risk remains: computers asked wrong<br/>questions, models unlike the real world<br/>= model risk (Ch 10)"]
+    A1 -->|"answered by"| A3
+    A1 -->|"stronger case"| A2
+    A2 -->|"answered by"| A4
+    A3 --> A5
   end
 
-  subgraph S2["③ Risk and volatility (11.2–11.2.1)"]
-    B1["Underestimate risk: 'likely to be true'<br/>VaR = precise but wrong; crowding in Aug 2007<br/>cause: human nature + rare events (Ch 10)"]
-    B2["Cause volatility: 'plainly ridiculous'<br/>DJIA fell over 40% five times before quants<br/>Aug 3–9 2007: Dow +1.1%, VIX 25.16 to 26.48"]
-    B3["Market making adds volatility: 'probably true'<br/>but only does faster what humans did"]
-    B4["2008: banks, ratings agencies, regulators<br/>quant trading is not financial engineering<br/>quants fared better than most"]
-    B1 --> B2 --> B3 --> B4
+  subgraph S2["③ Risk and volatility<br/>(11.2–11.2.1)"]
+    B1["Underestimating risk: VaR, crowded strategies<br/>'both highly precise and entirely wrong'<br/>due more to human nature and rare events"]
+    B2["So quants raise volatility? 'plainly ridiculous'<br/>policy, shocks, economic cycles, manias and<br/>panics are infinitely more important"]
+    B3["Extremes predate quants: 5 Dow drawdowns over<br/>40%; 1998 bond crisis not caused by quants<br/>normal times: quants tend to cut volatility"]
+    B4["Aug 3–9, 2007: Dow about +1.1%<br/>VIX 25.16 to 26.48, not significant"]
+    B5["Market making adds volatility: 'probably true'<br/>no case against HFT: it only does<br/>more efficiently what humans did"]
+    B6["2008: banks, rating agencies, regulators<br/>quants not to blame, fared better than most<br/>yet seem held to a double standard"]
+    B1 -->|"said to lead to"| B2
+    B2 --> B3
+    B2 --> B4
+    B2 -->|"better argument"| B5
+    B2 --> B6
   end
 
   subgraph S3["④ Regime change (11.3)"]
-    C1["'Perhaps the most valid criticism'<br/>quants rely on historical data"]
-    C2["Exhibit 11.1: value to growth reversal May 2007<br/>violent reversals in Jan and Jul 2008"]
+    C1["Quants rely on historical data: likely to<br/>suffer when market behaviour changes<br/>both greatly and with little warning"]
+    C2["Value beat growth from mid-2004, reversed<br/>from May 2007, sped up in late July 2007<br/>violent reversals in Jan and Jul 2008"]
     C3["A small minority navigate it:<br/>counter-trend and breakout traders"]
-    C1 --> C2 --> C3
+    C1 -->|"example"| C2
+    C1 -->|"exceptions"| C3
   end
 
   subgraph S4["⑤ All the same? (11.4)"]
-    D1["Claim: quants are alike<br/>author: 'patently false'"]
+    D1["Claim: quants are all alike"]
     D2["Theory: many degrees of freedom,<br/>millions of trades amplify small differences"]
     D3["Positions: 30% opposite on the same names<br/>daily corr.: quants 0.03 vs HFRX 0.21<br/>monthly corr.: quants 0.13 vs HFRI 0.48"]
-    D1 --> D2 --> D3
+    D1 -->|"answered by"| D2
+    D1 -->|"answered by"| D3
+    D2 -->|"confirmed by data"| D3
   end
 
   subgraph S5["⑥ Only large quants thrive? (11.5)"]
-    E1["Premise: more resources, better terms<br/>so small quants fall by the wayside"]
-    E2["Five replies: size costs nimbleness, capacity,<br/>smaller funds outperform, focus, judgment"]
-    E3["Optimal size 500M to 10B USD, if evidence holds<br/>evaluate managers bottom up (Ch 12)"]
-    E1 --> E2 --> E3
+    E1["Premise: more resources, better terms<br/>so small quants fall by the wayside<br/>(advantages real, case far from airtight)"]
+    E2["Size costs nimbleness: large books can be<br/>extremely costly to adjust under stress<br/>some good strategies are too small for them"]
+    E3["Reasonable evidence small funds do better<br/>they tend to focus on what they do well<br/>quality rests largely on human judgment"]
+    E4["Optimal size 500M to about 10B USD, if<br/>evidence holds; no valid top-down edge<br/>evaluate managers bottom up (Ch 12)"]
+    E1 -->|"ignores"| E2
+    E1 -->|"ignores"| E3
+    E2 --> E4
+    E3 --> E4
   end
 
   subgraph S6["⑦ Data mining (11.6)"]
-    F1["Data mining = empirical science (Ch 3)<br/>most quants aren't data mining"]
-    F2["Overfitting: model too complex for the data<br/>Fed-hike example, new Amazon account"]
+    F1["Data mining = empirical science (Ch 3)<br/>very successful in other industries<br/>most quants aren't data mining"]
+    F2["Overfitting does deserve the bad name:<br/>model too complex for the data (Fed example)<br/>happens among some quants, ends in losses"]
     F3["Short horizons give far more data<br/>under 1 day: mining might be fairly useful<br/>months or years: not likely to work"]
-    F4["Balance overfitting vs underfitting (Ch 9)<br/>it may come down to skill"]
-    F1 --> F2 --> F3 --> F4
+    F4["Underfitting (Ch 9): perhaps as dangerous<br/>new skill: finely balance both risks"]
+    F1 -->|"used interchangeably with"| F2
+    F1 -->|"tends to suit"| F3
+    F2 -->|"less likely with"| F3
+    F2 -->|"opposite risk"| F4
   end
 
-  K1(["Some quants guilty of each criticism, but most<br/>apply equally to discretionary traders (11.7)"])
-  K2(["Doing it well (Ch 12): no false precision ③<br/>know your bets ④, innovate vs overlap ⑤<br/>don't over-trust historical data ⑦"])
+  K1(["Some quants are guilty of each criticism, but most<br/>apply equally to discretionary traders (11.7)"])
+  K2(["Done well (Ch 12), quant trading can produce<br/>superior risk-adjusted returns and<br/>substantial diversification benefits (11.7)"])
 
-  O2 -->|"author's stance"| H
-  H --->|"first criticism"| S1
-  H ~~~ A1
-  A3 --->|"same model risk"| S2
-  A3 ~~~ B1
-  B4 --->|"next criticism"| S3
-  B4 ~~~ C1
-  C3 --->|"voiced after Aug 2007"| S4
-  C3 ~~~ D1
-  D3 --->|"next criticism"| S5
-  D3 ~~~ E1
-  E3 --->|"next criticism"| S6
-  E3 ~~~ F1
-  F4 -->|"overall verdict"| K1
-  K1 --> K2
+  O2 -->|"so arguments range widely"| H
+  O1 -.->|"1998 revisited"| B3
+  H --->|"'rather backward'"| A1
+  H -->|"'likely to be true'"| B1
+  H -->|"'perhaps the most valid'"| C1
+  H -->|"'patently false'"| D1
+  H -->|"wrong conclusion"| E1
+  H -->|"bad name undeserved"| F1
+  AUG --->|"crowding risk underestimated"| B1
+  AUG -->|"market barely more volatile"| B4
+  AUG -->|"likely partly due to"| C2
+  AUG -->|"after it, many believe"| D1
+  AUG -->|"showed this clearly"| E2
+  A5 --->|"same model risk"| B1
+  A3 -->|"Amazon, CRM, HR: data mining"| F1
+  B6 -.->|"corr. only 0.05 at its peak"| D3
+  B1 -->|"not unique to quants"| K1
+  K1 -->|"but"| K2
+  B1 -->|"avoid false precision"| K2
+  C1 -->|"know your bets"| K2
+  D2 -->|"innovate, limit overlap"| K2
+  F2 -->|"don't over-trust past data"| K2
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class H key
-  class A1,B1,C1,D1,E1,F2 trap
-  class A3,B2,D3,E3,F3,K1,K2 win
+  class H,AUG key
+  class A1,A2,B1,B2,C1,D1,E1,F2 trap
+  class A3,A4,B3,B4,D2,D3,E4,F3,K1,K2 win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub, luận điểm chung của chapter: lời chỉ trích có cái có cơ sở, có cái vô lý. Màu đỏ (`trap`) là lời chỉ trích hoặc điểm yếu mà tác giả thừa nhận một phần, như đánh giá thấp rủi ro, thay đổi regime và overfitting. Màu xanh (`win`) là câu trả lời hoặc kết luận của tác giả. Node bo tròn là kết luận của 11.7. Các mũi tên `~~~` chỉ để xếp các subgraph thành một cột và không được vẽ ra.
-- Ba mũi tên "next criticism" và mũi tên "first criticism" chỉ thể hiện thứ tự section của sách, không phải quan hệ nhân quả; cách xếp các lời chỉ trích thành một chuỗi là của tôi (ngoài sách). Hai mũi tên có nội dung là của sách: "same model risk" nối lời cảnh báo ở cuối 11.1 (bắt máy tính trả lời câu hỏi sai) với model risk ở đầu 11.2, và "voiced after Aug 2007" ghi rằng lời chỉ trích ở 11.4 lan rộng sau August 2007. Node K2 liên kết nhiều topic nhất: bốn điểm của 11.7 lần lượt trả lời ③, ④, ⑤ và ⑦; việc gắn số subgraph cho từng điểm là của tôi. "(Ch 3)" trong node F1 là chương tôi tìm thấy; sách in "Chapter 6".
-- Đã render bằng Mermaid 11.4.1 và KaTeX 0.16.9 (các phiên bản build_html.py ghim) trong built-in browser của Claude desktop app, ở 1280px và 375px. Ở 1280px: 10 công thức không lỗi, chapter map ra hình (một cột, khoảng 525 × 4.200px), trang không cuộn ngang. Bốn hình SVG được xem từng hình qua bản render PNG của Quick Look (macOS) và trên trang. Đã xem từng subgraph của map ở kích thước thường; label của các mũi tên giữa subgraph không đè lên tiêu đề. Trong dark mode đã xem Hình 1, 2, 4 và một phần map. Ở 375px mọi hình và hai bảng vừa chiều ngang, bảng không bị ép thành một chữ mỗi dòng, nhưng chữ nhỏ trong Hình 3 (các ghi chú số cặp) và Hình 4 khó đọc. Trang đã publish được mở bằng Chrome (ngang khoảng 1.300px, light theme): bốn công thức display vừa khung, Hình 4 và chapter map ra hình. Lượt sửa ngày 10/12/2026 làm hai việc, chữ không đổi. Năm công thức display được đưa vào trong bullet giới thiệu chúng, chỉ bằng cách indent các dòng `$$`: model tài sản của tác giả và mức tăng của VIX ở 11.2, và ba dòng của phép đếm 390 phút ở 11.6. Map được thêm liên kết `H ~~~ A1` từ hub tới node đầu của ②, vì website vẽ map bằng Mermaid 12.4.1 (`look: 'neo'`), và ở đó ② đến ⑦ lệch sang phải so với ① (viewBox rộng 556px, tâm các subgraph lệch nhau 158px). Map được đo bằng script ở cả hai bản. Ở Mermaid 11.4.1 (trang này), vị trí các subgraph không đổi: một cột, viewBox rộng 526px. Ở 12.4.1 (bản local của website), map hẹp lại còn 438px và thành một cột, tâm các subgraph lệch nhau 36px. Không cạnh hay nhãn cạnh nào cắt qua tiêu đề subgraph ở cả hai bản. Bản 12.4.1 được xem bằng mắt ở mức thu nhỏ 16%, từ đầu tới cuối map. Trang được xem lại trong in-app browser qua localhost (trang này và bản local của website), ở 1280px light: không có lỗi KaTeX, năm công thức nằm trong `li` của bullet giới thiệu và không rộng hơn khung của chúng, trang không cuộn ngang. Dark mode, 375px và bản publish không được xem lại trong lượt này.
+- Màu vàng (`key`) là hai hub: luận điểm chung của chapter và August 2007. Màu đỏ (`trap`) là lời chỉ trích, hoặc điểm yếu mà tác giả thừa nhận ít nhất một phần. Màu xanh (`win`) là câu trả lời hoặc kết luận của tác giả. Node bo tròn là kết luận của 11.7. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub thứ nhất toả ra sáu lời chỉ trích, và nhãn trên mỗi mũi tên là phán quyết của tác giả cho lời đó. Các lời chỉ trích đứng song song, không lời nào dẫn tới lời kế tiếp. Ngoại lệ nằm trong ③: người chỉ trích nói quant làm thị trường biến động vì đánh giá thấp rủi ro. Phán quyết "'plainly ridiculous'" cho vế này nằm trong ô "So quants raise volatility?".
+- Hub thứ hai, August 2007, là bằng chứng mà tác giả dùng lại ở bốn topic. Nó cho thấy rủi ro crowding bị đánh giá thấp và cho thấy thị trường gần như không biến động hơn (③). Sự đảo chiều của value-growth spread có lẽ là một nguyên nhân của nó (④). Sau nó, nhiều người tin rằng quant đều giống nhau (⑤). Nó cũng cho thấy điều chỉnh danh mục lớn tốn kém đến mức nào (⑥).
+- Node "Done well" nhận bốn điểm của 11.7, mỗi điểm là nhãn của một mũi tên. Với các ô đỏ ở ③, ④ và ⑦, mũi tên này cũng là lời khuyên của sách để giảm điểm yếu đó.
+- Phần của tôi (ngoài sách): cách gom thành bảy topic, việc lấy August 2007 làm hub, việc gắn bốn điểm của 11.7 vào từng topic, và mũi tên từ ô 2008 ở ③ sang số liệu correlation ở ⑤ (sách nêu con số 0,05 cho giai đoạn tháng 9 đến tháng 11/2008 ở 11.4 nhưng không dẫn lại 11.2.1). "(Ch 3)" trong ô "Data mining" là chương tôi tìm thấy; sách in "Chapter 6".
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3813px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5413px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

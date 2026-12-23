@@ -7,56 +7,71 @@ chapter: 10
 Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
   subgraph S1["① Why size bets (10.1–10.2)"]
-    A1["Poker players, perhaps more than chess players:<br/>high accuracy, but bad sizing → the strategy<br/>will inevitably lose money (author)"]
+    A1["Some of the best PMs are excellent poker players:<br/>bet sizing is one reason. High accuracy, bad sizing:<br/>the strategy will inevitably lose money (author)"]
     A2["Example: both forecasts right (+25%), yet<br/>[.5, 1, 0] makes 0.5 while [1, .5, 0], forced<br/>to cut size on the dip, loses 0.125"]
     A3["Reserve some cash for a signal that<br/>strengthens before it weakens"]
-    A1 --> A2 --> A3
+    A1 -->|"shown by"| A2
+    A2 -->|"so"| A3
   end
 
   subgraph S2["② Sizing from bet concurrency (10.2)"]
-    B1["c_t = c_t,l − c_t,s: concurrent long minus<br/>concurrent short bets (t1 spans, Ch 4)"]
-    B2["Fit a mixture of two Gaussians on c_t;<br/>m_t from its CDF F, rescaled from F[0];<br/>could size 0.9 when P(stronger) is 0.1"]
+    B1["Count open bets, long c_t,l and short c_t,s,<br/>like label concurrency: overlapping<br/>t1 spans (Ch 4)"]
+    B2["c_t = c_t,l − c_t,s: fit a mixture of two<br/>Gaussians; m_t from its CDF F, rescaled at F[0];<br/>could size 0.9 when P(stronger) is 0.1"]
     B3["Budgeting: m_t = c_t,l / max c_l − c_t,s / max c_s<br/>goal: max position not reached before<br/>the last concurrent signal is triggered"]
-    B1 --> B2 --> B3
+    B1 -->|"net count"| B2
+    B1 -->|"share of the maximum"| B3
   end
 
   subgraph S3["③ Sizing from predicted probabilities (10.2–10.3)"]
     C1["Meta-labeling (Ch 3): SVC or RF gives the<br/>probability of a wrong call; independent of<br/>the primary model, can use false-positive features"]
-    C2["Two outcomes: z = (p − ½) / √(p(1 − p)),<br/>m = 2Z[z] − 1 (Figure 10.1)"]
-    C3["One-vs-rest: p̃ = max p_i, H0: p̃ = 1/‖X‖;<br/>m = x(2Z[z] − 1): x sets the side,<br/>Z[z] the size"]
-    C1 --> C2 --> C3
+    C2["Two outcomes:<br/>z = (p − ½) / √(p(1 − p)),<br/>m = 2Z[z] − 1 (Figure 10.1)"]
+    C3["One-vs-rest: p̃ = max p_i;<br/>H0: p̃ = 1/‖X‖; m = x(2Z[z] − 1)<br/>x sets the side, Z[z] the size"]
+    C1 -->|"probability → size"| C2
+    C2 -->|"more than two outcomes"| C3
   end
 
   HUB{{"getSignal (Snippet 10.1):<br/>probability → side × size → × meta-label side<br/>→ average active bets → discretize"}}
 
   subgraph S4["④ Taming turnover (10.4–10.5)"]
+    D0["Every bet has a holding period: from its start<br/>to t1, the first barrier touched (Ch 3)<br/>so what to do when a new bet arrives?"]
     D1["Override the old bet with each new one:<br/>likely to lead to excessive turnover"]
-    D2["Average the sizes of all bets still active<br/>(open until t1, Ch 3), Snippet 10.2"]
+    D2["Average the sizes of all bets still active<br/>(open until t1), Snippet 10.2"]
     D3["Averaging reduces some turnover, but small<br/>trades are still likely with every prediction:<br/>jitter → unnecessary overtrading"]
     D4["Discretize: m* = round[m / d] · d, d ∈ (0, 1];<br/>cap at ±1 (Snippet 10.3, Figure 10.2)"]
-    D1 --> D2 --> D3 --> D4
+    D0 --> D1
+    D0 --> D2
+    D1 -->|"more sensible"| D2
+    D2 -->|"what is left"| D3
+    D3 -->|"fixed by"| D4
   end
 
   subgraph S5["⑤ Dynamic sizes and limit prices (10.6)"]
+    E0["Forecasting the first barrier touched implies<br/>a forecast price f; until the outcome,<br/>p_t moves and new forecasts may form"]
     E1["Target q̂ = int[m[ω, f − p_t] · Q],<br/>m[ω, x] = x / √(ω + x²); as p_t → f,<br/>q̂ → 0 to realize the gains"]
     E2["Breakeven limit price p̄: average of<br/>L[f, ω, j/Q] over the order's units;<br/>cannot realize losses as p_t → f (author)"]
-    E3["Calibrate ω = x²(m*⁻² − 1): m* = .95 at x = 10;<br/>Q = 100, f = 115, p_t = 100 → order of 97,<br/>limit price 112.3657 (Snippet 10.4)"]
-    E4["Alternative: power function sgn[x]·|x|^ω<br/>hits ±1, curvature set by ω, almost flat near<br/>the inflexion for ω > 1; derivation: exercise"]
-    E1 --> E2 --> E3 --> E4
+    E3["Calibrate the width: ω = x²(m*⁻² − 1)<br/>from a user-defined pair (x, m*)"]
+    E5["Example: m* = .95 at x = 10, Q = 100,<br/>f = 115, p_t = 100 → order of 97,<br/>limit price 112.3657 (Snippet 10.4)"]
+    E4["Alternative: power function sgn[x]·|x|^ω<br/>hits ±1, curvature set by ω, almost flat near<br/>the inflexion for ω &gt; 1; derivation: exercise"]
+    E0 --> E1
+    E1 -->|"implies"| E2
+    E1 -->|"ω set by"| E3
+    E1 -->|"instead of the sigmoid"| E4
+    E2 --> E5
+    E3 --> E5
   end
 
-  A3 -- "one option" ---> S2
-  A3 ~~~ B1
-  B3 -- "a third approach" ---> S3
-  B3 ~~~ C1
-  C3 -- "implemented in" --> HUB
-  HUB -- "step 2" ---> S4
-  HUB ~~~ D1
-  D4 -- "as prices move too" ---> S5
-  D4 ~~~ E1
+  A3 -->|"first two options"| B1
+  A3 --->|"third approach"| C1
+  C1 -->|"meta-labeling: × side"| HUB
+  C3 -->|"step 1"| HUB
+  HUB -->|"step 2: averages"| D2
+  HUB -->|"then discretizes"| D4
+  B1 -.->|"same t1 spans"| D0
+  D0 -.->|"same barriers (Ch 3)"| E0
+  D4 -->|"now price moves too"| E1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -68,6 +83,7 @@ flowchart TD
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hai ý khung của chương: nguyên tắc để dành vốn cho lúc signal mạnh lên (A3), và hàm `getSignal` (Snippet 10.1) nối xác suất với vị thế cuối cùng. Màu đỏ (`trap`) là chỗ một cách làm đi sai. Mỗi trap có mũi tên tới điều sách đưa ra để tránh nó, ngay trong subgraph của nó. D1 dẫn tới D2 và D3 dẫn tới D4, hai cách sửa màu xanh (`win`). A2 dẫn tới A3, nguyên tắc màu vàng mà sách nêu ngay trước các cách size bet ở ②. E2 màu xanh vì nó là kết quả chính của Section 10.6.
-- Hub `getSignal` là ý nối nhiều topic nhất: nó nhận công thức one-versus-rest của ③ ở bước 1, rồi gọi hai cách giảm turnover của ④ ở bước 2. Ngoài sách: cách gom thành năm topic là của tôi. Mũi tên "as prices move too" nối ④ với ⑤ theo câu chuyển ý mở đầu Section 10.6, còn các mũi tên khác theo thứ tự section. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch10-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 1 bảng, và chapter map đủ 5 subgraph, 18 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý khung của chương: nguyên tắc để dành vốn cho lúc signal mạnh lên ở ①, và hàm `getSignal` (Snippet 10.1), hub nối xác suất với vị thế cuối cùng. Màu đỏ (`trap`) là chỗ một cách làm đi sai, và mỗi ô đỏ có mũi tên tới điều sách đưa ra để tránh nó. Màu xanh (`win`) là cách sửa, hoặc kết quả chính của Section 10.6 (breakeven limit price). Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hai node nối nhiều topic nhất là hub `getSignal` và ô "Every bet has a holding period" ở ④. Hub nhận công thức one-versus-rest và `side` của meta-labeling từ ③, rồi gọi hai cách giảm turnover ở ④: lấy trung bình trước, discretize sau. Ô holding period dùng $t_1$, cũng là thứ ② dùng để đếm số bet đang mở. Barrier định nghĩa $t_1$ cũng cho ra giá forecast ở ⑤. Trong ba cách size bet nối từ ①, chỉ cách thứ ba (meta-labeling) đi tiếp vào `getSignal`.
+- Ngoài sách: cách gom thành năm topic là của tôi. Hai cạnh nét đứt "same t1 spans" và "same barriers" cũng do tôi nối. Sách dùng object `t1` ở cả Section 10.2 và 10.4, và nhắc triple-barrier method của Chapter 3 ở cả Section 10.4 và 10.6, nhưng không tự nối các section đó với nhau. Xác suất đi theo cạnh "probability → size" ở ③ là xác suất của dự đoán, tức 1 trừ xác suất phân loại sai ghi trong ô meta-labeling. Đây là cách tôi hiểu, sách không viết ra bước đổi này.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 21 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1296px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3634px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

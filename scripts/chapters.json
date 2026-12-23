@@ -582,5 +582,45 @@
 		"chapter": 5,
 		"title": "Prompt Engineering",
 		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch6-summary/ch6_summary.md",
+		"book": "ai-engineering",
+		"file": "06-rag-and-agents",
+		"chapter": 6,
+		"title": "RAG and Agents",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch7-summary/ch7_summary.md",
+		"book": "ai-engineering",
+		"file": "07-finetuning",
+		"chapter": 7,
+		"title": "Finetuning",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch8-summary/ch8_summary.md",
+		"book": "ai-engineering",
+		"file": "08-dataset-engineering",
+		"chapter": 8,
+		"title": "Dataset Engineering",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch9-summary/ch9_summary.md",
+		"book": "ai-engineering",
+		"file": "09-inference-optimization",
+		"chapter": 9,
+		"title": "Inference Optimization",
+		"figures": "figures"
+	},
+	{
+		"source": "AI Engineering/ch10-summary/ch10_summary.md",
+		"book": "ai-engineering",
+		"file": "10-ai-engineering-architecture-and-user-feedback",
+		"chapter": 10,
+		"title": "AI Engineering Architecture and User Feedback",
+		"figures": "figures"
 	}
 ]

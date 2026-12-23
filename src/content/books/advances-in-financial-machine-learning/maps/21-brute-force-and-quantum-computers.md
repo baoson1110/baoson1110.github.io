@@ -10,67 +10,98 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
   subgraph S1["① Why brute force<br/>(21.1–21.2)"]
-    A1["Discrete ML problems: clustering, grid search,<br/>thresholds, integer optimization<br/>sometimes no closed form → brute force"]
-    A2["Combinatorial optimization: finite solution set<br/>TSP is NP-hard (Woeginger 2003)<br/>digital computers evaluate one at a time"]
-    A3["Qubits may hold a superposition of 0 and 1<br/>author: ideally suited to NP-hard problems<br/>(outside the book: see the 21.2 caveat)"]
-    A1 --> A2 --> A3
+    A1["Discrete ML problems: clustering, grid search,<br/>thresholds, integer optimization<br/>sometimes no closed form, not even a heuristic"]
+    A2["Then brute force is the only hope"]
+    A3["Combinatorial optimization: finite solution set;<br/>search impractical as combinations grow<br/>e.g. traveling salesman (TSP), NP-hard"]
+    A4["Standard computers evaluate and store<br/>feasible solutions one at a time"]
+    A5["Qubits may hold a superposition of 0 and 1<br/>author: ideally suited to NP-hard problems<br/>(outside the book: see the 21.2 caveat)"]
+    A1 --> A2
+    A2 -->|"in practice limited by"| A4
+    A3 -->|"impractical because"| A4
+    A4 -->|"author's answer"| A5
   end
 
   subgraph S2["② The problem<br/>(21.3–21.4)"]
-    B1["Trajectory ω: N × H weights<br/>returns Normal, independent,<br/>not identically distributed"]
-    B2["r = diag[μ′ω] − τ[ω]<br/>τ_h = Σ c_n,h √|ω_n,h − ω_n,h−1|<br/>SR (Ch 14), s.t. Σ|ω_i,h| = 1"]
-    B3["Not convex, for at least 3 reasons:<br/>μ_h, V_h change; τ non-continuous;<br/>SR not convex"]
-    B1 --> B2 --> B3
+    B0["Example: dynamic portfolio optimization<br/>with generic transaction costs;<br/>trajectory ω = N × H weights"]
+    B1["Returns Normal, independent over time,<br/>not identically distributed:<br/>μ_h and V_h change with h"]
+    B2["Costs τ: any functional form; non-continuous<br/>(book), changing with h; example:<br/>τ_h = Σ c_n,h √|ω_n,h − ω_n,h−1|"]
+    B3["Maximize SR[r] over all H horizons (Ch 14)<br/>r = diag[μ′ω] − τ[ω]<br/>s.t. Σ|ω_i,h| = 1 at every h"]
+    B4["Not a convex (quadratic) program,<br/>for at least three reasons"]
+    B5["Goal: a global dynamic optimum,<br/>not the static optimum of<br/>mean-variance optimizers (Ch 16)"]
+    B0 --> B1
+    B0 --> B2
+    B1 --> B3
+    B2 --> B3
+    B1 -->|"reason 1"| B4
+    B2 -->|"reason 2"| B4
+    B3 -->|"reason 3: SR not convex"| B4
+    B3 --> B5
   end
 
-  H1{{"Discretize, then search<br/>every combination"}}
+  H1{{"Discretize, then search every combination<br/>(21.5); no analytical property of the<br/>objective function is used (21.4)"}}
 
   subgraph S3["③ Integer reformulation<br/>(21.5.1–21.5.2)"]
-    C1["K units into N assets: binom(K+N−1, N−1)<br/>order matters: (1,2,3) ≠ (3,2,1)<br/>pigeonHole → p^K,N"]
-    C2["|ω_i| = p_i / K, × 2^N sign patterns<br/>getAllWeights → Ω"]
+    C1["pigeonHole: K units of capital into N assets<br/>binom(K+N−1, N−1) allocations<br/>order matters: (1,2,3) ≠ (3,2,1)"]
+    C3["Counting them may be compute-heavy<br/>for large K and N; an estimate is easy<br/>with Stirling's approximation"]
+    C2["getAllWeights → Ω, all feasible weights:<br/>|ω_i| = p_i / K, × 2^N sign patterns"]
+    C1 --> C3
     C1 --> C2
   end
 
   subgraph S4["④ Brute-force search<br/>(21.5.3)"]
-    D1["Φ = Ω^H, evaluate t-costs + SR of each<br/>dynOptPort keeps the best"]
-    D2["Global optimum without convexity,<br/>even with ill-conditioned covariance"]
-    D3["Extremely computationally intensive,<br/>similar to TSP"]
+    D0["Φ = Ω × … × Ω, H times:<br/>every possible trajectory"]
+    D1["dynOptPort: t-costs and SR of each one<br/>(evalTCosts, evalSR), keep the best"]
+    D2["Author: global optimum within Φ, no convexity<br/>needed, even with ill-conditioned covariance<br/>matrices or non-continuous transaction costs"]
+    D3["Price of generality: extremely<br/>computationally intensive<br/>digital computers inadequate (author)"]
+    D0 --> D1
     D1 --> D2
     D1 --> D3
   end
 
   subgraph S5["⑤ Numerical example<br/>(21.6)"]
-    E1["rndMatWithRank → V; random μ, C<br/>3 assets, 2 horizons"]
-    E2["Static: per-horizon optimum (cf. Ch 16)<br/>Dynamic: dynOptPort<br/>book prints no SR values"]
+    E1["3 assets, 2 horizons: random μ, V, C<br/>V from rndMatWithRank"]
+    E2["Static solution: sequence of<br/>per-horizon optima (statOptPortf)"]
+    E3["Dynamic solution: global optimum<br/>found by dynOptPort"]
+    E4["Both scored by the same evalTCosts, evalSR<br/>book prints no SR values"]
     E1 --> E2
+    E1 --> E3
+    E2 --> E4
+    E3 --> E4
   end
 
-  Q(["Author: quantum computers would evaluate<br/>all trajectories at once; Rosenberg et al. 2016<br/>solved it with a quantum annealer"])
-  W(["Same logic for path-dependent problems:<br/>discretize → brute force for a quantum computer"])
+  Q(["Author: quantum computers would evaluate all<br/>trajectories at once; optimal trading trajectory<br/>solved on quantum annealer (Rosenberg et al. 2016)"])
+  W(["Same logic for path-dependent problems:<br/>discretize → brute-force search<br/>intended for a quantum computer"])
 
-  A3 -- "motivates" --> S2
-  B3 -- "rules out convex solvers" --> H1
-  H1 -- "first: discretize capital" ---> S3
-  C2 -- "one Ω per horizon" --> S4
-  D3 -- "author's answer" --> Q
-  D1 -. "run on digital computer" .-> S5
-  Q --> W
-  A3 ~~~ B1
-  B3 ~~~ H1
-  H1 ~~~ C1
-  C2 ~~~ D1
-  D3 ~~~ E1
+  A3 -->|"example to study"| B0
+  A2 -->|"the approach taken"| H1
+  B4 -->|"rules out convex solvers"| H1
+  H1 -->|"discretize capital"| C1
+  H1 -->|"search every trajectory"| D0
+  B3 -->|"full investment, shorts allowed"| C2
+  B3 -->|"scored on this objective"| D1
+  C2 --->|"one Ω per horizon"| D0
+  B5 -->|"goal reached in Φ"| D2
+  A3 -.->|"similar to TSP"| D3
+  D1 -->|"run on digital computer"| E3
+  B5 -->|"static optimum as contrast"| E2
+  D3 -->|"author's answer"| Q
+  A5 -->|"superposition"| Q
+  H1 -->|"same logic elsewhere"| W
+  Q -->|"intended machine"| W
+  H1 --->|"suits a quantum computer"| Q
 
-  class H1 key
-  class B3,D3 trap
-  class D2,Q,W win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H1 key
+  class A4,B4,D3 trap
+  class D2,Q,W win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý nối các topic: rời rạc hóa rồi duyệt mọi tổ hợp. Màu đỏ (`trap`) là hai trở ngại: bài toán không lồi, và brute force quá tốn tính toán trên máy tính số. Màu xanh (`win`) là những gì giải quyết hoặc kết luận: optimum toàn cục không cần tính lồi, câu trả lời của tác giả là quantum computer, và bài học mở rộng.
-- Node nối nhiều topic nhất là hub "Discretize, then search every combination" và node `Φ = Ω^H` ở ④, nơi bài toán của ② gặp tập $\Omega$ của ③ và dẫn tới ví dụ ở ⑤. Ghi chú "outside the book" trong ① là nhận xét của tôi về lý thuyết độ phức tạp. Các liên kết `~~~` chỉ để xếp bố cục, không được vẽ.
-- Test: file này được build thành `ch21-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 5 subgraph, 16 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: rời rạc hóa bài toán rồi duyệt mọi tổ hợp, không dùng tính chất giải tích nào của hàm mục tiêu. Màu đỏ (`trap`) là ba trở ngại: máy tính thường đánh giá lần lượt từng nghiệm, bài toán không lồi, và khối lượng tính toán của việc duyệt hết. Mỗi ô đỏ có mũi tên tới câu trả lời của sách. Màu xanh (`win`) là optimum toàn cục không cần tính lồi, câu trả lời của tác giả là quantum computer, và bài học mở rộng. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hai node nối nhiều nhất là hub và ô "Maximize SR[r]" ở ②. Hub nhận hai lý do: brute force là hy vọng duy nhất khi không có closed form hay heuristic (①), và convex optimization không dùng được (②). Nó dẫn tới việc chia vốn (③), việc duyệt $\Phi$ (④), câu trả lời quantum computer và bài học mở rộng ở cuối. Ô "Maximize SR[r]" là lý do thứ ba của tính không lồi, đặt ràng buộc cho tập $\Omega$ ở ③, và là thước chấm từng trajectory ở ④.
+- Mạch của quantum computer bắt đầu ở ô qubit của ① và gặp lại ở kết luận, nơi nó trả lời ô "Price of generality" của ④. Mũi tên từ hub tới ô kết luận này ghi ý chính của chương: viết lại bài toán ở dạng integer optimization làm nó hợp với quantum computer. Ô "Price of generality" cũng nối về traveling salesman problem của ①, vì sách so hai bài toán này với nhau. Cạnh đó là nét đứt trong code, nhưng trên website (Mermaid 12.4.1) nó bị vẽ thành nét liền.
+- Vài phần là của tôi, ngoài sách. Ghi chú "outside the book" trong ô qubit nói về giới hạn mà lý thuyết độ phức tạp đặt ra. Mũi tên từ "brute force is the only hope" tới ô máy tính thường là do tôi nối, vì sách nêu hai ý này ở hai section liền nhau. Mũi tên từ optimum động ở ② tới static solution ở ⑤ cũng do tôi nối: sách nêu sự đối lập ở 21.4 và tính static solution ở 21.6.2, nhưng không dẫn lại. Chữ "(book)" ở ô transaction cost nhắc rằng "non-continuous" là chữ của sách, còn dạng căn bậc hai trong ví dụ thì liên tục. Cách gom thành năm topic cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 25 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 1 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2150px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3361px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

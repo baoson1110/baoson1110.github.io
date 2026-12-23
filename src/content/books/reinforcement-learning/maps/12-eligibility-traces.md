@@ -9,76 +9,110 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Eligibility trace z_t: short-term memory beside w_t<br/>λ = 0 one-step TD … λ = 1 Monte Carlo<br/>forward view ⇄ backward view"}}
+  HUB{{"Eligibility trace z_t: short-term memory beside w_t<br/>from one-step TD (λ = 0) to Monte Carlo (λ = 1)<br/>methods in between are often better"}}
 
-  subgraph S1["① λ-return, forward view (12.1)"]
-    A1["G^λ = (1−λ) Σ λ^(n−1) G_t:t+n (12.2)<br/>weights fade by λ; rest goes to G_t (12.3)"]
-    A2["off-line λ-return algorithm (12.4)<br/>random walk: comparable to n-step (Fig 12.3)<br/>− target known only at episode end"]
-    A1 --> A2
+  subgraph S1["① λ-return, the forward view (12.1)"]
+    A1["λ-return: average of all n-step returns,<br/>weights (1−λ)λ^(n−1) (12.2)<br/>the remaining weight goes to G_t (12.3)"]
+    A2["Off-line λ-return algorithm (eq. 12.4):<br/>an ideal, but its target is known only<br/>at episode end, never in continuing tasks"]
+    A3["Random walk: comparable to n-step TD<br/>both best at an intermediate λ or n (Fig 12.3)"]
+    A1 -->|"as update target"| A2
+    A2 --> A3
   end
 
-  subgraph S2["② TD(λ), backward view (12.2)"]
-    B1["z ← γλz + ∇v̂ ; w ← w + αδz (12.5–12.7)<br/>+ updates every step, continuing tasks<br/>TD(1): online Monte Carlo"]
-    B2["matches off-line λ-return at small α<br/>− much worse at high α, may be unstable<br/>VE bound (1−γλ)/(1−γ) (12.8)"]
+  subgraph S2["② TD(λ), the backward view (12.2)"]
+    B1["Accumulating trace: z ← γλz + ∇v̂ (12.5)<br/>w ← w + αδz: send each TD error back<br/>to recently visited states (12.7)"]
+    B2["Learns at every step, spreads computation,<br/>works on continuing tasks<br/>TD(1): Monte Carlo, but online"]
+    B3["Random walk: like off-line λ-return for<br/>α at or below its best value; much worse<br/>above it, may even be unstable (Fig 12.6)"]
+    B4["Linear, on-policy: converges; VE at most<br/>(1−γλ)/(1−γ) times the smallest VE (12.8)<br/>yet λ = 1 is often the worst in practice"]
     B1 --> B2
+    B1 --> B3
+    B1 --> B4
   end
 
   subgraph S3["③ Closer to the ideal (12.3–12.6)"]
-    C1["TTD(λ): cut at horizon h (12.9)<br/>online λ-return: redo all updates each step<br/>− cost grows with episode length"]
-    C2["true online TD(λ): same weights exactly<br/>dutch trace (12.11), O(d), about 50% more"]
-    C3["dutch trace also derived from MC/LMS (12.6)<br/>'nothing to do with' TD, per the authors"]
-    C1 --> C2 --> C3
+    C1["TTD(λ): truncate at a horizon (12.9)<br/>large n: closer to off-line λ-return<br/>small n: updates come sooner"]
+    C2["Online λ-return algorithm (Section 12.4):<br/>each step, redo all updates of the episode<br/>computationally complex"]
+    C3["True online TD(λ), linear case (12.5):<br/>exactly the same w_t, by a dutch trace<br/>O(d), about 50% more computation"]
+    C4["Dutch trace also derived for Monte Carlo (12.6)<br/>authors: traces have nothing to do with TD"]
+    C1 -->|"to get both"| C2
+    C2 -->|"fixed by"| C3
+    C3 -->|"same kind of trace"| C4
   end
 
   subgraph S4["④ Control: Sarsa(λ) (12.7)"]
-    D1["q̂ in place of v̂; same z and w updates<br/>gridworld: credit fades back to episode start"]
-    D2["Mountain Car: appears more efficient than n-step<br/>true online Sarsa(λ) best of four (Fig 12.11)"]
-    D1 --> D2
+    D1["Sarsa(λ): same update,<br/>TD error and trace built on q̂(s,a,w)"]
+    D2["Gridworld: one-step credits the last action<br/>Sarsa(λ) credits all, fading with distance<br/>fading is often the best strategy"]
+    D3["Mountain Car: appears to learn<br/>more efficiently than n-step Sarsa (Fig 12.10)"]
+    D4["True online Sarsa(λ): better there than<br/>Sarsa(λ) with accumulating or<br/>replacing traces (Fig 12.11)"]
+    D1 -->|"why it helps"| D2
+    D1 -->|"tested on"| D3
+    D1 -->|"true online version"| D4
   end
 
-  subgraph S5["⑤ General λ_t, γ_t and off-policy (12.8–12.10)"]
-    E1["γ(s): termination function, one stream<br/>λ(s,a): change of solution, not problem"]
-    E2["ρ with control variates: z = ρ(γλz + ∇v̂) (12.25)<br/>Expected Sarsa(λ): probably best of its type<br/>TB(λ): π(A|S) in place of ρ, no IS"]
-    E3["fixes expected targets, not update distribution<br/>deadly triad at λ < 1; high variance"]
-    E1 --> E2 --> E3
+  subgraph S5["⑤ Variable λ, γ and off-policy traces (12.8–12.10)"]
+    E1["λ(s,a) and γ(s) become functions (12.8)<br/>changing γ changes the problem,<br/>changing λ only the solution strategy"]
+    E2["Off-policy TD(λ) (12.9): ρ_t with control<br/>variates, z = ρ(γλz + ∇v̂) (12.25)"]
+    E3["Expected Sarsa(λ): ρ_t only on the old trace<br/>(12.29); probably the best of its type"]
+    E0["Q-learning with traces, the original form:<br/>Watkins's Q(λ) (12.10), trace cut after<br/>the first non-greedy action"]
+    E4["Tree-Backup(λ) (12.10): π(A|S) in place<br/>of ρ_t, no importance sampling"]
+    E5["Only expected targets are corrected, not the<br/>distribution of updates; deadly triad if λ &lt; 1<br/>(Ch 11): stability not guaranteed"]
+    E1 --> E2
+    E1 --> E3
+    E3 -->|"π replaces ρ_t"| E4
+    E0 -->|"arguably true successor"| E4
+    E2 --> E5
+    E3 --> E5
+    E4 --> E5
   end
 
-  subgraph S6["⑥ Stable off-policy with traces (12.11)"]
-    F1["GTD(λ), GQ(λ): second vector v, step size β<br/>HTD(λ): equals TD(λ) when b = π<br/>Emphatic TD(λ): stable, high variance"]
+  subgraph S6["⑥ Stable off-policy methods, linear case (12.11)"]
+    F1["GTD(λ), GQ(λ): Gradient-TD (Ch 11)<br/>second vector v, second step size β"]
+    F2["HTD(λ): hybrid of GTD(λ) and TD(λ)"]
+    F3["Emphatic TD(λ) (Ch 11): emphasis in the trace<br/>price: high variance,<br/>potentially slow convergence"]
+    F1 -->|"crossed with TD(λ)"| F2
   end
 
-  subgraph S7["⑦ Practice (12.12–12.13)"]
-    G1["update only non-negligible traces<br/>tabular: a few times one-step cost<br/>ANN: about double memory and compute"]
+  subgraph S7["⑦ Cost and choice of λ (12.12–12.13)"]
+    G1["Naive tabular code updates every trace<br/>fix: only those not near 0, typically<br/>a few times the one-step cost"]
+    G2["Intermediate λ generally best (Fig 12.14)<br/>at or near pure Monte Carlo,<br/>performance degrades sharply"]
+    G3["Scarce data: traces often make sense<br/>cheap off-line data: often do not pay"]
+    G4["First line of defense against long-delayed<br/>rewards and non-Markov tasks"]
+    G1 -->|"extra cost pays when"| G3
   end
 
-  K(["intermediate λ generally best (Fig 12.14)<br/>toward Monte Carlo, not all the way<br/>worth it when data are scarce; not when cheap"])
+  K(["Traces should bring us toward<br/>Monte Carlo, but not all the way there (12.13)"])
 
-  H --->|"defines target"| S1
-  A2 ~~~ B1
-  A2 --->|"approximated online by"| S2
-  B2 ~~~ C1
-  B2 --->|"closing the gap"| S3
-  C3 ~~~ D1
-  C2 --->|"action values"| S4
-  D2 ~~~ E1
-  D1 --->|"generalize"| S5
-  E3 ~~~ F1
-  E3 --->|"fixed by"| S6
-  F1 ~~~ G1
-  F1 -..->|"cost"| S7
-  G1 -->|"sums up"| K
+  HUB -->|"forward view"| A1
+  HUB -->|"backward view"| B1
+  A1 -->|"λ, γ vary by step"| E1
+  A2 -->|"approximated online by"| B1
+  A2 -->|"cut the target short"| C1
+  F2 ~~~ G1
+  A3 -.->|"same pattern"| G2
+  B1 -->|"v̂ becomes q̂"| D1
+  B1 -->|"add ρ_t"| E2
+  B1 -.->|"equal when b = π"| F2
+  B3 -->|"truer to the ideal"| C3
+  B4 -->|"shown in Fig 12.14"| G2
+  C3 -->|"features x(s,a)"| D4
+  D1 -->|"equal on-policy, with δ (12.16)"| E3
+  E5 -->|"fixed by"| F1
+  E5 -->|"fixed by"| F3
+  G2 -->|"not all the way"| K
+  G4 -->|"why toward it"| K
 
-  class H,A1 key
-  class A2,B2,E3 trap
-  class C2,D2,F1,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB,A1 key
+  class A2,B3,C2,E5,G1 trap
+  class C3,D4,F1,F2,F3,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "eligibility trace" và định nghĩa λ-return (12.2). Đỏ (`trap`) là chỗ vướng mà sách giải quyết ở phần sau: off-line λ-return chỉ biết target cuối episode (giải ở ② và ③), TD($\lambda$) xấu ở $\alpha$ cao (true online TD($\lambda$) ở ③ bám đúng lý tưởng), và off-policy trace không sửa phân phối update (các method ổn định ở ⑥). Xanh (`win`) là kết quả: true online TD($\lambda$), Sarsa($\lambda$) trên Mountain Car, các method off-policy ổn định, và takeaway của 12.13.
-- **Node nối nhiều topic nhất.** Node true online TD($\lambda$) ở ③ là chỗ forward view lý tưởng (①, 12.4) gặp backward view rẻ (②), và nó dẫn sang true online Sarsa($\lambda$) ở ④. Node off-policy trace ở ⑤ nối trace với importance sampling, và dẫn tới vấn đề ổn định mà ⑥ giải.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách. Nhãn edge là cách tôi tóm quan hệ mà sách nói bằng chữ. Edge chấm từ ⑥ sang ⑦ là quan hệ yếu: 12.12 nói về chi phí của mọi method có trace, không riêng các method ở ⑥. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Node ③ gồm cả 12.6 vì đó là ví dụ về cùng loại dutch trace.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX (525 công thức), khối mermaid render, không có cuộn ngang, đã xem Hình 1–5 và toàn bộ chapter map theo từng đoạn (map là một cột, rộng 729px). Ở nền tối: đã xem Hình 2, Hình 4 và phần cuối của map. Ở 375px: không có cuộn ngang ở cấp trang, năm SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 2 rộng 430px nên cuộn ngang trong khung của nó, Bảng 4 và Hình 5 đọc được, chapter map phải cuộn trong khung của nó. `make_figures.py` tự kiểm tra mỗi lần build rằng dutch trace cho đúng $\mathbf{w}_T$ của MC/LMS (12.6) và rằng trọng số ở Hình 1 cộng lại bằng 1. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức ở phần ký hiệu và 12.1, Hình 1 cùng caption, và phần ② đến ⑦ của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "eligibility trace" và định nghĩa λ-return. Đỏ (`trap`) là chỗ vướng. Mỗi ô đỏ có mũi tên tới cách sách xử lý, riêng ô "Naive tabular code" ghi cách sửa ngay trong ô. Xanh (`win`) là cách sửa hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Ô "Accumulating trace" ở ② là gốc của nhiều thuật toán về sau. Đổi $\hat v$ thành $\hat q$ thì được Sarsa($\lambda$) ở ④, thêm $\rho_t$ thì được off-policy TD($\lambda$) ở ⑤, và HTD($\lambda$) ở ⑥ trở về đúng nó khi $b = \pi$. Ô "Off-line λ-return algorithm" ở ① là lý tưởng mà ② xấp xỉ và ③ cắt ngắn. Ô "Only expected targets are corrected" ở ⑤ gom điểm yếu chung của ba thuật toán off-policy và dẫn sang hai họ method ở ⑥, có đảm bảo ổn định với giả định linear function approximation. Ô Expected Sarsa($\lambda$) ở ⑤ trùng với Sarsa($\lambda$) ở ④ khi học on-policy, $\lambda$ và $\gamma$ là hằng số, và dùng TD error (12.16).
+- **Mạch chính.** Hub tách thành forward view (①) và backward view (②). Topic ③ đưa hai góc nhìn lại gần nhau, tới mức khớp chính xác ở true online TD($\lambda$). Sau đó chapter mở rộng sang control (④) và off-policy (⑤, ⑥). Topic ⑦ trả lời câu hỏi chọn $\lambda$ thế nào, và nhận bằng chứng từ ① và ②.
+- **Phần của tôi, không phải của sách.** Cách gom thành bảy topic là của tôi. Sách gọi TB($\lambda$) là "arguably" người kế thừa thật sự của Q-learning, không nói riêng Watkins's Q($\lambda$). Cạnh "same pattern" từ random walk ở ① tới Figure 12.14 là tôi nối: sách nêu "mức trung gian tốt nhất" ở cả hai chỗ mà không trỏ qua lại. Cạnh "why toward it" cũng là tôi nối: sách nêu lợi thế của trace trên non-Markov task và lời khuyên tiến về phía Monte Carlo ở hai đoạn khác nhau của 12.13. Sách gọi true online TD($\lambda$) là trung thành hơn với lý tưởng online λ-return so với TD($\lambda$). Việc coi đó là lời đáp cho chỗ TD($\lambda$) kém đi khi $\alpha$ cao là cách tôi đọc. Link `~~~` trong code chỉ để xếp ⑦ xuống dưới ⑥ và không được vẽ.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2149px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4874px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

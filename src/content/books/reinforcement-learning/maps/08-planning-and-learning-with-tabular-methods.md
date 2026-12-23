@@ -9,82 +9,116 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  HUB{{"Planning = learning on simulated experience<br/>same value updates, same values, same policy<br/>differ only in the source of experience"}}:::key
-
-  subgraph S1["① Models and planning<br/>(8.1)"]
-    A1["Distribution model: all outcomes + probs (DP)<br/>Sample model: one outcome<br/>sample models often much easier to obtain"]
-    A2["model → simulated experience → backups<br/>→ values → policy"]
-    A3["Q-planning: Q-learning (Ch 6) on samples<br/>drawn from a sample model"]
-    A1 --> A2 --> A3
+  subgraph S1["① Models and planning (8.1)"]
+    A1["Distribution model<br/>all outcomes + their probabilities"]
+    A5["Sample model: one sampled outcome<br/>often much easier to obtain"]
+    A2["model → simulated experience → backups<br/>→ values → policy<br/>shared by all state-space planning"]
+    A4["Plan in small incremental steps: easy to<br/>interrupt or redirect; appears to be key<br/>to mixing planning with acting"]
+    A1 --> A2
+    A5 --> A2
+    A2 --> A4
   end
 
-  subgraph S2["② Dyna: plan, act, learn<br/>(8.2–8.3)"]
-    B1["Dyna-Q per real step: direct RL<br/>+ model learning + n planning updates"]
-    B2["Dyna maze, episodes to near-optimal:<br/>about 25 (n=0), about 5 (n=5), 3 (n=50)"]:::win
-    B3["Model wrong, world got better (shortcut):<br/>Dyna-Q never switched to the shortcut"]:::trap
-    B4["Fix: Dyna-Q+ plans with reward r + κ√τ<br/>for transitions untried for τ steps"]:::win
-    B1 --> B2 --> B3 --> B4
+  HUB{{"Planning ≈ learning on simulated experience<br/>both estimate value functions by backups<br/>they differ in the source of experience"}}
+
+  subgraph S2["② Dyna: plan, act, learn (8.2–8.3)"]
+    B1["Dyna-Q per real step: direct RL<br/>+ model learning + n Q-planning updates<br/>on pairs picked at random among those seen"]
+    B3["Model wrong: planning likely gives a suboptimal<br/>policy; optimistic errors tend to be<br/>found and corrected quickly"]
+    B5["World got better (shortcut maze):<br/>Dyna-Q never switched to the shortcut"]
+    B4["Fix: Dyna-Q+ plans with reward r + κ√τ<br/>for transitions untried for τ steps"]
+    B2["Dyna maze, episodes to near-optimal:<br/>about 25 (n=0), about 5 (n=5), 3 (n=50)"]
+    B1 -->|"plans from a learned model"| B3
+    B3 -->|"harder case"| B5
+    B5 -->|"fixed by"| B4
+    B1 --> B2
   end
 
-  subgraph S3["③ Focus backward<br/>(8.4)"]
-    C1["Uniform choice of S, A wastes updates<br/>(zero-valued state → zero-valued state)"]:::trap
-    C2["Prioritized sweeping: queue pairs by size<br/>of change, then update their predecessors<br/>mazes: often 5 to 10 times faster"]:::win
-    C3["Limit: its expected updates may waste work<br/>on low-probability transitions"]:::trap
-    C1 --> C2 --> C3
+  subgraph S3["③ Focus backward (8.4)"]
+    C1["Uniform choice of S, A wastes updates<br/>(zero-valued state → zero-valued state)"]
+    C2["Prioritized sweeping: queue pairs by size<br/>of change, then update their predecessors<br/>mazes: often 5 to 10 times faster"]
+    C3["Limit: its expected updates may waste work<br/>on low-probability transitions"]
+    C1 -->|"fixed by"| C2
+    C2 --> C3
   end
 
-  subgraph S4["④ Expected vs sample<br/>(8.5)"]
-    D1["Expected: exact, costs about b samples<br/>Sample: cheap, has sampling error"]
-    D2["Error after t samples: √((b−1)/(bt))<br/>large b: big gain from a tiny fraction of b"]
-    D3(["Sample updates likely better when b is large<br/>and states too many to solve exactly"]):::win
-    D1 --> D2 --> D3
+  subgraph S4["④ Expected vs sample updates (8.5)"]
+    D0["One-step updates: state or action values,<br/>optimal or given policy, expected or sample<br/>8 cases, 7 match an algorithm"]
+    D1["Expected update: exact, no sampling error<br/>costs roughly b sample updates"]
+    D4["Sample update: cheap,<br/>but has sampling error"]
+    D2["Error after t samples: √((b−1)/(bt))<br/>if successor values are correct; large b:<br/>big gain from a tiny fraction of b"]
+    D3(["Sample updates likely better when b is large<br/>and states too many to solve exactly"])
+    D0 --> D1
+    D0 --> D4
+    D1 --> D2
+    D4 --> D2
+    D2 --> D3
   end
 
-  subgraph S5["⑤ Focus on-policy<br/>(8.6–8.7)"]
+  subgraph S5["⑤ Focus on-policy (8.6–8.7)"]
+    E0["Exhaustive sweep (DP): equal time for all states<br/>in many problems the vast majority<br/>are irrelevant"]
     E1["Trajectory sampling: update the states met<br/>while simulating the current policy"]
-    E2["Fig 8.8: faster early, slower in the long run<br/>edge grows with many states and small b"]
-    E3["RTDP = value iteration (Ch 4) on trajectories<br/>racetrack: 127,600 vs 252,784 updates"]:::win
-    E1 --> E2 --> E3
+    E2["Fig 8.8: faster early, slower in the long run<br/>edge grows with many states and small b<br/>not conclusive"]
+    E3["RTDP = value iteration (Ch 4) on trajectories<br/>some problems: need not visit every state<br/>racetrack: 127,600 vs 252,784 updates (DP)"]
+    E0 -->|"avoided by"| E1
+    E1 -->|"tested on random tasks"| E2
+    E1 -->|"applied to DP"| E3
   end
 
-  subgraph S6["⑥ Decision-time planning<br/>(8.8–8.11)"]
-    F1["Plan for the current state only, then discard<br/>vs background planning for all states"]
+  subgraph S6["⑥ When to plan (8.8–8.11)"]
+    F0["Background planning: improves values or<br/>policy for many states ahead of time<br/>generally for low-latency action choice"]
+    F1["Decision-time planning: for the current<br/>state only, results typically discarded<br/>most useful when fast replies are not needed"]
     F2["Heuristic search: tree + max backups<br/>gain comes from focus, not multistep updates"]
     F3["Rollout: average MC returns per action<br/>improves the rollout policy (Ch 4 theorem)"]
-    F4["MCTS: selection → expansion → simulation<br/>→ backup; largely behind Go 2005 → 2015"]:::win
-    F1 --> F2 --> F3 --> F4
+    F4["MCTS: rollout + action values stored on a tree<br/>steers simulations to high-return trajectories<br/>largely behind Go 2005 → 2015"]
+    F1 --> F2
+    F1 --> F3
+    F3 -->|"plus memory"| F4
   end
 
-  subgraph S7["⑦ Dimensions of Part I<br/>(8.12–8.13)"]
-    G1["Shared ideas: value functions, backups, GPI"]:::key
+  subgraph S7["⑦ Dimensions of Part I (8.12–8.13)"]
+    G1["Shared ideas: value functions, backups, GPI"]
+    G4["Other dimensions include: real vs simulated,<br/>location, timing and memory of updates"]
     G2["Width (sample ↔ expected) × depth (TD ↔ MC)<br/>corners: TD, DP, Monte Carlo, exhaustive search"]
     G3(["Missing dimension: function approximation<br/>(Part II)"])
-    G1 --> G2 --> G3
+    G1 --> G2
+    G1 --> G4
+    G2 --> G3
+    G4 --> G3
   end
 
-  HUB --->|"starts from models"| S1
-  HUB ~~~ A1
-  A3 -->|"becomes the planner"| S2
-  A3 ~~~ B1
-  B4 -->|"uniform sampling wasteful"| S3
-  B4 ~~~ C1
-  C3 -->|"cheaper updates"| S4
-  C3 ~~~ D1
-  D3 -->|"which states to update"| S5
-  D3 ~~~ E1
-  E3 -->|"focus on current state"| S6
-  E3 ~~~ F1
-  F4 -->|"placed in method space"| S7
-  F4 ~~~ G1
+  A2 -->|"same structure in learning"| HUB
+  A4 -->|"makes mixing easy"| B1
+  A1 -->|"needed for"| D1
+  A5 -->|"enough for"| D4
+  HUB -->|"one algorithm, two sources"| B1
+  HUB -->|"same path, one state"| F1
+  HUB -->|"same core in all methods"| G1
+  B1 ----->|"random choice of pairs"| C1
+  B1 -->|"a typical case"| F0
+  B1 -->|"uses both sources"| G4
+  C1 -.->|"some of the same waste"| E0
+  C2 -->|"opposite: focus forward"| E1
+  C3 -->|"answered by"| D3
+  D0 -->|"becomes the width axis"| G2
+  D4 -->|"no distribution model needed"| F3
+  E1 -->|"no exhaustive sweeps"| F3
+  E1 -->|"focus on current state"| F1
+  E1 -->|"location of updates"| G4
+  F1 -->|"timing and memory"| G4
+  F2 --->|"between DP and exhaustive"| G2
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB,G1 key
+  class B3,B5,C1,C3,E0 trap
+  class B4,C2,D3,E1,F4 win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý mọi phần dựa vào: hub "planning = learning trên simulated experience" ở trên cùng và ba ý chung của Part I ở ⑦. Đỏ (`trap`) là chỗ planning lãng phí hoặc sai: model sai ở ②, lấy mẫu đều và expected update tốn kém ở ③. Mỗi ô đỏ có cạnh đi tới cách sách xử lý nó (ô xanh kế tiếp, hoặc subgraph ④). Xanh (`win`) là kết quả hoặc cách sửa của sách.
-- Các mũi tên giữa subgraph đi theo thứ tự section. Nhãn của chúng là cách tôi đọc mạch chapter (ngoài sách), dựa trên câu chuyển ý của sách: 8.4 mở đầu bằng việc chọn đều là lãng phí, 8.4 kết bằng giới hạn của expected update, 8.6 hỏi phân bổ update thế nào, và 8.4 nói các section sau đưa forward focusing tới cực đoan. Các liên kết `~~~` chỉ để xếp bố cục thành một cột, không được vẽ.
-- Ô nối nhiều phần nhất là hub (mọi phương pháp trong chapter là một cách chọn loại update, thứ tự update và thời gian giữ kết quả) và ③ (prioritized sweeping là nơi câu hỏi "update ở đâu" bắt đầu, dẫn sang ④ về loại update và ⑤ về phân phối update).
-- Kiểm tra render: KaTeX 0.16.9 và Mermaid 11.4.1 (bản build_html.py ghim), trong in-app browser của Claude desktop. Ở 1280 px, light mode, đã xem từng hình trong 9 hình và cả chapter map: không có lỗi KaTeX, cả 4 khối mermaid đều render. Sau lần xem đó đã sửa nhãn Hình 5, bố cục Hình 9 và tiêu đề subgraph của map, rồi xem lại. Trang đã publish được mở trong Chrome (desktop, light): công thức, Hình 7, Hình 9 và chapter map (ở đó render bằng Mermaid của claude.ai) đều hiển thị đúng. Ở dark mode đã xem Hình 4 và chapter map: mũi tên và chữ đều đọc được, nhưng tường của mê cung khá mờ. Ở 375 px, mọi hình vừa khung và Bảng 4 không bị bóp, nhưng chữ trong Hình 4 nhỏ. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- Màu vàng (`key`) là hai ý mà các phần khác dựa vào: hub "Planning ≈ learning on simulated experience" và ba ý chung của Part I ở ⑦. Màu đỏ (`trap`) là chỗ planning lãng phí tính toán hoặc dựa trên model sai. Mỗi ô đỏ có mũi tên tới cách xử lý. Riêng ô "Model wrong" ghi ngay trong ô rằng lỗi do model lạc quan thường tự lộ ra và được sửa nhanh, rồi dẫn tới trường hợp khó hơn, trường hợp được Dyna-Q+ xử lý. Màu xanh (`win`) là cách xử lý hoặc kết luận của sách. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối bốn topic: nó rút ra từ cấu trúc chung ở ①, cho Dyna dùng một thuật toán trên hai nguồn experience ở ②, vẫn đúng khi planning chỉ nhắm vào state hiện tại ở ⑥, và là phần lõi của mọi phương pháp ở ⑦. Ô "Dyna-Q" ở ② cũng là một điểm rẽ: cách chọn cặp ngẫu nhiên của nó mở ra ③, nó là một ví dụ của background planning ở ⑥, và nó dùng cả experience thật lẫn mô phỏng ở ⑦. Ô "Trajectory sampling" ở ⑤ nhận ý từ ③ (tập trung xuôi, ngược chiều với prioritized sweeping) và dẫn sang ⑥.
+- Hai loại model ở ① quyết định loại update làm được ở ④: expected update cần distribution model, còn sample update chỉ cần sample model. Rollout ở ⑥ lấy sample update từ ④ và trajectory sampling từ ⑤. Các lựa chọn của ④, ⑤ và ⑥ trở thành các chiều của không gian phương pháp ở ⑦.
+- Mỗi cạnh giữa hai topic dựa trên một câu của sách, nhưng nhãn là cách tôi tóm câu đó. Bốn cạnh là cách tôi ghép các section: cạnh từ hub sang ba ý chung ở ⑦ (sách nêu value function và backup ở cả hai chỗ), cạnh từ ô "Trajectory sampling" sang chiều "location of updates", cạnh từ prioritized sweeping sang ô "Trajectory sampling" (8.4 chỉ nói các section sau đưa forward focusing tới dạng cực đoan, không nêu tên trajectory sampling), và cạnh từ ô "Trajectory sampling" sang decision-time planning (8.12 nêu hai thứ này như hai cách tập trung song song, không nói cách này dẫn tới cách kia). Cách gom thành bảy topic là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2335px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4615px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -9,83 +9,113 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Settings earlier chapters skip (13.1)<br/>several users, several criteria, online, privacy<br/>can make prediction harder"}}:::key
+  HUB{{"Settings earlier chapters do not cover (13.1)<br/>these variations can sometimes<br/>make prediction more challenging"}}
 
-  subgraph T1["① Rank, not rate (13.2)"]
-    R1["Users see only the top-k<br/>squared error not aligned with the list"]:::trap
-    R2["Ranking objectives are non-smooth<br/>(Nero vs Gladiator example)<br/>fix: smooth approximations or bounds"]:::trap
-    R3["Pairwise: ±1 item pairs, FM with p = m + 2n (Ch 8)<br/>Listwise: CoFiRank (NDCG), CLiMF (MRR)"]:::win
-    R1 --> R2 --> R3
+  COLD{{"Cold start keeps coming back<br/>new users and items, little or no<br/>rating data about them"}}
+
+  subgraph S1["① Rank, not rate (13.2)"]
+    R1["Users see only the top-k list<br/>optimizing squared error may not<br/>give the best list"]
+    R2["Ranking objectives are often non-smooth:<br/>a tiny change can flip the order<br/>(Nero vs Gladiator), hard to optimize"]
+    R3["Pairwise: ±1 item pairs → binary classifier<br/>ranking SVM, BPR,<br/>factorization machine (Ch 8)"]
+    R4["Listwise: score the whole list<br/>CoFiRank (NDCG), CLiMF (a smoothed MRR)"]
+    R1 -->|"fixed by"| R3
+    R1 -->|"fixed by"| R4
+    R1 -->|"but"| R2
+    R2 -->|"fixed by smoothing"| R4
   end
 
-  subgraph T2["② Learn while recommending (13.3)"]
-    B1["Explore vs exploit; payoff = click<br/>naive: fixed trials, then one arm forever<br/>like A/B testing plus exploitation (Ch 7)"]
-    B2["ε-greedy: random arm with probability ε<br/>new item: about once per 100,000 trials<br/>(10,000 items, ε = 0.1)"]:::trap
-    B3["Upper bound: mean + multiple of deviation<br/>LinUCB: ridge payoff + α·deviation per arm"]:::win
-    B1 --> B2 --> B3
+  subgraph S2["② Learn while recommending (13.3)"]
+    B1["Bandit: arm = item or algorithm, payoff = click<br/>naive: explore first, then one arm forever<br/>stuck if the choice was wrong or payoffs change"]
+    B2["ε-greedy: random arm with probability ε<br/>but a new item shows about once per 100,000<br/>trials (10,000 items, ε = 0.1)"]
+    B3["Upper bound: play the arm with the highest<br/>optimistic payoff; rarely tried arms tend<br/>to have wider intervals, so get tried more"]
+    B4["Contextual bandit, e.g. LinUCB: ridge payoff<br/>+ deviation bound per arm, from context"]
+    B1 -->|"fixed by"| B2
+    B2 -->|"fixed by"| B3
+    B3 -->|"plus context"| B4
   end
 
-  subgraph T3["③ Many people, many criteria (13.4–13.5)"]
-    G1["Groups: contagion and conformity<br/>averaging falls short when tastes vary widely"]:::trap
-    G2["Aggregate per item: least misery, weighted,<br/>average without misery, median<br/>knowledge-based: merge requirements (Ch 5)"]:::win
-    M1["Same overall rating, opposite criteria<br/>(Table 13.1: Alice vs Sayani)"]:::trap
-    M2["Neighborhood: aggregate Sim over k = 0..c<br/>Ensemble: CF per criterion, then f (Ch 6)<br/>no overall: heuristic f or Pareto-optimal"]:::win
-    G1 --> G2 -.->|"methods carry over"| M1 --> M2
+  subgraph S3["③ Many people, many criteria (13.4–13.5)"]
+    G1["Averaging a group is often not effective:<br/>contagion, conformity; less good<br/>when tastes differ widely"]
+    G2["Aggregate per item: least misery, weighted,<br/>average without misery, median<br/>or merge stated requirements (Ch 5)"]
+    M1["Same overall rating, opposite criteria<br/>(Table 13.1: Alice vs Sayani)<br/>overall-only similarity can often mislead"]
+    M2["Neighborhood: aggregate the similarities<br/>of all criteria · Ensemble: CF per<br/>criterion, then aggregate (Ch 6)"]
+    M3["No overall rating: aggregation cannot be<br/>learned → domain heuristic,<br/>or show Pareto-optimal items"]
+    G1 -->|"fixed by"| G2
+    M1 -->|"fixed by"| M2
+    M2 -->|"without overall"| M3
+    G2 -.->|"some methods adapt"| M2
   end
 
-  subgraph T4["④ Data: acquire, protect (13.6–13.7)"]
-    A1["Active learning: buy ratings within a budget<br/>no oracle: users rate only what they used"]
-    A2["Query the most uncertain rating<br/>or the best expected gain; few experiments"]
-    P1["Privacy at collection: stronger, rarely deployed<br/>at publication: k-anonymity, condensation"]
-    P2["About 10 to 20 ratings can re-identify a user<br/>Netflix Prize attacked; open area, no fix given"]:::trap
-    A1 --> A2 --> P1 --> P2
+  subgraph S4["④ Data: acquire, protect (13.6–13.7)"]
+    P1["Ratings reveal private traits<br/>users less willing to rate,<br/>owners less likely to release data"]
+    A1["Active learning: choose which ratings to<br/>acquire within a budget; no oracle:<br/>users cannot rate what they have not used"]
+    A2["Query the least certain prediction, or the<br/>rating expected to help the rest most<br/>few experimental results so far"]
+    P2["Collection-time privacy: stronger, mostly<br/>research · Publication-time: k-anonymity,<br/>condensation; both cost accuracy"]
+    P3["About 10–20 rated values in one user's row are<br/>enough for a strong attack (Netflix Prize attacked)<br/>open problem, no fix given"]
+    P1 -->|"users want compensation"| A1
+    P1 -->|"fixed by"| P2
+    P2 -->|"limit"| P3
+    A1 --> A2
   end
 
-  subgraph T5["⑤ News personalization (13.8.1)"]
-    N1["Dynamic Profiler: document clusters → profiles<br/>→ peer groups → community's top documents"]
-    N2["Google News: user-based propensity p_iq<br/>MinHash or PLSI clusters + co-visitation"]
-    N1 --> N2
+  subgraph S5["⑤ News personalization (13.8.1)"]
+    N1["Portals identify users and log clicks<br/>Dynamic Profiler: profiles → peer groups<br/>→ the community's most read documents"]
+    N2["Google News: user-based sum too expensive<br/>→ MinHash or PLSI clusters<br/>+ co-visitation score"]
+    N1 -->|"same task, Web scale"| N2
   end
 
-  subgraph T6["⑥ Ads vs recommendation (13.8.2)"]
-    D1["Interests not always aligned, immediate context,<br/>short-lived campaigns"]:::trap
-    D2["With identified users: pseudo-items,<br/>context cube U × I × C (Ch 8), rank by payoff"]:::win
-    D3["Bandits (②) fit transient ads<br/>slate: several ads on one page"]
-    D1 --> D2 --> D3
+  subgraph S6["⑥ Ads vs recommendation (13.8.2)"]
+    D1["Often only the immediate context is known,<br/>not the user's long-term history"]
+    D2["Advertiser, publisher and user interests<br/>may not always be aligned"]
+    D3["Ad campaigns can be very short-lived"]
+    D4["Works as recommendation if users are identified<br/>and interests can be aligned: pseudo-items,<br/>cube U × I × C (Ch 8), rank by expected payoff"]
+    D5["Each ad is an arm, added and removed often<br/>slate: several ads per page, rewards summed"]
+    D1 -->|"if identified"| D4
+    D2 -->|"if aligned"| D4
+    D3 -->|"group into pseudo-items"| D4
+    D3 -->|"explore and exploit"| D5
   end
 
-  subgraph T7["⑦ Reciprocal (13.8.3)"]
-    C1["Both sides must agree; users leave after success<br/>so cold start is severe"]:::trap
-    C2["Content profiles and pseudo-transactions<br/>through past representatives"]:::win
-    C3["Hybrid R1 + R2: weighted or cascade (Ch 6)<br/>or link prediction by MF (Ch 10, Ch 12)"]
-    C1 --> C2 --> C3
+  subgraph S7["⑦ Reciprocal recommendation (13.8.3)"]
+    C1["Both parties must agree: the “item” has<br/>preferences too, so two recommendations<br/>run in parallel (dating, jobs)"]
+    C2["Users and items may never recur after<br/>a successful match, as in dating<br/>(not so in social networks)"]
+    C3["Content profiles, used directly, or<br/>pseudo-transactions through similar<br/>past users and items"]
+    C4["Hybrid of two recommenders (Ch 6),<br/>or link prediction by MF (Ch 10);<br/>noisy links: robust MF (Ch 12)"]
+    C1 -->|"harmonized by"| C4
+    C2 -->|"fixed by"| C3
+    C3 -->|"adds data for"| C4
   end
 
-  K(["Earlier methods carry over with changes;<br/>some settings need new techniques (13.1)"]):::win
+  K(["In some cases earlier methods cannot be<br/>applied directly → new techniques (13.1)"])
 
-  H --->|"objective changes"| T1
-  R3 --->|"learning goes online"| T2
-  B3 --->|"recipient or rating changes"| T3
-  M2 --->|"data must be acquired, protected"| T4
-  P2 --->|"applications"| T5
-  N2 --->|"context over history"| T6
-  D3 --->|"several stakeholders"| T7
-  C3 --> K
-
-  R3 ~~~ B1
-  B3 ~~~ G1
-  M2 ~~~ A1
-  P2 ~~~ N1
-  N2 ~~~ D1
-  D3 ~~~ C1
+  HUB --->|"only top-k matters"| R1
+  HUB -->|"online, data keep changing"| COLD
+  HUB -->|"recipient is a group"| G1
+  HUB -->|"rating becomes a vector"| M1
+  HUB -->|"ratings are sensitive"| P1
+  COLD --->|"explore while exploiting"| B1
+  COLD -->|"acquire ratings quickly"| A1
+  COLD -.->|"pervasive in news"| N1
+  COLD -->|"much more significant here"| C2
+  B4 -->|"particularly useful for ads"| D5
+  N1 -.->|"ads often lack this identity"| D1
+  D2 -->|"asymmetric interests again"| C1
+  N2 -.->|"Web scale needs clustering"| K
+  D4 -.->|"works only under conditions"| K
+  C4 -.->|"two sides to satisfy"| K
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB key
+  class COLD,R1,R2,B1,B2,G1,M1,P1,P3,D1,D2,D3,C2 trap
+  class R3,R4,B3,G2,M2,P2,D4,D5,C3,K win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là điểm xuất phát của chương: những bối cảnh mà các chương trước bỏ qua. Đỏ (`trap`) là chỗ cách làm cơ bản gặp khó: objective lệch với danh sách top-k và không trơn, ε-greedy chậm với item mới, lấy trung bình cho nhóm, overall rating che mất tiêu chí, re-identification trên dữ liệu nhiều chiều, khác biệt giữa quảng cáo và gợi ý, và cold-start của reciprocal. Mỗi `trap` có mũi tên tới node xanh (`win`) giải quyết nó, trừ R2 ghi cách sửa ngay trong node và P2 mà sách để mở. Node kết luận K là của tôi, tóm từ §13.1 (ngoài sách).
-- Chương là một chuỗi chủ đề gần như độc lập, nên các mũi tên giữa subgraph chủ yếu theo thứ tự section. Nhãn của chúng là cách tôi gọi tên chỗ chủ đề tiếp theo đổi bài toán (ngoài sách). Chỉ hai quan hệ là của sách: "several stakeholders" (§13.8.3 nói quảng cáo liên quan tới reciprocal recommendation) và "methods carry over" (§13.1 nói phương pháp group chuyển được sang multi-criteria). Liên hệ bandit với quảng cáo (§13.8.2.1) được ghi "(②)" trong node D3 thay cho một cạnh dài vượt qua ba subgraph. Mũi tên `~~~` chỉ để xếp các subgraph thành một cột, không được vẽ ra. Các node nối nhiều chương nhất là R3 (Ch 8), G2 (Ch 5), M2 (Ch 6), D2 (Ch 8) và C3 (Ch 6, 10, 12).
-- Test: render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong browser của Claude desktop app, qua một http server cục bộ. 291 công thức không có lỗi KaTeX, mermaid có SVG, không có cuộn ngang ở 1280px, 1024px và 375px. Đã xem từng SVG ở desktop và sửa nhãn đè hay tràn ở Hình 2, 3 và 4. Dark mode: đã xem Hình 1, 5, 6 và chapter map. Ở 375px, Hình 3 và 6 vừa khổ nhưng chữ trục khá nhỏ, các bảng không bị ép một chữ một dòng, chapter map rộng hơn khung khoảng 90px nên phải cuộn ngang bên trong khung. Chapter map là một cột dọc, tiêu đề subgraph hiện đủ.
+- **Màu.** Vàng (`key`) là điểm xuất phát của chương: những bối cảnh mà các chương trước chưa bàn. Đỏ (`trap`) là chỗ cách làm cơ bản gặp khó. Mỗi ô đỏ có mũi tên tới cách sách xử lý, riêng ô "About 10–20 ratings" ghi "no fix given" vì sách coi đó là bài toán còn mở. Xanh (`win`) là cách xử lý và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Ô đỏ "Cold start keeps coming back" nối bốn topic: nó là lý do phải vừa explore vừa exploit ở ②, là lý do phải nhanh chóng xin thêm rating ở ④, xảy ra khắp nơi trong gợi ý tin tức ở ⑤, và nặng hơn nhiều ở ⑦. Ba khác biệt giữa quảng cáo và gợi ý ở ⑥ mỗi cái dẫn đi một hướng. Vòng đời ngắn dẫn tới pseudo-item và bandit của ②. Lợi ích không khớp trở lại ở ⑦. Việc thiếu lịch sử của user là điểm trái ngược với các portal có đăng nhập ở ⑤.
+- **Mạch chính.** Chương là một tập chủ đề khá độc lập, nên sơ đồ toả ra từ ô vàng thay vì chạy thành một chuỗi. Topic ① và ③ chỉ nối với ô vàng, vì sách không nối chúng với các topic khác. Ba topic ứng dụng ⑤ ⑥ ⑦ dẫn tới ô kết luận.
+- **Phần của tôi, không phải của sách.** Cách gom thành bảy topic là của tôi. Việc gom các chỗ sách nhắc tới cold-start về một ô chung cũng là của tôi: §13.1, §13.6 và §13.8.3 nói về nó riêng ở từng chỗ, và câu về tin tức nằm ở §13.1 chứ không ở §13.8.1. Cạnh "users want compensation" nối nỗi lo privacy của §13.7 với chi phí xin rating mà §13.6 nêu. Ô kết luận lấy từ một câu của §13.1 nói chung về phần ứng dụng, còn việc nối nó với từng topic ⑤ ⑥ ⑦ là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 6 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2692px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 6135px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

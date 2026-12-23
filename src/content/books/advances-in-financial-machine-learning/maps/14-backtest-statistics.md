@@ -9,80 +9,114 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
-  HUB{{"Backtests (Ch 11–13) must be reported with<br/>statistics investors compare; GIPS covers<br/>some; ML needs specific ones (14.1–14.2)"}}
+  HUB{{"Any backtest (Ch 11–13) must be reported with<br/>statistics investors use to compare strategies<br/>GIPS covers some; ML needs specific ones (14.1–14.2)"}}
 
   subgraph S1["① General characteristics (14.3)"]
-    G1["Time range, average AUM, leverage,<br/>max position, ratio of longs<br/>(ideally near 0.5 if market neutral)"]
-    G2["Capacity (one measure): highest AUM<br/>meeting a target; above a minimum AUM,<br/>performance decays (costs up, turnover down)"]
-    G3["Bet ends at flatten or flip: bets always<br/>fewer than trades (Snippet 14.1);<br/>holding period, turnover, corr. to underlying"]
-    G1 --> G2 --> G3
+    G5["Time range: enough regimes; leverage: add its cost<br/>author prefers max position close to average AUM<br/>high |corr.| to underlying: little value added"]
+    G4["Ratio of longs: ideally close to 0.5<br/>if long-short market neutral; if not, may have<br/>a position bias, or too short a backtest"]
+    G1["Bet: ends when flattened or flipped<br/>always fewer bets than trades: a trade count<br/>overestimates independent opportunities"]
+    G2["Average holding period: days a bet is held<br/>annualized turnover may be high even with<br/>few bets, or with few trades"]
+    G3["Capacity, one measure: highest AUM that meets<br/>a target; above a minimum AUM, performance<br/>decays (higher costs, lower turnover)"]
+    G1 --> G2
+    G2 -->|"short holding may limit"| G3
   end
 
-  subgraph S2["② Performance (14.4)"]
-    P1["PnL, PnL from longs, hit ratio,<br/>average return from hits and misses"]
-    P2["TWRR (GIPS): r = π / K per subperiod,<br/>linked geometrically, then annualized"]
-    P1 --> P2
+  subgraph S2["② Performance, not risk-adjusted (14.4)"]
+    P1["PnL: total dollars, final liquidation cost included<br/>PnL from longs: helps assess the bias of<br/>long-short market neutral strategies"]
+    P2["Hit ratio: share of bets with positive PnL<br/>average return from hits, from misses"]
+    P3["Annualized rate of return, from TWRR (GIPS)<br/>r = π / K per subperiod, adjusted for external<br/>cash flows, linked geometrically"]
   end
 
   subgraph S3["③ Runs (14.5)"]
-    R1["Returns rarely IID: runs of one sign<br/>increase downside risk; fix: measure them"]
-    R2["Concentration h+, h−, h[t] in [0, 1]<br/>(HHI-inspired, Snippet 14.3)"]
-    R3["DD and TuW between HWMs (Snippet 14.4);<br/>report 95-percentile DD and TuW"]
-    R1 --> R2 --> R3
+    R1["Strategy returns rarely come from an IID process<br/>so they show runs of one sign,<br/>and runs increase downside risk: measure it"]
+    R2["Concentration h+, h−, h[t] (HHI-inspired)<br/>0 = all returns equal<br/>1 = only one non-zero return"]
+    R3["Drawdown: largest loss between consecutive HWMs<br/>time under water: until PnL passes the old HWM<br/>report the 95-percentile of each"]
+    R5["Ideal bet returns: high SR, many bets a year,<br/>high hit ratio, low h+ and h− (no fat tails),<br/>low h[t] (not bunched in time)"]
+    R1 --> R2
+    R1 --> R3
+    R2 --> R5
   end
 
   subgraph S4["④ Implementation shortfall (14.6)"]
-    I1["Strategies often fail on wrong<br/>execution-cost assumptions; fix: measure<br/>costs per turnover"]
-    I2["Broker fees, slippage per turnover;<br/>dollar performance per turnover;<br/>return on execution costs: large multiple"]
+    I1["Strategies often fail due to wrong<br/>assumptions about execution costs: measure them"]
+    I2["Per turnover: fees, slippage, dollar performance<br/>return on execution costs: a large multiple,<br/>to survive worse-than-expected execution"]
     I1 --> I2
   end
 
-  subgraph S5["⑤ Efficiency (14.7)"]
-    E1["SR = μ / σ; true SR unknown,<br/>may carry substantial estimation error"]
-    E2["PSR = P(observed SR > SR*): corrects short,<br/>skewed, fat-tailed series; should exceed 0.95"]
-    E3["DSR: PSR with SR* = expected max SR<br/>under H0, rising with N trials and<br/>the variance of their SRs"]
-    E4(["Third law: report every backtest<br/>with all its trials"])
-    E1 --> E2 --> E3 --> E4
+  subgraph S5["⑤ Efficiency: is the Sharpe ratio real? (14.7)"]
+    E1["SR = μ / σ of excess returns, assumed IID Gaussian<br/>true SR cannot be known for certain:<br/>may carry substantial estimation error"]
+    E2["Short series with skewed and/or<br/>fat-tailed returns inflate the SR"]
+    E3["Expected max SR of many trials is above 0<br/>even if the true SR is 0; rises quickly with<br/>number of trials N and variance of their SRs"]
+    E4["PSR: probability that the observed SR beats<br/>a benchmark SR* chosen by the user<br/>should exceed 0.95"]
+    E5["DSR: PSR with SR* = that expected max SR<br/>also corrects for multiple testing<br/>should exceed 0.95"]
+    E6(["Third law of backtesting: report every result<br/>with all the trials involved in producing it"])
+    E1 --> E2
+    E1 --> E3
+    E2 -->|"corrected by"| E4
+    E3 -->|"corrected by"| E5
+    E4 -->|"SR* no longer user-defined"| E5
+    E3 --> E6
   end
 
   subgraph S6["⑥ Classification scores (14.8)"]
-    C1["Meta-labeling overlay judged alone (Ch 3):<br/>accuracy, precision, recall"]
-    C2["Accuracy may mislead when one label<br/>dominates (predict all 0s)"]
-    C3["F1, harmonic mean of precision and recall;<br/>neg. log-loss (Ch 9); Table 14.1 cases"]
-    C1 --> C2 --> C3
+    C0["Meta-labeling (Ch 3): the overlay decides<br/>whether to pursue or pass each opportunity"]
+    C1["Accuracy: share of opportunities labeled correctly<br/>neg. log-loss (Ch 9) also counts<br/>the probability of each prediction"]
+    C2["Precision: true among predicted positives<br/>Recall: found among actual positives"]
+    C3["Negatives dominate: predicting all 0s gets high<br/>accuracy with recall 0, precision undefined"]
+    C4["Rare case, positives dominate: predicting all 1s<br/>gets high accuracy, and F1 is not smaller<br/>one solution: switch the two definitions"]
+    C5["F1: harmonic mean of precision and recall<br/>undefined with no observed 1s<br/>or no predicted 1s (Table 14.1)"]
+    C0 --> C1
+    C0 --> C2
+    C1 --> C3
+    C1 --> C4
+    C2 --> C5
+    C3 -->|"corrected by"| C5
+    C4 -->|"after the switch, score with"| C5
   end
 
   subgraph S7["⑦ Attribution (14.9)"]
-    A1["PnL by risk class; classes overlap,<br/>so attributed PnLs will not sum to total"]
-    A2["Fix: disjoint categories → portfolio- vs<br/>universe-weighted index → metrics of ②, ⑤<br/>on excess returns"]
+    A1["Decompose PnL by risk class<br/>e.g. duration, credit, liquidity, issuer"]
+    A2["Classes are not orthogonal, always overlap:<br/>attributed PnLs will not sum to the total"]
+    A3["Within each class: disjoint categories<br/>one index per category, with portfolio weights<br/>and again with universe weights"]
+    A4["Compute the chapter's metrics on index returns<br/>and on excess returns<br/>(portfolio-weighted minus universe-weighted)"]
     A1 --> A2
+    A1 --> A3
+    A2 -->|"avoided within a class by"| A3
+    A3 --> A4
   end
 
-  HUB -- "seven types" ---> S1
-  HUB ~~~ G1
-  G3 -- "next type" ---> S2
-  G3 ~~~ P1
-  P2 -- "next type" ---> S3
-  P2 ~~~ R1
-  R3 -- "next type" ---> S4
-  R3 ~~~ I1
-  I2 -- "now add risk" ---> S5
-  I2 ~~~ E1
-  E4 -- "next type" ---> S6
-  E4 ~~~ C1
-  C3 -- "next type" ---> S7
-  C3 ~~~ A1
+  HUB -->|"general characteristics"| G5
+  HUB -->|"should reveal low capacity"| G3
+  HUB -->|"plain dollars and returns"| P1
+  HUB -->|"partly covered by GIPS"| P3
+  HUB --->|"downside risk from runs"| R1
+  HUB -->|"execution costs"| I1
+  HUB --->|"ML overlay, judged alone"| C0
+  HUB -->|"where PnL comes from"| A1
+  G4 -->|"bias also assessed by"| P1
+  G1 -->|"counted per bet"| P2
+  G1 -->|"uses returns per bet"| R2
+  P2 -->|"high hit ratio"| R5
+  P1 -->|"profits, now add risk"| E1
+  I2 -->|"costs, now add risk"| E1
+  R5 -.->|"high SR"| E1
+  R1 -.->|"SR assumes IID (inferred)"| E1
+  P3 -->|"reused in step 4"| A4
+  E1 -->|"still computable per class"| A2
+  E1 -->|"reused in step 4"| A4
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,E4 key
-  class R1,I1,E1,C2,A1 trap
-  class R2,R3,I2,E2,E3,C3,A2 win
+  class HUB,E1 key
+  class R1,I1,E2,E3,C3,C4,A2 trap
+  class R2,R3,I2,E4,E5,E6,C5,A3 win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub và third law of backtesting. Hub nói lý do của cả chương: mọi paradigm backtest đều phải báo cáo bằng statistic. Third law là điều tác giả nhấn mạnh nhất. Màu đỏ (`trap`) là chỗ báo cáo dễ sai: return không IID nên có run, giả định sai về execution cost, sai số ước lượng của SR, accuracy khi một label chiếm đa số, và phần chồng lấn giữa các risk class. Màu xanh (`win`) là statistic hoặc cách làm sách đưa ra cho từng chỗ đó. Bảy nhóm statistic song song nhau, nên các mũi tên "next type" chỉ theo thứ tự section; mũi tên duy nhất mang quan hệ của sách là "now add risk", vì Section 14.7 mở đầu bằng việc tính thêm risk sau lãi, lỗ và chi phí. Cách gom node, chữ trên các cạnh và node cuối ⑤ đặt làm `([ ])` là của tôi (ngoài sách). Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Node nối nhiều topic nhất là node cuối ⑦: bước 4 của attribution dùng lại metric của ② và ⑤. Chuỗi trong ⑤ (SR → PSR → DSR → third law) là chuỗi lập luận dài nhất của chương. Trong node ⑤, "observed SR" là $\widehat{SR}$, và "the variance of their SRs" là $V[\{\widehat{SR}_n\}]$.
-- Test: file này được build thành `ch14-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 3 bảng, và chapter map đủ 7 subgraph, 20 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý khung của chương: hub nói vì sao mọi backtest phải được báo cáo bằng một bộ statistic, và ô "SR = μ / σ" nói vì sao riêng Sharpe ratio thì chưa đủ. Màu đỏ (`trap`) là chỗ strategy hoặc cách báo cáo dễ sai: return hiếm khi IID nên có run, giả định sai về execution cost, hai hiệu ứng làm SR cao hơn thực chất, accuracy khi một label chiếm đa số, và phần chồng lấn giữa các risk class. Mỗi ô đỏ có mũi tên tới statistic hoặc cách làm màu xanh (`win`) mà sách đưa ra. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối nhiều topic nhất, vì bảy nhóm statistic là bảy nhóm song song. Nó có cạnh thẳng tới sáu nhóm. Nhóm ⑤ được vào qua hai cạnh "now add risk" từ ② và ④, vì Section 14.7 mở đầu bằng việc tính thêm risk sau lãi, lỗ và chi phí. Ô "SR = μ / σ" là node thứ hai: nó nhận liên hệ từ ②, ③ và ④, tách thành hai hiệu ứng thổi phồng mà PSR và DSR sửa, rồi được dùng lại ở ⑦. Ô "Bet" ở ① là đơn vị đếm của hit ratio ở ② và của concentration ở ③. Nhóm ⑥ chỉ nối với hub, vì sách chấm ML overlay tách riêng.
+- Trong ⑤, "observed SR" là $\widehat{SR}$, "variance of their SRs" là $V[\{\widehat{SR}_n\}]$, và DSR lấy $SR^*$ từ chính giá trị lớn nhất kỳ vọng ở ô "Expected max SR".
+- Những thứ sau là của tôi, không phải của sách: chữ trong tiêu đề ② và ⑤, cạnh "SR assumes IID (inferred)" (sách nêu return hiếm khi IID ở 14.5 và giả định IID của SR ở 14.7, nhưng không tự nối hai câu), và cạnh "bias also assessed by" (sách nói về bias của strategy long-short market neutral ở cả hai chỗ, trong hai mục riêng). Ở hai cạnh "reused in step 4", sách chỉ nói dùng lại các performance metric của chương. Tôi chọn annualized return và SR làm đại diện.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2847px và có 8 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 6656px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

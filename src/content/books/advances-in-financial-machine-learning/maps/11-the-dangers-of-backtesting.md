@@ -10,71 +10,103 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 50}}}}%%
 flowchart TD
   subgraph S1["① Backtests prove nothing (11.1–11.2)"]
-    A1["Backtest: historical simulation, a hypothetical,<br/>not an experiment, guarantees nothing<br/>use: sanity check (bet sizing, turnover, costs)"]
-    A2["Seven sins (Luo et al. 2014): survivorship,<br/>look-ahead, storytelling, data snooping,<br/>costs, outliers, shorting; more (Sarfati 2015)"]
+    A1["Backtest: historical simulation, a hypothetical,<br/>not an experiment, guarantees nothing<br/>random draws would have been different"]
+    A2["Use: sanity check on bet sizing, turnover,<br/>resilience to costs, behavior in a scenario<br/>but backtesting well is extremely hard"]
+    A3["Seven sins (Luo et al. 2014): survivorship,<br/>look-ahead, storytelling, data snooping,<br/>costs, outliers, shorting; more (Sarfati 2015)"]
+    A0["Common misunderstanding:<br/>backtesting is a research tool"]
     A1 --> A2
+    A2 --> A3
   end
 
   subgraph S2["② Flawless, yet probably wrong (11.3)"]
     B1["Flawless: reproducible, very conservative<br/>costs and delays, still makes money"]
-    B2["Only experts run one, after tens of<br/>thousands of backtests: probably a fluke<br/>better at it: false discoveries more likely"]
-    B1 --> B2
+    B2["Only an expert can produce one, after<br/>tens of thousands of backtests"]
+    B3["Possibly a false discovery: a fluke that<br/>inevitably comes up after many tests on one<br/>dataset; better at it: more likely"]
+    B1 --> B2 --> B3
   end
 
   KEY{{"Backtest overfitting (11.5): selection bias<br/>on multiple backtests; P(false positive)<br/>changes per test, count unknown or unshared"}}
 
   subgraph S3["③ Not a research tool (11.4)"]
-    C1["Feature importance (Ch 8): research tool,<br/>derived ex-ante; backtest gives little insight<br/>always an ex-post story (sin 3)"]
-    C2["Hundreds of 'alphas' = winning lottery<br/>tickets; millions of tries never reported"]
-    C3["Purpose: discard bad models, not improve<br/>adjusting to the backtest: waste, dangerous"]
-    C1 --> C2 --> C3
+    C1["Feature importance (Ch 8): a true research<br/>tool, helps understand the patterns found<br/>derived ex-ante, before the simulation"]
+    C2["Backtest: very little insight into why<br/>a strategy would have made money<br/>always some ex-post story"]
+    C3["Hundreds of 'alphas' = winning lottery<br/>tickets; millions of tries never reported"]
+    C4["Purpose: discard bad models, not improve<br/>adjusting to the backtest: waste, dangerous"]
+    C5["Never backtest until the model is fully<br/>specified; if it fails, start all over"]
+    C1 -->|"in contrast"| C2
+    C2 --> C3
+    C2 --> C4
+    C4 --> C5
   end
 
   subgraph S4["④ Six recommendations (11.5)"]
-    D1["1 whole asset classes (Ch 8)<br/>2 bagging (Ch 6): worse with it, likely overfit<br/>3 backtest only after research (Ch 1–10)"]
-    D2["4 record every backtest: PBO,<br/>deflated Sharpe ratio (Ch 14)<br/>5 scenarios, not history (Ch 12)"]
-    D3["6 fails: start from scratch<br/>Second Law: no research under<br/>the influence of a backtest"]
-    D1 --> D2 --> D3
+    D0["No easy way to prevent overfitting<br/>six steps can help reduce it"]
+    D1["1 whole asset classes (Ch 8): a mistake on<br/>one security only is likely a false discovery<br/>2 bagging (Ch 6): worse with it, likely overfit"]
+    D3["3 backtest only after research (Ch 1–10)<br/>6 fails: start from scratch; Second Law: no<br/>research under the influence of a backtest"]
+    D4["4 record every backtest: estimate PBO,<br/>deflate the Sharpe ratio by the<br/>number of trials (Ch 14)"]
+    D5["5 scenarios, not history (Ch 12)<br/>harder to overfit thousands<br/>of 'what if' scenarios"]
+    D0 --> D1
+    D0 --> D3
+    D0 --> D4
+    D0 --> D5
   end
 
   subgraph S5["⑤ Strategy selection needs randomness (11.6)"]
-    E1["k-fold CV leaks under serial<br/>conditionality (Ch 7)"]
-    E2["Walk-forward: one test path, no random<br/>sampling; can be rerun until a false positive<br/>1 obs. gap may not suffice (Ch 12)"]
+    E1["k-fold CV leaks under serial conditionality<br/>(Ch 7): random sampling puts redundant<br/>observations in both sets"]
+    E2["Walk-forward: testing moves forward in time,<br/>as historical backtests do<br/>goal: prevent leakage"]
+    E3["Long-range serial dependence:<br/>a gap of 1 obs. may not suffice<br/>no fix given here, resumed in Ch 12"]
+    E4["No random sampling: a single test path<br/>can be repeated over and over<br/>until a false positive appears"]
+    E5["Needed: some randomization, without<br/>leaking examples correlated to<br/>the training set"]
     E1 --> E2
+    E2 --> E3
+    E2 --> E4
+    E1 --> E5
+    E4 -->|"so what is needed"| E5
   end
 
   subgraph S6["⑥ CSCV estimates PBO (11.6)"]
     F1["M (T×N) → S blocks → all C(S, S/2) splits<br/>S = 16: book prints 12,780<br/>recount (outside the book): 12,870"]
-    F2["Each split: n* = argmax on J → rank in J̄<br/>→ λc = log[ω̄c / (1 − ω̄c)]<br/>PBO = share of splits with λc ≤ 0"]
-    F3["Fig 11.1: SR OOS = 0.87 − 0.75·SR IS<br/>'strong and persistent' decay<br/>Fig 11.2: PBO = 0.74"]
-    F1 --> F2 --> F3
+    F4["Random sampling over relatively<br/>uncorrelated blocks, not observations<br/>time order kept inside each block"]
+    F2["Each split: n* = argmax on J → rank in J̄<br/>→ λc = log[ω̄c / (1 − ω̄c)]"]
+    F5["Fig 11.1: SR OOS = 0.87 − 0.75·SR IS<br/>strong and persistent decay"]
+    F3["PBO = share of splits with λc ≤ 0<br/>high λc: IS and OOS consistent<br/>Fig 11.2: PBO = 0.74"]
+    F1 --> F4
+    F1 --> F2
+    F2 --> F3
+    F5 -->|"PBO of same process"| F3
   end
 
   CONC(["Backtest last, once the model is fully<br/>specified; record every trial so that PBO<br/>and the deflated Sharpe ratio can be estimated"])
 
-  A2 -- "avoid them all" ---> S2
-  A2 ~~~ B1
-  B2 -- "still falls for" ---> KEY
-  KEY -- "so a backtest" ---> S3
-  KEY ~~~ C1
-  C3 -- "what helps" ---> S4
-  C3 ~~~ D1
-  D3 -- "choosing among trials" ---> S5
-  D3 ~~~ E1
-  E2 -- "fix: randomize blocks" ---> S6
-  E2 ~~~ F1
-  F3 -- "so, in practice" --> CONC
+  A3 --->|"even with none of these"| B1
+  A0 --->|"it is not one"| C2
+  A3 -.->|"sin 3, storytelling"| C2
+  A1 -.->|"history: one random path"| D5
+  B3 -->|"experts still fall for"| KEY
+  B3 -->|"drop substantially, not to zero"| C5
+  KEY -->|"most share only winners"| C3
+  KEY --->|"what can be done"| D0
+  KEY -->|"can easily happen here"| E4
+  KEY -->|"causes the decay (author)"| F5
+  C5 -->|"restated as steps"| D3
+  C3 -.->|"count the tries (inferred)"| D4
+  D4 -->|"the N trials form M"| F1
+  E5 -->|"randomize blocks (inferred)"| F4
+  D3 -->|"backtest last"| CONC
+  D4 -->|"record every trial"| CONC
+  F3 -->|"PBO of the final pick"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class KEY key
-  class A2,B2,C2,E2,F3 trap
-  class C3,D1,D2,D3,F2,CONC win
+  class A0,A3,B3,C3,E1,E3,E4,F5 trap
+  class C1,C5,D1,D3,D4,D5,E5,F3,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: định nghĩa backtest overfitting của Section 11.5 và lý do nó khó đánh giá. Màu đỏ (`trap`) là chỗ backtest đánh lừa người làm: bảy sin, false discovery của backtest flawless, các alpha "trúng số", sự dễ overfit của walk-forward và sự suy giảm OOS trong Figure 11.1. Màu xanh (`win`) là điều sách khuyên làm. Mũi tên từ một trap không phải lúc nào cũng tới thẳng một node xanh, nhưng đi tiếp theo chiều mũi tên thì sẽ tới. Tránh hết các sin thì tới ②, nơi backtest flawless vẫn mắc false discovery. False discovery dẫn qua hub tới ③ và ④. Các alpha "trúng số" dẫn tới việc chỉ dùng backtest để loại model (node C3) rồi tới các khuyến nghị ở ④. Walk-forward dẫn tới ⑥, nơi CSCV ước lượng PBO (node F2). Figure 11.1 dẫn tới kết luận.
-- Hub nối ② với ③: nó nhận câu hỏi vì sao backtest flawless vẫn sai, và dẫn sang lý do backtest không phải research tool. Node E2 (walk-forward) nối ⑤ với ⑥: nó là lý do sách cần một procedure có ngẫu nhiên hóa, và CSCV là procedure đó. Phép đếm lại 12,870 trong node F1 là ngoài sách. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Node kết luận gộp khuyến nghị 3 và 4 của Section 11.5. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch11-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 1 bảng, và chapter map đủ 6 subgraph, 17 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub: định nghĩa backtest overfitting của Section 11.5 và lý do nó khó đánh giá. Màu đỏ (`trap`) là hiểu lầm hoặc cái bẫy của người làm backtest. Màu xanh (`win`) là điều sách khuyên dùng hoặc khuyên làm, và node kết luận. Phần lớn trap có mũi tên tới điều sách đưa ra để đáp lại. Hai trap không có cách sửa trong chương: ô "Seven sins" dẫn sang ②, vì tránh hết các lỗi đó thì backtest vẫn có lẽ sai, và ô "Long-range serial dependence" được sách để cho Chapter 12. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub là node nối nhiều topic nhất. Nó nhận từ ② ý chuyên gia vẫn mắc overfitting. Nó giải thích vì sao các alpha ở ③ chỉ là những tờ vé số đã trúng, là lý do có sáu khuyến nghị ở ④, có thể dễ dàng xảy ra với walk-forward ở ⑤, và theo tác giả thì gây ra sự suy giảm performance ở ⑥. Ô "4 record every backtest" ở ④ là cầu nối sang ⑥, vì $N$ lần thử được ghi lại chính là các cột của ma trận $M$. Ô "Possibly a false discovery" ở ② dẫn tới quy tắc đặc tả model xong rồi mới backtest ở ③, và quy tắc này được nhắc lại thành khuyến nghị 3 và 6 ở ④.
+- Phần của tôi, không phải của sách: cách gom thành sáu topic, chữ trên các cạnh, phép đếm lại 12,870 và node kết luận (gộp khuyến nghị 3 và 4 của Section 11.5). Hai cạnh có chữ "inferred" cũng là của tôi, cùng với hai cạnh "history: one random path" và "most share only winners": sách nêu ý ở cả hai đầu nhưng không tự nối chúng. Sách không nối trực tiếp các lần mô phỏng không được kể ở 11.4 với khuyến nghị 4. Sách cũng không nói thẳng rằng việc lấy mẫu trên các khối của CSCV đáp ứng yêu cầu ngẫu nhiên hóa mà nó nêu cho walk-forward.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1996px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3637px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

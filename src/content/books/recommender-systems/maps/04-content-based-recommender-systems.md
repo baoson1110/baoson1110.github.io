@@ -10,65 +10,111 @@ Số trong tên mỗi subgraph là số section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 340}}}%%
 flowchart TD
   subgraph S1["① Why use item content? (4.1)"]
-    A1["CF ignores item attributes<br/>CB: the user's own ratings + item attributes<br/>other users play little, if any, role"]
-    A2["＋ new item: scored from its attributes<br/>− new user: no history to learn from<br/>− often obvious, little novelty"]
+    A1["CF (Ch 2–3) ignores item attributes,<br/>which would seem rather wasteful"]
+    A2["Content-based (CB): the user's own ratings<br/>+ item attributes; other users play<br/>little, if any, role"]
+    A3["Knowledge-based (Ch 5) also uses attributes,<br/>but the user states requirements<br/>the boundary with CB is not sharp"]
     A1 --> A2
+    A2 -.- A3
   end
+
   HUB{{"User profile = one classifier or regressor<br/>per user, trained on item features,<br/>labels = that user's ratings"}}
-  subgraph S2["② Turn items into word vectors (4.2–4.3.3)"]
+
+  subgraph S2["② Turn items and feedback into training data (4.2–4.3.3)"]
     B1["Offline: extract → clean → learn profile<br/>Online: filter and rank, must be fast"]
-    B2["Fields weighted: title, actor > synopsis<br/>Web pages: keep the main block"]
-    B3["stop-words → stemming → phrases<br/>tf-idf: h = f(x) · log(n / nᵢ)"]
+    B2["Fields are not equally important:<br/>title, actor &gt; synopsis<br/>Web pages: keep the main block"]
+    B3["stop-words → stemming → phrases<br/>tf-idf: h = f(x) · log(n / nᵢ)<br/>idf ignores what the user likes"]
     B4["Feedback: ratings, implicit, text, cases<br/>all become a class label"]
-    B1 --> B2 --> B3
+    B1 --> B2
+    B2 --> B3
     B1 --> B4
   end
+
+  SMALL{{"One user's training set is often small<br/>less data → greater tendency to overfit"}}
+
   subgraph S3["③ Keep only informative words (4.3.4)"]
-    C0["Trap: few documents per user<br/>→ noisy words often cause overfitting"]
-    C1["Select top-k: Gini, entropy (small = good),<br/>χ² (large = good), Dev for numeric ratings<br/>[476] suggests 50–300 words"]
-    C2["Weight softly: g(w) = a − Gini(w)<br/>smaller a → more sensitive"]
-    C0 -->|"fix"| C1 --> C2
+    C0["Noisy words often cause overfitting"]
+    C1["Supervised measures, by rating type:<br/>Gini, entropy (small = good), χ² (large = good)<br/>Dev for numeric ratings"]
+    C2["Select: keep the top-k words<br/>[476] suggests 50–300 words"]
+    C3["Weight softly: g(w) = a − Gini(w)<br/>weak words still help somewhat<br/>smaller a → more sensitive"]
+    C1 -->|"hard cut"| C2
+    C1 -->|"soft version"| C3
+    C0 -->|"reduced by"| C2
   end
+
   subgraph S4["④ Learn the profile (4.4.1–4.4.6)"]
-    D1["kNN with cosine, cost |D_L| × |D_U|<br/>speed-up: cluster D_L into p · s groups<br/>p = 1 → prototype vectors (Rocchio)"]
-    D2["Bernoulli naive Bayes: prior × Π P(xᵢ ∣ class)<br/>K rescales so items can be ranked<br/>Laplacian smoothing avoids zero products"]
+    D0["Learn rating = f(item features)<br/>discrete ratings → classification<br/>numeric ratings → regression"]
+    D1["kNN with cosine, cost |D_L| × |D_U|<br/>speed-up: cluster D_L into p · s groups<br/>p = 1 → prototype vectors (close to Rocchio)"]
+    D2["Bernoulli naive Bayes: prior × Π P(xᵢ ∣ class)<br/>K rescales so items can be ranked<br/>one zero factor → zero product"]
     D3["Rules: keyword set ⇒ Like or Dislike<br/>mined at min support and confidence<br/>predict: average over fired rules"]
-    D4["Ridge: W = (DᵀD + λI)⁻¹ Dᵀy<br/>Lasso (L1) also selects features<br/>linear may beat nonlinear on small data"]
+    D4["Tikhonov (L2): W = (DᵀD + λI)⁻¹ Dᵀy<br/>Lasso (L1) also selects features<br/>linear may beat nonlinear on small data"]
+    D6["SVM: binary ratings, resists overfitting<br/>− decision trees often weak on text<br/>− neural nets not advisable on small data"]
+    D7["Laplacian smoothing (α, β)<br/>no absolute 0 or 1; prior belief<br/>counts more when data are few"]
     D5["Table 4.1: Test-1 ranked above Test-2<br/>book's Bayes and rule slips recomputed<br/>(outside the book)"]
-    D6["SVM popular for binary ratings<br/>− decision trees often weak on text<br/>− neural nets can overfit small data"]
+    D0 --> D1
+    D0 --> D2
+    D0 --> D3
+    D0 --> D4
+    D0 --> D6
+    D2 -->|"fixed by"| D7
     D2 --> D5
     D3 --> D5
   end
-  subgraph S5["⑤ Content-based versus CF (4.4.7, 4.5)"]
-    E1["＋ explains with item features<br/>(fired rules, Bayes factors, Pandora)<br/>＋ off-the-shelf classifiers, small problems"]
-    E2["Trap: overspecialization, low serendipity<br/>Trap: new user, may be worse than CF<br/>(new user: no fix given in this chapter)"]
-  end
-  subgraph S6["⑥ Bridge to CF (4.6)"]
-    F1["Ratings as keywords: John#35;Like<br/>kNN ≈ item-based CF, rules ≈ user-wise rules<br/>approximate mapping, not the converse"]
-    F2["User keywords ⊗ item attributes (Kronecker)<br/>one global model over all users (Ch 8)"]
-  end
-  T(["Takeaway: content-based complements CF<br/>rarely used alone → hybrid systems (Ch 6)"])
 
-  A1 -->|"leads to"| HUB
-  HUB --->|"needs features"| B1
-  B3 --->|"too many words"| C0
-  B4 -->|"labels for"| D1
-  C2 --->|"weighted vectors feed"| D2
-  D5 --->|"rules explain"| E1
-  E2 --->|"fix: combine with CF"| F1
-  F1 --> T
-  F2 --> T
+  subgraph S5["⑤ Content-based versus CF (4.1, 4.4.7, 4.5)"]
+    E0["Only this user's ratings are used<br/>dropping everyone else's data<br/>would seem rather wasteful"]
+    E1["＋ explains with item features<br/>(fired rules, Bayes factors, Pandora)<br/>＋ off-the-shelf classifiers, little engineering"]
+    E4["＋ new item: scored from its attributes,<br/>treated like any other item"]
+    E2["Overspecialization: tends to recommend items<br/>like those already seen → low novelty, serendipity<br/>some systems drop items that are too alike (4.8)"]
+    E3["New user: no history to learn from<br/>may be more severe than in CF<br/>no fix given in this chapter"]
+    E0 --> E4
+    E0 --> E2
+    E0 --> E3
+  end
+
+  subgraph S6["⑥ Bridge to CF (4.6)"]
+    F1["Ratings as keywords: John#35;Like<br/>+ real keywords = a more robust model"]
+    F2["kNN ≈ item-based CF, rules ≈ user-wise rules<br/>approximate mapping, not the converse"]
+    F3["User keywords ⊗ item attributes (Kronecker)<br/>one global model over all users (Ch 8)"]
+    F1 --> F2
+  end
+
+  T(["Takeaway: content-based often complements CF<br/>rarely used alone → hybrid systems (Ch 6)"])
+
+  A2 -->|"learned as"| HUB
+  A2 -->|"cuts both ways"| E0
+  A3 -.->|"case-based: one example"| D1
+  HUB -->|"needs features, labels"| B1
+  HUB -->|"learns from one user"| SMALL
+  HUB -->|"unlike one per user"| F3
+  B4 -->|"rating type picks measure"| C1
+  B4 -->|"labels for"| D0
+  B2 -.->|"weights can be learned"| C3
+  B3 -.->|"add the user's taste"| C3
+  SMALL -->|"raises this risk"| C0
+  SMALL -->|"eased by smoothing"| D7
+  SMALL -->|"eased by λ"| D4
+  SMALL -->|"guides model choice"| D6
+  SMALL -->|"may be more severe"| E3
+  C2 -->|"selected features"| D0
+  C2 -.->|"Lasso does both"| D4
+  C3 -.->|"weights inside cosine"| D1
+  D5 -->|"rules and Bayes explain"| E1
+  D0 -.->|"run on rating keywords"| F2
+  E0 -->|"no longer wasted"| F1
+  E2 -->|"CF peers might reach it"| T
+  F1 -->|"used in some hybrids"| T
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB key
-  class C0,E2 trap
-  class T,E1 win
+  class SMALL,C0,E2,E3 trap
+  class C2,D7,E1,E4,F1,T win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng là ý trung tâm (user profile là một classifier riêng cho từng user). Đỏ là bẫy. Mỗi bẫy có cạnh "fix" đi tới cách khắc phục mà sách nêu, riêng bẫy user mới ghi "no fix given" vì chương không nêu cách khắc phục. Xanh lá là điểm mạnh và kết luận.
-- **Nút nối nhiều topic nhất.** Nút HUB nối động lực ở ① với pipeline ở ②. Nút "Table 4.1" ở ④ gom ví dụ Bayes và rule rồi dẫn sang phần giải thích ở ⑤. Bẫy overspecialization và user mới ở ⑤ dẫn sang cầu nối CF ở ⑥ và kết luận hybrid.
-- **Kiểm tra hiển thị.** Trang được render bằng Mermaid 11.4.1 và KaTeX 0.16.9 (hai phiên bản ghim trong build script), trong in-app browser (Chromium) ở 1280×800 với cả nền sáng lẫn nền tối, và ở 375px. Kết quả: 0 lỗi KaTeX, cả hai sơ đồ mermaid đều render, trang không có scroll ngang. Từng SVG được xem riêng ở kích thước gốc. Chapter map được xem từng phần trong khung cuộn. Ở 375px mọi hình vừa khung, nhưng chữ trong Hình 1, 6 và 7 quá nhỏ để đọc nếu không phóng to, còn Bảng 3 và Bảng 6 phải cuộn ngang. Trang đã publish được mở trong Chrome, và đã xem một công thức, một SVG và chapter map ở đó.
+- **Màu.** Vàng là ý trung tâm: user profile là một model riêng cho từng user. Đỏ là chỗ content-based gặp khó. Mỗi ô đỏ có mũi tên tới cách sách xử lý, trừ hai ô ở ⑤. Ô "Overspecialization" ghi cách xử lý của §4.8 ngay trong ô: có hệ thống chủ động lọc bỏ item quá giống nhau để tăng serendipity. Ô "New user" ghi "no fix given in this chapter" vì chương không nêu cách khắc phục. Xanh lá là cách khắc phục, điểm mạnh và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Nút nối nhiều topic nhất.** Ô đỏ "One user's training set is often small" là hệ quả của việc mỗi user có một model riêng. Nó dẫn tới việc bỏ từ nhiễu ở ③, smoothing, số hạng $\lambda$ và cách chọn model ở ④, rồi tới khó khăn với user mới ở ⑤. Ô "Only this user's ratings are used" ở ⑤ tách thành một điểm mạnh và hai điểm yếu, và phần rating bị bỏ phí được dùng lại ở ⑥.
+- **Phần của tôi, không phải của sách.** Cách gom thành sáu topic là của tôi. Việc gom các chỗ sách nhắc đến overfitting về một ô chung cũng là của tôi: §4.3.4 nói thẳng dữ liệu của một user thường ít, còn §4.4.3.1, §4.4.5, §4.4.6 và §4.5 nói về overfitting hoặc tập train nhỏ ở từng chỗ riêng. Cạnh từ "Overspecialization" tới kết luận cũng là cách tôi nối: sách nói CF có thể gợi ý được những item như vậy nhờ peer group, và nói hybrid kết hợp ưu điểm của cả hai, nhưng không nói thẳng rằng hybrid khắc phục overspecialization. Phần tính lại Table 4.1 được ghi "outside the book" ngay trong ô.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 7 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2495px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4990px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

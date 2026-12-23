@@ -10,85 +10,117 @@ Số trong ngoặc ở tên mỗi subgraph là số section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
   subgraph S1["① What to evaluate (opening)"]
+    A3["First challenge: quants are secretive<br/>yet most answered the author's questions"]
     A1["Goal 1: understand the strategy<br/>which risks it takes, where returns come from"]
-    A2["Goal 2: judge the people<br/>can they build, improve, redesign 'engines'?"]
-    A1 --> A2
+    A2["Goal 2: judge the people<br/>can they build, improve and renew strategies?"]
   end
 
-  HUB{{"Perhaps the most central question:<br/>why believe this team and strategy are likely<br/>to make money in the future? = the edge"}}
+  HUB{{"Perhaps the most central question: what edge?<br/>why believe this team, with this strategy,<br/>is likely to make money in the future?"}}
 
   subgraph S2["② Gather information (12.1)"]
-    B1["Scharff's three tools (The Interrogator):<br/>build trust · domain knowledge<br/>organised information"]
-    B2["Trust: never discuss what other quants do<br/>Knowledge: the book is the quant's 'menu'<br/>ask which items were chosen, and why"]
-    B3["Organised records: ask every 3 months<br/>research list → production; a module not<br/>on the list could be sloppiness"]
-    B1 --> B2 --> B3
+    B1["Scharff's three tools<br/>(The Interrogator)"]
+    B2["Trust: never discuss<br/>what other quants do"]
+    B3["Domain knowledge: the book is the quant's<br/>menu; ask which items, and why"]
+    B4["Organised records: ask every 3 months<br/>research list to production; a module<br/>not on the list could be sloppiness"]
+    B1 --> B2
+    B1 --> B3
+    B1 --> B4
   end
 
   subgraph S3["③ Question the strategy (12.2)"]
-    C1["Six components of the investment process<br/>closely parallel the black box (Ch 2–9)<br/>sample questions for each (Bảng 1)"]
-    C2["'Proprietary' is not accepted at once<br/>quants generally should not hide<br/>which menu items they chose"]
-    C3["Return history = the strategy's footprint<br/>should corroborate the story<br/>(trend following, 6-month holding)"]
-    C1 --> C2 --> C3
+    C1["Six components of the investment process<br/>closely parallel the black box (Ch 3–9)<br/>sample questions for each (Bảng 1)"]
+    C2["A claim of secrecy is not accepted at once<br/>quants generally should not hide<br/>which menu items they chose"]
+    C3["Return history = the strategy's footprint<br/>should corroborate the answers<br/>(trend following, 6-month holding)"]
+    C1 -->|"if refused"| C2
+    C1 -->|"checked against"| C3
   end
 
   subgraph S4["④ Judge the skill (12.3)"]
-    D1["Dig deep into details in a few areas<br/>what they do AND why they do it<br/>(why a 10% stop, not 5% or 50%? 12.4)"]
-    D2["Trader A vs B: 0.01% more per dollar traded<br/>→ 10% becomes 12% a year<br/>= 20% (10M USD) more profit"]
-    D3["Tiny predictability → small decisions<br/>matter; trend futures tend to lose up to<br/>70% of the time · a Ph.D. is no sign of skill"]
-    D4["Flaw: details less likely to be revealed<br/>(knowhow; investor needs experience)<br/>fix: thoroughness + information management"]
-    D1 --> D2 --> D3 --> D4
+    D5["Judgment pervades every strategy: want good<br/>training, live experience, care, humility<br/>a Ph.D. is no sign of skill"]
+    D1["Dig deep into details in a few areas:<br/>what they do AND why they do it<br/>good there → more likely good elsewhere"]
+    D2["Success very commonly lies in many details<br/>Trader A vs B: 0.01% more per dollar traded<br/>→ 12% instead of 10% a year"]
+    D3["Markets are only slightly predictable:<br/>small decisions can matter a lot<br/>trend futures tend to lose up to 70% of the time"]
+    D4["Flaw: details less likely to be revealed,<br/>and judging them takes experience<br/>fix for non-quants: thoroughness, good records"]
+    D5 -->|"handy way to test it"| D1
+    D1 -->|"because"| D2
+    D1 -->|"because"| D3
+    D1 -->|"weak point"| D4
   end
 
   subgraph S5["⑤ Where is the edge? (12.4)"]
-    E1["Edge = what puts the odds in the PM's favour<br/>intrinsic, not comparative<br/>must be sustainable as competition grows"]
-    E2["Source 1, process (most common): for quants<br/>most often research and/or data; most models<br/>decay · knee-jerk reactions can ruin it"]
-    E3["Source 2, no competition: margins compress<br/>undiscovered niche = among most fleeting<br/>fix: ask why (hard to enter vs undiscovered)"]
-    E4["Source 3, structural: usually created and<br/>removed by regulation (NYMEX pit trader)<br/>ECN rebates may dwindle"]
-    E1 --> E2 --> E3 --> E4
+    E2["Process (most common source)<br/>for quants most often research and/or data<br/>most models decay, so research must go on"]
+    E3["No competition: margins get compressed<br/>undiscovered niche = among most fleeting<br/>fix: ask why competition is lacking"]
+    E4["Structural (least common): usually created<br/>and removed by regulation<br/>NYMEX pit trader, ECN rebates"]
+    E5["Knee-jerk reactions to losses can often<br/>ruin any edge<br/>fix: good monitoring tools, no panic"]
+    E6["Data edge: exclusive access, or better<br/>collecting, cleaning, storing<br/>a lasting one is hard to find"]
+    E1["Will it last? Odds can turn as the world<br/>changes or competition grows, unless the<br/>trader evolves with it"]
+    E2 -->|"threatened by"| E5
+    E2 -->|"models decay"| E1
+    E5 -->|"tests durability"| E1
+    E3 -->|"rivals arrive"| E1
+    E4 -->|"rules change"| E1
+    E2 -->|"one form"| E6
   end
 
   subgraph S6["⑥ Check integrity (12.5)"]
-    F1["Trust, but verify: background, education,<br/>references (seek ones not provided)<br/>judge the quant as a fiduciary"]
-    F2["Details test honesty too (as in ④):<br/>alibi, Harvard Ph.D. follow-ups<br/>weak answers are enough to say no"]
-    F3["Easy 'no', hard 'yes': a track record<br/>should never be sufficient (Madoff, 2008)<br/>fix: good answers to good questions"]
-    F1 --> F2 --> F3
+    F1["Trust, but verify: judge as a fiduciary<br/>background, education, references<br/>(seek ones the manager did not provide)"]
+    F2["Details test honesty too:<br/>alibi, Harvard Ph.D. follow-ups<br/>weak answers are enough to say no"]
+    F3["Long track record: should never be enough<br/>(Madoff never answered questions)"]
+    F4["Easy no, hard yes: good answers to good<br/>questions matter more than a long record"]
+    F1 --> F2
+    F1 --> F3
+    F2 --> F4
+    F3 -->|"fixed by"| F4
   end
 
   subgraph S7["⑦ Fit into a portfolio (12.6)"]
-    G1["Alpha types: trend, reversion, technical<br/>sentiment, value/yield, growth, quality<br/>quant trend ≈ discretionary trend (likely)"]
-    G2["Bet structure (Ch 3): relative MR prone<br/>to losses when relationships change<br/>single-instrument MR frequently benefits"]
-    G3["Horizon: long tends to be streakier, more<br/>capacity; short tends to be very consistent<br/>but small · universe matters less in stress"]
-    G1 --> G2 --> G3
+    G0["Diversify across three kinds of exposure<br/>much like the Ch 3 taxonomy<br/>author: universe matters far less in stress"]
+    G1["Alpha types: trend, reversion, technical<br/>sentiment, value/yield, growth, quality<br/>quant trend likely moves with human trend"]
+    G2["Bet structure: relative mean reversion prone<br/>to losses when relationships change<br/>single-instrument one frequently benefits"]
+    G3["Horizon: long tends to be streakier, holds<br/>more capital; short tends to be very<br/>consistent, holds little"]
+    G0 --> G1
+    G0 --> G2
+    G0 --> G3
   end
 
-  TAKE(["'No secret sauce': improve every area,<br/>little by little · edge comes from<br/>people and/or process (12.7)"])
+  TAKE(["Edge comes from people and/or process (12.7)<br/>'no secret sauce': improve little by little<br/>add vetted quants thoughtfully, diversified"])
 
-  A2 -->|"both serve"| HUB
-  HUB --->|"start by gathering"| S2
-  B3 --->|"organise by component"| S3
-  C3 --->|"then probe skill"| S4
-  D4 --->|"people + process"| S5
-  E4 --->|"skill needs good people"| S6
-  F3 --->|"then allocate"| S7
-  G3 --> TAKE
-  HUB ~~~ B1
-  B3 ~~~ C1
-  C3 ~~~ D1
-  D4 ~~~ E1
-  E4 ~~~ F1
-  F3 ~~~ G1
+  A1 -->|"serves"| HUB
+  A2 -->|"serves"| HUB
+  A3 --->|"overcome with"| B1
+  A1 -->|"studied through"| C1
+  A2 -->|"judged by"| D5
+  HUB -->|"source 1"| E2
+  HUB -->|"source 2"| E3
+  HUB -->|"source 3"| E4
+  B2 -->|"helps quants open up"| C2
+  B3 -->|"menu is no secret"| C2
+  B3 -->|"largely enough to diversify"| G0
+  B4 -->|"helps the non-technical"| D4
+  C1 -->|"one must hold it"| E2
+  D1 -->|"ask why, e.g. 10% stop"| E2
+  D5 -->|"experience usually key"| E2
+  D5 ------>|"skill needs good hands"| F1
+  D1 -->|"same technique"| F2
+  C2 -.->|"Madoff's excuse (inferred)"| F3
+  F4 --->|"if yes, how much?"| G0
+  E6 -.->|"quite similar"| E3
+  D5 -->|"people"| TAKE
+  E2 -->|"process"| TAKE
+  G0 -->|"diversify"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,D1 key
-  class D4,E3,F3 trap
-  class TAKE win
+  class A3,D4,E3,E5,F3 trap
+  class B1,F4,TAKE win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (key) là hai ý mà cả chapter xoay quanh: câu hỏi trung tâm về edge, và mẹo đào sâu vào chi tiết. Đỏ (trap) là chỗ dễ sai: chi tiết ít có khả năng được tiết lộ, edge từ thiếu cạnh tranh chóng tàn, và track record không đủ. Mỗi nút đỏ ghi kèm cách sách xử lý ("fix: …"). Xanh (win) là kết luận "no secret sauce".
-- **Nút nối nhiều chủ đề nhất.** Nút HUB (edge) là thứ mà hai mục tiêu ở ① phục vụ, và ⑤ trả lời trực tiếp. Nút D1 (đào sâu chi tiết) xuất hiện ở ④, được dùng lại ở 12.4 (hỏi vì sao stop 10%) và ở 12.5 (nút F2 ghi "as in ④").
-- **Phần ngoài sách.** Các mũi tên giữa subgraph đi theo thứ tự section của sách; nhãn trên chúng là cách đọc của tôi. Các dòng `~~~` chỉ dùng để xếp bố cục thành một cột và không được vẽ ra. Số chapter "(Ch 2–9)" ở nút C1 là cách ghép của tôi, như ở Bảng 1.
-- **Đã kiểm tra ở đâu.** Trang HTML dựng từ file này được render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong in-app browser của Claude desktop app. Ở desktop 1280×800: 0 lỗi KaTeX, map render thành một cột với đủ tiêu đề subgraph, đã xem từng hình SVG và từng bảng. Ở dark mode: đã xem map, Hình 3 và Hình 4. Ở 375px: năm hình vừa chiều ngang, trang không bị cuộn ngang, ba bảng đọc được (Bảng 2 đã rút từ bốn xuống ba cột cho vừa); đã xem lại cả năm hình, chữ nhỏ nhất vẫn đọc được nhưng khá sát. Map rộng hơn màn hình nên phải cuộn ngang trong khung riêng của nó; chữ trong map giữ nguyên cỡ. Ở Hình 4, đường nối chạy qua hai nhãn tầng PHENOMENON và IMPLEMENTATION, nhưng nhãn có viền nền nên vẫn đọc được. Trang đã publish được mở trong Chrome ở desktop, theme sáng: công thức, Hình 1 và map đều hiển thị; Bảng 2 và map được xem lại ở khung rộng 375px.
+- Màu vàng (`key`) là hai ý mà chapter xoay quanh: câu hỏi trung tâm về edge, và mẹo đào sâu vào chi tiết. Màu đỏ (`trap`) là chỗ cản trở hoặc dễ sai. Mỗi ô đỏ có mũi tên tới cách sách xử lý, hoặc ghi "fix: …" ngay trong ô. Màu xanh (`win`) là cách xử lý hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Ba ô ở ① mở ra ba hướng. Mục tiêu hiểu strategy dẫn sang ③, mục tiêu đánh giá con người dẫn sang ④, còn sự bí mật của quant được vượt qua bằng ba công cụ ở ②. Cả hai mục tiêu cùng phục vụ câu hỏi về edge, và câu hỏi này tách thành ba nguồn edge ở ⑤.
+- Ô "Process" ở ⑤ nhận nhiều topic nhất. Edge từ quy trình phải nằm ở một trong sáu thành phần của ③, thường cần kinh nghiệm mà ④ đánh giá, và được kiểm tra bằng câu hỏi "vì sao" của ô đào chi tiết. Ô đào chi tiết còn được dùng lại ở ⑥ để kiểm tra sự trung thực. Ô "Domain knowledge" ở ② nối thẳng xuống ⑦, vì theo tác giả, biết quant chọn những lựa chọn chính nào phần lớn là đủ để xây một portfolio đa dạng hóa.
+- Phần của tôi (ngoài sách): cách gom thành bảy topic, số chapter "(Ch 3–9)" ở ô sáu thành phần (cách ghép của Bảng 1), và mũi tên ghi "(inferred)". Mũi tên này nối câu trả lời "đó là bí mật" ở 12.2 với việc Madoff nói strategy của mình quá độc quyền để tiết lộ ở 12.5. Sách nêu cả hai ý nhưng không tự nối chúng.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3595px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5728px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

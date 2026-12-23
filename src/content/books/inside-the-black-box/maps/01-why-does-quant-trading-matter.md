@@ -11,24 +11,28 @@ Tên mỗi subgraph ghi vị trí trong sách: "opening" là phần mở đầu 
 flowchart TD
   subgraph S1["① Quants are big (opening)"]
     A1["John: over 1.5bn USD a day, up on 60% of days<br/>Mark's HFT: up nearly 95% of the time<br/>HFT: expects about 200%/yr, little capital"]
-    A2["AUM: over 900bn USD (Oct 2017, HFR)<br/>445bn USD, about 14% of hedge funds (Aurum)<br/>author: here to stay and growing"]
-    A1 --> A2
+    A2["AUM: over 900bn USD (Oct 2017, HFR)<br/>445bn USD (2022, Aurum), about 14% of hedge fund<br/>assets; author: here to stay and growing"]
+    A3["Algo execution 2017: about 70% of equity trading<br/>measures execution only, not quant decisions<br/>est. 22% of hedge funds fully systematic (2021)"]
   end
 
   subgraph S2["② Quants get blamed (opening)"]
-    B1["Big failures 'once every decade or so'<br/>only about 4 datapoints, latest 2010"]
+    B1["Seemingly about once a decade, quant failures cause,<br/>or are blamed for, big market moves<br/>only about 4 datapoints, latest 2010"]
     B2["LTCM 1998: lost nearly 100% of capital<br/>quant failure or human judgment? debatable"]
     B3["Aug 2007 quant liquidation: many lost 10–40%<br/>blamed 'quite fairly'; 1987 'probably unfairly'"]
-    B4["2008 book: big gaps in its logic<br/>2010 Flash Crash: quants 'widely blamed'<br/>2023 oil article: author mocks the claim"]
-    B1 --> B2 --> B3 --> B4
+    B4["2008 book: big gaps in its logic<br/>2010 Flash Crash: quants widely blamed<br/>2023 oil article: author mocks the claim"]
+    B1 --> B2
+    B1 --> B3
+    B1 -->|"also blamed for"| B4
   end
 
   subgraph S3["③ Reply: quants help markets (opening)"]
-    C1["Algo execution 2017: about 70% of equity trading<br/>measures execution only, not quant decisions"]
-    C2["Execution algos typically slice orders small<br/>more liquidity for all: 'almost guaranteed'"]
-    C3["Pairs trade: index buying lifts A's P/E over B's<br/>stat arb sells A, buys B, profits if they converge"]
+    C0["Press: seems mostly negative, but not always<br/>funds praised for steady returns; some experts<br/>argue they improve markets for all"]
+    C2["Execution algos typically slice orders small<br/>more liquidity for all: almost certain, per author"]
+    C3["Pairs trade: index buying likely lifts A's P/E<br/>over B's; stat arb sells A, buys B,<br/>profits if they converge"]
     C4["Limits: not only quants do this<br/>Aug 2007: quants made markets temporarily<br/>less efficient"]
-    C1 --> C2 --> C3 --> C4
+    C0 -->|"via liquidity"| C2
+    C0 -->|"via efficiency"| C3
+    C3 --> C4
   end
 
   HUB{{"What can any investor learn<br/>from a quant's approach? Three lessons"}}
@@ -36,39 +40,46 @@ flowchart TD
   subgraph S4["④ Lesson 1: deep thought (1.1)"]
     D1["Computers need exact instructions<br/>'find cheap stocks': define find, cheap, stocks"]
     D2["Many discretionary traders seem ad hoc<br/>position size: 'whatever seemed reasonable'"]
-    D1 --> D2
+    D1 -->|"not forced to specify"| D2
   end
 
   subgraph S5["⑤ Lesson 2: measure risk, with care (1.2)"]
+    E0["Quants naturally measure all sorts of things,<br/>risk exposures included<br/>potential benefits and a downside"]
     E1["Upside: intentional risk, isolate the edge<br/>e.g. keep net dollar or beta exposure tiny"]
     E2["Downside: false precision,<br/>measurement error, wrong assumptions"]
-    E3["All blowups named: over-reliance on flawed<br/>risk measurement; e.g. LTCM, Russia 1998 (②)<br/>credit debacle 2007–08 'likely avoidable'"]
+    E3["Author: all blowups named trace to over-reliance<br/>on flawed risk measurement; e.g. LTCM, Russia 1998<br/>credit debacle 2007–08 'likely avoidable'"]
     E4["Blame the users, not the models (Katrina)<br/>measure, but don't be seduced into bad actions"]
-    E1 --> E2 --> E3 --> E4
+    E0 --> E1
+    E0 --> E2
+    E2 --> E3
+    E3 --> E4
+    E1 --> E4
   end
 
   subgraph S6["⑥ Lesson 3: discipline (1.3)"]
     F1["Humans plan well, often execute badly<br/>quant shops tend to let tested models run"]
     F2["Disposition effect: discretionary investors<br/>often slow to realize losses, quick on gains"]
     F3["Rule written once, with no pressure<br/>computer applies it every time"]
-    F1 --> F2 --> F3
+    F1 --> F2
+    F2 -->|"fixed by"| F3
   end
 
-  TAKE(["Any decision maker can learn from quants: thoroughness,<br/>careful risk measurement, discipline (1.4)"])
+  TAKE(["Any decision maker can learn from quants:<br/>thoroughness, careful risk measurement,<br/>discipline (1.4)"])
 
-  A2 --->|"not all succeed"| S2
-  B4 --->|"press not always negative"| S3
-  C4 --->|"so what to learn?"| HUB
-  HUB --->|"lesson 1"| S4
-  D2 --->|"lesson 2"| S5
-  E4 --->|"lesson 3"| S6
-  F3 --> TAKE
-  %% invisible links keep the subgraphs in one column (Mermaid 11 and 12)
-  A2 ~~~ B1
-  B4 ~~~ C1
-  HUB ~~~ D1
-  D2 ~~~ E1
-  E4 ~~~ F1
+  A1 --->|"but not all succeed"| B1
+  A2 -->|"size and extremes draw press"| C0
+  B4 -->|"yet not always negative"| C0
+  A3 -->|"algos first built by quants"| C2
+  B3 -.->|"same episode"| C4
+  A1 -.->|"degree of success (1.4)"| HUB
+  B1 -.->|"degree of failure (1.4)"| HUB
+  HUB -->|"lesson 1"| S4
+  HUB -->|"lesson 2"| S5
+  HUB -->|"lesson 3"| S6
+  B2 -->|"LTCM again, as the example"| E3
+  D2 -->|"lesson: be thorough"| TAKE
+  E4 -->|"careful risk measurement"| TAKE
+  F3 -->|"discipline"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -80,8 +91,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "học được gì từ quant" nối phần mở đầu với ba bài học, và node execution algorithm, lý do chính tác giả đưa ra để nói quant có ích cho thị trường. Đỏ (`trap`) là thất bại hoặc điểm yếu: LTCM, đợt quant liquidation 2007, mặt trái của việc đo rủi ro và disposition effect. Xanh (`win`) là cách tác giả trả lời hoặc kết luận.
-- Node nối phần mở đầu với ba bài học là hub: nó nhận mũi tên từ ③ và mở ra bài học thứ nhất ở ④. Mũi tên từ ① sang ② và từ ② sang ③ đi theo các câu chuyển ý của sách ("Not all quants are successful, however" và "though most press coverage … this is not always the case").
-- Ba bài học xếp thành một cột theo thứ tự section của sách (1.1, 1.2, 1.3). Mũi tên "lesson 2" và "lesson 3" chỉ thứ tự đó, không có nghĩa bài học trước dẫn tới bài học sau. Cách xếp này là của tôi (ngoài sách): sách nêu ba bài học như ba câu trả lời song song cho câu hỏi ở hub.
-- LTCM xuất hiện ở hai topic. Node `LTCM 1998` ở ② kể vụ sụp đổ, và node ở ⑤ ghi "(②)" vì Section 1.2 dùng lại LTCM làm ví dụ về việc đo sai rủi ro. Ngoài cách xếp ba bài học, không có node hay mũi tên nào là ngoài sách.
-- Kiểm tra (sau khi xếp lại map thành một cột): chapter map (21 node, 6 subgraph) render không lỗi ở hai nơi, xem trong browser tích hợp của Claude app qua dev server cục bộ. Trên trang HTML build bằng `build_html.py` (Mermaid 11.4.1), tâm của sáu subgraph thẳng hàng tuyệt đối. Trên website (Mermaid 12.4.1, look `neo`), tâm các subgraph lệch dần khoảng 6px mỗi subgraph, tổng cộng khoảng 30px. Một script xác nhận không có mũi tên nào cắt tên subgraph ở cả hai bản. Ở khổ 1280px đã xem bằng mắt toàn bộ map ở light mode, và phần đầu và phần giữa của map ở dark mode (đã reload sau khi đổi); mũi tên và tên subgraph đều thấy rõ. Ở 375px trang không cuộn ngang, còn map rộng hơn khung một chút nên cuộn ngang trong hộp của nó. Phần còn lại của trang không đổi và không được kiểm tra lại lần này. Trang artifact đã publish chưa được mở để xem bằng mắt.
+- Vàng (`key`) là ý nền: hub "học được gì từ quant" mở ra ba bài học, và node execution algorithm, một trong hai lý do tác giả đưa ra để nói quant có ích cho thị trường (lý do kia là efficiency). Đỏ (`trap`) là thất bại hoặc điểm yếu: LTCM, đợt quant liquidation 2007, mặt trái của việc đo rủi ro và disposition effect. Xanh (`win`) là cách tác giả trả lời hoặc kết luận. Đây là chapter lập luận, nên không phải ô đỏ nào cũng có một cách sửa. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Ba bài học toả ra từ hub và cùng đổ về node kết luận, đúng như sách nêu: ba câu trả lời song song cho một câu hỏi, rồi Section 1.4 gom lại. Bản trước xếp ba bài học thành một cột nối đuôi nhau theo thứ tự section; bản này bỏ cách xếp đó.
+- Các node nối nhiều topic nhất. Ô "about once a decade" ở ② toả ra ba nhóm vụ việc, nhận ý "không phải quant nào cũng thành công" từ ①, và cùng ô John–Mark dẫn tới hub, vì Section 1.4 nói quant có điều để dạy là nhờ mức thành công và thất bại có thể xảy ra. Ô "Press" ở ③ nhận hai cạnh: cạnh từ ① nói rằng quy mô lớn cùng những thành công và thất bại cực đoan là lý do quant thường lên báo, còn cạnh từ ② nói rằng báo chí không phải lúc nào cũng tiêu cực. Hai sự kiện xuất hiện ở hai topic: LTCM ở ② được Section 1.2 dùng lại làm ví dụ về đo sai rủi ro ở ⑤, và tháng 8/2007 ở ② cũng là lúc quant làm thị trường kém hiệu quả ở ③.
+- Mọi node và mọi cạnh có nhãn dựa trên một câu của sách. Cách gom thành sáu topic là của tôi. Việc xếp các vụ ở ② dưới ô "about once a decade" cũng là của tôi, vì sách không nói bốn datapoint là những vụ nào. Ô "Algo execution 2017" được đặt ở ① vì nó nói về quy mô, dù trong sách nó đứng ngay trước phần quant có ích cho thị trường.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 23 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2240px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3508px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

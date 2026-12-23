@@ -4,7 +4,7 @@ chapter: 1
 ---
 ## Mermaid diagram: big picture của Chapter 1
 
-Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Thứ tự các topic đi theo mạch lập luận của chapter, không theo thứ tự section: topic ⑤ lấy từ Section 1.6 nhưng đứng trước topic ⑥ (Section 1.3.2–1.3.3).
+Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Thứ tự các topic đi theo mạch lập luận của chapter, không theo thứ tự section: topic ⑤ lấy từ Section 1.6 nhưng đứng trước topic ⑥ (Section 1.3.2–1.3.3, thêm một câu trả lời của Section 1.6).
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
@@ -12,8 +12,9 @@ flowchart TD
   subgraph T1["① Why this book (1.1)"]
     A1["Investment books largely fall in two kinds:<br/>elegant math for a world that does not exist,<br/>or overfit models with no rigorous theory"]
     A2["Three motivations: bridge academia and industry,<br/>make finance serve a purpose,<br/>show how complex ML in investing is"]
-    A3["Author's forecast: firms using off-the-shelf ML<br/>will lose money to better ML solutions"]
-    A1 --> A2 --> A3
+    A3["Author's fear: firms turning quantamental<br/>use ML the wrong way. Forecast: off-the-shelf ML<br/>will lose money to better ML solutions"]
+    A1 -->|"answered by motivation 1"| A2
+    A2 -->|"motivation 3"| A3
   end
 
   H{{"Thesis: financial ML is a subject in its own right,<br/>related to but separate from standard ML (1.1)"}}
@@ -29,33 +30,44 @@ flowchart TD
     C1["Alone the odds are stacked against you:<br/>one true strategy takes almost as much effort<br/>as a hundred"]
     C3["Model: Berkeley Lab and other<br/>U.S. National Laboratories,<br/>discoveries as team efforts"]
     C2["Research factory: each quant specialises<br/>in one task, keeps a holistic view<br/>→ discoveries at a predictable rate"]
-    C1 --> C3 --> C2
+    C1 -->|"fixed by"| C2
+    C3 -->|"inspires"| C2
   end
 
   subgraph T4["④ Production chain (1.3.1)"]
-    D1["Gold analogy. Author: the only true alpha left<br/>is microscopic; finding it needs<br/>capital-intensive industrial methods"]
-    D2["Six stations: data curators → feature analysts<br/>→ strategists → backtesters → deployment<br/>→ portfolio oversight"]
+    D0["Macroscopic alpha, found with simple tools:<br/>an individual's chance of finding it<br/>is quickly converging to zero"]
+    D1["Author: the only true alpha left is microscopic<br/>(gold analogy); finding it needs<br/>capital-intensive industrial methods"]
+    D2["Six stations, in the book's order: data curators,<br/>feature analysts, strategists, backtesters,<br/>deployment team, portfolio oversight"]
     D3["Strategist: features may come from a black box,<br/>the strategy is developed in a white box:<br/>a theory of who loses money to us and why"]
+    D5["Backtester: discards bad models, does not<br/>improve them (Ch 11); counts the trials<br/>it took to distill the strategy"]
     D4["Lifecycle: embargo → paper trading → graduation<br/>→ re-allocation → decommission<br/>allocation in general follows a concave function"]
-    D1 --> D2 --> D3 --> D4
+    D0 --> D1
+    D1 --> D2
+    D2 --> D3
+    D2 --> D4
+    D3 -->|"submits prototype"| D5
   end
 
   subgraph T5["⑤ Why ML: doubts answered (1.6)"]
-    F0["The book is agnostic about the ML algorithm:<br/>the shared problems of financial modelling<br/>need approaches of their own"]
     F1["Next wave of automation: judgment calls,<br/>not rule-following. Machines decide on facts<br/>and leave logs to inspect"]
+    F6["ML learns patterns in a high-dimensional space<br/>without being specifically directed"]
     F3["Humans are at a disadvantage against ML, yet<br/>it is possible the best results combine both<br/>(quantamental; meta-labeling, Ch 3)"]
     F2["Econometrics' essential tool is linear regression;<br/>author doubts it can grasp 21st-century finance.<br/>ML does not replace theory, it guides it"]
-    F4["Objection: ML algorithms are black boxes"]
-    F5["Reply: white boxes to those who know them;<br/>mistrust comes from not understanding,<br/>the remedy is education"]
-    F0 --> F1 --> F3 --> F2 --> F4 --> F5
+    F5["Objection: ML algorithms are black boxes. Reply:<br/>transparent, well-defined pattern recognition;<br/>mistrust comes from not understanding it"]
+    F1 --> F3
+    F6 --> F3
+    F6 --> F2
+    F6 -.-> F5
   end
 
-  subgraph T6["⑥ ML is no panacea (1.3.2–1.3.3)"]
+  subgraph T6["⑥ ML is no panacea (1.3.2–1.3.3, 1.6)"]
+    F0["The book is agnostic about the ML algorithm:<br/>the shared problems of financial modelling<br/>need approaches of their own"]
     E3["Misused, ML confuses flukes with patterns;<br/>low signal-to-noise all but ensures careless<br/>users produce false discoveries faster"]
     E1["Belief the author rejects: the secret<br/>is one extremely complex ML algorithm"]
     E2["A successful strategy needs six components:<br/>data, software, hardware, math,<br/>meta-strategies, overfitting (Table 1.1)"]
-    E4["Table 1.2: ten common pitfalls,<br/>each with a solution and its chapters"]
-    E3 --> E1 --> E2 --> E4
+    E4["Table 1.2: ten common pitfalls, from Sisyphus<br/>(1) to backtest overfitting (10), each with<br/>a solution and its chapters"]
+    E1 -->|"author's answer"| E2
+    E3 -->|"solutions listed in"| E4
   end
 
   subgraph T7["⑦ Backtest overfitting (1.3.2.6, 1.6)"]
@@ -63,38 +75,48 @@ flowchart TD
     G2["Arguably the most important open problem<br/>in all of mathematical finance"]
     G3["ML's flexibility makes it a constant threat:<br/>shorter datasets, lower signal-to-noise,<br/>no controlled experiments"]
     G4["Every backtest is overfit to some extent:<br/>learn to quantify by how much (Ch 11–15).<br/>Always ask how you may be overfitting"]
-    G1 --> G2 --> G3 --> G4
+    G1 --> G4
+    G2 --> G4
+    G3 --> G4
   end
 
   Z(["A research manual for teams, not individuals:<br/>the factory plan and its stations (1.2.2).<br/>For investment professionals strong in ML (1.4)"])
 
-  A3 -- "leads to the thesis" --> H
-  H -- "one critical mistake" ---> T2
-  H -- "what makes it distinct" ----> T5
-  B3 -- "book's answer" ---> T3
-  C2 -- "stations of the factory" ----> T4
-  F5 -- "despite advantages, no panacea" ---> T6
-  E4 -- "pitfall 10" ----> T7
-  D4 -- "the factory plan" --> Z
-  G4 -- "what the book teaches" --> Z
-  H ~~~ B1
-  B3 ~~~ C1
-  C2 ~~~ D1
-  H ~~~ F0
-  F5 ~~~ E3
-  E4 ~~~ G1
+  A3 -->|"leads to the thesis"| H
+  A3 -.->|"same quantamental move"| F3
+  H -->|"its projects usually fail"| B2
+  H -->|"needs its own approaches"| F0
+  H -->|"errors ML experts make"| E4
+  H -->|"hard for ML, e.g. overfitting"| G3
+  B2 -->|"why it backfires"| C1
+  B3 -->|"fixed by"| C2
+  B3 -.->|"overfit false positive"| G1
+  C2 -->|"stations of the factory"| D2
+  C2 -.->|"component: meta-strategies"| E2
+  D0 -.->|"tools like econometrics"| F2
+  D1 -->|"needs heavy ML tools"| F6
+  D3 -.->|"features first, then theory"| F2
+  D5 -->|"assesses overfitting probability"| G4
+  F6 -->|"flexibility has a dark side"| E3
+  E3 -.->|"same flexibility, same noise"| G3
+  E2 -->|"component: overfitting"| G1
+  E4 -->|"pitfall 10"| G4
+  D2 -->|"the stations taught"| Z
+  F0 -->|"the book's main focus"| Z
+  G4 -->|"what the book teaches to quantify"| Z
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class H key
-  class A1,A3,B2,B3,E1,E3,F4,G1,G2,G3 trap
+  class A1,A3,B2,B3,E1,E3,G1,G2,G3 trap
   class C2,E4,F5,G4,Z win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là thesis của chapter. Màu đỏ (`trap`) là điều đi sai hoặc cản đường: một cách tổ chức thất bại, một niềm tin mà tác giả bác bỏ, một lời phản đối, hoặc một vấn đề còn mở. Màu xanh (`win`) là điều tác giả đưa ra để trả lời.
-- Thesis là node nối nhiều topic nhất. Từ đó map chia hai nhánh. Nhánh ② → ③ → ④ nói về cách tổ chức research. Nhánh ⑤ → ⑥ → ⑦ nói về lý do dùng ML và điều đi sai khi dùng nó. Hai nhánh gặp lại ở node kết luận.
-- Mỗi cạnh nối hai topic dựa trên một câu của sách, còn cách chia hai nhánh là của tôi. Cạnh từ thesis tới ⑤ dựa trên câu trả lời "Why don't you discuss specific ML algorithms?". Cạnh ③ → ④ dựa trên câu của Section 1.2.2 nói sách dạy cách dựng research factory và các station trên dây chuyền của nó. Cạnh ⑤ → ⑥ dựa trên câu mở đầu Section 1.3.3. Các liên kết `~~~` trong code chỉ để sắp layout, không được vẽ ra.
-- Test: file này được build thành `ch01-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 5 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 7 subgraph, 29 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là thesis của chapter. Màu đỏ (`trap`) là điều đi sai hoặc cản đường: một cách tổ chức thất bại, một niềm tin mà tác giả bác bỏ, một nỗi lo về cách dùng ML, hoặc một vấn đề còn mở. Màu xanh (`win`) là điều tác giả đưa ra để trả lời. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Thesis nối nhiều topic nhất. Nó dẫn tới ② vì project của financial ML thường thất bại, tới hai ô ở ⑥ vì ML expert mắc lỗi riêng trên dữ liệu tài chính và các vấn đề chung cần cách tiếp cận riêng, và tới ⑦ vì backtest overfitting là ví dụ mà sách nêu ngay cạnh thesis. Ô "Research factory" ở ③ nhận cách sửa cho Sisyphus paradigm, rồi dẫn sang các station ở ④ và sang component meta-strategies ở ⑥. Ô "ML learns patterns in a high-dimensional space" ở ⑤ là gốc của hai câu trả lời trong ⑤, và sự linh hoạt của ML cũng là nguồn của cái bẫy ở ⑥.
+- Mạch chính có hai nhánh. Nhánh ② → ③ → ④ nói về cách tổ chức research. Nhánh ⑤ → ⑥ → ⑦ nói về lý do dùng ML và điều đi sai khi dùng nó. Hai nhánh nối với nhau ở nhiều chỗ: false positive của ② gần với ý false discovery của ⑦, microscopic alpha ở ④ cần ML ở ⑤, và backtester ở ④ đánh giá xác suất overfitting của ⑦. Cả hai gặp lại ở node kết luận.
+- Phần của tôi, không phải của sách: cách chia topic và chia hai nhánh, cạnh từ ô "Author's fear" tới thesis (sách đặt hai ý trong cùng một đoạn, không viết "vì vậy"), và cạnh "features first, then theory" (sách nói ý này ở cả Section 1.3.1.3 và 1.6 nhưng không tự nối chúng). Ba cạnh nét đứt khác cũng là cách tôi nối. "Overfit false positive" nối false positive của ví dụ 50 PhD ở Section 1.2.1 với câu về false discovery ở Section 1.3.2.6. "Same flexibility, same noise" nối hai chỗ sách nói về sự linh hoạt của ML và signal-to-noise ratio thấp, ở Section 1.3.3 và 1.6. Cạnh không nhãn từ ô "ML learns patterns in a high-dimensional space" tới ô "Objection" chỉ cho biết cả hai cùng nói về việc nhận diện pattern, vì câu trả lời của sách về black box không dựa vào ý nhiều chiều. "Black box" ở ô "Strategist" và ở ô "Objection" là hai chỗ dùng khác nhau, nên hai ô đó không có cạnh nối.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 7 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2845px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5417px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

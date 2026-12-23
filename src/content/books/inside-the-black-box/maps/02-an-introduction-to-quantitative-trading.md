@@ -12,61 +12,93 @@ flowchart TD
   subgraph S1["① Is the black box opaque? (opening)"]
     O1["Press and Swensen (views the author rejects):<br/>complex, secretive formulas; Swensen:<br/>we simply don't know what they're doing"]
     O2["Author: for the most part a clear box;<br/>he argues the true black box<br/>is the human mind"]
-    O3["Stat arb: similar stocks that diverge<br/>are likely to converge; the quant can define<br/>'similar' and 'divergence'"]
-    O1 --> O2 --> O3
+    O3["Stat arb, a simple premise: similar stocks<br/>that diverge are likely to converge again"]
+    O4["What is similar, what is a divergence?<br/>pairs trader: frequently no consistent answer<br/>quant: has likely researched it in detail"]
+    O1 -->|"author's reply"| O2
+    O2 -->|"example"| O3
+    O3 --> O4
   end
 
   HUB{{"How, not what: quants rarely differ in what<br/>a strategy does, almost always in how it is<br/>conceived and implemented (2.1)"}}
 
   subgraph S2["② What makes a quant (2.1)"]
     Q1["Systematic, alpha-seeking strategy<br/>specified by exhaustive research;<br/>alpha defined better in Ch 3"]
-    Q2["Test: selection AND sizing usually systematic<br/>= quant; either one by a human<br/>as routine = not a quant"]
+    Q2["Test on a full spectrum: who usually decides<br/>selection AND sizing? Both systematic = quant;<br/>either one by a human as routine = not"]
     Q3["Quasi-quants (growing): screen then human picks;<br/>human picks, computer optimizes;<br/>computer picks, human allocates"]
-    Q1 --> Q2 --> Q3
+    Q1 --> Q2
+    Q2 -->|"partly systematic"| Q3
   end
 
-  subgraph S3["③ Where humans stay (2.1)"]
-    H1["Design: ideas, research, build systems,<br/>curate ML data; judgment, good or bad,<br/>is multiplied as the computer repeats it"]
-    H2["Garbage in, garbage out: news the model<br/>can't process; a naive model might<br/>short Merrill after the 2008 merger"]
-    H3["Overrides: remove the name from the universe;<br/>many cut leverage after 9/11;<br/>the 'panic button' (2.3)"]
-    H1 --> H2 --> H3
+  subgraph S3["③ Where humans stay (2.1, 2.3)"]
+    H1["Almost never any attempt to remove humans:<br/>they conceive and research the strategy,<br/>design and build the system"]
+    H2["Fundamental decisions drive behavior from then on;<br/>judgment, good or bad, is multiplied<br/>as the computer repeats it"]
+    H3["Once live, human judgment is generally<br/>limited day to day; emergency overrides<br/>and usually a 'panic button' (2.3) remain"]
+    H4["Garbage in, garbage out: news the model<br/>can't process; a naive model might<br/>short Merrill after the 2008 merger"]
+    H5["Remove the name from the universe;<br/>some shops do so at the first credible rumor,<br/>others never"]
+    H6["Markets appear too risky: many reserve the<br/>right to cut size and leverage<br/>(after 9/11, later back to normal)"]
+    H1 --> H2
+    H1 --> H3
+    H3 -->|"most common reason"| H4
+    H3 --> H6
+    H4 -->|"fixed by"| H5
   end
 
   subgraph S4["④ The live system (2.2)"]
-    M1["Alpha + Risk + Transaction Cost models<br/>feed Portfolio Construction, which<br/>interacts with Execution (Exhibit 2.1)"]
-    M2["Target minus current portfolio = trades<br/>(Exhibit 2.2: Bund short 10% to 25%,<br/>so sell short 15%)"]
-    M3["By no means universal: modules missing,<br/>merged, or fed back (execution data<br/>improve the transaction cost model)"]
-    M1 --> M2 --> M3
+    M1["Exhibit 2.1, production only: decides which<br/>securities to buy and sell, how much, when<br/>structure for the rest of the book"]
+    MA["Alpha model: predicts instruments<br/>to generate returns"]
+    MR["Risk model: limits exposures unlikely to<br/>generate returns but that could drive losses"]
+    MT["Transaction cost model: cost of moving to<br/>the new portfolio; helps set turnover;<br/>may exceed a small, short trend's profit"]
+    MP["Portfolio construction: balances the three<br/>target minus current portfolio = trades<br/>(Bund short 10% to 25%: sell short 15%)"]
+    ME["Execution: does the trades efficiently, at low<br/>cost, given urgency and liquidity"]
+    MX["By no means universal: modules missing,<br/>merged, or fed back (execution data<br/>improve the transaction cost model)"]
+    M1 --> MA
+    M1 --> MR
+    M1 --> MT
+    M1 -->|"variants"| MX
+    MA --> MP
+    MR --> MP
+    MT --> MP
+    MP -->|"interact, both ways"| ME
   end
 
   subgraph S5["⑤ Fed by data, driven by research (2.2)"]
-    D1["Data: accurate inputs, the 'lifeblood';<br/>a trend follower usually needs price data"]
+    D1["Data, the lifeblood: without accurate data<br/>a black box is inert and useless<br/>(trend follower: usually price data)"]
     D2["Research: testing or simulation;<br/>shows whether and how a strategy works;<br/>each module usually needs a great deal"]
     D3["Exhibit 2.3, the black box revealed:<br/>Research frames all five modules,<br/>Data flows in"]
-    D1 --> D2 --> D3
+    D1 -->|"makes possible"| D2
+    D1 --> D3
+    D2 --> D3
   end
 
-  C1(["Quants are perhaps not so mysterious:<br/>ideas any observer might have,<br/>tested on market data, run with discipline"])
-  C2(["Part Two dissects each module (Ch 3–9),<br/>not only the alpha model"])
+  C1(["Quants are perhaps not so mysterious (2.3):<br/>ideas any observer might have,<br/>tested on market data, run with discipline"])
+  C2(["Other parts deserve understanding too (2.3)<br/>Part Two dissects each module (Ch 3–9)"])
 
-  O3 -- "illustrates" --> HUB
-  HUB -- "made precise by" ---> S2
-  S2 -. "exceptions: emergency overrides" ..-> S3
-  S3 -- "humans design and build" --> S4
-  S4 -- "omits data, research" --> S5
-  S5 -- "sheds light on" --> C1
-  C1 --> C2
+  O4 -->|"illustrates"| HUB
+  O4 -.->|"such decisions"| H2
+  O2 -.->|"same answer in 2.3"| C1
+  HUB --->|"what makes a quant"| Q1
+  HUB -->|"tested, not assumed"| D2
+  Q2 -.->|"overrides allowed"| H3
+  Q3 -..->|"use some of these tools"| M1
+  H1 -->|"humans build it"| M1
+  M1 ---->|"omits data and research"| D1
+  M1 -->|"imposes discipline"| C1
+  MA -.->|"tends to get most attention"| C2
+  D2 -->|"ideas checked on data"| C1
+  D3 -->|"opened block by block"| C2
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,M1 key
-  class O1,H2 trap
-  class H3,C1 win
+  class O1,H4 trap
+  class O2,H5,C1 win
 ```
 
 **Cách đọc:**
 
-- Màu: vàng (`key`) là ý mà phần còn lại dựa vào: luận điểm "cách làm, không phải việc làm" và cấu trúc năm module của Exhibit 2.1. Đỏ (`trap`) là quan điểm hoặc vấn đề mà chapter trả lời: cách báo chí mô tả quant, và model ra quyết định trên thông tin nó không xử lý được. Xanh (`win`) là câu trả lời hoặc kết luận: các lần override của con người, và kết luận rằng quant có lẽ không bí ẩn như người ta nghĩ.
-- Node nối nhiều topic nhất là hub "How, not what": ví dụ statistical arbitrage dẫn tới nó, và nó được làm rõ bằng phép thử selection và sizing. Subgraph ③ nối phép thử quant với hệ thống mà con người thiết kế. Các mũi tên giữa subgraph đi theo trình tự lập luận của chapter, không phải quan hệ nhân quả. Ý ở hai đầu mỗi mũi tên là của sách, còn việc nối chúng và nhãn trên mũi tên là của tôi (ngoài sách). Riêng nhãn "exceptions: emergency overrides" lấy từ câu của sách về phép thử quant.
-- Kiểm tra: diagram này (18 node, 5 subgraph), hai sơ đồ mermaid nhỏ và 8 công thức LaTeX render không lỗi với Mermaid 11.4.1 và KaTeX 0.16.9, trong browser tích hợp của Claude app (trang chạy qua một http server cục bộ, chưa phải artifact đã publish). Ở khổ 1280px, light mode: Hình 1–4 được xem từng hình bằng mắt, và diagram được xem từng subgraph ở kích thước thường, tên subgraph và nhãn mũi tên không đè nhau. Dark mode (đã reload sau khi đổi): xem Hình 1, Hình 3 và subgraph ③–④ của diagram, chữ và mũi tên đều thấy rõ. Hình 2 và Hình 4 chưa được xem ở dark mode. Khổ điện thoại (375px): trang không cuộn ngang, Bảng 1, 2, 4 và Hình 1, 2, 3 được xem bằng mắt. Hình 4 và Bảng 3 chưa được xem ở khổ này. Các bảng đọc được, nhưng chữ trong Hình 1 và Hình 3 khá nhỏ ở khổ này. Diagram rộng hơn khung nên phải cuộn ngang trong hộp của nó.
+- Màu: vàng (`key`) là hai ý mà phần còn lại dựa vào, gồm luận điểm "cách làm, không phải việc làm" (hub) và cấu trúc của Exhibit 2.1 ở ④. Đỏ (`trap`) là quan điểm hoặc vấn đề mà chapter trả lời: cách báo chí và Swensen mô tả quant, và model ra quyết định trên thông tin nó không xử lý được. Mỗi ô đỏ có mũi tên tới câu trả lời hoặc cách sửa màu xanh (`win`). Ô kết luận cũng màu xanh. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Node nối nhiều topic nhất là ô "Exhibit 2.1" ở ④. Con người ở ③ xây ra nó, quasi-quant ở ② dùng một phần công cụ của nó, nó bỏ qua data và research ở ⑤, và nó áp đặt kỷ luật cho kết luận. Hub nhận ví dụ statistical arbitrage từ ①, rồi dẫn tới định nghĩa quant ở ② và tới research ở ⑤. Ô "What is similar" ở ① còn nối sang ③, vì sách coi hai câu hỏi đó là một phần nhỏ của các quyết định nền tảng do con người đưa ra.
+- Ở ④, ba module alpha, risk và transaction cost song song với nhau và cùng đi vào portfolio construction. Cạnh "interact, both ways" gộp hai mũi tên ngược chiều của Exhibit 2.1 thành một.
+- Ý ở hai đầu mỗi cạnh là của sách. Năm thứ là của tôi (ngoài sách): cách gom thành năm topic, việc nối luận điểm "how, not what" với câu định nghĩa quant đứng ngay trước nó ở Section 2.1 (cạnh "what makes a quant"), nhãn "partly systematic" cho ba kiểu quasi-quant, việc nối luận điểm ở Section 2.1 với câu về research ở Section 2.3 (cạnh "tested, not assumed"), và việc nối câu trả lời "clear box" ở phần mở đầu với kết luận ở Section 2.3 (cạnh "same answer in 2.3"). Sách chỉ gọi quasi-quant là "nửa quant" và không đặt từng kiểu vào một vị trí trên phổ. Theo phép thử của sách, trader để con người trả lời một trong hai câu hỏi như quy trình chuẩn thì không phải quant.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 26 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1812px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3511px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

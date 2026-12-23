@@ -12,64 +12,92 @@ flowchart TD
   H{{"Phasic dopamine appears to convey TD errors<br/>δ_t−1 = R_t + γV(S_t) − V(S_t−1)<br/>reward prediction error hypothesis"}}
 
   subgraph S1["① Signals and the hypothesis (15.1–15.3)"]
-    A1["reward R_t vs reinforcement δ vs value vs RPE<br/>unlikely: one master reward signal in the brain<br/>neuromodulators broadcast a near-scalar signal"]
-    A2["Montague et al. 1996: TD model (Ch 14)<br/>assumptions: δ + background rate, CSC states<br/>'wide acceptance', 'remarkably resilient'"]
-    A1 --> A2
+    A0["Reward R_t defines the problem<br/>unlikely: one master reward signal in the brain"]
+    A1["Reinforcement signal directs the changes in<br/>policy, values or model: δ for TD methods"]
+    A2["Neuromodulator systems branch widely: can<br/>send something like a scalar signal to many<br/>synapses (efficacy ↔ weight)"]
+    A3["Montague et al. (1996): TD model (Ch 14) with<br/>δ + background rate and CSC states<br/>'wide acceptance', 'remarkably resilient'"]
+    A0 -->|"one part of δ"| A1
   end
 
   subgraph S2["② Dopamine (15.4)"]
-    B1["neurons in VTA and SNpc, huge axonal arbors<br/>about 500,000 synapses per axon<br/>target striatum: dorsal (action), ventral (reward)"]
-    B2["optogenetics: phasic dopamine reinforces<br/>but not shown to be specifically a TD error<br/>subpopulations may send different signals"]
-    B1 --> B2
+    B0["Traditional view: dopamine is a reward signal<br/>(Olds and Milner 1954)<br/>not fully right if the hypothesis holds"]
+    B5["RL reconciles both: δ is the reinforcement<br/>signal, R_t one component of it"]
+    B2["Optogenetics: phasic dopamine acts like δ as<br/>a reinforcement signal, but not shown to be<br/>specifically a TD error"]
+    B1["Neurons in VTA and SNpc, huge axonal arbors<br/>about 500,000 synapses per axon<br/>reach dorsal and ventral striatum"]
+    B3["Different groups may send different signals<br/>a vector of errors can make sense"]
+    B4["Cortical input, dopamine and the neuron's<br/>own firing meet at spines in the striatum"]
+    B0 -->|"reconciled by"| B5
+    B5 -->|"role clinched by"| B2
+    B1 --> B3
+    B1 --> B4
   end
 
   subgraph S3["③ Evidence and correspondence (15.5–15.6)"]
-    C1["Schultz: response moves to earliest cue<br/>dips below baseline when reward omitted<br/>idealized TD(0) task, CSC, γ about 1"]
-    C2["unpredicted reward: δ = R*<br/>learned: δ = R* at earliest predictor, 0 at reward<br/>omitted: δ = −R*"]
-    C3["early reward: dopamine shows no dip, TD does<br/>partial fixes: MS representation, longer traces<br/>more mismatches 'likely to be discovered'"]
-    C1 --> C2 --> C3
+    C1["Schultz's monkeys: response moves from reward<br/>to the earliest cue; dips below baseline<br/>when the expected reward is omitted"]
+    C2["TD(0) gives the same pattern<br/>unpredicted reward: δ = R*; omitted: δ = −R*<br/>learned: R* at earliest predictor, 0 at reward"]
+    C3["Early reward: at the old reward time δ dips,<br/>dopamine does not (with CSC states)"]
+    C4["MS representation, other CSC, longer traces<br/>core claim not refuted, but more mismatches<br/>'likely to be discovered'"]
+    C1 -->|"reproduced by"| C2
+    C2 -->|"but not for"| C3
+    C3 -->|"partly fixed by"| C4
   end
 
   subgraph S4["④ Neural actor–critic (15.7–15.8)"]
-    D1["actor = dorsal striatum, critic = ventral striatum<br/>dopamine from VTA/SNpc broadcasts δ to both<br/>Takahashi et al. 2008, 'very schematically'"]
-    D2["critic: non-contingent trace x(S_t), two-factor<br/>actor: contingent (A_t − π)x(S_t), three-factor<br/>the trace is the only difference"]
-    D3["reward-modulated STDP: window up to 10 s<br/>evidence 'accumulating', indirect"]
-    D1 --> D2 --> D3
+    D1["Dorsal striatum may act as actor, ventral as<br/>critic (Takahashi et al. 2008); same δ sent to<br/>both: 'likely an oversimplification'"]
+    D2["One δ, two learning rules: the kind of<br/>eligibility trace is the only difference"]
+    D4["Critic: non-contingent trace x(S_t), two-factor<br/>drives the size of δ toward 0<br/>as in classical conditioning (Ch 14)"]
+    D5["Actor: contingent trace (A_t − π)x(S_t),<br/>three-factor; keeps δ as positive as possible<br/>like the Law of Effect (Ch 14)"]
+    D3["Reward-modulated STDP: dopamine must arrive<br/>within a window of up to 10 s<br/>evidence accumulating, indirect"]
+    D1 --> D2
+    D2 --> D4
+    D2 --> D5
+    D5 -->|"closely resembled by"| D3
   end
 
   subgraph S5["⑤ Neurons as agents (15.9–15.10)"]
-    E1["Klopf: hedonistic neuron, synapses 'eligible'<br/>E. coli chemotaxis: run and twiddle"]
-    E2["team problem: common reward, no communication<br/>needs contingent traces + variable actions<br/>Williams 1992: team of REINFORCE units"]
-    E1 --> E2
+    E1["Klopf's hedonistic neuron seeks reward<br/>synapses that joined in a spike turn 'eligible'<br/>E. coli: one cell can seek and avoid"]
+    E2["Team problem: common reward, no communication<br/>which unit deserves the credit?"]
+    E3["Teams can still learn, given contingent traces<br/>and variable actions<br/>non-contingent traces do not work at all"]
+    E4["Williams (1992): team of REINFORCE units (Ch 13)<br/>climbs the common reward's gradient; slower than<br/>backprop, more plausible in the brain"]
+    E2 -->|"solvable if"| E3
+    E3 --> E4
   end
 
   subgraph S6["⑥ Model-based brain and addiction (15.11–15.12)"]
-    F1["DLS more model-free, DMS more model-based<br/>OFC may hold reward model<br/>hippocampus sweeps forward: planning?"]
-    F2["no clean separation: model-based influences<br/>'appear ubiquitous' (Doll et al. 2012)"]
-    F3["Redish 2004: drug δ never negative<br/>drug-state values grow without bound<br/>'far from a complete model'"]
+    F1["Inactivation in rodents: DLS more model-free<br/>(habit), DMS more model-based (goal-directed)<br/>both are parts of the dorsal striatum"]
+    F4["OFC may hold the reward part of the model<br/>hippocampus sweeps forward at choice points,<br/>which suggests planning"]
+    F2["Probably no clean separation: model-based<br/>influences 'appear ubiquitous' (Doll et al. 2012)<br/>an open question: no fix given"]
+    F3["Redish (2004): a drug's part of δ never cancels<br/>drug-state values grow without bound<br/>'far from a complete model' of addiction"]
     F1 --> F2
-    F2 ~~~ F3
+    F4 -->|"open questions remain"| F2
   end
 
-  K(["Brain and RL inform each other<br/>many computational features turn out consistent<br/>with neuroscience data; more may follow"])
+  K(["Brain and RL inform each other (15.13)<br/>many computational features turn out consistent<br/>with neuroscience data; more may follow"])
 
-  H --->|"stated in"| S1
-  A2 ~~~ B1
-  A2 --->|"what dopamine is"| S2
-  B2 ~~~ C1
-  B2 --->|"tested by"| S3
-  C3 ~~~ D1
-  C3 --->|"suggests brain might run"| S4
-  D3 ~~~ E1
-  D2 --->|"actor units are agents"| S5
-  E2 ~~~ F1
-  D1 -.->|"too simple per"| S6
-  E2 -->|"neural alternative to backprop"| K
-  F3 -->|"computational lens"| K
+  H -->|"δ, not R_t"| A1
+  H -->|"first stated by"| A3
+  H -->|"challenges"| B0
+  A1 -->|"reward ≠ reinforcement"| B5
+  A2 -->|"dopamine is one"| B1
+  A3 -->|"why δ fits"| C2
+  B1 -->|"reaches both parts"| D1
+  B2 --->|"reinforcement evidence"| D1
+  C2 -->|"brain might run this"| D1
+  B4 -->|"where the factors meet"| D3
+  B3 -.->|"could split the credit"| E2
+  D5 -->|"idea came from"| E1
+  D5 -->|"each unit an agent"| E2
+  D5 -->|"same trace required"| E3
+  D1 -->|"too simple"| F1
+  C2 -->|"assumed broken by drugs"| F3
+  C2 -->|"match was not planned"| K
+  E1 -->|"eligibility: brain to RL"| K
+  E4 -->|"may also fit data"| K
+  F3 -->|"testable theories"| K
 
-  class H,A2 key
-  class C3,B2,F2 trap
-  class C2,D2,K win
+  class H,D1 key
+  class B0,C3,E2,F2 trap
+  class B5,C2,E3,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
@@ -77,7 +105,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "phasic dopamine appears to convey TD errors" và node của Montague et al. (1996) phát biểu giả thuyết. Đỏ (`trap`) là chỗ sách nói còn vướng hoặc chưa chắc: optogenetics chưa cho thấy dopamine cụ thể là TD error, điểm lệch reward đến sớm (sách chỉ đưa các sửa một phần, không có lời giải trọn), và việc model-free và model-based không tách gọn trong não (để mở). Xanh (`win`) là kết quả: phép tính $\delta$ ở 15.6 khớp bốn đặc điểm của dopamine, khác biệt duy nhất giữa learning rule của actor và critic, và takeaway của 15.13.
-- **Node nối nhiều topic nhất.** Node actor = dorsal striatum, critic = ventral striatum ở ④ nhận kết luận của ③, và bị ⑥ chỉ ra là quá đơn giản. Node hai loại trace ở ④ dẫn sang ⑤, nơi actor unit được xem như một agent trong team.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách, và nhãn edge là cách tôi tóm quan hệ mà sách nói bằng chữ. Edge chấm từ ④ sang ⑥ là quan hệ yếu hơn: 15.11 nói giả thuyết actor ở dorsal striatum là quá đơn giản. Edge từ ⑤ và ⑥ vào takeaway là cách tôi nối, theo đoạn tổng kết của 15.13. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Câu "about 500,000 synapses per axon" là của sách; "γ about 1" nghĩa là sách cho $\gamma$ gần bằng 1 để bỏ qua.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, cả hai khối mermaid render, không có cuộn ngang, đã xem Hình 1–5 và toàn bộ chapter map theo từng đoạn (map rộng khoảng 800px, ⑥ nằm cạnh ⑤ thay vì bên dưới). Ở nền tối: đã xem phần đầu chapter map và Hình 4. Ở 375px: không có cuộn ngang ở cấp trang, mọi hình và bảng vừa khung 335px, nhưng chữ trong Hình 1 khá nhỏ. `make_figures.py` tự kiểm tra mỗi lần build rằng lần chạy TD(0) cho đúng các giá trị $\delta$ của Section 15.6 và rằng value của state thuốc ở Hình 5 không dừng lại. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức của 15.6, Hình 1 và phần ⑤–⑥ của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "phasic dopamine appears to convey TD errors" và giả thuyết actor–critic trong não ở ④. Đỏ (`trap`) là chỗ vướng hoặc quan điểm bị đặt lại. Quan điểm truyền thống coi dopamine là reward signal có mũi tên tới cách RL dung hoà hai quan điểm. Điểm lệch khi reward đến sớm chỉ có các cách sửa một phần. Team problem có mũi tên tới hai điều kiện để team học được. Việc model-free và model-based có tách gọn trong não hay không là câu hỏi sách để mở, dù theo sách bằng chứng không nghiêng về phía có. Xanh (`win`) là cách xử lý, kết quả khớp với dữ liệu, hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Ô actor–critic ở ④ nhận ba tiền đề: TD error khớp với dopamine (③), phasic dopamine hoạt động như reinforcement signal (②), và axon dopamine tới cả hai phần của striatum (②). Ô "TD(0) gives the same pattern" ở ③ còn dẫn tới mô hình nghiện ở ⑥, vì Redish giả định phần $\delta$ của chất gây nghiện không bị triệt tiêu như với reward bình thường. Ô actor với contingent trace ở ④ nối sang ⑤ bằng ba quan hệ: nguồn gốc của ý tưởng là Klopf, mỗi actor unit là một agent trong team, và team cũng cần loại trace này.
+- **Ảnh hưởng hai chiều ở kết luận.** Cạnh từ Klopf là chiều từ ý tưởng về não sang RL. Cạnh từ TD(0) là chiều ngược lại: thuật toán có trước, rồi được thấy là khớp với dopamine mà không ai hoạch định.
+- **Phần không lấy từ sách.** Cách gom thành sáu topic là của tôi, gồm việc đặt 15.11 và 15.12 vào cùng ⑥. Hai section này không được nối với nhau trong sơ đồ. Sách chỉ nói nghiện "likely" còn liên quan tới quá trình model-based. Cạnh "testable theories" dùng mô hình nghiện làm ví dụ cho kết luận là cách tôi nối, theo đoạn tổng kết của 15.13.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1854px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4979px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

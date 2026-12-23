@@ -4,7 +4,7 @@ chapter: 4
 ---
 ## Mermaid diagram: big picture của Chapter 4
 
-Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách.
+Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Trong node và nhãn cạnh, "eq." đứng trước số phương trình.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
@@ -12,68 +12,105 @@ flowchart TD
   H{{"DP: perfect model of a finite MDP<br/>Bellman equations turned into update rules<br/>value functions organise the search for policies"}}
 
   subgraph S1["① Policy evaluation (4.1)"]
-    A1["Iterative policy evaluation (4.5)<br/>expected update, sweep after sweep<br/>converges to v_π in the limit"]
-    A2["In-place usually converges faster<br/>stop when Δ < θ<br/>gridworld: v_π = −(expected steps)"]
+    A1["Iterative policy evaluation (eq. 4.5)<br/>expected update, sweep after sweep<br/>converges to v_π in the limit"]
+    A2["In-place version: one array<br/>uses new values as soon as available<br/>usually faster than two arrays"]
+    A3["Exact only in the limit:<br/>in practice, stop when Δ &lt; θ"]
+    A4["Gridworld, random policy:<br/>v_π = −(expected steps to terminal)<br/>greedy policy unchanged after 3 iterations"]
+    A1 --> A4
+    A1 --> A3
     A1 --> A2
   end
 
   subgraph S2["② Policy improvement (4.2)"]
     B1["Policy improvement theorem<br/>q_π(s, π′(s)) ≥ v_π(s) for all s ⇒ v_π′ ≥ v_π"]
-    B2["Greedy π′ = argmax over one-step lookahead<br/>no strict gain ⇒ Bellman optimality holds<br/>ties: share probability among maximisers"]
-    B1 --> B2
+    B2["Greedy π′ = argmax over one-step lookahead<br/>ties broken arbitrarily; maximisers may<br/>share the probability"]
+    B3["π′ is as good as or better than π<br/>no gain at all ⇒ Bellman optimality (eq. 4.1)<br/>holds ⇒ both are already optimal"]
+    B2 -->|"meets the condition"| B1
+    B1 --> B3
   end
 
   subgraph S3["③ Policy iteration (4.3)"]
-    C1["π0 → v_π0 → π1 → … → π* → v*<br/>finitely many policies ⇒ finite iterations"]
-    C2(["Often converges in surprisingly few iterations<br/>Jack's car rental: π0 … π4"])
+    C1["Evaluate, improve, repeat:<br/>π0 → v_π0 → π1 → … → π* → v*"]
+    C2["Each policy strictly better unless optimal<br/>finitely many deterministic policies<br/>⇒ finitely many iterations"]
+    C3["Often converges in surprisingly few<br/>iterations; Jack's car rental: π0 … π4"]
+    C4["Every iteration holds a full evaluation,<br/>which may itself need many sweeps (4.4)"]
     C1 --> C2
+    C1 --> C3
+    C1 --> C4
   end
 
   subgraph S4["④ Value iteration (4.4)"]
-    D1["Evaluation truncated to one sweep<br/>max update (4.10) = Bellman optimality (4.1)"]
-    D2["Truncated policy iteration in between<br/>gambler's problem: optimal, not unique"]
+    D1["Evaluation truncated to one sweep<br/>max update (eq. 4.10), converges to v*"]
+    D2["Truncated policy iteration: max in some<br/>sweeps only; more evaluation sweeps<br/>in between often converge faster"]
+    D3["Gambler's problem: value = chance to win<br/>final policy optimal, not unique"]
     D1 --> D2
+    D1 --> D3
   end
 
   subgraph S5["⑤ Asynchronous DP (4.5)"]
     E0["Full sweeps can be prohibitive<br/>backgammon: over 10²⁰ states"]
-    E1["Update states in any order, in place<br/>must keep updating every state<br/>focus on states the agent visits"]
-    E0 --> E1
+    E1["Update states in any order, in place<br/>must keep updating every state"]
+    E2["Free to choose which states to update (Ch 8),<br/>e.g. those a real agent visits"]
+    E3["Not necessarily less computation:<br/>just no long sweep before improving"]
+    E0 -->|"fixed by"| E1
+    E1 --> E2
+    E1 --> E3
   end
 
-  subgraph S6["⑥ GPI and efficiency (4.6–4.7)"]
-    F1["GPI: evaluation and improvement interact<br/>at any granularity; compete and cooperate<br/>almost all RL methods well described as GPI"]
-    F2["Polynomial in states and actions vs kⁿ policies<br/>LP impractical about 100× sooner<br/>curse of dimensionality: the problem's, not DP's"]
+  subgraph S6["⑥ Generalized policy iteration (4.6)"]
+    F1["GPI: evaluation and improvement interact<br/>at any granularity<br/>almost all RL methods well described as GPI"]
+    F2["They compete: each typically undoes the other<br/>they cooperate: toward one joint solution"]
+    F3["Both stable ⇒ policy greedy for its own<br/>value function ⇒ eq. 4.1 holds ⇒ optimal"]
     F1 --> F2
+    F2 --> F3
+  end
+
+  subgraph S7["⑦ Efficiency (4.7)"]
+    G1["DP is quite efficient for solving MDPs<br/>worst case polynomial in states and actions"]
+    G2["Direct search: must examine all kⁿ policies<br/>LP: worst-case guarantee sometimes better, but<br/>impractical at about 100× fewer states"]
+    G3["Curse of dimensionality: large state sets<br/>are the problem's difficulty, not DP's"]
+    G4["Large state spaces: asynchronous DP often<br/>preferred, may find good policies much faster"]
+    G1 -->|"compared with"| G2
+    G1 --> G3
+    G3 --> G4
   end
 
   K(["4.8: DP bootstraps and needs a model<br/>Ch 5: no model, no bootstrap<br/>Ch 6: no model, bootstraps"])
 
-  H --->|"first, evaluate"| S1
-  H ~~~ A1
-  A2 ~~~ B1
-  A2 --->|"v_π feeds"| S2
-  B2 ~~~ C1
-  B2 --->|"alternated in"| S3
-  C2 ~~~ D1
-  C2 --->|"truncate evaluation"| S4
-  D2 ~~~ E0
-  D2 --->|"drop the sweeps"| S5
-  E1 ~~~ F1
-  E1 --->|"finest-grained"| S6
-  F2 -->|"what DP shares"| K
+  H --->|"eq. 4.4 becomes 4.5"| A1
+  H -->|"eq. 4.1 becomes 4.10"| D1
+  A1 -->|"v_π feeds"| B2
+  A1 -->|"evaluation step"| C1
+  B3 -->|"improvement step"| C1
+  A4 -.->|"suggests truncating"| D1
+  A3 -.->|"so it can be long"| C4
+  C4 -->|"fixed by truncating"| D1
+  D1 -->|"still sweeps all states"| E0
+  A2 -->|"in-place, without sweeps"| E1
+  C1 -->|"each step completed"| F1
+  D1 -->|"one evaluation sweep between"| F1
+  E1 -->|"finer interleaving"| F1
+  B3 -.->|"same optimality test"| F3
+  E0 -.->|"large state sets"| G3
+  E2 -->|"few states on optimal paths"| G4
+  H -->|"needs a model"| K
+  A1 -->|"estimates from estimates"| K
+  F1 -.->|"fits almost all RL"| K
 
-  class H,B1,F1 key
-  class E0 trap
-  class C2,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,B1,F1 key
+  class C4,E0 trap
+  class D1,E1,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "Bellman equations turned into update rules", policy improvement theorem, và GPI. Đỏ (`trap`) là cái cản đường: chi phí của một sweep trọn vẹn trên tập state lớn, được giải quyết bằng asynchronous DP ngay trong cùng subgraph. Xanh (`win`) là kết quả: policy iteration hội tụ sau ít iteration, và takeaway của 4.8 về model và bootstrapping.
-- **Node nối nhiều topic nhất.** Policy improvement theorem (②) là lý do policy iteration ở ③ chắc chắn tiến bộ, và là nền của GPI ở ⑥. Update (4.10) ở ④ chính là Bellman optimality equation trong hub. GPI (⑥) gom cả bốn topic trên thành một ý: evaluation và improvement đan xen ở các mức mịn khác nhau, như Hình 4 vẽ.
-- **Edge và phần không lấy từ sách.** Mỗi edge giữa hai topic nối cả topic với topic, theo thứ tự section của sách. Nó xuất phát từ node cuối của topic trên chỉ để giữ layout một cột. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Nhãn edge là cách tôi tóm quan hệ mà sách nói trong chữ. Ví dụ, "finest-grained" dựa trên câu của 4.6 rằng asynchronous DP đan xen evaluation và improvement ở mức mịn hơn nữa. Gộp 4.6 và 4.7 vào một subgraph là lựa chọn của tôi để giữ map dưới bảy subgraph.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, chữ trong mọi SVG nằm trong khung hình (đo bằng JS), và tôi đã xem toàn bộ chapter map theo từng đoạn. Ở 768px, bản cuối: đã xem trọn Hình 2, Hình 3 và Hình 4. Hình 1 và Hình 5 được xem ở 1280px. Ở nền tối: đã xem Hình 2, Hình 4 và phần giữa của map. Ở 375px: các hình và ba bảng vừa khung, nhưng chữ trong Hình 1 và Hình 2 nhỏ, và chapter map rộng 413px nên phải cuộn ngang trong khung của nó. Các phép tính lại trong `make_figures.py` tự kiểm tra với số của sách (từng ô value của Figure 4.1, năm policy của Figure 4.2, các mức đặt 25 và 50 của Figure 4.3) mỗi lần build. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức (4.9), pseudocode, Hình 2, Hình 4 (cả dòng chú thích cuối) và chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "Bellman equations turned into update rules", policy improvement theorem ở ②, và GPI ở ⑥. Đỏ (`trap`) là hai chỗ tốn tính toán: mỗi iteration của policy iteration chứa trọn một lần evaluation (③), và một sweep trọn vẹn trên tập state lớn (⑤). Mỗi ô đỏ có mũi tên tới cách sửa màu xanh. Xanh (`win`) là hai cách sửa đó, tức value iteration và asynchronous DP, cộng với kết luận của 4.8. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.**
+  - *Iterative policy evaluation (①).* Nó cho $v_\pi$ để improvement ở ② dùng, và là một trong hai bước của policy iteration ở ③. Nó cũng dẫn tới kết luận, vì nó update ước lượng dựa trên ước lượng khác.
+  - *Value iteration (④).* Ô này nhận cạnh từ hub, ① và ③. Nó là phương trình (4.1) biến thành phép gán, là cách sửa cho evaluation quá dài ở ③, và được ví dụ gridworld ở ① gợi ý. Nó vẫn quét mọi state, nên dẫn tới vấn đề của ⑤.
+  - *GPI (⑥).* Policy iteration, value iteration và asynchronous DP cùng đi vào ô này. Ba nhãn cạnh cho biết mỗi thuật toán đan xen evaluation và improvement ở mức mịn nào, như Hình 4 vẽ.
+- **Phần không lấy từ sách.** Cách chia thành bảy topic là của tôi. Mỗi cạnh dựa trên phần chữ của sách, trừ hai cạnh nét đứt mà sách không tự nối và chỗ kết thúc của cạnh "fits almost all RL". Cạnh "same optimality test" nối 4.2 với 4.6, vì cả hai chỗ cùng lập luận rằng một policy greedy theo chính value function của nó thì thoả (4.1). Cạnh "large state sets" nối ví dụ backgammon của 4.5 với phần bàn curse of dimensionality ở 4.7. Với cạnh "fits almost all RL", sách nói GPI mô tả tốt gần như mọi phương pháp RL nhưng không nêu riêng Chapter 5 và Chapter 6 ở câu đó. Việc trỏ cạnh này vào ô kết luận, nơi có hai chapter đó, là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 27 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2214px và có 7 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4449px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -12,64 +12,81 @@ flowchart TD
   subgraph S1["① Why tune with CV (9.1)"]
     A1["Tuning is essential: done badly, the<br/>algorithm is likely to overfit and<br/>live performance will disappoint"]
     A2["CV in finance is especially hard (Ch 7):<br/>solutions from other fields are<br/>likely to fail"]
-    A1 --> A2
   end
 
   HUB{{"Tune inside purged k-fold CV<br/>(PurgedKFold, Snippet 7.3, Ch 7) so the<br/>search does not overfit to leaked information"}}
 
   subgraph S2["② Grid search (9.2)"]
     B1["Exhaustive search of a user grid for the<br/>best CV score: a reasonable first approach<br/>when the data's structure is little known"]
-    B2["clfHyperFit (Snippet 9.1): search on train<br/>data → best_estimator_ → optional bagging<br/>on all data (generally a good idea, Ch 6)"]
+    B2["clfHyperFit (Snippet 9.1): pick the score<br/>→ search on train data → best_estimator_<br/>→ optional bagging on all data"]
+    B5["Bagging the tuned estimator is<br/>generally a good idea (Ch 6)"]
     B3["sklearn Pipeline.fit takes no sample_weight<br/>(a bug, per the author)"]
     B4["MyPipeline (Snippet 9.2): its fit passes<br/>sample_weight to the last step"]
-    B1 --> B2 --> B3 --> B4
+    B1 -->|"implemented as"| B2
+    B2 --> B5
+    B2 --> B3
+    B3 -->|"worked around by"| B4
   end
 
   subgraph S3["③ Randomized search (9.3)"]
     C1["Many parameters: grid search CV becomes<br/>computationally intractable"]
     C2["Sample each parameter from a distribution:<br/>a fixed budget of draws; irrelevant<br/>parameters add little search time"]
-    C3["Snippet 9.3: rndSearchIter > 0 →<br/>RandomizedSearchCV; 0 → grid search"]
-    C1 --> C2 --> C3
+    C3["Snippet 9.3: rndSearchIter &gt; 0 →<br/>RandomizedSearchCV; 0 → grid search"]
+    C1 -->|"alternative"| C2
+    C2 -->|"implemented as"| C3
   end
 
   subgraph S4["④ Log-uniform distribution (9.3.1)"]
     D1["C (SVC), gamma (RBF) are non-negative;<br/>U[0, 100] puts 99% of draws above 1, yet<br/>C 0.01 → 1 can matter as much as 1 → 100"]
     D2["Seems more effective: log x uniform on<br/>[log a, log b]; F[x] = log(x/a) / log(b/a),<br/>whatever the log base"]
     D3["Snippet 9.4 logUniform_gen (scipy):<br/>[1E-3, 1E3], Fig 9.1 flat in log scale"]
-    D1 --> D2 --> D3
+    D1 -->|"fixed by"| D2
+    D2 --> D3
   end
 
   subgraph S5["⑤ Which score to maximize (9.2, 9.4)"]
-    E1["Meta-labeling (labels 0/1): f1, since<br/>'all negative' scores high accuracy with<br/>zero recall (Ch 3, Ch 14)"]
-    E2["Accuracy counts a confident miss like a<br/>timid one and can offset it with a<br/>low-confidence hit"]
+    E0["scoring in Snippets 9.1 and 9.3:<br/>labels 0/1 (meta-labeling, Ch 3) → f1<br/>any other labels → neg_log_loss"]
+    E1["Meta-labeling, many negatives: predicting all<br/>negative gets high accuracy or neg log loss,<br/>with zero recall and undefined precision"]
+    E5["f1 scores the classifier by precision<br/>and recall (Ch 14), which corrects<br/>the inflated performance"]
+    E2["Investment strategy: accuracy counts a<br/>confident miss like a timid one, can offset<br/>it with a low-confidence hit"]
     E3["Log loss uses probabilities: two predictions,<br/>accuracy 50% everywhere, yet loss is<br/>large for confident misses (Fig 9.2)"]
-    E4["Sample-weighted log loss tracks PnL:<br/>label → side, probability → size,<br/>weight → return (Ch 4, Ch 7)"]
-    E1 --> E2 --> E3 --> E4
+    E4["Sample-weighted log loss: performance in<br/>PnL variables: label → side, probability →<br/>size, weight → return (Ch 4, Ch 7)"]
+    E6["sklearn bug 9144: cross_val_score gives<br/>sample weights to fit, not to log_loss<br/>fix: use cvScore (Ch 7)"]
+    E0 -->|"why f1"| E1
+    E0 -->|"why not accuracy"| E2
+    E1 -->|"fixed by"| E5
+    E2 -->|"fixed by"| E3
+    E3 -->|"add sample weights"| E4
+    E4 -->|"but in sklearn"| E6
   end
 
-  CONC(["neg log loss, not accuracy, is the author's<br/>metric for tuning financial applications;<br/>cvScore (Ch 7) works around a sklearn bug"])
+  CONC(["Sample-weighted log loss, not accuracy, is<br/>the right metric for tuning hyper-parameters<br/>in financial applications, per the author"])
 
-  A2 -- "the chapter's method" --> HUB
-  HUB -- "first approach" ---> S2
-  HUB ~~~ B1
-  B4 -- "too many parameters" ---> S3
-  B4 ~~~ C1
-  C3 -- "what to draw from" ---> S4
-  C3 ~~~ D1
-  D3 -- "what the search maximizes" ---> S5
-  D3 ~~~ E1
-  E4 -- "the author concludes" --> CONC
+  A1 -->|"so cross-validate the tuning"| HUB
+  A2 -->|"so purge the CV"| HUB
+  HUB --->|"CV generator of GridSearchCV"| B2
+  HUB -->|"same purged CV"| C3
+  B1 -->|"with many parameters"| C1
+  B2 -->|"extended with rndSearchIter"| C3
+  C2 -->|"which distribution?"| D1
+  C3 -.->|"used together (Ex 9.2)"| D3
+  B2 -->|"picks scoring by label"| E0
+  C3 -->|"same scoring rule"| E0
+  B3 -.->|"sample_weight again (inferred)"| E6
+  E3 -->|"reason 1: probabilities"| CONC
+  E4 -->|"reason 2: PnL terms"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB key
-  class A1,A2,B3,C1,D1,E2 trap
-  class B4,C2,D2,E3,E4,CONC win
+  class A1,A2,B3,C1,D1,E1,E2,E6 trap
+  class B4,C2,D2,E3,E4,E5,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý khung của chương: tune hyper-parameter bên trong purged k-fold CV của Chapter 7. Màu đỏ (`trap`) là chỗ tuning đi sai hoặc gặp trở ngại. Mỗi trap có mũi tên tới cách xử lý mà sách đưa ra. A1 và A2 dẫn tới hub màu vàng. Các trap còn lại dẫn tới một node màu xanh (`win`): B3 tới `MyPipeline`, C1 tới randomized search, D1 tới log-uniform distribution, và E2 tới log loss.
-- Hub purged k-fold CV nối nhiều topic nhất: nó là `inner_cv` của cả grid search ở ② lẫn randomized search ở ③, và hàm `cvScore` trong kết luận, cách sách tránh bug của scikit-learn, cũng chạy trên `PurgedKFold` theo mặc định (Chapter 7). Ngoài sách: cách gom thành năm topic là của tôi. Hai mũi tên "what to draw from" và "what the search maximizes" cũng do tôi đặt, và chỉ nối các topic theo thứ tự section. Sách nối các topic này theo cách khác. Snippet 9.1 và 9.3 dùng chung một scoring. Exercise 9.2 dùng log-uniform distribution trong randomized search. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch09-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 5 khối figure (tính cả sơ đồ Mermaid), 1 bảng, và chapter map đủ 5 subgraph, 18 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là ý khung của chương: tune hyper-parameter bên trong purged k-fold CV của Chapter 7. Màu đỏ (`trap`) là chỗ tuning đi sai hoặc gặp trở ngại. Mỗi ô đỏ có mũi tên tới cách xử lý mà sách đưa ra, trừ ô "sklearn bug 9144", nơi cách sửa ghi ngay trong ô. Màu xanh (`win`) là cách sửa hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hai ô nối nhiều topic nhất là `clfHyperFit` ở ② và Snippet 9.3 ở ③. Snippet 9.3 mở rộng `clfHyperFit` bằng tham số `rndSearchIter`. Cả hai nhận cùng purged k-fold CV từ hub và dùng cùng một quy tắc chọn scoring ở ⑤. Kết luận có hai lý do của Section 9.4: log loss dùng xác suất của dự đoán, và khi có sample weight thì nó đo performance theo các biến của PnL.
+- Ngoài sách: cách gom thành năm topic là của tôi. Cạnh ghi "(inferred)" cũng là của tôi. Sách nêu hai vấn đề của scikit-learn ở Section 9.2 và 9.4 riêng rẽ, tôi nối chúng vì cả hai đều liên quan tới việc truyền `sample_weight`. Cạnh "used together" dựa vào Exercise 9.2, không phải phần chữ của Section 9.3. Về accuracy, map chỉ vẽ ý của Section 9.4 cho investment strategy. Section 9.2 nói nhẹ hơn: ngoài meta-labeling, dùng accuracy hoặc neg log loss đều ổn.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 22 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1324px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 2504px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

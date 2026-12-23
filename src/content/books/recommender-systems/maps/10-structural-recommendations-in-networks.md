@@ -9,77 +9,114 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  subgraph S1["① Recommending in networks (10.1)"]
-    A1["Search = keyword-centric recommendation<br/>difference: personalization<br/>any user-item matrix = user-item graph (Ch 2)"]
-    A2["Four tasks: rank nodes, label nodes,<br/>predict links, pick influential users"]
-    A1 --> A2
+  subgraph S1["① Recommending in networks (10.1, 10.2.5)"]
+    A2["Four structural recommendations: rank nodes,<br/>label nodes from examples, predict links,<br/>pick influential users for merchants"]
+    A3["Search = keyword-centric recommendation<br/>main difference: personalization<br/>the two are increasingly merging"]
+    A1["Any user-product problem can be modeled<br/>as a user-item graph (Ch 2–3)"]
   end
-  HUB{{"Random walk with restart (personalized PageRank)<br/>restart where you know something,<br/>score = closeness + popularity"}}
-  A2 -->|"main tool"| HUB
-  HUB --->|"built from"| S2
-  subgraph S2["② PageRank (10.2.1)"]
-    B1["Random surfer: score = long-run visit share<br/>π = αe/n + (1−α)Pᵀπ, power iteration"]
-    B2["Dead-end node: no transition defined<br/>dead-end component traps all probability,<br/>result depends on the start"]
-    B3["Add 1/n links from dead-end nodes;<br/>teleport α (typically 0.1) makes π unique,<br/>large α typically evens out the pages"]
+
+  subgraph S2["② PageRank: popularity from links (10.2–10.2.1)"]
+    B1["Random surfer: score = long-run visit share<br/>a vote from a reputable page weighs more<br/>π = αe/n + (1−α)Pᵀπ, power iteration"]
+    B2["Dead-end node: fix by 1/n links to all nodes<br/>dead-end component: still traps all probability,<br/>and the result depends on the start"]
+    B4["Teleport with probability α (typically 0.1):<br/>π is unique, whatever the start<br/>large α typically evens out the pages"]
     B1 --> B2
-    B2 -->|"fix"| B3
+    B2 -->|"fixed by"| B4
   end
-  B3 --->|"teleport to chosen nodes"| S3
-  subgraph S3["③ Personalized PageRank (10.2.2–10.2.3)"]
-    C1["Restart on a topic sample or on one node<br/>larger α: more topic, less structure<br/>asymmetric; minus PageRank ≈ FolkRank (Ch 11)"]
-    C2["Neighbors in friend graphs, SocialRank,<br/>correlation graph + ItemRank<br/>ItemRank works well with unary ratings"]
-    C1 --> C2
+
+  HUB{{"Personalized PageRank: restart at chosen nodes<br/>score = closeness to them + connectivity<br/>larger α: more topic, less network structure"}}
+
+  subgraph S3["③ Restart near what you know (10.2.2–10.2.3)"]
+    C2["Restart on a topic's sample pages, or at one node<br/>asymmetric: suits query-centric uses<br/>minus PageRank: removes popularity (Ch 11)"]
+    C3["Friend graph: pool the neighbors' profiles,<br/>recommend the most liked items<br/>basis: homophily"]
+    C4["Mixed node types (Flickr): the largest type<br/>may dominate the ranking<br/>fix [602]: rank each type separately"]
+    C5["Traditional CF: walk finds peer users<br/>ItemRank (item graph): restart by user's ratings<br/>works quite well with unary ratings"]
+    C2 --> C3
+    C2 --> C4
+    C2 --> C5
   end
-  C2 --->|"need symmetry"| S4
-  subgraph S4["④ SimRank, search vs rec (10.2.4–10.2.5)"]
-    D1["Two surfers walk back, SimRank = E[Cᴸ]<br/>symmetric; user–item pairs always 0<br/>fine for user–user, item–item peers"]
-    D2["Search and recommendation increasingly merge<br/>both rank with random-walk variants"]
+
+  subgraph S4["④ SimRank: symmetric similarity (10.2.4)"]
+    D1["Two surfers walk back in step until they meet<br/>SimRank = E[Cᴸ], symmetric<br/>good for user–user and item–item peers"]
+    D2["Both paths to the meeting node must be equally<br/>long: user–item pairs always score 0<br/>partial fix: self-loops (not in the original)"]
     D1 --> D2
   end
-  D2 --->|"rank, then label"| S5
+
   subgraph S5["⑤ Collective classification (10.3)"]
-    E1["Homophily: linked nodes usually alike,<br/>so labels likely shared; labels are sparse,<br/>so use indirect links too"]
-    E2["ICA: link + content features, base classifier<br/>finalize nₜ/T most certain per round<br/>− early errors can propagate"]
-    E3["Label propagation: walk until first labeled node<br/>or one personalized PageRank per class × prior"]
-    E1 --> E2 --> E3
+    E1["Homophily: similar nodes are usually linked,<br/>so it is reasonable to assume labels are too"]
+    E2["Labels too sparse: a vote of the k nearest<br/>labeled nodes is generally not possible"]
+    E3["ICA: link + content features, base classifier<br/>most certain labels join the training data<br/>− early errors can propagate and multiply"]
+    E4["Label propagation: walk to first labeled node<br/>or one personalized PageRank per class × prior"]
+    E5["CF plus friend links (10.3.3)<br/>unary ratings: ICA handles them easily<br/>other ratings: multilabel version [306]"]
+    E1 --> E2
+    E2 -->|"use indirect links"| E3
+    E2 -->|"use indirect links"| E4
+    E3 --> E5
   end
-  E3 --->|"from labels to links"| S6
+
   subgraph S6["⑥ Link prediction (10.4)"]
-    F1["Common neighbors → Jaccard (own degree)<br/>→ Adamic-Adar (neighbors' degree)<br/>few shared neighbors: Katz Σ βᵗ walks"]
-    F2["Supervised: pair features → classifier<br/>positive-unlabeled, sample negatives<br/>+ content features, directed graphs"]
-    F3["MF: A ≈ UVᵀ or UUᵀ, trained on all edges<br/>plus a sample of non-edges<br/>+ works for signed and directed networks"]
-    F4["Link prediction ⇄ CF: a link = unary rating<br/>virtually all CF methods adaptable"]
-    F1 --> F2 --> F3 --> F4
+    F1["Common neighbors → Jaccard (own degrees)<br/>→ Adamic-Adar (common neighbors' degrees)"]
+    F2["Few common neighbors: Katz Σ βᵗ·walks,<br/>longer walks count less<br/>often very good prediction quality"]
+    F3["Walk-based: personalized PageRank<br/>averaged over both directions, or SimRank"]
+    F5["No measure wins on every network<br/>fix: classifier with all measures as features<br/>+ content, + directed networks"]
+    F8["Link prediction ⇄ CF: a link = a unary rating<br/>virtually all CF methods can be adapted"]
+    F6["Missing link ≠ negative, and too many of them<br/>fix: all edges + a sample of non-edges"]
+    F7["Matrix factorization: A ≈ UVᵀ or UUᵀ<br/>works for signed and unsigned,<br/>directed and undirected networks"]
+    F1 -->|"not as effective if few"| F2
+    F1 --> F5
+    F2 --> F5
+    F3 --> F5
+    F6 -->|"training pairs"| F5
+    F6 -->|"training cells"| F7
+    F8 -->|"factorize like CF"| F7
   end
-  F4 --->|"recommend users to merchants"| S7
+
   subgraph S7["⑦ Influence and viral marketing (10.5)"]
-    G1["Pick k seeds maximizing spread f(S)<br/>f submodular for virtually all natural models<br/>greedy ≥ (e−1)/e of optimum"]
-    G2["Linear threshold: random θᵢ in [0, 1], many rounds<br/>independent cascade: one coin per edge<br/>f(S) estimated by simulation"]
-    G3["Static, topic-agnostic, need propagation<br/>probabilities the stream does not give<br/>(book: 'incomplete')"]
-    G4["Track topic hashtags in social streams [573]<br/>flow path = same keyword along social links<br/>early nodes on frequent paths = influencers"]
-    G1 --> G2 --> G3
-    G3 -->|"fix"| G4
+    G1["Influence of an actor: centrality<br/>+ edge weights (propagation probabilities)"]
+    G2["Diffusion models give f(S), by simulation<br/>linear threshold: random θᵢ, many rounds<br/>independent cascade: one coin per edge"]
+    G3["Pick k seeds (the budget) to maximize f(S)<br/>f submodular for virtually all natural models<br/>greedy gets ≥ (e−1)/e of the optimum"]
+    G4["Static and topic-agnostic; need propagation<br/>probabilities a tweet stream does not give"]
+    G5["Track topic keywords in the stream [573]<br/>frequent flow paths along social links:<br/>first actors are declared influential"]
+    G1 --> G2
+    G2 --> G3
+    G2 --> G4
+    G4 -->|"fixed by"| G5
   end
-  G4 --->|"summing up"| T
-  T(["Ranking, collective classification and<br/>link prediction all run on user-item graphs (10.6)"])
-  A2 ~~~ B1
-  B3 ~~~ C1
-  C2 ~~~ D1
-  D2 ~~~ E1
-  E3 ~~~ F1
-  F4 ~~~ G1
-  G4 ~~~ T
+
+  T(["Many practical problems can be posed on networks:<br/>ranking, collective classification, link prediction<br/>can be used on user-item graphs (10.6)"])
+
+  B1 -->|"can measure centrality"| G1
+  A1 -->|"only odd-length paths"| D2
+  C3 -->|"same basis"| E1
+  E1 -.->|"enters via friend links"| F8
+  A2 --->|"by authority"| B1
+  A3 -->|"personalized search"| HUB
+  A2 -->|"by example"| E1
+  A2 -->|"links"| F1
+  A2 -->|"influence"| G1
+  B4 -->|"teleport to chosen nodes"| HUB
+  HUB --->|"finds a neighborhood"| C2
+  HUB --->|"if symmetry is needed"| D1
+  HUB -->|"restart at labeled nodes"| E4
+  HUB -->|"strength of a link"| F3
+  D1 -->|"already symmetric"| F3
+  A1 -->|"walk finds peers"| C5
+  A1 -->|"bridges the two"| F8
+  C5 -->|"ranking"| T
+  E5 -->|"classification"| T
+  F8 -->|"link prediction"| T
+
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,F4 key
-  class B2,G3 trap
-  class B3,G4,T win
+  class HUB,A1 key
+  class B2,C4,D2,E2,F6,G4 trap
+  class B4,G5,T win
 ```
 
 **Cách đọc:**
 
-- Màu: vàng (`key`) là hai ý cả chương dựa vào, gồm hub random walk with restart và mối liên hệ hai chiều giữa link prediction và CF. Đỏ (`trap`) là dead-end component hút hết xác suất (sửa bằng teleport α) và hai diffusion model không quan tâm topic, cần xác suất lan truyền có sẵn (sửa bằng theo dõi hashtag trên social stream). Xanh (`win`) là hai cách sửa đó và kết luận của §10.6.
-- Hub nối nhiều topic nhất: random walk with restart là PageRank ② với teleport có chọn lọc, sinh ra personalized ranking ③, là một cách làm label propagation ⑤ và là một link-prediction measure ⑥ (§10.4.3). Nút "Link prediction ⇄ CF" ⑥ nối ngược về user-item graph ở ①.
-- Phần ngoài sách: nhãn của các mũi tên giữa subgraph là lời của tôi, theo thứ tự section; đặc biệt "rank, then label" từ ④ sang ⑤ và "from labels to links" từ ⑤ sang ⑥ chỉ đánh dấu bước chuyển section, không phải quan hệ sách nêu. Nút `trap` ở ⑦ theo câu của sách ở §10.5.4 rằng các model đó "incomplete". Các liên kết `~~~` chỉ để sắp bố cục thành một cột và không được vẽ.
-- Đã render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong in-app browser của Claude desktop. Ở 1280px theme sáng: xem từng hình trong 10 SVG và toàn bộ chapter map, không có lỗi KaTeX, không có horizontal scroll. Ở theme tối (sau khi reload): xem chapter map, Hình 3 và Hình 9. Ở 375px: đo thấy cả 10 SVG vừa khung và trang không cuộn ngang. Xem bằng mắt Bảng 1 và Hình 10, hình dày nhất, có chữ nhỏ nhưng đọc được. Bảng 2 và chapter map cuộn ngang trong khung riêng. Lượt sửa ngày 10/12/2026 đưa cả 26 công thức display vào trong bullet giới thiệu chúng, chỉ bằng cách indent các dòng `$$`, chữ không đổi. Trước đó, đoạn giải thích ngay sau một công thức (ví dụ đoạn "Giải cả hệ với $\alpha = 0.1$") rớt ra khỏi bullet. Trang này và bản local của website (Mermaid 12.4.1) được xem lại trong in-app browser qua localhost, ở bề rộng 1009px, nền sáng: không có lỗi KaTeX, cả 26 công thức nằm trong `li` của bullet giới thiệu, trang không cuộn ngang. Trên trang này, 5 công thức display rộng hơn khung của nó và cuộn ngang trong khung riêng; trước lượt sửa là 4, công thức thêm vào là SimRank (Eq 10.7). Map không đổi. Dark mode, 375px và bản publish không được xem lại trong lượt này.
+- Màu: vàng (`key`) là hai ý mà nhiều topic dựa vào, gồm hub personalized PageRank và user-item graph ở ①. Đỏ (`trap`) là chỗ một phương pháp gặp vấn đề. Hai ô đỏ ở ② và ⑦ có mũi tên "fixed by" tới cách sửa màu xanh. Các ô đỏ còn lại ghi "fix" ngay trong ô, hoặc dẫn tới phương pháp xử lý nó ở ⑤. Xanh (`win`) còn là kết luận của §10.6. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Node nối nhiều topic nhất là hub. Nó là PageRank ② với teleport chỉ tới các node được chọn. Từ hub ra bốn hướng: tìm neighborhood ở ③, dẫn tới SimRank ④ khi cần độ giống đối xứng, làm label propagation ở ⑤, và đo độ mạnh của link ở ⑥. Node thứ hai là user-item graph ở ①: nó cho random walk tìm user peer ở ③, là lý do SimRank giữa user và item luôn bằng 0 ở ④, và là cầu nối giữa link prediction và CF ở ⑥. Homophily ở ⑤ cũng là cơ sở của gợi ý theo bạn bè ở ③, và đi vào link prediction ở ⑥ khi thêm cạnh bạn bè.
+- Mạch chính: bốn loại structural recommendation ở ① tách thành bốn nhánh, gồm xếp hạng (②, rồi ③ ④), gán nhãn (⑤), đoán link (⑥) và chọn người có ảnh hưởng (⑦). Ba nhánh đầu gặp lại nhau ở kết luận. Nhánh ⑦ không nối vào kết luận, vì §10.6 chỉ nêu ba nhóm kỹ thuật kia khi nói về user-item graph.
+- Phần của tôi, không phải của sách: cách gom thành bảy topic (gồm việc đặt §10.2.5 vào ①), và việc gộp chuyện lấy mẫu cặp không có cạnh của §10.4.4 và §10.4.5 vào một ô ở ⑥. Sách nêu việc lấy mẫu ở cả hai chỗ, còn lý do "cặp chưa có link không chắc là âm" chỉ nêu ở §10.4.4. Cạnh "classification" tới kết luận xuất phát từ ô CF của ⑤ cũng là lựa chọn của tôi: §10.6 nói về collective classification nói chung, còn §10.3.3 là chỗ sách áp dụng nó cho rating.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 31 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2922px và có 8 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4563px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

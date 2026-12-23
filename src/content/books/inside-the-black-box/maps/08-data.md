@@ -9,86 +9,110 @@ Số trong ngoặc ở tên mỗi subgraph là section của sách mà topic đ�
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-  HUB{{"Data are the inputs of the black box:<br/>their nature and delivery decide<br/>what can be built, and how"}}
+  HUB{{"Data are the inputs of the black box:<br/>their nature and delivery largely decide<br/>what can be built, and how"}}
 
   subgraph S1["① Why data matter (opening, 8.1)"]
     A1["Inputs limit the model<br/>quarterly GDP a week late: unlikely<br/>to support minutes-long holding"]
-    A2["Bad or late data: little hope of a usable output<br/>Mars Climate Orbiter 1999: units off 4.5×<br/>many decimals = false precision"]
-    A3["Most of the best firms collect<br/>from primary sources themselves<br/>some: dozens to hundreds of data staff"]
-    A1 --> A2 --> A3
+    A2["Bad or late data: little hope of a usable output<br/>Mars Climate Orbiter 1999: units off nearly 4.5×<br/>many decimals = false precision"]
+    A3["Most of the best firms collect from primary<br/>sources, and spend on speed, cleaning, storage<br/>some: dozens to hundreds of data staff"]
+    A2 -->|"so"| A3
   end
 
   subgraph S2["② Four kinds of data (8.2)"]
-    B1["Price-related: prices, volume, order book<br/>Fundamental: anything besides prices<br/>(health, performance, worth, sentiment)"]
-    B2["In-house: own trades and fills (Ch 5, Ch 9)<br/>Meta: security master, one ID per stock<br/>tickers change: XON to XOM, V to Visa"]
+    B1["Price-related: prices, volume, order book<br/>new values daily or continuously"]
+    B2["Fundamental: anything besides prices<br/>(health, performance, worth, sentiment)<br/>new values weekly, monthly, quarterly"]
     B3["Alternative data: satellite, card spend<br/>still fundamental in nature (author)<br/>ML has likely had most impact here"]
     B4(["Rule of thumb: price-based strategies<br/>can be much faster; not universal"])
-    B1 --> B2 --> B3 --> B4
+    B6["In-house: own trades and fills (Ch 5, Ch 9)<br/>Meta: security master, one ID per stock<br/>tickers change: XON to XOM, V to Visa"]
+    B2 -->|"found faster, better"| B3
+    B1 --> B4
+    B2 --> B4
   end
 
   subgraph S3["③ Where data come from (8.3)"]
-    C1["Primary sources: exchanges, regulators...<br/>+ most control, speed<br/>− one link and one format per source"]
+    C1["Primary sources: exchanges, regulators...<br/>+ most control, can be much faster<br/>− one link and one format per source"]
     C2["Secondary vendors: one framework<br/>− prices and fundamentals from<br/>different vendors, different IDs"]
-    C3["Security master: all vendor IDs to one ID<br/>brands roll up to the owner, e.g. Darden<br/>owner changes: General Mills before 1995"]
+    C3["Security master: all vendor IDs to one ID<br/>beyond IDs: brands roll up to owner (Darden),<br/>owners change (General Mills before 1995)"]
     C4["Tertiary vendors: unified database<br/>+ security master, some cleaning<br/>− extra layer: can be slower, less control"]
-    C1 --> C2 --> C3 --> C4
+    C1 -->|"too much work, so"| C2
+    C2 -->|"fixed by"| C3
+    C2 -->|"many merged by"| C4
+    C3 -->|"ID map kept by"| C4
   end
 
   subgraph S4["④ Wrong or missing values (8.4, 1–3)"]
+    D0["Data are often missing or wrong<br/>despite the vendors' work; hard to spot<br/>at millions of points an hour"]
     D1["Missing data: a blank stored as 0<br/>the model sees a 100% loss on a long"]
     D2["fix: tell 0 from blank, keep last price<br/>interpolate from neighbours and peers<br/>correlation backfill: A 5y, B 10y, 0.65"]
-    D3["Wrong values: £10 sent as 1000 pence<br/>bad prints; an unrecorded 3:1 split<br/>looks like a 67% drop overnight"]
-    D4["Spike filter: by far the most common tool<br/>but real spikes happen: peso about −3%,<br/>Bund about −1.4%, back within seconds"]
+    D3["Wrong values: £10 sent as 1000 pence<br/>→ price up 100×; bad prints"]
+    D6["An unrecorded corporate action:<br/>a 3:1 split looks like<br/>a 67% drop overnight"]
+    D4["Spike filter: by far the most common tool<br/>but real spikes happen: USD/peso about −3%,<br/>Bund about −1.4%, back within seconds"]
     D5["fix: human review, second source,<br/>interpolate, check the volume<br/>splits: track corporate actions yourself"]
-    D1 --> D2 --> D3 --> D4 --> D5
+    D0 --> D1
+    D0 --> D3
+    D0 --> D6
+    D1 -->|"fixed by"| D2
+    D3 -->|"caught by"| D4
+    D4 -->|"real spikes, so"| D5
+    D2 -->|"interpolation reused"| D5
+    D6 -->|"fixed by"| D5
   end
 
   subgraph S5["⑤ Right value, wrong time (8.4, 4–6)"]
-    E1["Wrong timestamps: series shuffled<br/>Type I or Type II error<br/>one of the tougher problems"]
+    E1["Wrong timestamps: series shuffled<br/>one of the tougher problems"]
     E2["fix: store own data in real time, check<br/>stamps against own clock (perhaps best)<br/>bought data: cross-check sources only"]
-    E3["Look-ahead bias: 10-Q dated quarter end,<br/>released 4–8 weeks later (Acme)<br/>macro revisions: same Type I error"]
+    E3["Look-ahead bias: 10-Q dated quarter end,<br/>usually released 4–8 weeks later (Acme)<br/>macro revisions do the same"]
     E4["fix: record the real release date<br/>or add an artificial lag<br/>a research-only problem (Ch 9)"]
-    E5["Asynchronous closes: S&P stocks 16:00,<br/>SPY 16:15, Europe 11–12, Asia earlier<br/>no specific fix given: 'a key challenge'"]
-    E1 --> E2 --> E3 --> E4 --> E5
+    E5["Asynchronous closes: S&P stocks 16:00,<br/>SPY 16:15, Europe 11–12, Asia earlier<br/>no specific fix given: a key challenge"]
+    E6["Type I error: believe a strategy works<br/>when it does not<br/>(timestamps: Type II as well)"]
+    E1 -->|"fixed by"| E2
+    E1 --> E6
+    E3 -->|"fixed by"| E4
+    E3 --> E6
+    E3 -->|"another form"| E5
   end
 
   subgraph S6["⑥ How to store data (8.5)"]
     F1["Flat file: lean, sequential search<br/>− slow on millions of rows<br/>an indexed flat file helps"]
-    F2["Relational: one attribute table<br/>+ groups stay in sync<br/>− slow, searches span many tables"]
+    F2["Relational: one attribute table<br/>+ groups stay in sync<br/>− can be slow, a search may span many tables"]
     F3["Data cube: one 3-D table per day<br/>+ every value there, no search back<br/>− hardwired, inflexible"]
     F4["Massive data: card, social, web traffic<br/>sometimes too big for one device<br/>MapReduce: many devices, parallel"]
     F5(["No best store: it depends on the problem<br/>the quant's judgment decides"])
-    F1 --> F2 --> F3 --> F4 --> F5
+    F1 -->|"many changing groups"| F2
+    F2 -->|"one kind of it"| F3
+    F1 --> F5
+    F2 --> F5
+    F3 --> F5
+    F4 --> F5
   end
 
   TAKE(["8.6: data are scarcely exciting but integral<br/>next and last stop: Research (Ch 9)"])
 
-  HUB ---> S1
-  A3 --->|"inputs come in kinds"| S2
-  B4 --->|"bought or collected"| S3
-  B2 -..->|"reconciles vendor IDs"| C3
-  C4 --->|"still missing or wrong"| S4
-  D5 --->|"right value, wrong time"| S5
-  E5 --->|"and must be stored"| S6
-  F5 ---> TAKE
-  %% invisible links keep the subgraphs in one column (Mermaid 11 and 12)
-  A3 ~~~ B1
-  B4 ~~~ C1
-  C4 ~~~ D1
-  D5 ~~~ E1
-  E5 ~~~ F1
+  HUB -->|"decides what is possible"| A1
+  HUB --->|"no better than input"| A2
+  HUB -->|"guides database choice"| F5
+  A1 -.->|"slow refresh"| B2
+  A3 --->|"collect it directly"| C1
+  A3 -->|"clean it"| D0
+  B6 -->|"same tool"| C3
+  B3 -->|"new sets often massive"| F4
+  C2 -->|"most date it quarter end"| E3
+  C4 --->|"still missing or wrong"| D0
+  D0 -->|"or wrong in time"| E1
+  D6 -.->|"means updating every table"| F1
+  E3 --->|"mostly covered in"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,C3,D4 key
-  class A2,C2,D1,D3,E1,E3,E5 trap
+  class A2,C2,D1,D3,D6,E1,E3,E5 trap
   class A3,B4,D2,D5,E2,E4,F5,TAKE win
 ```
 
 **Cách đọc:**
 
 - **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub, security master và spike filter. Đỏ (`trap`) là lỗi hoặc rủi ro. Mỗi node đỏ có mũi tên tới node xử lý nó, trừ lỗi giờ đóng cửa, nơi node ghi "no specific fix given". Node xử lý thường là node xanh. Có hai ngoại lệ: chuyện mỗi vendor một ID được xử lý bởi security master (vàng), và giá sai đi qua spike filter (vàng) rồi mới tới node xanh. Xanh (`win`) là cách xử lý hoặc kết luận. Nét liền là quan hệ chính, nét đứt là quan hệ yếu hơn.
-- **Node nối nhiều topic nhất là security master.** Nó xuất hiện ở ② như một dạng meta-data, và ở ③ như công cụ ghép data của nhiều vendor về một bản ghi. Các subgraph nối với nhau theo đúng thứ tự section của sách, từ 8.1 tới 8.5.
-- **Phần ngoài sách.** Nhãn trên các mũi tên nối subgraph là cách tôi diễn đạt mối nối giữa các section, không phải lời sách. Việc tách 8.4 thành ④ (sai giá trị) và ⑤ (sai thời điểm) cũng là của tôi, giống cách đánh số 1–6 trong phần insights.
-- **Đã kiểm tra ở đâu.** Trang build bằng `build_html.py` (KaTeX 0.16.9, Mermaid 11.4.1), xem trong in-app browser (Chromium). Ở desktop 1280px: 17 công thức không lỗi, map render thành SVG, đã xem từng hình SVG và từng subgraph của map. Ở dark mode (sau khi reload): đã xem map và hai hình SVG. Ở 375px: trang không cuộn ngang, các hình vừa chiều rộng nhưng chữ trong hình nhỏ, Bảng 1 và map cuộn ngang trong khung của chúng. Website render map bằng Mermaid 12.4.1 (look `neo`): đã xem cả map ở 1280px, các subgraph gần thẳng một cột và không mũi tên nào cắt tiêu đề subgraph. Năm link ẩn `~~~` trong code map giữ cho các subgraph thẳng cột ở cả hai bản Mermaid.
+- **Các node nối nhiều topic.** Hub đi tới hai lý do ở ① và tới việc chọn database ở ⑥, vì 8.1 nói bản chất của data chi phối cả công nghệ lưu trữ. Node "Data are often missing or wrong" ở ④ nhận data đã qua vendor từ ③ và việc làm sạch data từ ①, rồi tách thành ba lỗi giá trị và lỗi timestamp ở ⑤. Secondary vendor nối sang look-ahead bias, vì phần lớn vendor ghi số liệu theo ngày cuối quý.
+- **Phần ngoài sách.** Việc tách 8.4 thành ④ (sai giá trị) và ⑤ (sai thời điểm) là của tôi, giống cách đánh số 1–6 trong phần insights. Hai cạnh cũng là cách nối của tôi. Cạnh "slow refresh" ghép ví dụ GDP theo quý ở 8.1 với fundamental data ở 8.2. Ở 8.2 sách xếp GDP vào fundamental data và nói loại data này cập nhật chậm, nhưng không nhắc lại ví dụ ở 8.1. Cạnh "means updating every table" ghép corporate action ở 8.4 với flat file ở 8.5. Ở 8.5 sách nói mỗi corporate action làm thay đổi bản ghi của một cổ phiếu đều buộc phải cập nhật mọi bảng, nhưng không nhắc lại lỗi split.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1973px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4182px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

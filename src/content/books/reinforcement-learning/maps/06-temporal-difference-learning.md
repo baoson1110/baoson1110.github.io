@@ -4,82 +4,115 @@ chapter: 6
 ---
 ## Mermaid diagram: big picture của Chapter 6
 
-Số trong ngoặc ở tên mỗi subgraph là section của sách.
+Số trong ngoặc ở tên mỗi subgraph là section của sách. Trong node, "eq." đứng trước số phương trình.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-    H{{"TD target R + γV(S′): sampling of MC + bootstrapping of DP<br/>TD error δ = R + γV(S′) − V(S) drives every method"}}:::key
+  H{{"TD target R + γV(S′)<br/>samples like MC (Ch 5), bootstraps like DP (Ch 4)<br/>TD error δ = R + γV(S′) − V(S)"}}
 
-    subgraph S1["① TD prediction (6.1)"]
-        P1["TD(0): V(S) ← V(S) + α[R + γV(S′) − V(S)]<br/>update after one step, not at episode end<br/>MC error = sum of TD errors if V fixed (6.6)"]
-        P2["Driving home (Ex 6.1): MC waits for 43 min<br/>TD shifts 30 toward the next prediction now"]
-        P1 --> P2
-    end
+  subgraph S1["① TD prediction (6.1)"]
+    P1["MC target G is known only at episode end:<br/>too slow for very long episodes,<br/>continuing tasks have none (6.2)"]
+    P2["TD(0): V(S) ← V(S) + α[R + γV(S′) − V(S)]<br/>waits one step only"]
+    P3["MC error = discounted sum of TD errors,<br/>exact if V is fixed in the episode (eq. 6.6)"]
+    P4["Driving home (Ex 6.1): MC learns only at home<br/>TD shifts each guess toward the next one<br/>while still on the road"]
+    P1 -->|"fixed by"| P2
+    P2 --> P3
+    P2 --> P4
+  end
 
-    subgraph S2["② Why TD (6.2)"]
-        A1["advantage over DP (Ch 4): no model needed<br/>over MC (Ch 5): online, waits one step only<br/>learns from each transition"]
-        A2["converges to v_π: in the mean for small constant α,<br/>w.p. 1 under (2.7); tabular case mostly"]
-        A3["Which converges faster? not proved<br/>TD usually faster on stochastic tasks (Ex 6.2)<br/>no fix given: open question"]:::trap
-        A1 --> A2 --> A3
-    end
+  subgraph S2["② Why TD, and how fast (6.2–6.3)"]
+    A1["Over DP: no model needed<br/>over MC: online, fully incremental,<br/>much less affected by exploratory actions"]
+    A2["Converges to v_π: in the mean for small<br/>constant α, w.p. 1 for decreasing α (eq. 2.7)<br/>most proofs: tabular case only"]
+    A3["TD or MC faster? not proved, open question<br/>TD usually faster on stochastic tasks (Ex 6.2)"]
+    B1["Batch updating: repeat a finite experience<br/>until convergence. TD(0) and MC reach<br/>two different answers"]
+    B2["Batch MC: minimum squared error<br/>on the training data<br/>Ex 6.4: V(A) = 0"]
+    B3["Batch TD(0): certainty-equivalence estimate,<br/>right for the maximum-likelihood model<br/>Ex 6.4: V(A) = 3/4, expected better if Markov"]
+    B4["May explain in part why online TD is faster<br/>direct computation: n² memory, n³ steps<br/>TD approximates it with memory of order n"]
+    A2 --> A3
+    A3 -->|"may be explained in part"| B1
+    B1 --> B2
+    B1 --> B3
+    B3 --> B4
+  end
 
-    subgraph S3["③ Batch optimality (6.3)"]
-        B1["batch MC → min MSE on training data<br/>batch TD(0) → certainty-equivalence estimate"]
-        B2["You are the predictor (Ex 6.4): V(B) = 3/4<br/>V(A) = 3/4 (TD) vs 0 (MC); TD expected better"]
-        B3(["may explain in part why TD is faster<br/>CE directly: n² memory, n³ steps; TD: order n"]):::win
-        B1 --> B2 --> B3
-    end
+  subgraph S3["③ Sarsa: on-policy control (6.4)"]
+    C1["Control = GPI (Ch 4) with TD for evaluation<br/>learn action values Q, not V<br/>explore on-policy or off-policy"]
+    C2["Sarsa: target R + γQ(S′, A′)<br/>optimal w.p. 1 if eq. 2.7, all pairs visited<br/>infinitely often and policy → greedy"]
+    C3["Windy gridworld (Ex 6.5): MC not easily used,<br/>some policies never end the episode<br/>Sarsa learns during the episode"]
+    C1 -->|"on-policy"| C2
+    C2 --> C3
+  end
 
-    subgraph S4["④ Sarsa: on-policy control (6.4)"]
-        C1["GPI with TD for evaluation (Ch 4)<br/>learn Q; target R + γQ(S′, A′)<br/>converges w.p. 1 if visits ∞ and policy → greedy"]
-        C2["Windy gridworld (Ex 6.5)<br/>MC hard: an episode may never end<br/>Sarsa learns during the episode"]
-        C1 --> C2
-    end
+  subgraph S4["④ Q-learning: off-policy control (6.5)"]
+    D1["Q-learning: target R + γ max_a Q(S′, a)<br/>Q approximates q* whatever policy is followed<br/>w.p. 1 if pairs keep updating and α conditions hold"]
+    D2["Cliff walking (Ex 6.6): learns the edge path, but<br/>ε-greedy sometimes falls: worse online than Sarsa<br/>ε gradually reduced: both are optimal in the limit"]
+    D1 --> D2
+  end
 
-    subgraph S5["⑤ Q-learning: off-policy control (6.5)"]
-        D1["target R + γ max over a of Q(S′, a)<br/>Q approximates q* whatever the behavior policy"]
-        D2["Cliff walking (Ex 6.6): learns the edge path<br/>ε-greedy falls off → worse online than Sarsa<br/>fix: reduce ε gradually"]:::trap
-        D1 --> D2
-    end
+  subgraph S5["⑤ Expected Sarsa (6.6)"]
+    E1["Target R + γ Σ_a π(a|S′) Q(S′, a)<br/>more computation, but removes the<br/>variance of choosing A′ at random"]
+    E2["Cliff: keeps Sarsa's lead over Q-learning<br/>better than Sarsa over a wide range of α"]
+    E3["With greedy π and exploring behavior:<br/>exactly Q-learning<br/>may completely dominate both (author)"]
+    E1 --> E2
+    E1 --> E3
+  end
 
-    subgraph S6["⑥ Expected Sarsa (6.6)"]
-        E1["target R + γ Σ π(a|S′) Q(S′, a)<br/>removes variance of choosing A′<br/>cliff: better than Sarsa over wide α"]
-        E2(["greedy π: exactly Q-learning<br/>may completely dominate both (author)"]):::win
-        E1 --> E2
-    end
+  subgraph S6["⑥ Maximization bias (6.7)"]
+    F1["Max of noisy estimates, used as estimate of<br/>the max: can lead to significant positive bias"]
+    F2["One view of the cause: the same samples<br/>pick the best action and estimate its value"]
+    F3["Double learning: Q1 picks, Q2 values<br/>2× memory, same computation per step"]
+    F4["Ex 6.7: Q-learning at first strongly favours<br/>left, a mistake; Double Q-learning is<br/>essentially unaffected"]
+    F1 --> F2
+    F2 -->|"fixed by"| F3
+    F1 --> F4
+    F3 --> F4
+  end
 
-    subgraph S7["⑦ Max bias, afterstates (6.7–6.8)"]
-        F1["max of noisy estimates → positive bias<br/>Ex 6.7: Q-learning favours left"]:::trap
-        F2(["Double Q-learning: Q1 picks, Q2 values<br/>2× memory, same compute per step"]):::win
-        F3["Afterstates (6.8): value after own move<br/>tic-tac-toe, queuing; still GPI"]
-        F1 --> F2 --> F3
-    end
+  subgraph S7["⑦ Afterstates (6.8)"]
+    G1["Games: result of own move is known,<br/>the opponent's reply is not"]
+    G2["Value the position after own move<br/>many position–move pairs share one afterstate,<br/>so what is learned transfers at once"]
+    G1 --> G2
+  end
 
-    W(["one-step, tabular, model-free TD<br/>most widely used RL, probably as simple<br/>extended in Ch 7, Ch 8, Part II"]):::win
+  W(["6.9: one-step, tabular, model-free TD<br/>most widely used RL methods, probably for simplicity<br/>extended in Ch 7, Ch 8, Part II"])
 
-    H --> P1
-    P2 ~~~ A1
-    P2 --->|"why prefer it"| S2
-    A3 ~~~ B1
-    A3 --->|"why faster?"| S3
-    B3 ~~~ C1
-    B3 --->|"prediction → control"| S4
-    C2 ~~~ D1
-    C2 --->|"off-policy variant"| S5
-    D2 ~~~ E1
-    D2 --->|"max → expectation"| S6
-    E2 ~~~ F1
-    E2 --->|"max targets cause"| S7
-    F3 --> W
+  H -->|"as an update rule"| P2
+  H -->|"so the advantages"| A1
+  H -->|"evaluates policies in"| C1
+  P2 -->|"is it sound?"| A2
+  P1 -.->|"an episode may never end"| C3
+  A2 -->|"same theorems for learning q_π"| C2
+  C1 -->|"off-policy"| D1
+  C2 -->|"learns the safer detour"| D2
+  C2 -->|"average over A′"| E1
+  D1 -->|"max → expectation"| E1
+  D2 -->|"same task, three methods"| E2
+  D1 -->|"max in greedy target"| F1
+  C2 -.->|"ε-greedy also uses max"| F1
+  C1 -.->|"special case, still GPI"| G1
+  A1 -->|"online, little computation"| W
+  E1 ----->|"almost one equation each"| W
+  H -->|"TD error stays the core"| W
 
-    classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
-    classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
-    classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
+  classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
+  classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H,C1 key
+  class P1,A3,D2,F1,F2 trap
+  class P2,B4,E1,F3,W win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là hub: TD target và TD error, ý mà các topic dựa vào. Đỏ (`trap`) là chỗ có vấn đề: câu hỏi mở về tốc độ (②, sách không đưa cách giải), Q-learning rơi vách đá khi học online (⑤, sách nói giảm $\varepsilon$ dần), và maximization bias (⑦). Xanh lá (`win`) là kết luận hoặc cách giải: certainty-equivalence (③), Expected Sarsa (⑥), Double Q-learning (⑦) và node tổng kết.
-- **Node nối nhiều topic nhất.** Hub nối mọi topic, vì các update của chapter khác nhau trước hết ở target (Bảng 1 và Bảng 3; cách đọc của tôi, ngoài sách). Node A3 (②) đặt câu hỏi mà ③ trả lời một phần. Target có max ở ⑤ dẫn tới cả Expected Sarsa (⑥, thay max bằng kỳ vọng) và maximization bias (⑦). Mũi tên "max targets cause" từ ⑥ sang ⑦ là cách tôi nối (ngoài sách): sách nói mọi control algorithm đã bàn đều có max trong target policy. Các đường `~~~` chỉ để sắp layout thành một cột và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, cả hai khối mermaid render, không có cuộn ngang, đã xem từng hình SVG ở kích thước thật, và đã xem toàn bộ chapter map theo từng đoạn (một cột, rộng 437px). Ở nền tối: đã xem Hình 6 và nửa dưới của map. Ở 375px: mọi hình vừa khung nhưng chữ trong hình nhỏ, Bảng 2 vừa khung, Bảng 1 và Bảng 3 phải cuộn ngang một chút trong khung của bảng. Hình 4 (mermaid nhỏ) chỉ được kiểm tra là đã render, không xem kỹ bằng mắt. Các phép tính lại trong `simulate.py` tự kiểm tra một số điểm với sách mỗi lần chạy: đường ngắn nhất của windy gridworld là 15 bước, và lời giải batch dạng đóng khớp với batch updating lặp thật. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức (6.2), Bảng 1, Hình 1 và nửa dưới chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub về TD target và TD error, và khuôn GPI cho control ở ③. Đỏ (`trap`) là chỗ có vấn đề: MC phải chờ hết episode (①), câu hỏi TD hay MC nhanh hơn chưa có chứng minh (②), Q-learning rơi vách đá khi học online (④), và maximization bias cùng nguyên nhân của nó (⑥). Phần lớn ô đỏ có mũi tên tới cách xử lý. Riêng câu hỏi về tốc độ ở ② chỉ được giải thích một phần. Ô cliff walking ở ④ không có cách sửa cho kết quả online: sách chỉ nói rằng nếu $\varepsilon$ được giảm dần thì cả Sarsa và Q-learning đều tiệm cận hội tụ về optimal policy. Xanh (`win`) là cách xử lý và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.**
+  - *Hub.* Nó thành update rule ở ①, giải thích các lợi thế ở ②, và làm phần evaluation trong GPI ở ③. TD error của nó cũng là cốt lõi mà các chapter sau giữ lại.
+  - *Khuôn GPI cho control (③).* Hai cách duy trì exploration rẽ ra từ ô này: on-policy là Sarsa, off-policy là Q-learning. Afterstate ở ⑦ là trường hợp riêng nhưng vẫn theo GPI.
+  - *Sarsa (③) và Q-learning (④).* Hai ô này cùng dẫn tới Expected Sarsa ở ⑤ và cùng dẫn tới maximization bias ở ⑥. Chúng gặp nhau ở ví dụ cliff walking, và ví dụ đó được dùng lại ở ⑤.
+- **Phần không lấy từ sách.** Cách chia thành bảy topic là của tôi. Bốn cạnh cũng có phần của tôi.
+  - *Cạnh "so the advantages".* Sách nêu TD kết hợp hai ý tưởng ở đoạn mở đầu, và nêu các lợi thế ở Section 6.2. Chữ "so" nối hai chỗ đó là của tôi.
+  - *Cạnh "average over A′".* Sách nói Expected Sarsa di chuyển theo đúng hướng mà Sarsa di chuyển theo kỳ vọng. Cách nói gọn thành trung bình trên $A'$ là của tôi.
+  - *Cạnh "an episode may never end".* Sách nói MC khó dùng ở windy gridworld vì có policy không bao giờ kết thúc episode. Việc nối điều này với chuyện MC phải chờ hết episode ở ① là của tôi.
+  - *Cạnh "almost one equation each".* Sách nói điều này về các phương pháp của cả chapter. Cạnh xuất phát từ ô Expected Sarsa để thay mặt cho cả ③, ④ và ⑤.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 27 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2077px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4558px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

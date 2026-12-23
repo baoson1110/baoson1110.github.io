@@ -10,74 +10,102 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 40}}}}%%
 flowchart TD
   subgraph T1["① Why memory matters (5.1–5.2)"]
-    A1["Arbitrage leaves financial series<br/>with low signal-to-noise ratios"]
+    A1["Arbitrage forces leave financial series<br/>with low signal-to-noise ratios"]
     A2["Integer differentiation (returns) erases memory;<br/>complex methods on memory-erased series<br/>likely lead to false discoveries"]
+    P1["Supervised learning typically needs stationary<br/>features; yet stationarity is necessary,<br/>not sufficient, for predictive power"]
+    P2["Memory is the basis for predictive power,<br/>but it is also what makes<br/>these series non-stationary"]
     A3["Dilemma: returns are stationary but memory-less,<br/>prices have memory but are non-stationary"]
-    A4["Supervised learning typically needs stationary<br/>features, yet stationarity is necessary,<br/>not sufficient, for predictive power"]
-    A1 --> A2 --> A3 --> A4
+    A1 -->|"reduced further by"| A2
+    A2 -->|"the returns side"| A3
+    P1 --> A3
+    P2 --> A3
   end
 
   subgraph T2["② Literature (5.3)"]
     B1["Virtually all literature uses integer d.<br/>Author asks: why would d = 1 be optimal?<br/>Does over-differentiation bias toward EMH?"]
-    B2["Hosking (1981): fractional differencing<br/>in ARIMA; since then surprisingly scarce,<br/>eight articles by nine authors"]
-    B1 --> B2
+    B2["Hosking (1981): fractional differencing in ARIMA<br/>enhances forecasting power; since then scarce,<br/>eight articles by nine authors"]
+    B1 -->|"the scarce exception"| B2
   end
 
-  H{{"Generalize the difference operator<br/>to non-integer steps: (1 − B)^d with real d,<br/>exploring the wide region 0 < d < 1"}}
+  H{{"Generalize the difference operator<br/>to non-integer steps: (1 − B)^d with real d,<br/>exploring the wide region 0 &lt; d &lt; 1"}}
 
   subgraph T3["③ The method (5.4)"]
     C1["Binomial series: fracdiff(t) = Σ ω(k)·X(t−k),<br/>ω(0) = 1, ω(k) = −ω(k−1)·(d − k + 1)/k"]
-    C2["Integer d cuts memory: d = 1 gives<br/>ω = {1, −1, 0, 0, …}; non-integer d gives<br/>every past value a weight (outside the book)"]
-    C3["Weights converge to zero;<br/>for d in (0, 1): −1 < ω(k) < 0;<br/>sign alternation needed for stationarity"]
-    C1 --> C2 --> C3
+    C2["Positive integer d: ω(k) = 0 for all k &gt; d,<br/>memory beyond that is cut<br/>d = 1 gives ω = {1, −1, 0, 0, …}"]
+    C3["d in (0, 1): −1 &lt; ω(k) &lt; 0 for all k &gt; 0<br/>so every past value keeps a weight<br/>(this reading: outside the book)"]
+    C4["Weights converge to zero;<br/>how fast depends on d"]
+    C5["Initial weights alternate in sign:<br/>needed for stationarity, as memory<br/>wanes or is offset over the long run"]
+    C1 --> C2
+    C1 --> C3
+    C1 --> C4
+    C1 --> C5
   end
 
   subgraph T4["④ Implementation (5.5)"]
-    D1["Expanding window: early points get fewer<br/>weights; drop those whose weight-loss λ > τ"]
-    D2["Negative drift from the negative weights<br/>added as the window expands: extreme at τ = 1,<br/>still substantial at τ = 1E−2 (Fig 5.3)"]
-    D3["FFD: drop weights once |ω(k)| < τ,<br/>same weight vector for every point<br/>→ driftless level plus noise (Fig 5.4)"]
-    D1 --> D2 --> D3
+    D0["Finite series: early points have fewer weights<br/>than the final points, so different memory"]
+    D1["Expanding window (standard): drop the initial<br/>points whose weight-loss λ &gt; τ"]
+    D2["Negative drift as the window expands:<br/>extreme at τ = 1, still substantial<br/>at τ = 1E−2 (Fig 5.3)"]
+    D3["FFD (new): drop weights once |ω(k)| &lt; τ,<br/>same weight vector for every point"]
+    D4["Driftless level plus noise (Fig 5.4):<br/>no longer Gaussian, due to skewness and<br/>kurtosis that come with memory, but stationary"]
+    D0 --> D1
+    D1 --> D2
+    D2 -->|"fixed by"| D3
+    D3 --> D4
   end
 
   subgraph T5["⑤ Minimum d* (5.6)"]
-    E1["d* = smallest d with a stationary FFD series:<br/>0 if already stationary, < 1 with a unit root,<br/>> 1 if explosive"]
+    E1["d* = smallest d with a stationary FFD series:<br/>how much memory must be removed"]
+    E0["d* = 0 if already stationary, &lt; 1 with a unit root,<br/>&gt; 1 if explosive; mildly non-stationary:<br/>0 &lt; d* ≪ 1, so d = 1 removes too much"]
     E2["E-mini S&P 500: ADF passes −2.8623 in the<br/>vicinity of d = 0.35, corr with prices 0.995;<br/>returns (d = 1): corr 0.03"]
-    E3["Table 5.1: all stationary at d < 0.6 per the book;<br/>44 of 87 contracts printed, about half pass<br/>by the 0.3 column (outside the book)"]
-    E1 --> E2 --> E3
+    E3["Table 5.1, per the book: all stationary at d &lt; 0.6,<br/>vast majority at d &lt; 0.3; 44 rows printed (of 87),<br/>about half pass by column 0.3 (outside the book)"]
+    E4["Author: most studies have over-differentiated,<br/>removing much more memory than necessary"]
+    E1 --> E0
+    E0 -->|"illustrated by"| E2
+    E1 --> E3
+    E2 --> E4
+    E3 --> E4
   end
 
-  subgraph T6["⑥ Conclusion (5.7)"]
-    F1["Box-Jenkins: returns, memory-less.<br/>Engle-Granger: cointegration, few variables,<br/>notoriously unstable vectors"]
-    F2["Recipe: cumsum → FFD(d) for d in [0, 1]<br/>→ smallest d with ADF p-value < 5%<br/>→ use FFD(d) as the feature"]
-    F1 --> F2
+  subgraph T6["⑥ Two paradigms and a recipe (5.7)"]
+    F1["Box-Jenkins: returns,<br/>stationary but memory-less"]
+    F2["Engle-Granger: log-prices with cointegration<br/>keeps memory, but few variables and<br/>notoriously unstable vectors"]
+    F3["Recipe: cumsum → FFD(d) for d in [0, 1]<br/>→ smallest d with ADF p-value &lt; 5%<br/>→ use FFD(d) as the feature"]
   end
 
   Z(["Per the author: stationarity without<br/>giving up all memory, and no cointegration<br/>trick needed for ML forecasting"])
 
-  A4 -- "which d is optimal?" ---> T2
-  B2 -- "the chapter's answer" --> H
-  H -- "expand as weights" ---> T3
-  C3 -- "finite series" ---> T4
-  D3 -- "search d with ADF" ---> T5
-  E3 -- "most studies over-differentiate" ---> T6
-  F2 -- "author's takeaway" --> Z
-  A4 ~~~ B1
-  H ~~~ C1
-  C3 ~~~ D1
-  D3 ~~~ E1
-  E3 ~~~ F1
+  A2 -->|"yet the standard choice"| B1
+  A3 -->|"explore between the extremes"| H
+  B1 -->|"chapter's alternative"| H
+  B2 -->|"fractional order of differencing"| H
+  H -->|"expand as weights"| C1
+  A2 -.->|"the cut-off, in weights"| C2
+  C1 -->|"infinite sum, finite data"| D0
+  C3 -->|"negative weights added"| D2
+  C4 -->|"sets how many to drop"| D1
+  A3 -->|"asks for the minimum d"| E1
+  D3 -->|"computed for many d"| E1
+  B1 -->|"d = 1 ≫ 0.35"| E4
+  H -.->|"the d = 1 extreme"| F1
+  H -.->|"the zero-differentiation extreme"| F2
+  E1 -->|"same search, as steps"| F3
+  E2 -->|"confirms, on E-mini"| Z
+  F1 -->|"memory need not go"| Z
+  F2 -->|"trick not needed"| Z
+  F3 -->|"in practice"| Z
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class H key
-  class A2,A3,B1,D2,F1 trap
-  class D3,E2,F2,Z win
+  class H,E1 key
+  class A2,A3,B1,D2,F1,F2 trap
+  class D3,E2,F3,Z win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý mà cả chapter dựa vào: tổng quát hoá phép lấy sai phân cho bậc không nguyên. Màu đỏ (`trap`) là điều đi sai hoặc cản đường: memory bị xoá, thế lưỡng nan, literature chỉ dùng d nguyên, drift của expanding window, giới hạn của hai paradigm cũ. Màu xanh (`win`) là câu trả lời của sách: FFD, kết quả trên E-mini, quy trình bốn bước và kết luận của tác giả.
-- Node hub nối topic ② với ③. Map đọc như một chuỗi: vì sao cần memory (①), literature trả lời chưa đủ (②), ý tưởng d không nguyên (hub), công thức (③), cách tính trên series hữu hạn (④), cách chọn d (⑤), rồi tới kết luận (⑥). Mỗi `trap` có đường dẫn xuống thứ trả lời nó. Memory bị xoá (A2) và literature chỉ dùng d nguyên (B1) được trả lời bởi hub, tức d không nguyên. Thế lưỡng nan (A3) được giải ở ⑤, nơi d\* vừa đủ stationary mà vẫn giữ correlation 0.995. Drift (D2) được FFD (D3) sửa. Hai paradigm cũ (F1) được thay bằng quy trình F2. Các liên kết `~~~` trong code chỉ để sắp layout, không được vẽ ra.
-- Phần ngoài sách trong map: nửa sau của node E3 (phép đếm trên 44 dòng in), vế cuối của node C2 (d không nguyên cho mọi giá trị quá khứ một trọng số), và nhãn cạnh "which d is optimal?", là cách tôi nối ① với câu hỏi đầu tiên của Section 5.3. Trong node, ω(k) là $\omega_k$ và fracdiff(t) là $\tilde X_t$.
-- Test: file này được build thành `ch05-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 8 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 6 subgraph, 19 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý mà cả chapter dựa vào: tổng quát hoá phép lấy sai phân cho bậc không nguyên (hub), và $d^*$, bậc nhỏ nhất làm series stationary. Màu đỏ (`trap`) là điều đi sai hoặc cản đường: memory bị xoá, thế lưỡng nan, literature chỉ dùng d nguyên, drift của expanding window, giới hạn của hai paradigm cũ. Màu xanh (`win`) là câu trả lời của sách: FFD, kết quả trên E-mini, quy trình bốn bước và kết luận của tác giả. Mỗi ô đỏ có đường dẫn xuống thứ trả lời nó. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nhận ba thứ: thế lưỡng nan ở ①, literature chỉ dùng d nguyên và bài của Hosking ở ②. Từ hub, một nhánh đi vào công thức trọng số ở ③, hai nhánh đứt đi tới hai paradigm ở ⑥, vì Box-Jenkins dùng returns (d = 1) còn Engle-Granger dùng log-prices chưa lấy sai phân.
+- Ô $d^*$ ở ⑤ trả lời câu hỏi của thế lưỡng nan ở ①: lượng differentiation nhỏ nhất là bao nhiêu. Nó cần FFD ở ④ để tính, và quy trình ở ⑥ lặp lại đúng phép tìm này. Tính chất của trọng số ở ③ giải thích hai chuyện ở ④: các trọng số âm gây ra drift, và tốc độ hội tụ quyết định phải bỏ bao nhiêu điểm đầu.
+- Phần ngoài sách trong map: ý "every past value keeps a weight" trong ô "d in (0, 1)", và phép đếm trên 44 dòng in trong ô Table 5.1. Bốn cạnh là cách tôi nối: cạnh từ ô "Integer differentiation" sang ô "Positive integer d" (sách nói về memory cut-off ở cả hai chỗ nhưng không tự nối), cạnh từ ô "Hosking (1981)" sang hub (cả hai đều cho bậc lấy sai phân không nguyên, nhưng sách không nói cách làm của chapter bắt nguồn từ bài đó), và hai cạnh đứt từ hub tới hai paradigm (sách gọi d = 0 và d = 1 là hai cực ở Section 5.2, còn hai paradigm nằm ở Section 5.7). Trong node, ω(k) là $\omega_k$ và fracdiff(t) là $\tilde X_t$.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 27 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 3 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2028px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3830px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

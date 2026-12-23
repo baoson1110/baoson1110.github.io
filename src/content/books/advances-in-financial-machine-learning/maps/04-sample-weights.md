@@ -10,11 +10,13 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. 
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 50}}}}%%
 flowchart TD
   subgraph T1["① Not IID (4.1–4.2)"]
+    A2["Spans overlap when t_i,1 &gt; t_j,0 (i &lt; j):<br/>y_i and y_j share a common return,<br/>so the labels are not IID"]
+    A4["Analogy: each blood tube spilled into the next<br/>nine; in finance the spillage pattern is<br/>non-deterministic and unknown"]
     A1["Most ML literature assumes IID. Author:<br/>one reason many ML applications fail in finance"]
-    A2["Spans overlap when t_i,1 > t_j,0:<br/>y_i and y_j share a common return"]
-    A3["Restrict the horizon to avoid overlap?<br/>Coarse models; author: a terrible solution"]
-    A4["Blood tubes spilled into the next nine;<br/>in finance the spillage is unknown"]
-    A1 --> A2 --> A3 --> A4
+    A3["Restrict the horizon to avoid overlap?<br/>Coarse models; author: a terrible solution<br/>overlap must be allowed"]
+    A2 -->|"like"| A4
+    A2 -->|"breaks this assumption"| A1
+    A2 -->|"a tempting way out"| A3
   end
 
   H{{"Correct the undue influence of overlapping<br/>outcomes with sampling and weighting schemes"}}
@@ -22,70 +24,95 @@ flowchart TD
   subgraph T2["② Uniqueness (4.3–4.4)"]
     B1["Concurrency c_t = Σ_i 1_t,i:<br/>labels that use the return r_t−1,t"]
     B2["Uniqueness u_t,i = 1_t,i / c_t;<br/>average uniqueness ū_i over the lifespan"]
-    B3["ū_i needs t1 (future info), but is used<br/>only on the training set: no leakage, per book"]
-    B1 --> B2 --> B3
+    B3["ū_i needs t1 (future info), but is used only on<br/>the training set, not to forecast the label:<br/>no leakage"]
+    B1 --> B2
+    B2 --> B3
   end
 
   subgraph T3["③ Bagging (4.5)"]
-    C1["Mean ū ≪ 1: increasingly likely that in-bag draws<br/>are redundant and very similar to OOB:<br/>OOB accuracy grossly inflated (Ch 7)"]
-    C2["Fix 1: drop overlaps;<br/>extreme loss of information, not advised"]
-    C3["Fix 2: max_samples = mean ū (or a small multiple)<br/>random forest: bag many trees (Ch 6)"]
-    C1 --> C2 --> C3
+    C0["Bootstrap on overlapping outcomes:<br/>incorrectly assuming IID draws<br/>leads to oversampling"]
+    C2["Increasingly likely: in-bag very similar to OOB<br/>OOB accuracy grossly inflated<br/>no fix given here (Ch 7)"]
+    C1["Increasingly likely: in-bag draws redundant<br/>bootstrap inefficient (Ch 6); forest: all trees<br/>essentially very similar copies of one overfit tree"]
+    X1["Solution 1: drop overlaps before bootstrap<br/>extreme loss of information, not advised"]
+    X2["Solution 2, better: max_samples = mean ū<br/>(or a small multiple)<br/>random forest: bag many trees (Ch 6)"]
+    C0 --> C2
+    C0 --> C1
+    C1 -->|"first solution"| X1
+    C1 -->|"fixed by"| X2
   end
 
   subgraph T4["④ Sequential bootstrap (4.5.1–4.5.4)"]
-    D1["Draw probability δ_j proportional to ū_j<br/>given the draws so far;<br/>repeats possible, decreasingly likely"]
-    D2["Example (4.5.3): after drawing label 2,<br/>δ = 5/14, 3/14, 6/14"]
-    D3["Monte Carlo: median ū 0.6 standard,<br/>0.7 sequential; ANOVA p vanishingly small"]
-    D1 --> D2 --> D3
+    D1["Solution 3, better still: draw probability δ_j<br/>proportional to ū_j given the draws so far<br/>overlaps possible, but decreasingly likely"]
+    D2["Example (4.5.3): label 2 drawn first,<br/>then δ = 5/14, 3/14, 6/14<br/>lowest for the label just drawn"]
+    D4["Sample much closer to IID<br/>than a standard bootstrap sample"]
+    D3["Monte Carlo: median of average uniqueness<br/>0.6 standard, 0.7 sequential<br/>ANOVA p vanishingly small"]
+    D1 --> D2
+    D1 --> D4
+    D4 -->|"verified by"| D3
   end
 
   subgraph T5["⑤ Return attribution (4.6)"]
-    E1["Raw weight = abs( Σ r_t−1,t / c_t ) over the span,<br/>then scaled so that Σ w_i = I"]
-    E2["Fails with a neutral class;<br/>fix: author generally advises dropping it"]
+    R1["Treated as equals, highly overlapping outcomes<br/>would get disproportionate weights"]
+    R2["Large absolute returns should count more<br/>than negligible ones"]
+    E1["Raw weight = abs( Σ r_t−1,t / c_t ) over the span<br/>for labels based on the return sign<br/>scaled so that Σ w_i = I"]
+    E2["Fails with a neutral class: there, lower<br/>returns should get higher weights"]
+    E3["Author generally advises dropping neutral:<br/>a low-confidence −1 or 1 prediction can imply it"]
+    R1 --> E1
+    R2 --> E1
     E1 --> E2
+    E2 -->|"fixed by"| E3
   end
 
   subgraph T6["⑥ Time decay (4.7)"]
-    F1["Markets adapt (Lo 2017): d = max{0, a + bx}<br/>multiplies the 4.6 weights, newest d = 1"]
+    F0["Markets are adaptive systems (Lo 2017):<br/>older examples less relevant than newer ones"]
+    F1["Decay factor d = max{0, a + bx}<br/>newest observation: d = 1"]
     F2["x = cumulative uniqueness, not calendar time:<br/>chronological decay would cut weights too fast<br/>with redundant observations"]
-    F3["c = 1 no decay; 0 < c < 1 all weights > 0;<br/>c = 0 oldest → 0; c < 0 oldest erased"]
-    F1 --> F2 --> F3
+    F3["c = 1 no decay; 0 &lt; c &lt; 1 all weights &gt; 0;<br/>c = 0 linear to zero; c &lt; 0 oldest erased"]
+    F0 --> F1
+    F1 --> F2
+    F1 --> F3
   end
 
   subgraph T7["⑦ Class weights (4.8)"]
-    G1["Rare but important classes (flash crash 2010):<br/>unweighted, they look like outliers"]
-    G2["Author: default class_weight='balanced';<br/>bagging: consider 'balanced_subsample'"]
-    G1 --> G2
+    G1["Important classes can be rare (flash crash 2010):<br/>without higher weights they are<br/>deemed outliers, not rare events"]
+    G2["Good default: class_weight='balanced'<br/>no reason to favor one class of −1, 1<br/>bagging: consider 'balanced_subsample'"]
+    G1 -->|"fixed by"| G2
   end
 
   Z(["Synthesis (outside the book):<br/>bootstrap closer to IID, then weight by<br/>unique abs. return × decay, balance classes"])
 
-  A4 -- "the chapter's answer" --> H
-  H -- "first measure it" ----> T2
-  B3 -- "low ū hurts bagging" ---> T3
-  C3 -- "third, better fix" ---> T4
-  D3 -- "then weight the samples" ---> T5
-  E2 -- "multiplied by d[x]" ---> T6
-  F3 -. in addition ..-> T7
-  G2 --> Z
-  A4 ~~~ B1
-  B3 ~~~ C1
-  C3 ~~~ D1
-  D3 ~~~ E1
-  E2 ~~~ F1
-  F3 ~~~ G1
+  A1 -->|"the chapter's answer"| H
+  A3 -->|"so correct it instead"| H
+  A2 -->|"count labels per return"| B1
+  A1 -->|"same wrong assumption"| C0
+  H -->|"sampling scheme must fix"| C1
+  H -->|"weighting scheme"| R1
+  B2 -->|"mean ū ≪ 1: two problems"| C0
+  B2 -->|"caps the draw"| X2
+  B2 -->|"sets draw probability"| D1
+  C1 -->|"fixed better by"| D1
+  B1 -->|"divides each return"| E1
+  B2 -->|"summed into x"| F2
+  D4 -->|"then weight those samples"| E1
+  E1 -->|"multiplied by d"| F1
+  E1 -.->|"plus class weights"| G1
+  E3 -.->|"neutral implied here too"| G2
+  D4 -->|"sample"| Z
+  F1 -->|"weight"| Z
+  G2 -->|"balance"| Z
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class H,B2 key
-  class A1,A3,A4,C1,C2,E2,G1 trap
-  class C3,D3,G2,Z win
+  class A1,A3,C1,C2,E2,G1 trap
+  class X2,D1,E3,G2,Z win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub của chapter và công thức mà phần còn lại dựa vào: average uniqueness $\bar u_i$. Màu đỏ (`trap`) là điều đi sai: giả định IID, một cách sửa tồi, lớp neutral, class hiếm. Màu xanh (`win`) là cách sách xử lý hoặc kết quả của nó. Mỗi `trap` có cạnh tới chỗ sách xử lý nó, hoặc ghi "fix:" ngay trong node.
-- Hub nối topic ① với phần còn lại. Node $\bar u_i$ (B2) là ý được dùng lại nhiều nhất: `max_samples` ở ③, xác suất rút ở ④ và trục $x$ của decay ở ⑥ đều dựa vào nó. Return attribution ở ⑤ chia return cho $c_t$ (B1), không cho $\bar u_i$. Mỗi cạnh nối hai topic dựa trên một câu chuyển đoạn của sách, ví dụ "In the previous section we learned a method to bootstrap samples closer to IID" ở đầu Section 4.6. Node kết luận là tổng hợp của tôi, vì chapter không có section kết luận. Các dòng `~~~` trong code chỉ để sắp layout thành một cột, không được vẽ.
-- Test: file này được build thành `ch04-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 6 khối figure (tính cả sơ đồ Mermaid), 1 bảng, và chapter map đủ 7 subgraph, 22 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hub của chapter và công thức mà phần còn lại dựa vào: average uniqueness $\bar u_i$. Màu đỏ (`trap`) là điều đi sai: giả định IID, cách sửa bằng rút ngắn horizon, hai vấn đề của bootstrap, lớp neutral, class hiếm. Màu xanh (`win`) là cách sách xử lý. Mỗi ô đỏ có mũi tên tới chỗ xử lý nó. Riêng ô về OOB accuracy ghi trong node là chapter này không đưa cách sửa, vì sách để sang Chapter 7. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Ô average uniqueness $\bar u_i$ ở ② là node nối nhiều topic nhất. Khi trung bình của nó thấp, bootstrap ở ③ gặp hai vấn đề. Nó cũng đặt mức `max_samples` ở ③, quyết định xác suất rút ở ④, và được cộng dồn thành trục $x$ của time decay ở ⑥. Return attribution ở ⑤ thì chia return cho concurrency $c_t$, không cho $\bar u_i$, nên mũi tên vào ⑤ đi từ ô concurrency.
+- Hub tách cách xử lý của chapter thành hai nhánh. Nhánh sampling đi vào ③ rồi ④, nhánh weighting đi vào ⑤. Weight ở ⑤ được nhân với decay factor ở ⑥, và class weight ở ⑦ được áp thêm vào. Ý "neutral được suy ra từ một dự báo có độ tin cậy thấp" xuất hiện ở cả ⑤ và ⑦.
+- Phần của tôi, không phải của sách: node kết luận và ba mũi tên đi vào nó, vì chapter không có section kết luận, và cách chia hub thành nhánh sampling và nhánh weighting theo section. Sách chỉ nói chapter thiết kế "sampling and weighting schemes", không gán từng scheme cho một section.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1892px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5552px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

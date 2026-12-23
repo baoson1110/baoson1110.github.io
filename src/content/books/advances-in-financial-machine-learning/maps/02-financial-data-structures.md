@@ -7,74 +7,107 @@ chapter: 2
 Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách. Thứ tự các topic theo đúng thứ tự section.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 0, "bottom": 50}}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  H{{"Goal: turn raw unstructured data into a<br/>structured table of relevant examples<br/>that ML can learn from (2.1)"}}
+  H{{"Goal: turn raw unstructured data into a<br/>structured table of relevant examples<br/>that ML can learn from (2.1, 2.5)"}}
 
   subgraph T1["① Data types (2.2)"]
-    A1["Table 2.1, by increasing diversity:<br/>fundamental, market, analytics, alternative"]
-    A2["Fundamental: lapse, backfill, reinstatement<br/>Bloomberg dates: often 1.5 months early<br/>fix: use each value from its release (Ch 11)"]
+    A1["Table 2.1: four essential types,<br/>by increasing diversity"]
+    A2["Fundamental: lapse, backfill, reinstatement<br/>Bloomberg dates: often 1.5 months early<br/>fix: use each value from its release"]
     A3["Market data: raw FIX feed, over 10 TB a day<br/>every participant leaves a footprint"]
-    A4["Alternative: primary info, months ahead<br/>author: hard-to-process data is always<br/>the most promising (− cost, privacy)"]
-    A1 --> A2 --> A3 --> A4
+    AN["Analytics: signal already extracted for you<br/>− may be costly, biased or opaque,<br/>and you are not the sole user"]
+    A4["Alternative: primary information,<br/>months ahead of other sources<br/>− cost, privacy concerns"]
+    A5["Author: data that is hard to process<br/>is always the most promising"]
+    A1 --> A2
+    A1 --> A3
+    A1 --> AN
+    A1 --> A4
+    A3 -->|"not trivial to process"| A5
+    A4 -->|"hard to store, handle"| A5
   end
 
-  subgraph T2["② Standard bars (2.3.1)"]
-    B1["Time bars: perhaps most popular, avoid them<br/>oversample quiet hours, undersample busy<br/>poor stats: serial corr., heteroscedastic"]
+  subgraph T2["② Standard bars (2.3, 2.3.1)"]
+    B0["Bar = one row of the parsed table;<br/>most ML algorithms assume a table"]
+    B1["Time bars: perhaps most popular, avoid them<br/>oversample quiet hours, undersample busy<br/>often poor stats: serial corr., heteroscedastic"]
     B2["Tick bars: a bar every N transactions<br/>returns closer to IID Normal<br/>− auction outliers, order fragmentation"]
     B3["Volume bars: a bar every N units traded<br/>even closer to IID Gaussian (Clark 1973)"]
     B4["Dollar bars: a bar every N of value traded<br/>steadier bars per day (Fig 2.1)<br/>tend to be robust to corporate actions"]
-    B1 --> B2 --> B3 --> B4
+    B0 --> B1
+    B1 -->|"sample by activity instead"| B2
+    B2 -->|"fragmentation fixed by"| B3
+    B3 -->|"price swings: use value"| B4
   end
 
   subgraph T3["③ Information-driven bars (2.3.2)"]
     C1["Persistent signed imbalance is associated<br/>with informed traders (Ch 19):<br/>sample when information arrives"]
     C2["θ_T from bar start → E0[θ_T] by EWMA<br/>→ close at first T* where θ_T reaches it"]
-    C3["Imbalance: θ_T = Σ b_t (TIB) or Σ b_t·v_t<br/>VIB, DIB: bar size adjusts dynamically"]
+    C3["Imbalance: buys net of sells<br/>TIB: θ_T = Σ b_t"]
+    C3V["VIB, DIB: θ_T = Σ b_t·v_t<br/>bar size adjusts dynamically"]
     C4["Runs TRB, VRB, DRB: larger of buy, sell side<br/>traces of sweeps, icebergs, sliced orders"]
-    C1 --> C2 --> C3 --> C4
+    C1 --> C2
+    C2 --> C3
+    C2 --> C4
+    C3 -->|"weight ticks by size"| C3V
+    C3 -->|"stop netting the sides"| C4
   end
 
   subgraph T4["④ Multi-product series (2.4)"]
-    D1["Spreads, baskets, rolls: changing weights,<br/>negative values, misaligned legs<br/>untreated → structural break (Ch 17)"]
-    D2["ETF trick: K_t = value of 1 USD invested<br/>positive, tracks PnL, dividends inside<br/>costs c_t, c̃_t and volume v_t on the side"]
+    D0["Spreads, baskets, rolls: events alter the series<br/>untreated → unintended structural break (Ch 17)"]
+    D1["Changing weights: a spread can converge<br/>with no price move; a model is misled<br/>into reading that as PnL"]
+    DN["Spreads can be negative, but most models<br/>assume positive prices; legs trade<br/>at different times"]
     D3["PCA weights: pick ω so risk splits across<br/>principal components as R says"]
-    D4["Single future: subtract cumulative roll gaps<br/>rolled prices for PnL, raw for sizing<br/>1 USD series never negative"]
-    D1 --> D2 --> D3 --> D4
+    D2["ETF trick: K_t = value of 1 USD invested<br/>positive, tracks PnL, dividends inside<br/>costs c_t, c̃_t and volume v_t on the side"]
+    D4["Single future: subtract cumulative roll gaps<br/>rolled prices for PnL, raw for sizing<br/>− rolled prices can become negative"]
+    D5["1 USD series from returns on raw prices:<br/>meant to be non-negative"]
+    D0 --> D1
+    D0 --> DN
+    D0 -->|"one contract: more direct"| D4
+    D1 -->|"fixed by"| D2
+    DN -->|"fixed by"| D2
+    D3 -->|"one way to set ω"| D2
+    D4 -->|"fixed by"| D5
+    D2 -.->|"same 1 USD idea"| D5
   end
 
   subgraph T5["⑤ Sampling features (2.5)"]
     E1["Fit on every bar? In general not a good idea:<br/>several ML algorithms scale badly (SVM),<br/>accuracy is best on relevant examples"]
-    E2["Downsampling: linspace or uniform<br/>− not necessarily the informative bars"]
+    E2["Downsampling: linspace or uniform<br/>− not necessarily the most relevant bars"]
     E3["Event-based: managers typically bet after<br/>an event (breaks Ch 17, signals Ch 18,<br/>microstructure Ch 19)"]
     E4["Symmetric CUSUM: sample, reset at ±h<br/>needs a full run of h: no repeat triggers<br/>when hovering (unlike Bollinger bands)"]
-    E1 --> E2 --> E3 --> E4
+    E1 -->|"fewer bars"| E2
+    E1 -->|"relevant bars"| E3
+    E2 -->|"what it may miss"| E3
+    E3 -->|"one useful method"| E4
   end
 
   F(["Features matrix of event-driven bars:<br/>ML decides if the events are<br/>actionable intelligence"])
 
-  H -- "start from raw data" ---> T1
-  A4 -- "parsed into rows" ---> T2
-  B4 -- "information-based analogue" ---> T3
-  C4 -- "bars feed ETF trick" ---> T4
-  D4 -- "continuous series to sample" ---> T5
-  E4 --> F
-  H ~~~ A1
-  A4 ~~~ B1
-  B4 ~~~ C1
-  C4 ~~~ D1
-  D4 ~~~ E1
+  H -->|"start from raw data"| A1
+  H -.->|"not processed by others"| AN
+  H -->|"as a structured table"| B0
+  H -->|"relevant examples wanted"| E1
+  A3 -.->|"ticks parsed into rows"| B0
+  B2 -..->|"from proxy to information"| C1
+  B3 -->|"information-driven version"| C3V
+  B4 -->|"information-driven version"| C3V
+  A3 -.->|"large traders' footprint"| C4
+  B0 -->|"any bar type as input"| D2
+  D2 -->|"continuous series"| E1
+  D5 -->|"continuous series"| E1
+  E4 -->|"subset of bars"| F
 
-  class H key
-  class A2,B1,D1,E1 trap
-  class B4,D2,E4,F win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class H key
+  class A2,B1,D0,D1,DN,E1 trap
+  class B4,D2,D5,E4,F win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là mục tiêu của chapter. Màu đỏ (`trap`) là điều đi sai: dữ liệu bị gán ngày sai, time bars, chuỗi nhiều sản phẩm không được xử lý, và việc đưa mọi bar vào ML. Mỗi ô đỏ có cách sửa ngay trong ô ("fix: …") hoặc một mũi tên tới ô đứng sau trong cùng subgraph. Màu xanh (`win`) là cách sửa mà sách đề xuất và kết luận của chapter.
-- Map đi thẳng từ trên xuống theo đường ống dữ liệu của chapter: dữ liệu thô ① được cắt thành bar ② ③, nối thành chuỗi liên tục ④, rồi được lấy mẫu theo sự kiện ⑤. Node nối nhiều topic nhất là hub mục tiêu, cùng dollar bars và các runs bars ở cuối ② và ③. Các cạnh giữa các topic dựa trên câu của sách: "information-based analogue" là chữ của Section 2.3.2.2, cạnh ③ → ④ dựa trên câu mở đầu ETF trick ("a history of bars, as derived from any of the methods explained in Section 2.3"), cạnh ④ → ⑤ dựa trên câu mở đầu Section 2.5. Cạnh ① → ② "parsed into rows" là cách tôi nối đoạn mở đầu Section 2.3 với Section 2.2 (suy ra, ngoài sách). Các liên kết `~~~` trong code chỉ để sắp layout, không được vẽ ra.
-- Test: file này được build thành `ch02-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 8 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 5 subgraph, 22 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là mục tiêu của chapter. Màu đỏ (`trap`) là điều đi sai: dữ liệu bị gán ngày sai, time bars, chuỗi nhiều sản phẩm không được xử lý, và việc đưa mọi bar vào ML. Mỗi ô đỏ có cách sửa ngay trong ô ("fix: …") hoặc có mũi tên tới ô xử lý nó. Riêng ô "Spreads, baskets, rolls" là vấn đề chung, được tách thành các vấn đề cụ thể ở dưới nó. Màu xanh (`win`) là cách sách đề xuất và kết luận của chapter. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub mục tiêu nối thẳng tới ba topic: dữ liệu thô ở ①, bảng có cấu trúc ở ②, và các ví dụ liên quan ở ⑤. Ô "Bar = one row of the parsed table" ở ② dẫn sang ETF trick ở ④, vì ETF trick nhận bar dựng bằng bất kỳ phương pháp nào của Section 2.3, gồm cả các bar ở ③. Ô "ETF trick" nhận hai vấn đề của spread và weights từ PCA, rồi cho ra chuỗi liên tục mà ⑤ lấy mẫu.
+- Trong ②, mỗi loại bar sửa một nhược điểm của loại đứng trước nên bốn ô nối thành chuỗi. Volume bars và dollar bars cùng dẫn sang VIB và DIB ở ③, là bản dựa trên thông tin của chúng.
+- Bốn cạnh nét đứt giữa các topic là cách tôi nối, không phải lời của sách. "Not processed by others" nối lời khuyên ở Section 2.1 với điểm trừ của analytics ở Section 2.2.3. "Ticks parsed into rows" nối market data với đoạn mở đầu Section 2.3, nơi sách chỉ nói chung về unstructured data. "Large traders' footprint" nối hai chỗ sách nói về dấu vết của người giao dịch. "From proxy to information" nối hai chỗ sách nói về việc đồng bộ lấy mẫu với thông tin. Cạnh nét đứt "same 1 USD idea" trong ④ cũng là của tôi: sách dùng chuỗi giá trị của 1 USD ở cả hai nơi nhưng không so sánh chúng.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 5 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2453px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4543px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

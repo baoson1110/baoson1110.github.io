@@ -11,27 +11,37 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 flowchart TD
   subgraph S1["① Why microstructural data (19.1–19.2)"]
     A1["FIX messages: cancellations, queues, partial<br/>fills, aggressor side; they show how traders<br/>conceal and reveal intentions"]
-    A2["Models deepened with the data:<br/>prices only, then volume, then PIN (1996)"]
+    A2["Three generations of models,<br/>deeper as richer data came in"]
     A1 --> A2
+  end
+
+  subgraph S2["② Gen 1: prices only (19.3)"]
+    B0["Estimate spread and volatility<br/>as proxies for illiquidity;<br/>no strategic structure imposed"]
+    B1["Tick rule: b_t = sign of Δp_t, else b_(t−1)<br/>studies: high accuracy despite simplicity<br/>b_t features: Ch 5, 17, 18"]
+    B2["Roll: p_t = m_t + b_t c (c = half spread)<br/>serial cov of Δp_t = −c², so c = √(−cov)<br/>use: rarely traded bonds"]
+    B3["Mid-price a random walk, Normal changes:<br/>against all empirical observations<br/>fix: proper sampling may help (Ch 2)"]
+    B4["High-low volatility (Parkinson): more<br/>accurate than close-to-close (Beckers)"]
+    B5["Corwin–Schultz: spread from 1-bar vs<br/>2-bar high/low; negative α set to 0<br/>helpful for corporate bonds (BWIC)"]
+    B0 --> B1
+    B0 --> B2
+    B0 --> B4
+      B2 -->|"assumes"| B3
+    B4 -->|"high/low also holds spread"| B5
   end
 
   HUB{{"PIN theory: market makers sell an option<br/>to be adversely selected by informed traders;<br/>the bid-ask spread is its premium"}}
 
-  subgraph S2["② Gen 1: prices only (19.3)"]
-    B1["Tick rule: b_t = sign of Δp_t, else b_(t−1)<br/>studies: high accuracy despite simplicity<br/>b_t features: Ch 5, 17, 18"]
-    B2["Roll: p_t = m_t + b_t c (c = half spread)<br/>serial cov of Δp_t = −c², so c = √(−cov)<br/>use: rarely traded bonds"]
-    B3["Random walk, Normal, independent signs:<br/>against all empirical observations<br/>fix: proper sampling may help (Ch 2)"]
-    B4["High-low volatility (Parkinson): more<br/>accurate than close-to-close (Beckers)"]
-    B5["Corwin–Schultz: spread from 1-bar vs<br/>2-bar high/low; negative α set to 0<br/>helpful for corporate bonds (BWIC)"]
-    B1 --> B2 --> B3 --> B4 --> B5
-  end
-
   subgraph S3["③ Gen 2: price impact λ (19.4)"]
-    C1["Strategic trade: informed vs noise traders<br/>illiquidity is a risk with a premium<br/>author: t-values more informative than means"]
+    C1["Strategic trade: informed vs noise traders<br/>illiquidity is a risk with a premium"]
     C2["Kyle: market maker sees only y = x + u<br/>λ = ½√(Σ0/σu²): up with uncertainty, down<br/>with noise; fit Δp_t = λ b_t V_t + ε_t"]
     C3["Amihud: abs log return on dollar volume<br/>daily λ: high rank correlation with<br/>intraday effective spread (Hasbrouck)"]
-    C4["Hasbrouck: Bayesian (Gibbs) λ per security<br/>advises 5-min bars; activity-synced<br/>sampling can do better (Ch 2)"]
-    C1 --> C2 --> C3 --> C4
+    C4["Hasbrouck: Bayesian (Gibbs) λ per security<br/>advises 5-min bars; author: activity-synced<br/>sampling can do better (Ch 2)"]
+    C5["Author: t-values of these estimates<br/>are more informative than the means"]
+    C1 --> C2
+    C1 --> C3
+    C2 -->|"followed up by"| C4
+    C3 -->|"followed up by"| C4
+    C1 -->|"mostly by regression"| C5
   end
 
   subgraph S4["④ Gen 3: informed trading (19.5)"]
@@ -40,17 +50,24 @@ flowchart TD
     D3["VPIN: volume bars of equal size V (Ch 2)<br/>VPIN = sum of abs(V^B − V^S) / (nV)"]
     D4["Andersen–Bondarenko (linear regression):<br/>VPIN not a good volatility predictor;<br/>a number of studies find predictive power"]
     D5["Author: no surprise if 18th-century linear<br/>regression misses non-linear patterns"]
-    D1 --> D2 --> D3 --> D4
+    D1 --> D2
+    D2 -->|"high-frequency estimate"| D3
+    D3 --> D4
     D4 -->|"author's reply"| D5
   end
 
   subgraph S5["⑤ Features theory does not suggest (19.6)"]
-    E1["ML can learn to use them; round sizes are<br/>abnormally frequent (GUI traders)<br/>E-mini: size 500 is 57.1× size 499"]
+    E0["Suspected to carry information on how<br/>participants operate and what they intend;<br/>ML can learn to use them"]
+    E1["Round sizes abnormally frequent:<br/>GUI traders; E-mini size 500<br/>is 57.1× size 499"]
     E2["Cancellation, limit and market order rates:<br/>signatures of predatory algorithms<br/>(quote stuffers … pack hunters)"]
     E3["TWAP: volume tends to pile up in the first<br/>seconds of each minute; imbalance there<br/>may let you front-run large orders"]
     E4["Options: disagreements tend to resolve to<br/>stock quotes; option trades carry info<br/>features: put-call implied price, Greeks"]
     E5["Signed order flow persists for days (LSE)<br/>under a few hours: overwhelmingly splitting<br/>feature: serial correlation"]
-    E1 --> E2 --> E3 --> E4 --> E5
+    E0 --> E1
+    E0 --> E2
+    E0 --> E3
+    E0 --> E4
+    E0 --> E5
   end
 
   subgraph S6["⑥ What is information? (19.7)"]
@@ -58,26 +75,27 @@ flowchart TD
     F2["y = 1 market-maker profit, 0 loss → fit →<br/>OOS cross-entropy loss L → KDE CDF F<br/>φ = F[−L] in (0, 1) (Ch 3, 9)"]
     F3["φ can be read as the complexity faced<br/>by market makers' models; informed traders<br/>→ high loss → adversely selected"]
     F4["Flash crash, 6 May 2010: thousands of<br/>prediction errors; author: watching the<br/>rising loss would have let them widen spreads"]
-    F1 -->|"proposal"| F2
-    F2 --> F3 --> F4
+    F1 -->|"author's proposal"| F2
+    F2 --> F3
+    F3 -->|"example"| F4
   end
 
   CONC(["{φ_τ} should become an important<br/>feature in your financial ML toolkit (author)"])
 
-  A2 -->|"central idea"| HUB
-  HUB ~~~ B1
-  HUB --->|"spread first estimated"| S2
-  B5 ~~~ C1
-  B5 -->|"gen 2 adds volume"| S3
+  A2 --->|"gen 1: prices"| B0
+  A2 -->|"gen 2: adds volume"| C1
+  A2 -->|"gen 3: after 1996"| HUB
+  A1 -->|"extra features, same data"| E0
   B1 -.->|"signs b_t"| C2
-  C4 ~~~ D1
-  C4 -->|"gen 3: random arrivals"| S4
-  D5 ~~~ E1
-  D5 -->|"add non-theory features"| S5
-  D3 -.->|"complemented by"| E5
-  E5 ~~~ F1
-  E5 -->|"columns of X"| S6
-  F4 -->|"author concludes"| CONC
+  C1 -.->|"instead: random arrivals"| D1
+  HUB -->|"spread as a formula"| D2
+  HUB -->|"algorithms try it (inferred)"| E2
+  HUB -->|"same threat (inferred)"| F3
+  D3 -->|"complemented by"| E5
+  C2 -->|"possible column of X"| F2
+  D3 -->|"possible column of X"| F2
+  E2 -->|"possible column of X"| F2
+  F3 -->|"so, per the author"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -89,6 +107,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý nền: hub "PIN theory" của Section 19.2 và công thức PIN ở ④. Màu đỏ (`trap`) là chỗ có vấn đề, mỗi chỗ kèm câu trả lời của sách: giả định phi thực tế của Roll (ghi "fix: …" trong node), bằng chứng trái chiều về VPIN (mũi tên tới lời đáp của tác giả), và việc literature không định nghĩa information (mũi tên tới đề xuất ở 19.7). Màu xanh (`win`) là định nghĩa $\varphi$ và kết luận. Mũi tên nét đứt là quan hệ yếu hơn.
-- Hub nối ① với ②, và ý của nó (market maker bị adversely selected) quay lại ở node PIN của ④ và node $\varphi$ của ⑥. Node cuối của ⑤ là cầu nối thứ hai: theo sách, các cột của $X$ ở ⑥ có thể là mọi feature của chương. Mũi tên nét đứt từ tick rule tới Kyle nói rằng dấu $b_t$ của ② là đầu vào của regression ở ③. Cách gom thành sáu topic, chữ trên các cạnh, hub và node kết luận là của tôi (ngoài sách), nhưng nội dung mỗi node là của sách. Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ.
-- Test: file này được build thành `ch19-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 10 khối figure (tính cả sơ đồ Mermaid), 3 bảng, và chapter map đủ 6 subgraph, 27 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là ý nền: hub "PIN theory" của Section 19.2 và công thức PIN ở ④. Màu đỏ (`trap`) là chỗ có vấn đề, mỗi chỗ kèm câu trả lời của sách. Giả định phi thực tế của Roll có "fix: …" ngay trong node. Bằng chứng trái chiều về VPIN có mũi tên tới lời đáp của tác giả. Việc literature không định nghĩa information có mũi tên tới đề xuất ở 19.7. Màu xanh (`win`) là định nghĩa $\varphi$ và kết luận. Nét liền là quan hệ chính. Nét đứt là liên hệ yếu hơn, có hai chỗ: chỗ sách so sánh hai loại model (strategic trade ở ③ và sequential trade ở ④), và cạnh từ tick rule tới regression của Kyle.
+- Ô "Three generations of models" ở ① tách ra ba nhánh, mỗi nhánh là một thế hệ model. Hub đưa ý adverse selection tới ba nơi: công thức spread ở ④, các predatory algorithm ở ⑤, và cách đọc $\varphi$ ở ⑥. Aggressor side $b_t$, thứ mà tick rule ở ② ước đoán, là đầu vào của regression của Kyle ở ③.
+- Ô "y = 1 market-maker profit" ở ⑥ nhận ba mũi tên "possible column of X" từ Kyle's λ, VPIN và cancellation rate. Đó là ba ví dụ của sách. Theo sách, các cột của $X$ có thể là mọi feature trong chương, nên các ô khác cũng có thể nối vào đây.
+- Phần của tôi (ngoài sách) gồm cách gom thành sáu topic, việc chọn PIN theory làm hub, và hai cạnh đi ra từ hub tới ⑤ và ⑥. Section 19.6.2 nói các predatory algorithm cố adversely select market maker, và Section 19.7 nói market maker bị adversely selected khi có informed trader. Sách không tự nối hai chỗ đó về PIN theory ở 19.2. Cạnh "signs b_t" từ tick rule tới Kyle cũng là cách nối của tôi: hai section dùng chung ký hiệu $b_t$ cho aggressor side, nhưng sách không nói $b_t$ trong regression của Kyle phải lấy từ tick rule.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3182px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5562px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

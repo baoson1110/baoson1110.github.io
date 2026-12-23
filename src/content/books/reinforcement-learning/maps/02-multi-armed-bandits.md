@@ -13,65 +13,95 @@ flowchart TD
 
   subgraph S1["① The k-armed bandit (opening, 2.1)"]
     A1["k actions, one situation, stationary rewards<br/>value q*(a) = E[R_t | A_t = a], unknown<br/>goal: max expected total reward, e.g. 1000 steps"]
-    A2["Greedy = exploit, nongreedy = explore<br/>cannot do both in one selection<br/>sophisticated methods: assumptions often violated"]
+    A2["Greedy = exploit, nongreedy = explore<br/>cannot do both in one selection: conflict"]
     A1 --> A2
   end
 
+  NS{{"Nonstationary: true values change over time<br/>the case most commonly met in RL (2.3, 2.5)"}}
+
   subgraph S2["② Action values and ε-greedy (2.2–2.3)"]
-    B1["Sample average (2.1) → converges to q*(a)<br/>ε-greedy: random action with probability ε<br/>only asymptotic guarantees"]
-    B2["Testbed: greedy about 1, best possible about 1.54<br/>greedy finds optimal action in about 1/3 of tasks<br/>ε = 0.1 never above 91%; ε = 0.01 eventually better"]
+    B1["Estimate values, then use them to choose<br/>sample average (2.1) → converges to q*(a)"]
+    B2["Greedy on the testbed: often stuck<br/>about 1 reward per step, best possible about 1.54<br/>finds the optimal action in about 1/3 of tasks"]
+    B3["ε-greedy: random action with probability ε<br/>only asymptotic guarantees<br/>ε = 0.1 never above 91%; ε = 0.01 eventually better"]
     B1 --> B2
+    B1 --> B3
+    B2 -->|"fixed by"| B3
   end
 
   subgraph S3["③ Estimating incrementally (2.4–2.5)"]
     C1["NewEstimate ← OldEstimate<br/>+ StepSize [Target − OldEstimate] (2.4)"]
-    C2["Step 1/n: sample average, converges (2.7)<br/>constant α: recency-weighted average (2.6),<br/>never fully converges, suits nonstationary"]
+    C2["Step 1/n: sample average<br/>meets (2.7), converges<br/>suits stationary bandits"]
+    C3["Constant α: recency-weighted average (2.6)<br/>never fully converges,<br/>desirable when nonstationary"]
     C1 --> C2
+    C1 --> C3
   end
 
   subgraph S4["④ Better exploration than random (2.6–2.7)"]
-    D1["Optimistic Q1 = +5: greedy still explores<br/>exploration only temporary, no fix given"]
-    D2["UCB (2.10): Q + c·sqrt(ln t / N_t(a))<br/>often performs well on the testbed<br/>usually not practical beyond bandits"]
-    D1 --> D2
+    D1["Optimistic Q1 = +5: even greedy explores<br/>worse at first, later better than ε-greedy"]
+    D2["UCB (2.10): Q + c·sqrt(ln t / N_t(a))<br/>favors high or uncertain estimates<br/>often performs well on the testbed"]
+    D3["Optimistic: drive to explore is temporary<br/>UCB: harder to extend, usually not practical<br/>beyond bandits; no fix given"]
+    D1 --> D3
+    D2 --> D3
   end
 
   subgraph S5["⑤ Preferences, not values (2.8)"]
-    E1["Soft-max over preferences H_t(a) (2.11)<br/>update with baseline R̄_t (2.12)"]
-    E2["= stochastic gradient ascent on E[R_t]<br/>baseline: same expected update, lower variance<br/>without it: much worse when q* near +4"]
+    E1["Soft-max over preferences H_t(a) (2.11)<br/>raise H of the action if reward beats<br/>baseline R̄_t, lower it otherwise (2.12)"]
+    E2["= stochastic gradient ascent on E[R_t]<br/>robust convergence properties"]
+    E3["Baseline: same expected update,<br/>affects variance, so convergence speed<br/>without it: much worse when q* near +4"]
     E1 --> E2
+    E1 --> E3
+  end
+
+  subgraph S7["⑦ Which method? (2.1, 2.10)"]
+    G1["Parameter study: inverted U for all four<br/>fairly insensitive, about one order of magnitude<br/>UCB seems best on this problem"]
+    G3["Sophisticated balancing: most methods assume<br/>stationarity and prior knowledge, violated or<br/>impossible to verify in most applications"]
+    G2["Gittins index: optimal in some special cases<br/>needs the full prior distribution,<br/>generally not available"]
+    G4["Bayesian methods: known initial distribution<br/>over action values, updated every step<br/>true values assumed stationary"]
+    G6["Thompson sampling: often similar to the<br/>best distribution-free methods here"]
+    G5["Exact optimal balance over 1000 steps: even with<br/>2 actions and 2 rewards, 2^2000 leaves; generally<br/>infeasible, perhaps approximable, beyond this book"]
+    G3 --> G4
+    G4 --> G2
+    G4 --> G6
+    G4 --> G5
   end
 
   subgraph S6["⑥ Toward full RL (2.9, Ch 3)"]
-    F1["Contextual bandit: clue → learn a policy<br/>actions affect only the immediate reward<br/>affect next situation too = full RL (Ch 3)"]
-  end
-
-  subgraph S7["⑦ Which method? (2.10)"]
-    G1["Parameter study: inverted U for all four<br/>fairly insensitive, about one order of magnitude<br/>UCB seems best on this problem"]
-    G2["Gittins index, Bayesian, Thompson sampling:<br/>need priors; optimal plan: 2^2000 leaves<br/>no fix given, beyond this book"]
-    G1 --> G2
+    F1["Contextual bandit: clue → learn a policy<br/>actions affect only the immediate reward"]
+    F2["Full RL (Ch 3): learn a policy, and actions<br/>also affect the next situation"]
+    F1 --> F2
   end
 
   K(["Simple methods = state of the art (authors' view),<br/>reused from Ch 5, far from fully satisfactory"])
 
-  H --->|"posed as"| S1
-  H ~~~ A1
-  A2 ~~~ B1
-  A2 --->|"simplest balance"| S2
-  B2 ~~~ C1
-  B2 --->|"compute cheaply"| S3
-  C2 ~~~ D1
-  C2 --->|"explore smarter"| S4
-  D2 ~~~ E1
-  D2 --->|"or drop values"| S5
-  E2 ~~~ F1
-  E2 --->|"add situations"| S6
-  F1 ~~~ G1
-  F1 --->|"back to bandits"| S7
-  G2 -->|"so, for now"| K
+  H --->|"a simple setting"| A1
+  H -->|"so exploring is needed"| A2
+  A1 -->|"if values drift"| NS
+  A1 -->|"add situations"| F1
+  A1 -->|"estimate the unknown"| B1
+  A2 -->|"a simple balance"| B3
+  A2 -->|"sophisticated balance"| G3
+  NS -->|"exploration still needed"| B3
+  NS -->|"weight recent rewards"| C3
+  NS -->|"weak point of both"| D3
+  NS --->|"breaks their assumptions"| G3
+  B1 -->|"computed cheaply"| C1
+  B1 -->|"or learn preferences"| E1
+  B2 -->|"same greedy choice"| D1
+  B3 --->|"explores indiscriminately"| D2
+  C3 -->|"Q1 bias permanent, though shrinking"| D1
+  C1 -->|"baseline computed so"| E3
+  B3 -->|"parameter ε"| G1
+  D1 -->|"parameter Q0"| G1
+  D2 -->|"parameter c"| G1
+  E1 -->|"parameter α"| G1
+  G5 -->|"would effectively become"| F2
+  G1 -->|"simple methods do well"| K
+  G3 -->|"impractical for full RL"| K
+  F2 -->|"still uses them"| K
 
-  class H,C1 key
-  class A2,D1,G2 trap
-  class B2,E2,K win
+  class H,C1,NS key
+  class A2,B2,D3,G3,G5 trap
+  class B3,C3,E2,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
@@ -79,7 +109,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "evaluative feedback cần exploration" và dạng update chung (2.4). Đỏ (`trap`) là cái cản đường: conflict exploration–exploitation và các phương pháp tinh vi dựa trên giả định khó đứng vững (①), động lực explore chỉ tạm thời của optimistic initial values (④; sách không đưa cách khắc phục, và nói UCB cũng gặp khó với bài toán nonstationary), và các hướng Bayesian mà sách để ngỏ (⑦). Xanh (`win`) là kết quả: thí nghiệm testbed của 2.3, kết quả gradient ascent của 2.8, và takeaway của 2.10.
-- **Node nối nhiều topic nhất.** Dạng update (2.4) ở ③ là khuôn cho sample average (②), cho update với $\alpha$ không đổi mà optimistic initial values (④) dùng, và cho baseline $\bar R_t$ của gradient bandit (⑤). Testbed ở ② là nơi mọi phương pháp của ④, ⑤ và ⑦ được so sánh.
-- **Edge giữa các topic.** Mỗi edge nối hai topic xuất phát từ node cuối của topic trên chỉ để giữ layout một cột, và nối cả topic với topic. Các nhãn edge là cách tôi nối các section theo thứ tự của sách (ngoài sách), đặc biệt "back to bandits" chỉ nói rằng 2.10 quay lại so sánh trên testbed. Node takeaway gộp hai câu của 2.10, trong đó "state of the art" là ý kiến của tác giả ("in our opinion"). Các liên kết `~~~` chỉ để xếp layout thành một cột và không được vẽ.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render được, và tôi đã xem từng hình cùng chapter map (map thu nhỏ để thấy một cột, rồi từng subgraph ở cỡ thật; không node nào bị wrap thêm dòng). Bảy file SVG cũng được xem riêng ở độ phân giải đầy đủ. Ở nền tối: đã xem Hình 1, chân Hình 7 và nửa dưới của map. Ở 375px: bảy hình và ba bảng vừa khung, chữ trong các hình nhỏ nhưng đọc được, và khoảng mười công thức display dài cuộn ngang trong khung riêng của chúng. Một công thức inline dài từng làm cả trang tràn ngang và đã được chuyển thành công thức display. Sau đó trang vẫn còn cuộn ngang được khoảng 3px, và tôi không tìm ra phần tử nhìn thấy được nào gây ra. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức inline và display, Hình 3, Bảng 2 và hai subgraph đầu của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "Evaluative feedback", hub "Nonstationary", và dạng update chung (2.4). Đỏ (`trap`) là cái cản đường. Conflict giữa explore và exploit ở ① và greedy bị kẹt ở ② có mũi tên tới $\varepsilon$-greedy. Giới hạn của optimistic initial values và UCB ở ④ ghi trong node là sách không đưa cách khắc phục. Hai node đỏ ở ⑦ là các cách cân bằng tinh vi: một node dẫn tới kết luận rằng chúng không thực tế cho RL đầy đủ, node kia ghi là nằm ngoài phạm vi sách. Xanh (`win`) là cách xử lý hoặc kết quả. Mọi cạnh trong sơ đồ này là quan hệ chính, nên không có nét đứt.
+- **Node nối nhiều topic nhất.** Hub "Nonstationary" là điều kiện quay lại ở bốn topic: nó khiến exploration vẫn cần ở ②, khiến việc cho reward gần đây trọng số lớn hơn trở nên hợp lý ở ③ (step size không đổi là một cách phổ biến), làm lộ điểm yếu của cả hai phương pháp ở ④, và phá giả định của các phương pháp tinh vi ở ⑦. Dạng update (2.4) ở ③ cho ra cả sample average lẫn step size không đổi, và cũng là cách tính baseline ở ⑤. Node "Parameter study" ở ⑦ là chỗ bốn phương pháp đơn giản của ②, ④ và ⑤ được so sánh, và nhãn trên mỗi mũi tên là parameter được thay đổi.
+- **Thứ tự đọc.** Số ① đến ⑦ theo thứ tự section của sách. Topic ⑥ nằm dưới ⑦ trong hình, vì theo 2.10 việc tính cân bằng tối ưu sẽ biến bandit thành một bài toán RL đầy đủ, là node cuối của ⑥.
+- **Phần không lấy từ sách.** Cách gom section thành bảy topic, việc tách nonstationarity thành một hub riêng, và việc xếp nhận xét ở 2.1 về các phương pháp tinh vi chung với 2.10 là của tôi. Node kết luận gộp hai câu của 2.10, trong đó "state of the art" là ý kiến của tác giả ("in our opinion").
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 25 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2764px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5057px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

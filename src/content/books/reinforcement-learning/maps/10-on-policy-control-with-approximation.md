@@ -9,63 +9,93 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-  H{{"Control with q̂(s,a,w) ≈ q*<br/>on-policy GPI + semi-gradient updates"}}
+  HUB{{"Control with q̂(s,a,w) ≈ q*, on-policy GPI:<br/>semi-gradient evaluation of q̂<br/>+ ε-greedy policy improvement"}}
 
   subgraph S1["① Episodic semi-gradient Sarsa (10.1)"]
-    A1["target U_t: G_t or n-step return (10.1)<br/>one-step: R + γq̂(S',A',w) − q̂(S,A,w) (10.2)<br/>constant policy: converges like TD(0) (Ch 9)"]
-    A2["greedy over a small discrete action set<br/>act ε-greedy w.r.t. q̂<br/>large or continuous actions: no clear resolution"]
-    A1 --> A2
+    A1["Update q̂(S_t,A_t,w) toward a target U_t (10.1)<br/>any approximation of q_π(S_t,A_t):<br/>G_t, or any n-step Sarsa return"]
+    A2["One-step Sarsa (10.2):<br/>U_t = R + γq̂(S',A',w)<br/>constant policy: converges like TD(0) (Ch 9)"]
+    A3["Small discrete action set: compute q̂ for each,<br/>find the greedy action, act ε-greedy"]
+    A4["Continuous or large discrete action sets:<br/>as yet no clear resolution<br/>no fix given"]
+    A1 -->|"one-step target"| A2
+    A2 -->|"made into control by"| A3
+    A2 -->|"open case"| A4
   end
 
-  subgraph S2["② Mountain Car evidence (10.1–10.2)"]
-    B1["reward −1 per step; must back up first<br/>tile coding, 8 tilings, linear q̂ (10.3)<br/>optimistic q̂ = 0 drives exploration at ε = 0"]
-    B2["n = 8 tends to beat n = 1 (Fig 10.3)<br/>n = 4 best over first 50 episodes (Fig 10.4)<br/>intermediate bootstrapping is best"]
-    B1 --> B2
+  subgraph S2["② n-step Sarsa on Mountain Car (10.1–10.2)"]
+    B2["Mountain Car: reward −1 per step,<br/>must first move away from the goal"]
+    B3["Linear q̂ on tile coding, 8 tilings (10.3)<br/>optimistic q̂ = 0: explores even at ε = 0"]
+    B1["Episodic n-step Sarsa (eqs 10.4–10.5):<br/>larger n = less bootstrapping"]
+    B4["Intermediate bootstrapping is best:<br/>n = 4 over the first 50 episodes (Fig 10.4)<br/>n = 8 tends to beat n = 1 (Fig 10.3)"]
+    B2 -->|"solved with"| B3
+    B3 --> B4
+    B1 --> B4
   end
 
   subgraph S3["③ Average-reward setting (10.3)"]
-    C1["r(π): reward per step, no discounting<br/>ergodic MDP → μ_π independent of S_0<br/>rank policies by r(π)"]
-    C2["differential return: sum of (R − r(π))<br/>Bellman eqs and δ_t with R̄_t, no γ<br/>differential Sarsa: R̄ ← R̄ + βδ"]
-    C3["values found only up to an offset<br/>'may not matter in practice'; no fix given"]
-    C4["access control: R̄ about 2.31 after 2M steps<br/>accept low priority only with many free servers"]
-    C1 --> C2 --> C3
-    C2 --> C4
+    C0["Ergodic MDP: steady-state μ_π exists,<br/>does not depend on S_0<br/>acting by π leaves μ_π unchanged (10.8)"]
+    C1["r(π): average reward per step, no discounting<br/>may be adequate to order policies by r(π)"]
+    C2["Differential return: sum of R − r(π)<br/>Bellman eqs and TD error δ: drop γ,<br/>subtract r(π) or its estimate R̄"]
+    C5["Differential Sarsa (10.12):<br/>one δ updates both w and R̄"]
+    C3["Converges to differential values plus<br/>an arbitrary offset, may not matter in practice<br/>no fix given"]
+    C4["Access control, 10 servers, tabular case:<br/>R̄ about 2.31 after 2 million steps"]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C5
+    C2 -->|"unchanged by a shift"| C3
+    C5 --> C3
+    C5 -->|"example"| C4
   end
 
   subgraph S4["④ Discounting deprecated (10.4)"]
-    D1["average of discounted returns = r(π)/(1−γ)<br/>same ranking for every γ, even γ = 0<br/>γ: problem parameter → method parameter"]
-    D2["policy improvement theorem lost<br/>in every setting, average reward too<br/>action values: no guarantee yet (Ch 13: policy gradient)"]
+    D0["Approximation: feature vectors may do<br/>little to distinguish states<br/>extreme case: only the reward sequence is left"]
+    D1["Average of discounted returns = r(π)/(1−γ)<br/>same ranking of policies for any γ, even 0<br/>symmetry argument + proof in the box"]
+    D2["Strongly suggests: discounting has no role<br/>in defining the control problem<br/>γ is left as a solution-method parameter"]
+    D3["Discounting algorithms do not optimize<br/>that objective: not guaranteed to<br/>optimize average reward"]
+    D4["Policy improvement theorem (4.2) is lost<br/>with function approximation, in every setting"]
+    D5["Policy-gradient theorem (Ch 13)<br/>plays a similar role"]
+    D6["Action-value methods: seem to be currently<br/>without a local improvement guarantee<br/>fix: possibly in part, Perkins & Precup (2003)"]
+    D0 --> D1
     D1 --> D2
+    D1 -->|"unfortunately"| D3
+    D3 -->|"root cause"| D4
+    D4 -->|"parameterized policies"| D5
+    D4 -->|"action values"| D6
   end
 
   subgraph S5["⑤ Differential n-step Sarsa (10.5)"]
-    E1["G_t:t+n = Σ(R − R̄) + q̂(S_t+n, A_t+n, w)<br/>δ = G − q̂ → update R̄ and w<br/>box has no T, no episode loop"]
+    E1["Differential n-step return (10.14):<br/>Σ(R − R̄) + q̂(S_t+n, A_t+n, w), no γ"]
+    E2["n-step TD error δ = G − q̂ (10.15)<br/>updates both R̄ and w"]
+    E1 --> E2
   end
 
-  K(["10.6: episodic extends at once<br/>continuing needs average reward<br/>differential versions parallel the old ones"])
+  K(["Continuing control with approximation (10.6):<br/>maximize average reward per step<br/>differential versions parallel the old ones"])
 
-  H --->|"episodic case"| S1
-  A2 ~~~ B1
-  A2 --->|"tested on"| S2
-  B2 ~~~ C1
-  B2 --->|"continuing tasks need"| S3
-  C4 ~~~ D1
-  C3 --->|"why not discount?"| S4
-  D2 ~~~ E1
-  C2 -.->|"n-step version"| S5
-  E1 -->|"sums up"| K
+  A3 -.->|"may sometimes do worse"| D6
+  HUB -->|"episodic: extends directly"| A1
+  HUB -->|"continuing: new setting"| C0
+  A1 -->|"n-step return as target"| B1
+  A2 -->|"tested on"| B2
+  A2 -->|"same update, differential δ"| C5
+  B1 -->|"differential form"| E1
+  C0 -->|"(10.8) used in proof"| D1
+  C1 -->|"discounting reduces to it"| D1
+  C5 -->|"n-step version"| E2
+  D2 -->|"so use average reward"| K
+  D4 -.->|"gap remains here too"| K
+  E2 -->|"parallel algorithms"| K
 
-  class H,C1 key
-  class A2,C3,D2 trap
-  class B2,D1,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB,C1 key
+  class A4,C3,D3,D4,D6 trap
+  class B4,D2,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "control with $\hat q$ via on-policy GPI" và định nghĩa average reward $r(\pi)$. Đỏ (`trap`) là chỗ sách nói còn vướng: action liên tục hoặc tập action rời rạc lớn (chưa có lời giải rõ), offset tuỳ ý của differential Sarsa (sách nói có thể không quan trọng trong thực tế, và để mở), và việc mất policy improvement theorem (sách không đưa cách sửa cho phương pháp học action value, chỉ trỏ sang policy-gradient theorem ở Chapter 13). Xanh (`win`) là kết quả: n-step tốt hơn one-step trên Mountain Car, lập luận $r(\pi)/(1-\gamma)$, và takeaway của 10.6.
-- **Node nối nhiều topic nhất.** Node differential return và differential Sarsa ở ③ nối tới ví dụ access control, tới câu hỏi "vì sao không dùng discounting" ở ④ (qua node offset), và tới bản n-step ở ⑤. Node $r(\pi)/(1-\gamma)$ ở ④ là lý do chapter bỏ discounting, và là cái biện minh cho cả ③.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách. Nhãn edge là cách tôi tóm quan hệ mà sách nói bằng chữ. Edge chấm từ ③ sang ⑤ là quan hệ yếu hơn: 10.5 là bản n-step của thuật toán ở 10.3. Trong sách, 10.4 là lý do cho 10.3, nhưng edge vẫn đi từ ③ xuống ④ để giữ thứ tự từ trên xuống. Edge "why not discount?" xuất phát từ node offset chỉ vì lý do layout: nó nối cả topic ③ với ④, không riêng node đó. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Ví dụ access control được đặt trong ③ vì sách đặt nó trong 10.3.
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Ở 1280px, nền sáng: không có lỗi KaTeX, khối mermaid render, không có cuộn ngang, đã xem Hình 1–4 và toàn bộ chapter map theo từng đoạn (map là một cột, rộng 832px). Ở nền tối: đã xem Hình 2, Hình 4 và phần giữa của map. Ở 375px: không có cuộn ngang ở cấp trang, bốn SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 2 rộng 500px nên cuộn ngang trong khung của nó, và chapter map phải cuộn trong khung của nó. `make_figures.py` tự kiểm tra mỗi lần build rằng dynamics của sách cho xe đạp hết ga tiến không tới goal, còn xe đạp theo chiều chuyển động thì tới. Bản đã publish được mở trong Chrome ở desktop, nền sáng: Hình 1 cùng công thức trong caption, và phần ① đến ③ của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "control with $\hat q$" và average reward $r(\pi)$. Đỏ (`trap`) là chỗ sách nói còn vướng. Mỗi ô đỏ hoặc có mũi tên tới nguyên nhân gốc và những gì sách nói tiếp, hoặc ghi "no fix given" hay "fix: …" ngay trong ô. Xanh (`win`) là kết quả: mức bootstrapping trung gian tốt nhất trên Mountain Car, kết luận về vai trò của $\gamma$, và kết luận của chapter. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Ô "One-step Sarsa (10.2)" ở ① được thử trên Mountain Car ở ②, và được dùng lại ở ③ với TD error bản differential. Ở ③, cả ô "Ergodic MDP" lẫn ô $r(\pi)$ đều dẫn vào lập luận $r(\pi)/(1-\gamma)$ ở ④: chứng minh trong hộp dùng (10.8), và kết quả cho thấy discounting chỉ xếp hạng policy y như $r(\pi)$. Topic ⑤ ghép hai thứ có trước, là n-step return của ② và differential Sarsa của ③.
+- **Mạch chính.** Hub tách bài toán thành hai nhánh. Nhánh episodic mở rộng thẳng (① rồi ②). Nhánh continuing cần một cách đặt bài toán mới (③), và ④ là lý do vì sao cách đặt có discounting không thay được nó. Ô kết luận nhận lý do đó từ ④ và các thuật toán differential từ ⑤. Nó cũng nhận một cạnh nét đứt từ ô "Policy improvement theorem", vì sách nói average-reward setting cũng thiếu định lý này.
+- **Phần của tôi, không phải của sách.** Cách gom thành năm topic là của tôi. Sách viết nhận xét "$\varepsilon$-greedification đôi khi có thể cho policy kém hơn" ở 10.4 mà không trỏ về 10.1, nên cạnh từ ô "Small discrete action set" là tôi nối. Cạnh "differential form" từ ô "Episodic n-step Sarsa" cũng là tôi nối: sách mở rộng n-step return dạng bảng (7.4) sang dạng differential, còn (10.4) là bản function approximation của cùng công thức đó. Trong sách, 10.4 là lý do cho 10.3. Trên sơ đồ, quan hệ đó đi qua ô kết luận, để không có mũi tên nào chỉ ngược lên.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 5 subgraph và 25 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1782px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4780px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -9,79 +9,113 @@ Số trong tên mỗi subgraph là số section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 360}}}%%
 flowchart TD
-  subgraph S1["① Why ask the user?<br/>(5.1)"]
-    A1["CF: most susceptible to cold-start<br/>content-based: new items ok, new users not<br/>(Ch 2–4)"]
-    A2["Customized, rarely bought items<br/>(houses, cars, finance): few ratings,<br/>old ratings may no longer be relevant"]
-    A1 --> A2
+  subgraph S1["① Why ask the user? (5.1)"]
+    A1["CF: most susceptible to cold-start<br/>content-based: somewhat better on new<br/>items, still not new users (Ch 2–4)"]
+    A2["Customized, complex, rarely bought items<br/>(houses, cars, finance): few ratings,<br/>old ratings may no longer be relevant"]
   end
-  HUB{{"User states requirements explicitly<br/>+ knowledge base of rules (②) or similarity (④)<br/>+ interactive loop to refine"}}
-  subgraph S2["② Constraint rules<br/>(5.2–5.2.1)"]
-    B1["Filter conditions: requirement ⇒ product attr<br/>Compatibility: customer attr ⇒ requirement<br/>built by experts, public data, mining"]
-    B2["Fire rules until none apply → CNF query<br/>→ filter the catalog<br/>same input → same result (session only)"]
-    B1 --> B2
+
+  HARD{{"Users often cannot state exact<br/>requirements up front, and are often<br/>not fully aware of the trade-offs"}}
+
+  HUB{{"User states requirements explicitly<br/>+ knowledge base of the domain<br/>+ interactive loop to refine"}}
+
+  subgraph S2["② Constraint-based: rules (5.2–5.2.1)"]
+    B0["Rules link user requirements to items<br/>from experts, public data or mining<br/>building them takes significant effort"]
+    B1["Filter condition:<br/>requirement ⇒ product attribute"]
+    B2["Compatibility condition:<br/>customer attribute ⇒ requirement,<br/>or which options go together"]
+    B3["Fire rules until none apply<br/>→ CNF query → filter the catalog"]
+    B0 --> B1
+    B0 --> B2
+    B1 --> B3
+    B2 --> B3
   end
-  subgraph S3["③ Handle the results<br/>(5.2.2–5.2.5)"]
+
+  subgraph S3["③ Handle the results (5.2.2–5.2.5)"]
     C1["Unspecified attributes: leave open, or<br/>defaults as suggestions only<br/>(defaults inside the query can bias)"]
-    C2["Rank: U(V) = Σ wⱼ · fⱼ(vⱼ)<br/>weights learned by regression<br/>on user rankings (conjoint analysis)"]
-    C3["Trap: empty result<br/>from inconsistent requirements"]
-    C4["Repair: show minimal conflict sets<br/>exhaustive search not unreasonable for 5–10<br/>QUICKXPLAIN, MINRELAX for larger"]
+    C2["Rank: U(V) = Σ wⱼ · fⱼ(vⱼ)<br/>weights often learned by regression<br/>on user rankings (related to conjoint analysis)"]
+    C3["Empty result<br/>from inconsistent requirements"]
+    C4["Repair: show minimal conflict sets to relax<br/>exhaustive search not unreasonable for 5–10<br/>QUICKXPLAIN, MINRELAX for larger"]
     C5["Too many results: suggest constraints<br/>popular in top-k similar past sessions<br/>(sequential mining, MDP)"]
-    C1 --> C2
-    C2 -->|"0 results"| C3
-    C3 -->|"fix"| C4
-    C2 -.->|"too many"| C5
+    C1 -->|"defaults may come along"| C5
+    C3 -->|"fixed by"| C4
   end
-  subgraph S4["④ Case-based retrieval<br/>(5.3–5.3.1.1)"]
-    D1["Target case, no hard constraints<br/>→ empty retrieval is not an issue<br/>candidates generally shrink each cycle"]
-    D2["f(T, X) = Σ wᵢ · Sim(tᵢ, xᵢ) / Σ wᵢ<br/>asymmetric reward αᵢ; αᵢ > 1 reads as utility<br/>categorical: domain hierarchy"]
-    D3["Trap: top-k results all alike<br/>(condos in one complex)"]
-    D4["Fix: bounded greedy<br/>Q = f(T, X) · D_avg(X, R)<br/>bounded random does not seem to work well"]
+
+  subgraph S4["④ Case-based: similarity (5.3–5.3.1.1)"]
+    D1["Target case, no hard constraints<br/>→ retrieval always returns nearest items<br/>candidates generally shrink each cycle"]
+    D2["f(T, X) = Σ wᵢ · Sim(tᵢ, xᵢ) / Σ wᵢ<br/>asymmetric reward αᵢ; αᵢ &gt; 1 reads as utility<br/>categorical: domain hierarchy"]
+    D3["Top-k results often all alike<br/>(condos in one complex)<br/>same issue as content-based (Ch 4)"]
+    D4["Bounded greedy: similar and diverse<br/>Q = f(T, X) · D_avg(X, R)<br/>bounded random does not seem to work well"]
     D1 --> D2
     D2 --> D3
-    D3 -->|"fix"| D4
+    D3 -->|"fixed by"| D4
   end
-  subgraph S5["⑤ Critiquing<br/>(5.3.2–5.3.3)"]
+
+  subgraph S5["⑤ Critiquing (5.3.2–5.3.3)"]
+    E0["Critique: change request on a shown item<br/>directional ('cheaper') or replacement<br/>('different color'); recent ones come first"]
     E1["Simple: one feature per cycle, More/Less<br/>− long chains, other features drift"]
-    E2["Compound: several features ('classier')<br/>fewer cycles; static options may be fruitless<br/>unclear whether it helps learning"]
-    E3["Dynamic: mine current results by support<br/>shown in ascending support by many systems<br/>more load per cycle, less per session"]
-    E4["Trap: fruitless session<br/>candidates run out; users unaware<br/>of trade-offs meander"]
-    E5["Fix: explanations (trade-off conflicts,<br/>size of each critique's result)<br/>greatly reduce aimless meandering"]
-    E1 --> E2
-    E2 --> E3
+    E2["Compound: several features ('classier')<br/>fewer cycles; − options are static<br/>unclear whether it always helps learning"]
+    E3["Dynamic: mine current results by support<br/>(Ch 3); more load per cycle,<br/>less over the session"]
+    E4["Fruitless session: candidates run out<br/>or the user wanders without aim"]
+    E5["Explanations: conflicts in past critiques,<br/>share of results behind each critique<br/>greatly reduce aimless wandering"]
+    E0 --> E1
+    E1 -->|"shorten the cycle"| E2
+    E2 -->|"static options fixed by"| E3
     E1 -->|"long chains"| E4
-    E4 -->|"fix"| E5
-    E3 -->|"needs it most"| E5
+    E2 -->|"useless options"| E4
+    E4 -->|"made less likely by"| E5
+    E3 -->|"needs it more"| E5
   end
-  subgraph S6["⑥ Persistent personalization<br/>(5.4–5.5)"]
+
+  subgraph S6["⑥ Persistent personalization (5.4–5.5)"]
     F1["Usually only domain knowledge persists<br/>+ tends to suffer less from cold-start<br/>− history not used to fill in gaps"]
-    F2["CASPER: retrieve by requirements →<br/>rank by similarity to liked profiles<br/>limit: little session data per user"]
-    F1 --> F2
+    F2["Three steps can use a user's past sessions:<br/>utility and similarity functions,<br/>constraint suggestions, dynamic critiques"]
+    F3["CASPER: retrieve by requirements →<br/>rank by similarity to liked profiles"]
+    F4["Usually the biggest challenge:<br/>little session data per user"]
+    F1 -->|"some systems go further"| F2
+    F1 -->|"one exception"| F3
+    F2 -->|"held back by"| F4
   end
+
   T(["Takeaway: requirements + domain knowledge<br/>usually handle cold-start well;<br/>personalization stays generally limited"])
 
-  A2 -->|"so ask directly"| HUB
-  HUB --->|"rules"| B1
-  B2 --->|"results shown"| C1
-  C3 --->|"case-based avoids it"| S4
-  D4 --->|"user critiques results"| E1
-  E5 --->|"beyond one session?"| F1
-  F2 --> T
-  B2 ~~~ C1
-  C4 ~~~ D1
-  C5 ~~~ D1
-  D4 ~~~ E1
-  E5 ~~~ F1
+  A1 -->|"so ask directly"| HUB
+  A2 -->|"past ratings do not fit"| HUB
+  A2 -->|"complex domain"| HARD
+  HARD -->|"so it must be interactive"| HUB
+  HUB --->|"knowledge as rules"| B0
+  HUB -->|"knowledge as similarity"| D2
+  HUB -->|"some left unspecified"| C1
+  HARD -->|"eased in part by rules"| B0
+  HARD -->|"eased by critiquing"| E0
+  HARD -->|"trade-offs not understood"| E4
+  B2 -->|"conflict with requirements"| C3
+  B3 -->|"matches to rank"| C2
+  B3 -->|"too many"| C5
+  B3 -->|"same input, same result"| F1
+  C3 -->|"not an issue here"| D1
+  C2 -.->|"utility returns at α &gt; 1"| D2
+  C4 -->|"no such relaxing here"| E4
+  D1 -->|"shown case is new anchor"| E0
+  D1 -->|"sometimes shrinks to nothing"| E4
+  C2 -.->|"weights per user"| F2
+  D2 -.->|"can be personalized"| F2
+  C5 -.->|"from own sessions"| F2
+  E3 -.->|"mine own data"| F2
+  A2 -.->|"rarely bought"| F4
+  F1 -->|"little history needed"| T
+  F4 -->|"limits personalization"| T
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB key
-  class C3,D3,E4 trap
+  class HARD,C3,D3,E4 trap
   class C4,D4,E5,T win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng là ý trung tâm: user nêu yêu cầu, knowledge base khớp yêu cầu với item, và một vòng tương tác để tinh chỉnh. Đỏ là bẫy, và mỗi bẫy có cạnh "fix" tới cách khắc phục mà sách nêu. Xanh lá là cách khắc phục và kết luận.
-- **Nút nối nhiều topic nhất.** Nút HUB nối động lực ở ① với hai nhánh: rule ở ② (cạnh "rules") và similarity metric ở ④. Nhánh ④ được ghi là "(④)" ngay trong nút HUB thay cho một cạnh chấm, vì cạnh chấm đi vòng qua ② và ③ làm map lệch thành zigzag. Bẫy "empty result" ở ③ nối sang case-based ở ④, vì với case-based, kết quả truy xuất rỗng không phải là vấn đề. Nút giải thích ở ⑤ dẫn sang câu hỏi persistent personalization ở ⑥. Các cạnh `~~~` chỉ để xếp layout thành một cột và không được vẽ ra. Các nhãn cạnh "results shown", "user critiques results" và "beyond one session?" là cách tôi nối các section theo thứ tự của sách (ngoài sách).
-- **Kiểm tra hiển thị.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1 (hai phiên bản ghim trong build script), trong in-app browser (Chromium) ở 1280×800 với nền sáng và nền tối, và ở 375px. Kết quả: 0 lỗi KaTeX, cả bốn sơ đồ mermaid đều render, và ở 375px trang không có scroll ngang. Ba SVG được xem riêng ở kích thước gốc. Chapter map được xem toàn cảnh (thu nhỏ) và từng phần ở kích thước thường. Ở 375px mọi hình vừa khung, nhưng chữ trong Hình 1, Hình 4 và Hình 6 nhỏ, cần phóng to mới đọc thoải mái, và Bảng 4 bị ép còn một đến hai từ mỗi dòng. Bản đầu của chapter map rộng khoảng 1,360px và lệch dần sang phải từ ③ trở xuống. Sau khi thêm hai cạnh `~~~` từ ③ sang ④ và bỏ cạnh chấm từ HUB, map rộng khoảng 1,090px ở Mermaid 11.4.1 và 695px ở Mermaid 12.4.1 (bản trên website), và tâm sáu subgraph lệch nhau không quá 28px và 52px. Trang đã publish được mở trong Chrome ở desktop, nền sáng: formula, Hình 4 và chapter map đều hiển thị. Ở đó chapter map nằm trong một khung cuộn ngang, phải cuộn sang trái mới thấy mép trái của ②. Equation 5.5 bị tràn khung nên đã được tách thành hai dòng.
+- **Màu.** Vàng là ý trung tâm: user nêu yêu cầu, knowledge base khớp yêu cầu với item, và một vòng tương tác để tinh chỉnh. Đỏ là chỗ hệ thống gặp khó, và mỗi ô đỏ có mũi tên tới cách sách xử lý. Xanh lá là cách khắc phục và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Nút nối nhiều topic nhất.** Ô đỏ "Users often cannot state exact requirements up front" là lý do hệ thống phải tương tác. Rule ở ② giải quyết một phần khó khăn này, critiquing ở ⑤ sinh ra vì nó, và việc user không biết hết trade-off cũng là một nguyên nhân của fruitless session. Nút vàng tách knowledge base thành hai dạng: rule ở ② và similarity ở ④. Ô "Fruitless session" nhận năm mũi tên từ ba topic và nút đỏ. Ô "Three steps can use a user's past sessions" ở ⑥ gom lại bốn chỗ của ③, ④, ⑤ mà lịch sử của user có thể cải thiện.
+- **Hai chỗ constraint-based và case-based ngược nhau.** Kết quả rỗng là vấn đề của constraint-based, còn case-based luôn trả về item giống nhất ở bước truy xuất. Ngược lại, khi hết ứng viên thì constraint-based còn nới được requirement, còn case-based phải làm lại từ đầu.
+- **Phần của tôi, không phải của sách.** Cách gom thành sáu topic là của tôi. Việc gom các chỗ sách nhắc đến khó khăn của user (§5.1, §5.3.2, §5.3.2.1, §5.3.2.3, §5.3.3) về một ô chung cũng là của tôi, còn từng ý là của sách. Ô "Fruitless session" cũng do tôi gộp từ hai ý mà sách nói ở hai chỗ: hết ứng viên (§5.3) và user đi lòng vòng không mục đích (§5.3.3).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 28 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 6 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1966px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4508px, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

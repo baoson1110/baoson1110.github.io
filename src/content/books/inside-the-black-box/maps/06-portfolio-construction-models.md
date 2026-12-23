@@ -12,73 +12,103 @@ flowchart TD
   subgraph S1["① What portfolio to own? (intro)"]
     A1["Arbitrator between alpha (Ch 3), risk (Ch 4)<br/>and t-cost (Ch 5) models: decides holdings"]
     A2["Overweight one side: opportunity → ruin<br/>risk → underperformance<br/>cost → paralysis"]
-    A1 --> A2
+    A1 -->|"can go wrong"| A2
   end
 
   HUB{{"Two families turn alpha forecasts<br/>into a target portfolio: rule-based heuristics<br/>or an optimizer with an objective function"}}
 
-  subgraph S2["② Rule-based: what to equalize? (6.1)"]
-    B1["Equal position: alpha trusted for direction only<br/>+ caps idiosyncratic, bad-data and tail risk"]
-    B2["Equal risk: size inverse to volatility (Ex 6.1)<br/>− volatility is backward-looking: banks in 2008<br/>no fix given"]
-    B3["Alpha-driven: bigger forecast, bigger position<br/>− often largest just as the trend reverses<br/>fix: caution, risk-model cap per position"]
-    B1 --> B2 --> B3
+  subgraph S2["② Rule-based: how to size? (6.1)"]
+    B0["Rule-based: heuristics, usually from experience<br/>challenge: justify the arbitrary rules (6.5)"]
+    B1["Equal position: alpha trusted for direction only<br/>caps idiosyncratic, bad-data and tail risk"]
+    B2["Equal risk: size inverse to volatility<br/>equalizes risk contributed, not dollars"]
+    B3["Alpha-driven: bigger forecast, bigger position<br/>most users cap it with the risk model"]
+    B4["Volatility is backward-looking:<br/>bank stocks in 2008<br/>no fix given"]
+    B5["Largest position often comes just as<br/>the trend reverses (futures trend following)<br/>fix: the author urges caution"]
+    B0 --> B1
+    B0 --> B2
+    B0 --> B3
+    B1 -->|"equal dollars, unequal risk"| B2
+    B2 --> B4
+    B3 --> B5
+    B1 -->|"meant to avoid"| B5
   end
 
   subgraph S3["③ Optimizer and its inputs (6.2–6.2.1)"]
-    C1["MVO (Markowitz 1952, MPT): return per risk<br/>inputs: expected return, volatility, correlation<br/>output: efficient frontier"]
-    C2["Return from the alpha model (sign is enough)<br/>volatility: historical or GARCH<br/>EWMA 'may perform just about as well'"]
-    C3["Correlation is unstable: S&P–Nikkei 0.01–0.66<br/>grouping helps: XOM–CVX vs XOM–NFLX<br/>2,000 names: almost 2 million pairs"]
-    C1 --> C2 --> C3
+    C0["MVO (Markowitz 1952, MPT)<br/>typical objective: return per unit of risk<br/>three inputs, all of them estimates"]
+    C1["Expected return: usually from the alpha model<br/>needs relative attractiveness;<br/>a sign-only forecast can be used"]
+    C2["Volatility: historical or GARCH<br/>EWMA, much simpler, may do almost as well"]
+    C3["Correlation: unstable (S&P–Nikkei 0.01–0.66)<br/>and 2,000 names give almost 2 million pairs<br/>most quants just assume history holds"]
+    C4["Sensible groups are more stable:<br/>XOM–CVX vs XOM–NFLX"]
+    C6["Estimation error in all three, and MVO is<br/>extremely sensitive: small input changes,<br/>large portfolio changes (6.2.2.5)"]
+    C0 --> C1
+    C0 --> C2
+    C0 --> C3
+    C3 -->|"improved by"| C4
+    C1 --> C6
+    C2 --> C6
+    C3 --> C6
   end
 
   subgraph S4["④ Optimization techniques (6.2.2)"]
     D1["Unconstrained: often puts 100%<br/>in a single instrument"]
-    D2["Constrained: position, sector, long-only limits<br/>risk penalties, t-cost models<br/>− constraints can drive it; local peaks"]
-    D3["Black-Litterman: default portfolio + views<br/>Grinold–Kahn: optimize about 20 factor<br/>portfolios, themselves rule-based (6.1)"]
-    D4["Resampled efficiency (Michaud): Monte Carlo<br/>'may address' oversensitivity to input errors<br/>− only if the sample represents the population"]
-    D5["Convex optimization: one peak, fast<br/>10,000 assets in about one second<br/>needs every function convex (or transformed)"]
-    D1 -->|"fix: constraints"| D2
-    D2 --> D3 --> D4 --> D5
+    D2["Constrained: position, sector, long-only limits<br/>risk penalties, t-cost models"]
+    D3["More constraints, less optimizer: 100 names<br/>capped at 1.5% is fairly close to equal weight<br/>too many: may leave no solution; no fix given"]
+    D4["Realistic surfaces can have many peaks:<br/>fast search may stop at a local one,<br/>thorough search may take too long"]
+    D5["Black-Litterman: default portfolio, plus<br/>views blended with data by confidence"]
+    D6["Grinold–Kahn: optimize factor portfolios,<br/>usually not more than about 20,<br/>instead of single positions"]
+    D7["Resampled efficiency (Michaud): Monte Carlo<br/>only if the sample represents the population"]
+    D8["Convex optimization: one peak, very fast<br/>10,000 assets in about one second<br/>needs every function convex (or transformed)"]
+    D1 -->|"fixed by"| D2
+    D2 -->|"cost of limits"| D3
+    D4 -->|"avoided if convex (inferred)"| D8
   end
 
-  subgraph S5["⑤ What comes out (6.2.3–6.3)"]
-    E1["Positive forecast can end up short<br/>industry neutrality, substitution effect<br/>mainly among the smaller positions"]
-    E2["Efficient frontier: tangency = max Sharpe<br/>scaled with cash or leverage"]
-    E3["Target portfolio − current portfolio = trades<br/>then execution (Ch 7)"]
-    E1 ~~~ E2 --> E3
+  subgraph S5["⑤ The output (6.2.3–6.3)"]
+    E1["Positive forecast can end up short, mainly<br/>among smaller positions; optimizing is perhaps<br/>the most 'black box' part of the system"]
+    E2["Efficient frontier: best return at each risk<br/>tangency = max Sharpe,<br/>scaled with cash or leverage"]
+    E3["Either family gives a target portfolio<br/>target − current portfolio = trades,<br/>then execution (Ch 7)"]
+    E1 --> E3
+    E2 --> E3
   end
 
   subgraph S6["⑥ Which family fits? (6.4–6.5)"]
-    F1["Author observes: intrinsic alpha (mostly futures)<br/>→ rule-based, relative alpha (equity neutral)<br/>→ optimizer. 'Likely' why: trusts stable relations"]
+    F1["Intrinsic alpha (mostly futures): largely<br/>independent bets, so a correlation matrix<br/>may not help much"]
+    F2["Relative alpha (equity market neutral):<br/>likely already trusts stable relationships"]
   end
 
-  TAKE(["The kind of alpha model is likely to shape<br/>the choice of portfolio construction model"])
+  TAKE(["Author observes: the kind of alpha model<br/>is likely to shape the choice of<br/>portfolio construction model"])
 
+  A1 -->|"two ways to decide"| HUB
   A2 -->|"fix: weigh all three"| HUB
-  HUB --->|"family 1"| S2
-  HUB --->|"family 2"| S3
-  C3 --->|"fed into"| S4
-  C3 -.->|"'may' be eased by"| D4
-  D5 --->|"output"| S5
-  E3 --->|"which family fits?"| S6
-  F1 --> TAKE
-  HUB ~~~ B1
-  B3 ~~~ C1
-  C3 ~~~ D1
-  D5 ~~~ E1
-  E3 ~~~ F1
+  HUB --->|"family 1"| B0
+  HUB --->|"family 2"| C0
+  C0 ---->|"most basic form"| D1
+  C0 ---->|"output drawn as"| E2
+  C3 ----->|"far fewer to optimize"| D6
+  C6 --->|"partly addressed by"| D5
+  C6 ----->|"'may' be addressed by"| D7
+  C6 -..->|"can take uncertain inputs"| D8
+  B0 ----->|"usually builds each factor"| D6
+  B1 -->|"what tight caps resemble"| D3
+  D2 -->|"limits can reverse a position"| E1
+  B0 ---->|"seems to go with"| F1
+  C0 ---->|"tends to go with"| F2
+  C3 ---->|"must be stable here"| F2
+  F1 -->|"often best rule-based"| TAKE
+  F2 -->|"optimizer is consistent"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,C1 key
-  class A2,B2,B3,C3,D1 trap
-  class D5,E2,TAKE win
+  class HUB,C0 key
+  class A2,B4,B5,C3,C6,D1,D3,D4 trap
+  class C4,D2,D8,TAKE win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "hai họ biến dự báo alpha thành target portfolio" và MVO của Markowitz. Đỏ (`trap`) là chỗ dễ sai. Mỗi node đỏ có mũi tên tới cách xử lý của sách, hoặc ghi ngay trong node: "fix: …" khi sách nêu một điều kiện dùng (alpha-driven), "no fix given" khi sách để ngỏ (equal risk nhìn về quá khứ). Mũi tên từ correlation bất ổn tới resampled efficiency là nét đứt vì sách chỉ nói kỹ thuật này "may address" vấn đề. Xanh (`win`) là lời giải hoặc kết luận. Trong code, dấu `~~~` chỉ để xếp các node thành một cột và không được vẽ, nên hai node nối bằng nó không có quan hệ gì với nhau.
-- Các node nối nhiều topic nhất là hub (nhận từ ① và tách thành ② và ③), node correlation bất ổn (nối sang ④ ở hai chỗ) và node convex optimization (cuối ④, dẫn sang output ở ⑤). Mũi tên trong ② đi theo thứ tự từ đơn giản tới phức tạp của sách. Mũi tên trong ④ theo thứ tự các mục 6.2.2.1–6.2.2.6, không phải quan hệ nhân quả.
-- Phần ngoài sách: không có node nào chứa nội dung ngoài sách. Nhãn "fix: weigh all three" là cách tôi gói câu mở đầu của sách (quyết định là cân bằng return, risk và chi phí) thành lời giải cho node quá nghiêng về một bên.
-- Kiểm tra: trang được render bằng Mermaid 11.4.1 và KaTeX 0.16.9, trong browser tích hợp của Claude desktop app, qua một http server local. Ở 1280×800 nền sáng, trang có 0 lỗi KaTeX, cả hai mermaid block đều ra SVG, trang không cuộn ngang, và tôi đã xem từng hình (Hình 1–8, chapter map) cùng Bảng 1, 3 và 4. Bảng 2 ở dạng ba cột hiện tại chỉ được xem ở 375px. Một script kiểm tra cho thấy trong chapter map không có nhãn mũi tên hay tên subgraph nào đè lên node. Ở nền tối, tôi đã xem Hình 1, Hình 8 và phần đầu chapter map (từ ① tới đầu ④): mũi tên và tên subgraph ở phần đó đọc được. Ở 375px nền sáng, Hình 1–8 vừa chiều ngang, nhưng chữ trong Hình 3 và Hình 8 khá nhỏ. Tôi đã xem Bảng 2 và Bảng 4 ở 375px, và cả hai không bị ép một chữ một dòng. Bảng 2 được gộp còn ba cột để tránh lỗi đó. Bảng 1 và Bảng 3 chỉ được đo bề rộng ô. Chapter map ở 375px giữ cỡ chữ và cuộn ngang trong khung của nó. Trang artifact đã publish được mở trong Chrome ở bề rộng desktop, nền sáng: công thức ở 6.1.2, Bảng 1, nửa trên Hình 3 và phần đầu chapter map hiển thị đúng. Trang publish chưa được xem ở 375px hay nền tối.
+- Vàng (`key`) là hai ý nền: hub "hai họ biến dự báo alpha thành target portfolio" và MVO của Markowitz. Đỏ (`trap`) là chỗ dễ sai. Mỗi node đỏ có mũi tên tới cách xử lý của sách, hoặc ghi ngay trong node: "fix: …" khi sách chỉ khuyên thận trọng (alpha-driven), "no fix given" khi sách để ngỏ (volatility nhìn về quá khứ, quá nhiều ràng buộc). Xanh (`win`) là lời giải hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub tách bài toán thành hai họ ở ② và ③. Hai node gốc của hai họ nối nhiều topic nhất. "Rule-based" dẫn tới intrinsic alpha ở ⑥, và cũng là cách thường dùng để xây từng factor portfolio của Grinold–Kahn ở ④. MVO dẫn tới dạng unconstrained ở ④, efficient frontier ở ⑤ và relative alpha ở ⑥.
+- Node "Estimation error" ở ③ gom ba input lại, vì cả ba đều có sai số ước lượng. Từ đó đi ra ba kỹ thuật ở ④. Black-Litterman chỉ xử lý một số vấn đề của expected return. Resampled efficiency "may" xử lý việc optimizer quá nhạy với sai số. Convex optimization giải được bài toán có covariance không biết trước hoặc dự báo là một phân phối. Node correlation còn dẫn sang ⑥, vì strategy relative alpha thất bại ngay từ đầu nếu quan hệ giữa các instrument bất ổn.
+- Phần ngoài sách: cách gom thành sáu topic, và năm nhãn sau. "fix: weigh all three" là cách tôi gói câu mở đầu của sách (quyết định chủ yếu là cân bằng return, risk và chi phí) thành lời giải cho node nghiêng về một bên. "avoided if convex (inferred)" nối vấn đề nhiều đỉnh ở Section 6.2.2.2 với hàm convex chỉ có một điểm cao nhất ở Section 6.2.2.6, vì sách không tự nối hai chỗ này. "can take uncertain inputs" nối hai ví dụ ở Section 6.2.2.6 với sai số ước lượng ở Section 6.2.2.5, và việc nối này cũng là của tôi. "far fewer to optimize" nối gần 2 triệu cặp correlation ở Section 6.2.1.3 với khoảng 20 factor portfolio ở Section 6.2.2.4, trong khi sách so con số 20 với hàng nghìn instrument. "meant to avoid" nối lập luận cho equal position ở Section 6.1.1 (tránh nhận tín hiệu mạnh nhất đúng lúc trend đảo chiều) với nhược điểm của alpha-driven ở Section 6.1.3.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2524px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4846px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

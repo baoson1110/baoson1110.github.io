@@ -10,72 +10,99 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
   subgraph S1["① Bets as binary outcomes (15.1)"]
-    A1["Positions exit at profit-taking or stop-loss<br/>(Ch 3, Ch 13); per the author there is always<br/>an implicit stop-loss (margin call, pain)"]
-    A2["Most strategies have both exits, so model<br/>outcomes as a binomial process: which mixes<br/>of frequency, odds, payouts are uneconomic"]
+    A1["Positions are often held until profit-taking or<br/>stop-loss (Ch 3, Ch 13); per the author there is<br/>always an implicit stop-loss (margin call, pain)"]
+    A2["Most strategies have both exits, so it makes<br/>sense to model outcomes as a binomial process"]
+    A3["Goal: evaluate when a strategy is vulnerable to<br/>small changes in frequency, odds or payouts"]
     A1 --> A2
+    A2 --> A3
   end
 
-  subgraph S2["② Symmetric payouts (15.2)"]
-    B1["Win π w.p. p, lose π w.p. 1 − p, n IID bets<br/>θ[p, n] = (2p − 1)/(2√(p(1 − p))) · √n<br/>π cancels; a re-scaled t-value"]
-    B2["Small p above 1/2 with large n: high θ (HFT)<br/>precision, not accuracy, sets θ;<br/>too many negatives may shrink n"]
-    B3["p = .55 needs n = 396 for θ = 2<br/>weekly n = 52 needs p = 0.6336<br/>p = ½(1 + √(1 − n/(θ² + n)))"]
-    B1 --> B2 --> B3
+  HUB{{"Annualized Sharpe ratio of n IID bets a year (15.3)<br/>win π+ with probability p, otherwise π−<br/>θ = ((π+ − π−)p + π−) / ((π+ − π−)√(p(1 − p))) · √n"}}
+
+  subgraph S2["② Symmetric payouts: only p and n matter (15.2)"]
+    B1["π cancels: θ[p, n] = (2p − 1)/(2√(p(1 − p))) · √n<br/>a re-scaled t-value of p under H0: p = 1/2"]
+    B2["Even p barely above 1/2 can give a high θ<br/>if n is large enough: the economic basis<br/>of high-frequency trading"]
+    B3["Precision, not accuracy, sets θ: passing on a<br/>bet has no direct payout, but too many<br/>negatives may shrink n and push θ toward 0"]
+    B4["Trade-off between p and n for θ = 2:<br/>p = 0.55 needs n = 396<br/>weekly bets, n = 52, need p = 0.6336"]
+    B1 --> B2
+    B1 --> B3
+    B1 --> B4
   end
 
-  subgraph S3["③ Asymmetric payouts (15.3)"]
-    C1["Win π+ w.p. p, else π− (π− < π+)<br/>θ[p, n, π−, π+]; π− = −π+ gives θ[p, n]<br/>n = 260, π− = −.01, π+ = .005, p = .7: θ = 1.173"]
-    C2["Implied precision (binHR, Fig 15.2):<br/>same rule needs p = .72 for θ = 2;<br/>π− more negative or n smaller: higher p"]
-    C3["Implied frequency (binFreq, Fig 15.3):<br/>π− more negative or p smaller: higher n"]
-    C1 --> C2 --> C3
+  subgraph S3["③ Asymmetric payouts: what a rule implies (15.3)"]
+    C2["Implied precision (binHR): lowest p that<br/>reaches the target θ*; higher if π− is more<br/>negative or n is smaller"]
+    C3["Implied frequency (binFreq): n that reaches θ*<br/>higher if π− is more negative or p is smaller"]
+    C4["Rule n = 260, π− = −0.01, π+ = 0.005: p from 0.7<br/>to 0.72 moves θ from 1.173 to 2, so it is<br/>vulnerable to small changes in p"]
+    C2 -->|"p = 0.72 for θ = 2"| C4
   end
 
-  KEY{{"p from .7 to .72 moved θ from 1.173 to 2:<br/>the strategy is vulnerable<br/>to small changes in p"}}
-
-  subgraph S4["④ Strategy risk, not portfolio risk (15.4)"]
-    D1["PM sets π−, π+, n; the market sets p;<br/>the investor sets θ*; p unknown, so random"]
-    D2["p_θ* = max{p | θ ≤ θ*}; here p_θ*=0 = 2/3:<br/>p from .7 to .67 will wipe out all profits<br/>intrinsically risky, even if holdings are not"]
-    D3["Portfolio risk (CRO) tells nothing about it;<br/>strategy risk (CIO) = P[p < p_θ*]"]
-    D1 --> D2 --> D3
+  subgraph S4["④ Strategy risk is not portfolio risk (15.4)"]
+    D1["Portfolio manager sets π−, π+ and n"]
+    D2["The market sets p: unknown,<br/>so model it as a random variable"]
+    D3["p_θ* = max{p | θ ≤ θ*}: below it the strategy<br/>misses the target θ* set by the investor"]
+    D4["Same rule: p_θ*=0 = 2/3, so p from 0.7 to 0.67<br/>will wipe out all profits: intrinsically risky,<br/>even if the holdings are not"]
+    D6["Per the author, most firms monitor portfolio risk<br/>(CRO) without realizing it tells nothing about<br/>the risk of the strategy itself"]
+    D5["Strategy risk (CIO): the probability that<br/>the strategy fails = P[p &lt; p_θ*]"]
+    D3 --> D4
+    D2 --> D5
+    D3 --> D5
+    D4 -->|"so measure"| D5
+    D6 -->|"not to be confused with"| D5
   end
 
   subgraph S5["⑤ Algorithm (15.4.1)"]
-    E1["π−, π+ = mean loss, mean gain (or EF3M)<br/>n = T/y"]
-    E2["bootstrap ⌊nk⌋ bets → p_i → KDE f[p]<br/>large k: approx. f[p] as N[p̄, p̄(1 − p̄)]<br/>risk = area of f[p] below p_θ*"]
+    E1["From past bet outcomes: π−, π+ = mean loss and<br/>mean gain (or EF3M); n = T / y"]
+    E2["Bootstrap ⌊nk⌋ bets, k = years investors use to<br/>assess → observed p_i → KDE gives f[p]"]
+    E3["Or, for a large enough k: approximate<br/>f[p] by N[p̄, p̄(1 − p̄)]"]
+    E4["Strategy risk = area of f[p] below p_θ*"]
     E1 --> E2
+    E1 --> E3
+    E2 --> E4
+      E3 --> E4
   end
 
   subgraph S6["⑥ Implementation and use (15.4.2)"]
-    F1["Snippet 15.5: mixture returns → binHR<br/>→ normal approx. of P[p < p_θ*]"]
-    F2["Typically reject if P[p < p_θ*] > .05,<br/>even in low-volatility instruments;<br/>developer must find a way to reduce p_θ*"]
-    F3["vs PSR (Ch 14): some similarities;<br/>PSR does not separate the parameters<br/>under PM control, this does: π−, π+, n"]
-    F1 --> F2 --> F3
+    F1["Snippet 15.5: one possible implementation,<br/>on returns from a mixture of two Gaussians"]
+    F2["Typically reject if P[p &lt; p_θ*] &gt; 0.05,<br/>even in low-volatility instruments: chance<br/>of missing the target is too high"]
+    F3["To be deployed, the developer<br/>must find a way to reduce p_θ*"]
+    F4["PSR (Ch 14) shares some similarities, but does<br/>not separate what the manager controls; this<br/>method studies viability by π−, π+ and n"]
+    F2 --> F3
   end
 
   CONC(["Useful when designing or assessing<br/>the viability of a trading strategy"])
 
-  A2 -- "simplest case" ---> S2
-  A2 ~~~ B1
-  B3 -- "unequal payouts" ---> S3
-  B3 ~~~ C1
-  C3 -- "both show" ---> KEY
-  KEY -- "p is not controlled" ---> S4
-  KEY ~~~ D1
-  D3 -- "computed by" ---> S5
-  D3 ~~~ E1
-  E2 -- "implemented as" ---> S6
-  E2 ~~~ F1
-  F3 -- "so" --> CONC
+  A2 -->|"n such bets a year"| HUB
+  A3 -->|"vulnerable to p"| C4
+  HUB --->|"if π− = −π+"| B1
+  HUB -->|"solved for p"| C2
+  HUB -->|"solved for n"| C3
+  HUB -->|"example: p = 0.7"| C4
+  B4 -..->|"now with unequal payouts"| C2
+  C2 -->|"binHR gives the threshold"| D3
+  C4 -->|"same rule, p falls"| D4
+  D1 -->|"estimated from outcomes"| E1
+  D2 -->|"its distribution f[p]"| E2
+  D3 -->|"upper limit of the area"| E4
+  D5 -->|"computed as"| E4
+  C2 -->|"binHR reused"| F1
+  E3 -->|"used in place of bootstrap"| F1
+  E4 -->|"judged against 0.05"| F2
+  D4 -.->|"same point (inferred)"| F2
+  D1 -->|"the split PSR lacks"| F4
+  F4 -->|"so"| CONC
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class KEY key
-  class D2 trap
-  class E2,F2,CONC win
+  class HUB,D3 key
+  class C4,D4,D6 trap
+  class D5,E4,F2,CONC win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là hub: một thay đổi nhỏ của $p$ làm Sharpe ratio đổi nhiều, nên strategy dễ tổn thương. Màu đỏ (`trap`) là chỗ strategy thất bại: một mức giảm nhỏ của $p$ xoá sạch lợi nhuận, dù danh mục không rủi ro. Cách sách xử lý nằm ngay sau nó trong chuỗi: đo strategy risk bằng $\mathrm{P}[p < p_{\theta^*}]$ (④), tính nó bằng bootstrap (⑤), rồi loại strategy nếu xác suất vượt 0.05 hoặc tìm cách giảm $p_{\theta^*}$ (⑥). Màu xanh (`win`) là các câu trả lời đó và kết luận.
-- Hub nối ③ với ④: ví dụ $n = 260$ của Section 15.3 là ví dụ mà Section 15.4 dùng để định nghĩa $p_{\theta^*}$. Node cuối của ④ nối khái niệm strategy risk với thuật toán. Cách gom thành sáu topic, chữ trên các cạnh và node kết luận là của tôi (ngoài sách). Các link `~~~` trong code chỉ để xếp các subgraph thành một cột và không được vẽ. Trong node, `p_θ*` là $p_{\theta^*}$, `w.p.` là "with probability", và PM là portfolio manager. Ngoài sách, không vẽ trong map: xấp xỉ normal ở ⑤ và ⑥ có độ rộng không phụ thuộc $\lfloor nk \rfloor$, nên với ví dụ của sách nó cho khoảng 0.44 trong khi bootstrap thật cho khoảng 0.055 (Section 15.4.1, Hình 6).
-- Test: file này được build thành `ch15-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 7 khối figure (tính cả sơ đồ Mermaid), 1 bảng, và chapter map đủ 6 subgraph, 18 node. Tôi đã nhìn bằng mắt phần đầu trang, gồm mục "Insights chính". Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý khung của chương: công thức Sharpe ratio của một chuỗi bet nhị phân (hub), và ngưỡng $p_{\theta^*}$ mà dưới nó strategy không đạt mục tiêu. Màu đỏ (`trap`) là chỗ strategy dễ thất bại hoặc bị đánh giá sai: một thay đổi nhỏ của $p$ làm Sharpe ratio đổi nhiều, một mức giảm nhỏ của $p$ xoá sạch lợi nhuận, và portfolio risk không cho biết gì về rủi ro của chính strategy. Các ô đỏ dẫn tới câu trả lời màu xanh (`win`): đo strategy risk bằng $\mathrm{P}[p < p_{\theta^*}]$, tính nó bằng diện tích của $f[p]$, rồi loại strategy nếu xác suất vượt 0.05. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối nhiều topic nhất. Trường hợp $\pi_- = -\pi_+$ của nó cho ②. Giải nó theo $p$ hoặc theo $n$ cho hai đại lượng implied ở ③, và ví dụ $n = 260$ cũng tính từ nó. Ô "Implied precision (binHR)" là cầu nối thứ hai: cùng hàm đó cho con số 0.72 ở ③, cho ngưỡng $p_{\theta^*}$ ở ④, và được gọi lại trong Snippet 15.5 ở ⑥. Ở ④, việc tách tham số nào do portfolio manager đặt và tham số nào do thị trường đặt dẫn tới hai bước khác nhau của thuật toán ở ⑤, và là khác biệt chính với PSR ở ⑥.
+- Trong node, `p_θ*` là $p_{\theta^*}$, `p_θ*=0` là $p_{\theta^*=0}$, `p_i` là $p_i$. Sách trình bày trường hợp đối xứng trước rồi mới tới công thức tổng quát. Đặt công thức tổng quát làm hub, phía trên ②, là cách sắp xếp của tôi. Chữ thêm trong tiêu đề ②, ③ và ④ cũng là của tôi.
+- Cạnh "same point (inferred)" là của tôi: sách nói strategy rủi ro tự thân dù tài sản không rủi ro (15.4) và loại strategy kể cả khi instrument có volatility thấp (15.4.2), nhưng không tự nối hai câu. Cạnh "now with unequal payouts" cũng là của tôi: hai section cùng giải ngược ra $p$, nhưng sách không nói phần sau lặp lại câu hỏi của phần trước. Một điều ngoài sách không vẽ trong map: xấp xỉ normal ở ⑤ và ⑥ có độ rộng không phụ thuộc $\lfloor nk \rfloor$, nên với ví dụ của sách nó cho khoảng 0.44 trong khi bootstrap thật cho khoảng 0.055 (Section 15.4.1, Hình 6).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 26 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1711px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4836px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -9,71 +9,111 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TD
-  H{{"Off-policy + function approximation<br/>part 1: correct the update targets<br/>part 2: update distribution ≠ on-policy"}}
+  HUB{{"Off-policy learning + function approximation<br/>part 1: correct the target of the update<br/>part 2: updates not on on-policy distribution"}}
 
   subgraph S1["① Semi-gradient methods (11.1)"]
-    A1["add ρ_t to TD(0), n-step Sarsa<br/>Expected Sarsa, tree backup: no ρ_t<br/>fix part 1 only; may diverge, often used"]
+    A1["Importance sampling: multiply by ρ_t<br/>TD(0) (eq. 11.2), n-step Sarsa"]
+    A2["No importance sampling: one-step<br/>Expected Sarsa, n-step tree-backup"]
+    A3["Only part 1 is fixed: may diverge in some<br/>cases, yet often used successfully<br/>tabular case: guaranteed stable"]
+    A1 --> A3
+    A2 --> A3
   end
 
   subgraph S2["② Divergence and the deadly triad (11.2–11.3)"]
-    B1["w → 2w: w grows by 1 + α(2γ − 1), unstable if γ > 0.5<br/>Baird: semi-gradient TD and DP diverge, any α > 0<br/>least-squares DP also diverges (Ex 11.1)"]
-    B2["deadly triad: approximation + bootstrapping + off-policy<br/>any two: instability can be avoided<br/>approximation must stay; off-policy for parallel learning"]
-    B1 --> B2
+    B1["w → 2w transition updated alone:<br/>w × (1 + α(2γ − 1)) at each update<br/>unstable if γ &gt; 0.5, for any α &gt; 0"]
+    B2["Baird: a complete MDP, linear v̂<br/>semi-gradient TD(0) diverges for any α &gt; 0<br/>even expected DP updates are unstable"]
+    B3["Example 11.1: best least-squares fit<br/>at every step can still diverge<br/>fix: averagers, which do not extrapolate"]
+    B4["Same DP updates on the on-policy<br/>distribution: convergence guaranteed"]
+    B5["Deadly triad: function approximation<br/>+ bootstrapping + off-policy training<br/>any two only: instability can be avoided"]
+    B6["Give one up? approximation: clearly not<br/>bootstrapping: possible, costs efficiency<br/>off-policy: often, but parallel learning needs it"]
+    B1 -->|"complete system"| B2
+    B1 -->|"plus terminal state"| B3
+    B2 -->|"change the distribution"| B4
+    B2 --> B5
+    B3 --> B5
+    B5 --> B6
   end
 
-  subgraph S3["③ Geometry of linear approximation (11.4)"]
-    C1["value functions as vectors; v_w on a plane<br/>Π: projection in ‖·‖_μ; Πv_π = min VE (MC)<br/>B_π: Bellman operator; BE = B_π v_w − v_w"]
-    C2["PBE = ‖Π(B_π v_w − v_w)‖²<br/>TD fixed point w_TD: PBE = 0<br/>min VE, min BE, w_TD, min TDE differ"]
-    C1 --> C2
+  subgraph S3["③ Linear value-function geometry (11.4)"]
+    C0["Value functions as vectors, norm weighted by μ<br/>representable v_w form a plane, v_π is outside"]
+    C1["Projection Π: closest point on the plane<br/>Πv_π minimizes VE; MC finds it,<br/>but usually very slowly"]
+    C2["Bellman error vector: B_π v_w − v_w<br/>= expected TD error in each state<br/>BE = its squared size"]
+    C3["PBE = size of the projected error vector<br/>TD fixed point w_TD: PBE = 0<br/>generally not the VE or BE minimum"]
+    C0 --> C1
+    C0 --> C2
+    C1 --> C3
+    C2 --> C3
   end
 
   subgraph S4["④ SGD in the Bellman error (11.5)"]
-    D1["naive residual gradient = SGD on TDE<br/>A-split: B, C → 3/4, 1/4, not 1, 0"]
-    D2["residual gradient = SGD on BE<br/>needs two next-state samples or determinism<br/>slow; A-presplit: wrong values"]
-    D1 --> D2
+    D0["True SGD always goes downhill in expectation:<br/>excellent convergence properties<br/>so far in the book: only Monte Carlo"]
+    D1["Naive residual-gradient = SGD on TDE<br/>A-split: B, C → 3/4, 1/4, not the true 1, 0"]
+    D2["Residual-gradient = SGD on BE<br/>needs two samples of the next state,<br/>or deterministic transitions"]
+    D3["Slow, and seems to reach wrong values:<br/>A-presplit gives 3/4, 1/4 again"]
+    D0 --> D1
+    D0 --> D2
+    D1 -->|"expected error instead"| D2
+    D2 -->|"flaws 1 and 2"| D3
   end
 
-  subgraph S5["⑤ Learnability (11.6)"]
-    E1["same data, different MDPs<br/>VE not learnable, its w* is (via RE)<br/>BE and its minimiser not learnable (Ex 11.4)"]
+  subgraph S5["⑤ What can be learned from data (11.6)"]
+    E0["Different MRPs can generate<br/>the same data distribution"]
+    E1["VE is not learnable, but its optimal w is:<br/>the same optimal w as RE, which is learnable"]
+    E2["BE is not learnable, nor is its minimizer<br/>(Ex 11.4): it needs the true states"]
+    E0 --> E1
+    E0 --> E2
   end
 
   subgraph S6["⑥ Stable off-policy methods (11.7–11.8)"]
-    F1["Gradient-TD: SGD on PBE, O(d)<br/>second vector v by LMS (GTD2, TDC)<br/>Baird: PBE → 0, VE near 2 after 1000"]
-    F2["Emphatic-TD: emphasis M_t reweights updates<br/>back to an on-policy distribution<br/>Baird: converges in expectation"]
+    F1["SGD on PBE, which is learnable<br/>linear case: exact solution w_TD"]
+    F0["Its gradient is a product of 3 expectations<br/>two share x_t+1: sampling both is biased"]
+    F2["Gradient-TD (GTD2, TDC): learn a 2nd vector v<br/>O(d), about double the computation<br/>Baird: PBE → 0, VE still near 2 after 1000"]
+    F3["Emphatic-TD: emphasis M_t reweights states<br/>back to an on-policy distribution"]
+    F4["Baird: converges in expectation, but<br/>variance so high that consistent results<br/>are nigh impossible in experiments"]
+    F1 --> F0
+    F0 -->|"fixed by"| F2
+    F3 -->|"in practice"| F4
   end
 
-  subgraph S7["⑦ Variance (11.9)"]
-    G1["products of ratios: mean 1, variance high<br/>Emphatic-TD on Baird: no consistent runs<br/>momentum, averaging, WIS, tree backup, recognizers"]
+  subgraph S7["⑦ Reducing variance (11.9)"]
+    G1["Products of ratios: expected value 1,<br/>but may have very high variance<br/>→ occasional very large steps"]
+    G2["Ideas: momentum, averaging, own step sizes,<br/>weighted importance sampling, Tree Backup,<br/>target policy tied to the behavior policy"]
+    G1 -->|"reduced by"| G2
   end
 
-  K(["11.10: area new and unsettled<br/>high variance probably always a challenge<br/>best way still unknown"])
+  K(["Area new and unsettled (11.10): best way unknown<br/>high variance will probably always<br/>remain a challenge for off-policy learning"])
 
-  H --->|"part 1"| S1
-  A1 ~~~ B1
-  A1 --->|"part 2 shows up"| S2
-  B2 ~~~ C1
-  B2 --->|"understand via"| S3
-  C2 ~~~ D1
-  C2 --->|"try SGD on"| S4
-  D2 ~~~ E1
-  D2 --->|"third flaw"| S5
-  E1 ~~~ F1
-  E1 --->|"so target PBE"| S6
-  F2 ~~~ G1
-  F2 --->|"in practice limited by"| S7
-  G1 -->|"sums up"| K
+  HUB --->|"part 1"| A1
+  HUB --->|"part 1"| A2
+  HUB -->|"part 2"| B1
+  A3 -->|"diverges on"| B2
+  A1 -->|"cost: variance"| G1
+  A2 -.->|"off-policy without ratios"| G2
+  B5 -->|"to understand stability"| C0
+  B5 -->|"true SGD would not diverge"| D0
+  B4 -->|"restore that distribution"| F3
+  C2 -->|"as SGD objective"| D2
+  C3 -->|"as SGD objective"| F1
+  D2 -->|"flaw 3"| E2
+  D2 -.->|"same sampling bias"| F0
+  D3 -->|"A-presplit limit, so PBE"| F1
+  E2 -->|"unlearnable, so PBE"| F1
+  F4 -->|"calls for"| G2
+  F2 -->|"is its complexity needed?"| K
+  G2 -->|"what combines with it?"| K
 
-  class H,B2 key
-  class B1,D2,E1,G1 trap
-  class C2,F1,F2,K win
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
+  class HUB,B5 key
+  class A3,B1,B2,B3,D1,D3,E2,F0,F4,G1 trap
+  class B4,F2,F3,G2,K win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: hub "hai phần của thử thách off-policy" và deadly triad. Đỏ (`trap`) là chỗ hỏng: các ví dụ phân kỳ ở ②, residual gradient chậm và tìm giá trị sai ở ④, BE không học được ở ⑤, và variance cao ở ⑦. Mỗi `trap` có edge tới phần sách đưa ra để đáp lại, trừ ⑦, nơi sách chỉ nêu vài ý giảm variance và nói vấn đề có lẽ sẽ luôn còn. Xanh (`win`) là kết quả: TD fixed point có PBE bằng 0, Gradient-TD và Emphatic-TD, và takeaway của 11.10. Takeaway tô xanh vì là kết luận của chapter, dù nội dung của nó dè dặt.
-- **Node nối nhiều topic nhất.** Node PBE và TD fixed point ở ③ là nơi Gradient-TD ở ⑥ nhắm tới, và là cái mà ⑤ hướng sự chú ý về. Node deadly triad ở ② giải thích vì sao ①, vốn chỉ sửa phần một, chưa đủ.
-- **Edge và phần không lấy từ sách.** Các edge giữa hai topic đi theo thứ tự section của sách, và nhãn edge là cách tôi tóm quan hệ sách nói bằng chữ. Edge "so target PBE" tóm câu cuối của 11.6 ("All this directs more attention toward the PBE"). Edge "in practice limited by" nối Emphatic-TD với variance vì sách nói thẳng như vậy ở cuối 11.8. Các liên kết `~~~` chỉ để xếp layout và không được vẽ. Cụm "w grows by 1 + α(2γ − 1)" là công thức của sách. "VE near 2 after 1000" là của sách (Figure 11.5).
-- **Nơi đã kiểm tra.** Trang HTML build bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser (Chromium) của Claude desktop. Nền sáng ở 1280px: không có lỗi KaTeX (417 công thức), khối mermaid render, không có cuộn ngang. Ở 800px đã xem từng hình (Hình 1–5) và toàn bộ chapter map thu nhỏ (một cột, rộng 822px). Nền tối: đã xem Hình 3 và phần ③–⑤ của map. Ở 375px: không có cuộn ngang ở cấp trang, năm SVG vừa khung nhưng chữ trong hình nhỏ, Bảng 1 đọc được, Bảng 4 cuộn ngang trong khung của nó, và chapter map phải cuộn trong khung. `simulate.py` tự kiểm tra rằng semi-gradient DP phân kỳ, TDC kỳ vọng có PBE gần 0 và VE gần 2, và Emphatic-TD kỳ vọng có VE về 0. Bản đã publish được mở trong Chrome ở desktop, nền sáng: công thức (11.1)–(11.8), Hình 5, và phần ② đến ⑦ của chapter map hiển thị đúng. Sau lượt sửa ngày 2026-12-16 (thêm câu giải thích ở một số bullet), trang được build lại và mọi công thức được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Bản sau lượt sửa này chưa được xem lại trong browser. Lượt sửa ngày 2026-12-17 (finding mức Trung bình): chỉ file .md được sửa, và mọi công thức trong .md được chạy qua KaTeX 0.16.9 trong Node, không có lỗi. Trang HTML chưa được build lại sau lượt này, nên nó cũ hơn file .md.
+- **Màu.** Vàng (`key`) là hai ý mà phần còn lại dựa vào: hub "hai phần của thử thách off-policy" và deadly triad. Đỏ (`trap`) là chỗ hỏng, và mỗi ô đỏ có mũi tên tới điều sách rút ra từ nó hoặc tới cách sửa. Riêng Example 11.1 có cách sửa (averager) ghi ngay trong ô. Xanh (`win`) là cách sửa hoặc kết luận. Ô kết luận tô xanh vì nó khép lại chapter, dù nội dung của nó dè dặt. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Node nối nhiều topic nhất.** Hub tách thành phần một (①, sửa target) và phần hai (②, phân phối update). Ô "Deadly triad" ở ② dẫn sang cả hai hướng tìm hiểu tiếp: hình học ở ③ và SGD thật ở ④. Ô "SGD on PBE" ở ⑥ là nơi nhiều lập luận gặp nhau. Hình học ở ③ cho nó objective, còn giới hạn thấy ở A-presplit (④) và việc BE không học được ở ⑤ là hai lý do bỏ BE để chuyển sang nó.
+- **Hai lối ra cho phần hai.** Lối thứ nhất đi từ ô "Same DP updates on the on-policy distribution" ở ② tới Emphatic-TD ở ⑥, rồi vướng variance và sang ⑦. Lối thứ hai đi từ SGD thật ở ④, qua PBE, tới Gradient-TD. Gradient của PBE gặp lại đúng vướng mắc lấy mẫu của residual-gradient (cạnh nét đứt từ ④). Hai cạnh vào ô kết luận là hai câu hỏi sách để mở ở 11.10. Sách hỏi về độ phức tạp của các phương pháp mới ở cuối chapter nói chung. Tôi chỉ vẽ câu hỏi đó từ Gradient-TD, vì ô này ghi chi phí tính toán tăng khoảng gấp đôi.
+- **Phần của tôi, không phải của sách.** Cách gom thành bảy topic là của tôi. Sách nêu ý "đưa phân phối update về on-policy distribution" ở phần mở đầu và ở 11.8. Việc nối ý đó với kết quả hội tụ trên Baird's counterexample ở 11.2 là của tôi. Sách nhắc Tree Backup ở 11.9 theo bản tabular của Section 7.5, và tôi nối nó với bản semi-gradient ở 11.1.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 1796px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4306px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

@@ -4,64 +4,102 @@ chapter: 15
 ---
 ## Mermaid diagram: big picture của Chapter 15
 
-Số trong ngoặc ở tên mỗi subgraph là section của sách mà subgraph đó tóm tắt.
+Số trong ngoặc ở tên mỗi subgraph là section của sách mà subgraph đó tóm tắt. Subgraph ⑤ gom các câu về edge nằm rải ở phần mở đầu và ở cuối các section 15.1–15.4.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  HUB{{"Four HFT types, four edges (opening)<br/>investment process · lack of competition<br/>structural · technology (Ch 14)"}}:::key
+  HUB{{"Author's four broad HFT groups, four types of edge<br/>built on the fast infrastructure of Ch 14 (opening)<br/>lack of competition: tied to none of the four"}}:::key
 
   subgraph S1["① Contractual market making (15.1)"]
-    A1["CMM = order flow internalizer<br/>broker routes retail orders; CMM pays<br/>the broker (Note 1), fills 100%"]
+    A1["CMM = order flow internalizer<br/>broker routes retail orders; CMM usually must<br/>pay the broker (Note 1) and fill 100%"]
+    A3["Large orders: CMM acts as agent<br/>10,000 buy walks offers 100.01 → 100.03<br/>may incentivize worst execution; no fix given"]:::trap
     A2["Small orders: autofill off-exchange<br/>at the exchanges' best offer<br/>retail flow: most favorable selection"]:::key
-    A3["Large orders: CMM acts as agent<br/>10,000 buy walks offers 100.01 → 100.03<br/>may incentivize worst execution"]:::trap
-    A4["Exchanges fight back: NYSE RLP<br/>(Knight's bug, Aug 2012)<br/>edge: structural · speed categorically lower"]
-    A1 --> A2 --> A3 --> A4
+    A4["Exchanges fight back: NYSE RLP<br/>(Knight's 2012 near-ruin: indirect result)<br/>not meant to put CMMs out of business"]
+    A5["Retail may pile onto one side on news<br/>CMM must price right and exit fast<br/>speed need categorically lower than other HFTs"]
+    A1 --> A3
+    A1 --> A2
+    A1 -->|"countered by"| A4
+    A2 -->|"but"| A5
   end
 
   subgraph S2["② Non-contractual market making (15.2)"]
     B1["Passive quotes on lit books<br/>paid by rebates, or benign flow<br/>buy low, sell slightly higher, soon, often"]
-    B2["Biggest risk: adverse selection<br/>best flow already internalized<br/>fix: speed + fast info (futures) to cancel"]:::trap
-    B3["Inventory against a trend<br/>fix: exit actively, or hedge with peer UVW<br/>edge: technology + investment process"]
-    B1 --> B2 --> B3
+    B2["Biggest risk: adverse selection<br/>left facing mostly professional investors<br/>fix: speed + fast info (futures) to cancel"]:::trap
+    B3["Inventory against a trend<br/>fix: exit actively, or hedge with peer UVW"]:::trap
+    B1 --> B2
+    B1 --> B3
   end
 
   subgraph S3["③ Arbitrage (15.3)"]
-    C1["Structural correlation: exists because it must<br/>ES +1.00% vs SPY +0.60% → 0.40%"]
-    C2["Index arb (most common) · venue arb (Reg NMS)<br/>CMM matched orders → some brokers: mid"]
-    C3["Not all riskless: often one leg only<br/>odds not substantially better than even"]:::trap
-    C4["Mostly active orders<br/>edge: technology, sometimes structural"]
-    C1 --> C2 --> C3 --> C4
+    C1["Structural correlation: exists because it must<br/>temporary imbalance: ES +1.00% vs SPY +0.60%<br/>→ 0.40% virtually guaranteed"]
+    C2["Index arb (most common); venue arb: fragmented<br/>markets (Reg NMS meant to address it in the US)<br/>CMM matched orders → some brokers: mid"]
+    C3["Not all riskless: often one leg only<br/>in more efficient markets<br/>odds not substantially better than even"]:::trap
+    C4["Mostly active orders: a sure profit<br/>beats risking it to make it slightly better"]
+    C1 --> C2
+    C1 --> C4
+    C1 -->|"too fleeting for both legs"| C3
   end
 
   subgraph S4["④ Fast alpha (15.4)"]
     D1["Ch 3 strategies on prices, volumes,<br/>order book; fundamentals mostly too slow (Ch 8)"]
-    D2["Statistical, not structural, link<br/>XYZ / UVW may decouple (MER / SCHW, Ch 10)"]:::trap
-    D3["Passive stat arb, momentum: cousins of ②<br/>active trend following: impact + slippage<br/>edge: investment process, high hurdle"]
-    D1 --> D2 --> D3
+    D2["Statistical link: XYZ / UVW may decouple<br/>(MER / SCHW, Ch 10)<br/>risk by definition; no fix given"]:::trap
+    D3["Passive kinds: intraday stat arb, momentum<br/>speed to reach the top of the book<br/>and to cancel stale orders"]
+    D4["Active kind: intraday trend following<br/>impact + slippage work severely against it<br/>less common than mean reversion"]
+    D1 --> D2
+    D1 --> D3
+    D1 --> D4
   end
 
-  subgraph S5["⑤ Risk mgmt and portfolio construction (15.5)"]
-    E1["Factor risk models: slow, rarely apply intraday<br/>applicability questioned for 3 of 4 types"]
-    E2["Simple limits add virtually no latency<br/>stop at a loss level · legging risk (③)"]
-    E3["Sizing: arb as large as market allows<br/>MMs cap inventory · fast alpha simple weights"]
-    E4["Mostly no t-cost model: others' spread<br/>and fees are often HFT alpha (passive)"]:::win
-    E1 --> E2 --> E3 --> E4
+  subgraph S5["⑤ Edge behind each type (15.1–15.4)"]
+    K1["Structural edge<br/>e.g. deals with order flow aggregators"]
+    K2["Technology edge (Ch 14)<br/>the one HFTs add to<br/>the edges of other quants"]:::key
+    K3["Investment process edge<br/>high hurdle for fast alpha: other HFT types<br/>bring their own advantages"]
   end
 
-  T(["Many HFTs privately: no thought of alpha at all<br/>S&P 500 = S&P 500; profiting is a tech problem<br/>many: tech at least as much as forecasting"]):::win
+  subgraph S6["⑥ Risk, sizing and costs (15.5)"]
+    E1["Factor risk models: slow to compute,<br/>rarely apply intraday"]
+    E7["Market makers: shed inventory fast<br/>cap it, or diversify across many names"]
+    E2["Most common: a few simple limits<br/>virtually no added latency<br/>many stop at a set loss level"]:::win
+    E3["Legging risk: leg 1 alone is a directional bet<br/>fix: place the hedge extremely quickly"]:::trap
+    E6["Arbitrage: riskless trades as large as the market<br/>allows; bets sized so that spread swings<br/>do not put it out of business"]
+    E8["Fast alpha: no clear common theme; tends to use<br/>equal or simple expected-return weights (Ch 6)<br/>almost no reason to optimize, which adds time"]
+    E4["Most use no t-cost model: in some sense<br/>others' spread and taking fees are often<br/>the main alpha for many HFTs"]:::win
+    E5["Active HFT must overcome those same costs<br/>without the benefit of long holding periods"]
+    E1 --->|"little use here"| E7
+    E1 -->|"so instead"| E2
+    E1 -->|"little use here"| E6
+    E6 ---> E3
+    E4 -->|"unlike"| E5
+  end
 
-  HUB --->|"type 1 of 4"| S1
-  A4 --->|"no contract: lit books"| S2
-  B3 --->|"structural link instead"| S3
-  C4 --->|"statistical, not structural"| S4
-  D3 --->|"how all four manage"| S5
-  E4 --->|"alpha secondary to tech"| T
+  T(["Many HFTs privately: no thought of alpha at all<br/>S&P 500 = S&P 500; profiting is a tech problem<br/>many: tech at least as much as forecasting (15.6)"]):::win
 
-  A4 ~~~ B1
-  B3 ~~~ C1
-  C4 ~~~ D1
-  D3 ~~~ E1
+  HUB --->|"fills broker orders"| A1
+  HUB -->|"quotes on exchanges"| B1
+  HUB -->|"trades price gaps"| C1
+  HUB -->|"forecasts at HFT speed"| D1
+  A2 -->|"best flow mostly taken, also by dark pools"| B2
+  A1 -->|"in a sense, also arbitrage"| C2
+  B2 -..->|"stale quotes hit (inferred)"| C1
+  B2 -->|"can be seen as close cousins"| D3
+  C1 -->|"statistical, not structural"| D2
+  A1 -->|"usually"| K1
+  B2 -->|"usually must be strong"| K2
+  B2 -->|"usually must be strong"| K3
+  C4 --->|"mainly"| K2
+  C4 -.->|"sometimes"| K1
+  D1 -->|"relies heavily on"| K3
+  D3 --->|"cannot lag far"| K2
+  A5 -->|"same goal"| E7
+  B3 -->|"same goal"| E7
+  C1 -->|"near-identical legs"| E6
+  C3 -.->|"one leg again (inferred)"| E3
+  D1 -->|"sized simply"| E8
+  B1 -->|"passive earns"| E4
+  K2 ~~~ E1
+  K2 -->|"drives many strategies"| T
+  K3 -.->|"alpha: mostly secondary at best (inferred)"| T
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -70,6 +108,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý mà phần còn lại dựa vào: bốn loại HFT và bốn loại edge ở đầu, và lợi thế của CMM khi khớp lệnh nhỏ ngoài sàn theo giá của sàn. Đỏ (`trap`) là chỗ có thể đi sai: động cơ lệch của CMM với lệnh lớn, adverse selection của NCMM, arbitrage chỉ làm được một chân, và liên kết thống kê có thể đứt của fast alpha. Xanh (`win`) là kết luận: transaction cost của người khác thường là nguồn alpha của HFT thụ động, và nhiều HFT strategy dựa vào công nghệ ít nhất ngang với dựa vào dự báo. Chữ "fix" trong các ô của ② là cách xử lý mà sách nêu. Các ô đỏ của ①, ③ và ④ là rủi ro sách mô tả mà không đưa cách sửa riêng; với ô đỏ của ③, sách chỉ nói ở các thị trường kém hiệu quả hơn vẫn còn cơ hội lời không rủi ro thật.
-- Năm subgraph nối thành một chuỗi theo thứ tự section của sách. Các mũi tên giữa chúng chủ yếu cho thấy thứ tự đó; nhãn của chúng là cách tôi tóm ý chuyển tiếp (ngoài sách), trừ "statistical, not structural", là phép so sánh mà chính 15.4 đưa ra. Các nút nối nhiều chủ đề nhất là ô đỏ của ③ (arbitrage chỉ làm được một chân dẫn tới legging risk ở ⑤, ghi "(③)" trong nút) và ô đầu của ⑤ (câu hỏi risk model có áp dụng được cho ba loại ①–③ không). Ghi chú "cousins of ②" trong ④ là so sánh của sách. Các dòng `~~~` chỉ để xếp bố cục thành một cột, không được vẽ ra.
-- Test: render bằng KaTeX 0.16.9 và Mermaid 11.4.1 (bản `build_html.py` ghim), trong in-app browser của Claude desktop, trên bản cuối. Ở 1280×800, theme sáng: 0 lỗi KaTeX, cả 3 khối mermaid có SVG, không có scroll ngang, console không có lỗi; đã xem từng hình, từng bảng, bản đồ thu nhỏ trọn khung và từng subgraph ở cỡ thật. Theme tối (1280×800): đã xem Hình 1, Hình 2 và bản đồ, chữ và mũi tên đều đọc được; thanh xám của Hình 2 tối trên nền tối nhưng vẫn thấy. Ở 375px: Bảng 1–3 và Hình 1–3 vừa khổ, chữ của Hình 2 nhỏ nhưng đọc được, Bảng 1 có ô xuống dòng nhiều; bản đồ rộng hơn khung và cuộn ngang trong khung của nó. Trang đã publish trên claude.ai được mở trong Chrome ở khổ desktop, theme sáng: công thức, Hình 1, Hình 2 và bản đồ hiển thị đúng, bản đồ là một cột; chưa xem trang publish ở theme tối và khổ điện thoại. Lượt sửa ngày 10/12/2026 đưa hai công thức display ở 15.3 (khoản lời 0.40% của ES và SPY, và $I_{\text{synthetic}}$) vào trong bullet giới thiệu chúng, chỉ bằng cách indent dòng `$$`, chữ không đổi. Công thức giá trung bình 100.0167 ở 15.1 vẫn nằm ngoài list: nó giải thích bullet "Bước 1 và 2" nhưng đứng sau bullet "Sau khi khớp", nên indent sẽ gắn nó vào sai bullet. Trang được xem lại trong in-app browser qua localhost (trang này và bản local của website), ở 1280px light: không có lỗi KaTeX, hai công thức nằm trong `li` của bullet giới thiệu và không rộng hơn khung của chúng, trang không cuộn ngang. Dark mode, 375px và bản publish không được xem lại trong lượt này.
+- Vàng (`key`) là ý mà phần còn lại dựa vào: hub "bốn loại HFT, bốn loại edge", lợi thế của CMM khi khớp lệnh nhỏ ngoài sàn theo giá của sàn, và technology edge. Đỏ (`trap`) là chỗ có thể đi sai. Các ô đỏ của ② và ô legging risk ở ⑥ ghi "fix" là cách xử lý mà sách nêu. Hai ô đỏ ghi "no fix given" là rủi ro mà sách mô tả mà không đưa cách sửa: động cơ lệch của CMM với lệnh lớn, và liên kết thống kê có thể đứt của fast alpha. Với ô đỏ của ③, sách chỉ nói ở các thị trường kém hiệu quả hơn vẫn còn cơ hội lời không rủi ro thật. Xanh (`win`) là cách làm phổ biến và kết luận: vài giới hạn rủi ro đơn giản, chi phí của người khác thường là nguồn alpha, và với nhiều HFT strategy, công nghệ quan trọng ít nhất ngang với dự báo. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub tách ra bốn loại HFT, từ ① đến ④. Bốn loại này gặp lại nhau ở hai chỗ. Ở ⑤, mỗi loại có mũi tên tới edge mà tác giả nói nó dựa vào. CMM còn cần đủ technology và investment process, nhưng map chỉ vẽ edge chính của nó. Ở ⑥, mỗi loại có mũi tên tới cách quản lý rủi ro hoặc size vị thế của nó. Các node nối nhiều topic nhất là "Biggest risk: adverse selection" ở ②, "Structural correlation" ở ③ và "Technology edge" ở ⑤.
+- Các loại HFT cũng nối trực tiếp với nhau. Ở cổ phiếu Mỹ, CMM hoặc dark pool đã lấy phần lớn dòng lệnh tốt nhất, nên NCMM chủ yếu còn lại nhà đầu tư chuyên nghiệp. Theo tác giả, có thể xem một số fast alpha strategy thụ động là họ hàng gần của NCMM. Fast alpha đôi khi dựa trên liên kết thống kê, khác với liên kết cấu trúc của arbitrage. Khi CMM nhận cùng lúc lệnh mua và lệnh bán, theo tác giả đó cũng là một cơ hội arbitrage.
+- Năm thứ là của tôi. Cạnh "stale quotes hit (inferred)" nối NCMM không kịp hủy lệnh ở 15.2 với arbitrageur khớp vào lệnh chậm hủy ở 15.3. Cạnh "one leg again (inferred)" nối arbitrage chỉ làm được một chân ở 15.3 với legging risk ở 15.5. Sách không tự nối hai cặp ý này. Cạnh "alpha: mostly secondary at best (inferred)" xuất phát từ ô investment process edge, trong khi câu ở 15.6 nói về alpha, và sách không nói edge này là thứ yếu. Cạnh "cannot lag far" xuất phát từ ô các loại thụ động, trong khi câu ở 15.4 nói về fast alpha nói chung. Cách gom các câu về edge thành topic ⑤ cũng là của tôi. Trong code có một link `~~~` từ ⑤ xuống ⑥, chỉ để sắp bố cục và không được vẽ ra.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 29 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3142px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5083px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

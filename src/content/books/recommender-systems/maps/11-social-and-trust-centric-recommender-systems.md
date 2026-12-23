@@ -9,82 +9,112 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là section của sách.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420, "rankSpacing": 70}}}%%
 flowchart TD
-  HUB{{"Other people as extra evidence:<br/>as context, as trusted peers, or as taggers (⑥)"}}
+  HUB{{"Three views of social context (11.1):<br/>other people act as context, as peer<br/>recommenders, or as providers of tags"}}
 
   subgraph S1["① Social context as a dimension (11.2)"]
-    A1["Ratings cube g_R : U × I × C<br/>C = travel companion (children, friends, …)"]
-    A2["Slice R'(children) or average slices (Eq 11.1)<br/>→ any 2-D CF = prefiltering (Ch 8)"]
+    A1["Ratings cube: user × item × context<br/>context = travel companion (children, friends, …)"]
+    A2["Take one slice, or average several (Eq 11.1),<br/>then run any 2-D CF = prefiltering (Ch 8)"]
     A1 --> A2
   end
 
-  subgraph S2["② Building the trust network (11.3.1)"]
-    B1["Homophily: linked users likely similar<br/>Trust: users more likely trust friends"]
-    B2["T = m × m, t_ij in (0,1), directed<br/>implicit: cosine if linked (Eq 11.2)<br/>explicit: Epinions, FilmTrust, Slashdot"]
-    B3["Distrust: two distrusts ≠ trust<br/>no fix given: most work drops it"]
-    B1 --> B2 --> B3
+  subgraph S2["② Building the trust network (11.3–11.3.1)"]
+    B1["Homophily: linked users are likely similar<br/>Trust: users likely trust their friends' taste<br/>the two are strongly correlated"]
+    B2["Trust matrix T: t_ij in (0,1), directed<br/>implicit: cosine if linked (Eq 11.2)<br/>explicit: Epinions, FilmTrust, Slashdot"]
+    B3["Distrust: often hard to include in inference<br/>two distrusts do not always imply trust<br/>most work ignores it"]
+    B1 --> B2
+    B2 --> B3
   end
 
   subgraph S3["③ Unsupervised trust heuristics (11.3.2–11.3.6)"]
-    C1["Propagate: multiply along path (0.7 × 0.6 = 0.42)<br/>aggregate paths: avg 0.27, sum 0.54"]
-    C2["Trust weighted mean (Eq 11.3, 11.8)<br/>TidalTrust: shortest paths, threshold β(i,j)<br/>MoleTrust: horizon δ, fixed α, once per source"]
-    C3["TrustWalker: random walk on trust links<br/>stop → rating of a similar item"]
-    C4["Fixed heuristics may not fit the data"]
-    C1 --> C2 --> C3 --> C4
+    C1["Propagate: multiply along a path (0.7 × 0.6 = 0.42)<br/>aggregate the paths: average 0.27, sum 0.54<br/>decay for long paths"]
+    C2["Shorter paths are more reliable<br/>TidalTrust: threshold β(i,j), run per pair<br/>MoleTrust: horizon δ, fixed α, once per source"]
+    C3["Trust weighted mean (Eq 11.3, 11.8):<br/>user-based CF with trust in place<br/>of the Pearson correlation"]
+    C4["TrustWalker: random walk on social links<br/>+ item similarity; more likely to stop<br/>the farther it goes"]
+    C5["How well a fixed heuristic works may depend on<br/>the data set; it does not always adapt well"]
+    C1 --> C2
+    C2 -->|"inferred trust"| C3
+    C2 -->|"also avoids long paths"| C4
+    C1 --> C5
   end
 
   subgraph S4["④ Supervised: learn trust from data (11.3.7–11.3.8)"]
-    D1["Link prediction on user-item graph<br/>+ social links × λ; signed for likes/dislikes"]
-    D2["SoRec: R ≈ UVᵀ and T ≈ UZᵀ share U<br/>LOCALBAL, SocialMF, social regularization:<br/>fewer variables, less overfitting, more bias"]
-    D1 --> D2
+    D1["Link prediction: user-item graph (Ch 10)<br/>+ social links × λ; signed for likes/dislikes<br/>for ranked lists, not exact ratings"]
+    D2["SoRec: R ≈ UVᵀ and T ≈ UZᵀ share U<br/>rebuilding T can be viewed as propagation<br/>and aggregation learned from data"]
+    D3["LOCALBAL, SocialMF: fewer variables<br/>than SoRec; less overfitting, more bias"]
+    D4["Social regularization: pull linked users'<br/>factors together, weighted by trust t_ij"]
+    D1 -->|"MF built for trust"| D2
+    D2 --> D3
+    D2 --> D4
   end
 
   subgraph S5["⑤ Why add trust (11.3.9)"]
-    E1["Controversial users and items:<br/>greatest gains, per the author"]
-    E2["Cold-start: social links often exist before ratings<br/>Attacks: users highly unlikely to trust fakes (Ch 12)"]
-    E1 --> E2
+    E2["Cold-start: social links are often there<br/>before the user starts using the system"]
+    E1["Controversial users and items:<br/>the greatest advantages of trust"]
+    E3["Attacks: users are highly unlikely<br/>to trust a fake profile (Ch 12)"]
   end
 
-  subgraph S6["⑥ Folksonomy as a tag-cube (11.4–11.4.3)"]
-    F1["F = m × n × p, f_ijk = 1 if user i<br/>tagged item j with tag k"]
-    F2["Tags are noisy (misspellings, synonyms)<br/>fix: keep valuable tags (num-item-apps …)"]
+  subgraph S6["⑥ Tags alone: the tag-cube (11.4–11.4.4)"]
+    F1["Folksonomy = tag-cube: user × item × tag<br/>f_ijk = 1 if user i tagged item j with tag k"]
+    F2["Tags are generally noisy:<br/>free words, misspellings"]
+    F3["Keep a few valuable tags (11.4.3)<br/>num-item-apps, tag-share, …"]
+    G1["Project the cube to 2-D, or slice by tag + CF<br/>a slice may be too sparse<br/>fix: sum over a cluster of related tags"]
+    G2["FolkRank: personalized PageRank (Ch 10) on the<br/>user-item-tag graph; Differential FolkRank: minus<br/>plain PageRank, popularity largely cancelled"]
+    G3["Content-based: per-user regression,<br/>tag clusters as a bridge, LDA, naive Bayes"]
     F1 --> F2
+    F2 -->|"fixed by"| F3
+    F1 --> G1
+    F1 --> G2
+    F1 --> G3
   end
 
-  subgraph S7["⑦ Tag recommenders (11.4.4–11.4.5)"]
-    G1["No ratings: project or slice cube, PITF (Ch 8)<br/>FolkRank: PageRank on user-item-tag graph<br/>content: tag clusters, LDA, naive Bayes"]
-    G2["With ratings: tags as pseudo-items/users,<br/>regression on tag preferences,<br/>TagiCoFi = social regularization (④) with S_ij"]
-    G1 --> G2
+  subgraph S7["⑦ Tags plus ratings (11.4.5)"]
+    H0["Tags are independent of ratings: less chance of<br/>a wrong prediction, especially for new movies<br/>simplest: weighted hybrid of the two (Ch 6)"]
+    H1["Neighborhood [603]: tags as pseudo-items<br/>and pseudo-users, then fuse both"]
+    H2["Linear regression [535]: ratings show which<br/>tags a user likes; learn each tag's weight"]
+    H3["TagiCoFi [673]: MF where users with<br/>similar tagging get similar factors"]
+    H4["Content-based: tag vector describes the item<br/>noise and synonyms: disambiguate,<br/>or select features (Ch 4)"]
+    H0 --> H1
+    H0 --> H2
+    H0 --> H3
+    H0 --> H4
   end
 
-  END(["Supervised methods are 'generally considered<br/>the state-of-the-art' (11.5)"])
+  END(["Trust helps build robust recommenders;<br/>supervised methods are generally considered<br/>state of the art today (11.5)"])
 
-  HUB -- "context" ---> S1
-  A2 -- "or whom you trust" --> S2
-  B3 -- "fill missing trust" --> S3
-  C4 -- "learn it instead" --> S4
-  D2 -- "pays off for" --> S5
-  E2 ---> END
-  F2 -- "feeds" --> S7
-
-  HUB ~~~ A1
-  A2 ~~~ B1
-  B3 ~~~ C1
-  C4 ~~~ D1
-  D2 ~~~ E1
-  E2 ~~~ F1
-  F2 ~~~ G1
-  G2 ~~~ END
+  HUB -->|"as context"| A1
+  HUB --->|"as trusted peers"| B1
+  HUB -->|"as taggers"| F1
+  A1 -.->|"tag = context"| F1
+  A2 -->|"same prefiltering"| G1
+  B2 -->|"too sparse: infer the rest"| C1
+  B2 -->|"direct trust only"| C3
+  B2 -->|"factorized with ratings"| D2
+  B3 -->|"can enter as negative links"| D1
+  B1 -->|"homophily, forced indirectly"| D4
+  C1 -.->|"with decay, close to Katz"| D1
+  C5 -->|"learn it instead"| D1
+  D1 --->|"works with no ratings"| E2
+  C3 -->|"helps in particular"| E1
+  C3 --->|"trust weights each rating"| E3
+  D4 -->|"tag similarity replaces trust"| H3
+  F1 -->|"as side information"| H0
+  F3 -->|"only valuable tags"| H2
+  D2 -->|"more effective"| END
+  E2 -->|"can help avoid it"| END
+  E3 -->|"can resist them"| END
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,D2 key
-  class B3,C4,F2 trap
-  class END,E1 win
+  class HUB,B2,F1 key
+  class B3,C5,F2 trap
+  class D1,D2,E1,E2,E3,F3,END win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là hub và SoRec, ý mà phần supervised và TagiCoFi dựa vào. Đỏ (`trap`) là chỗ vướng: distrust (sách không có cách sửa), heuristic cố định (được giải ở ④) và tag nhiễu (sửa bằng chọn tag). Xanh (`win`) là kết luận và lợi ích lớn nhất của trust.
-- **Node nối nhiều topic nhất.** Hub nối ①, và nối ⑥ qua ghi chú "(⑥)" trong hub. Node D2 (SoRec và các biến thể) nhận mũi tên từ ③ qua ④, dẫn sang ⑤, và được nhắc lại bằng ghi chú "(④)" trong G2, vì TagiCoFi là social regularization với $S_{ij}$ thay cho $t_{ij}$. Mũi tên "or whom you trust" từ ① sang ② và ghi chú "(⑥)" trong hub là cách nối của tôi (ngoài sách); các nhãn cạnh khác lấy từ quan hệ sách nêu. Các liên kết `~~~` chỉ để xếp layout, không được vẽ.
-- **Kiểm tra hiển thị.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1 (hai phiên bản ghim trong build script), trong in-app browser (Chromium) ở 1280×800 với nền sáng, và ở 375px nền sáng. Ở nền tối chỉ xem chapter map, Hình 4 và Hình 7. Kết quả: 0 lỗi KaTeX, cả hai sơ đồ mermaid đều render, và trang không có scroll ngang ở cả hai độ rộng. Ở 1280px, từng hình (11 SVG và Hình 5) được xem riêng, không còn chữ đè lên nét hay bị cắt, và không công thức display nào tràn khung. Chapter map rộng khoảng 1020px ở kích thước gốc, được thu còn 815px nên vừa khung, và không nhãn cạnh nào đè lên tiêu đề subgraph hay node. Ở 375px mọi SVG vừa khung nhưng chữ trong hình nhỏ, cần phóng to mới đọc thoải mái. Bảng 1, Bảng 2, chapter map và 14 trên 38 công thức display phải cuộn ngang trong khung riêng. Ở 375px chỉ xem bằng mắt Hình 4, Bảng 2 và đầu chapter map; Hình 5 (sơ đồ TrustWalker) không được xem bằng mắt ở 375px: hình rộng khoảng 776px bị thu còn 309px, nên chữ của nó nhỏ hơn các hình khác. Trang đã publish được mở trong Chrome ở desktop, nền sáng: Eq 11.5 đến 11.7, Hình 3 và phần đầu chapter map (① đến ③) đều hiển thị đúng. Lượt sửa ngày 10/12/2026 (người dùng chọn): hai mũi tên chấm (hub → ⑥ và D2 → G2) được thay bằng ghi chú "(⑥)" trong hub và "(④)" trong G2, thêm liên kết `HUB ~~~ A1`, và câu "Node nối nhiều topic nhất" ở trên được viết lại cho khớp. Mũi tên từ ⑤ xuống node kết luận được giữ, nên ⑥ và ⑦ vẫn lệch sang phải một chút. Trước lượt sửa, map ở Mermaid 11.4.1 (trang này) rộng 1019px, tâm các subgraph lệch nhau 388px. Ở Mermaid 12.4.1 (`look: 'neo'`, bản local của website), map rộng 874px, lệch 490px. Sau lượt sửa, map ở 11.4.1 rộng 674px, lệch 137px, và ở 12.4.1 rộng 509px, lệch 123px. Ở cả hai bản, không nhãn cạnh nào đè lên 7 tiêu đề subgraph. Cả hai bản được đo bằng script trong in-app browser qua localhost. Bản 12.4.1 được xem bằng mắt ở mức thu nhỏ 19%, từ ② tới node kết luận. Trang này mở lại không có lỗi KaTeX và không cuộn ngang. Dark mode, 375px và bản publish không được xem lại trong lượt này.
+- **Màu.** Vàng (`key`) là hub và hai dữ liệu nền của chương: trust matrix $T$ ở ② và tag-cube ở ⑥. Đỏ (`trap`) là chỗ vướng. Distrust ở ② phần lớn bị bỏ qua, nhưng có thể đưa vào signed link prediction ở ④ dưới dạng social link âm. Heuristic cố định ở ③ dẫn tới cách học từ dữ liệu ở ④. Tag nhiễu ở ⑥ được sửa bằng cách chọn trước một số ít tag. Xanh (`win`) là cách sửa, ba lợi ích của trust ở ⑤ và kết luận. Nét liền là quan hệ chính, nét đứt là chỗ sách nêu hai thứ giống nhau.
+- **Node nối nhiều topic nhất.** Hub tách thành ba góc nhìn của §11.1: người khác là context (①), là peer đáng tin (②), hoặc là người gắn tag (⑥). Trust matrix ở ② vào ③ theo hai đường, là dùng thẳng trust trực tiếp hoặc lan truyền để suy phần còn thiếu, và được phân rã cùng ratings matrix trong SoRec ở ④. Ba lợi ích ở ⑤ song song với nhau. Cold-start và chống tấn công nhận mũi tên từ phương pháp mà sách dùng để giải thích chúng.
+- **Hai nhánh gặp nhau ở đâu.** Nhánh context và nhánh tag gặp nhau ở ⑥, vì tag-cube có thể xem là multidimensional model với tag là context, và prefiltering dùng lại được. Nhánh trust và nhánh tag gặp nhau ở ⑦: TagiCoFi là social regularization của ④ với độ giống tag $S_{ij}$ thay cho trust $t_{ij}$.
+- **Phần của tôi.** Cách gom thành bảy topic là của tôi, gồm việc tách §11.4 thành "chỉ có tag" (⑥) và "tag cùng rating" (⑦). Cạnh "helps in particular" xuất phát từ ô trust weighted mean là lựa chọn của tôi: §11.3.4 nói về controversial user ở cuối phần TidalTrust, còn §11.3.9.1 nói về trust metric nói chung. Cạnh "more effective" xuất phát từ ô SoRec nhưng đại diện cho mọi phương pháp supervised, vì §11.5 kể cả link prediction lẫn matrix factorization. Node kết luận chỉ gom phần trust của §11.5. Phần tag của §11.5 không có câu kết luận riêng, nên nhánh tag kết thúc ở các phương pháp trong ⑦.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 2 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3291px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 6934px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

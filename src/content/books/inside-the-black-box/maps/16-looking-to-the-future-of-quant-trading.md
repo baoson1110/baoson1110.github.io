@@ -20,78 +20,98 @@ flowchart TD
   subgraph S2["② Pods, platforms, size (16.1.1–16.1.2)"]
     B1["Collaboration (Renaissance, PDT) vs pods (Cubist)<br/>author's guess: tips toward collaboration"]
     B2["Startup or platform: raising capital is key<br/>reputation-risk-averse investors: feast or famine<br/>unknown founders: 'simply no bid'"]
-    B3["Sweet spot 'on the order of' 1–10bn AUM<br/>(Ch 11.5: 0.5bn to about 10bn)<br/>size is not linearly beneficial"]
-    B4["Typical platform: hire on track record (Ch 12),<br/>chase performance, fire on arbitrary drawdown<br/>author: in quant, 'a recipe for failure'"]
-    B5["Platforms with sustained success: 'native quants'<br/>select with care, develop talent,<br/>nuanced termination"]
-    B1 --> B2 --> B3 --> B4 --> B5
+    B3["Author believes the sweet spot is 'on the order of'<br/>1–10bn AUM (Ch 11.5: 0.5bn to about 10bn)<br/>size is not linearly beneficial"]
+    B4["Typical platform: hire on track record (little heed<br/>to Ch 12), chase performance, fire on arbitrary<br/>drawdown; author: in quant, 'a recipe for failure'"]
+    B5["Platforms with sustained success: native quants<br/>select with care, develop talent,<br/>nuanced termination"]
+    B2 -->|"can small funds compete?"| B3
+    B2 -->|"lesser-known go to"| B4
+    B4 -->|"done better by"| B5
   end
 
   subgraph S3["③ Build versus buy (16.1.3)"]
     C1["Data, risk, portfolio construction, execution:<br/>adequate off-the-shelf solutions<br/>build effort goes to alpha models"]
     C2["Risk, PC, execution: interesting, not-hard<br/>things most quants skip: 'likely fruitful'"]
-    C3["Licensing third-party alphas: growing<br/>supply: fine funds small because small (②)<br/>demand: more capital than in-house ideas"]
+    C3["Licensing third-party alphas: growing<br/>supply: fine funds small because small<br/>demand: more capital than in-house ideas"]
     C4["Crowdsourcing alphas: mixed results so far<br/>dead or quietly successful? worth watching"]
-    C1 --> C2 --> C3 --> C4
+    C1 -->|"but still open"| C2
+    C1 -->|"but alphas bought too"| C3
+    C3 -->|"special case"| C4
   end
 
   subgraph S4["④ ML and AI (16.2)"]
-    D1["ML alphas: over 15 years, rely on human<br/>feature engineering; nearly ubiquitous for<br/>unstructured data and allocating to alphas"]
-    D2["2023: hype or, more likely, a major AI step<br/>further effects 'probably marginal'<br/>author knows one credible LLM alpha effort"]
-    D3["Author: nonlinear, dynamic, adversarial markets,<br/>scarce data, very low signal-to-noise:<br/>'very high' failure odds, until super-intelligence"]
-    D1 --> D2 --> D3
+    D1["ML alphas: over 15 years, rely heavily on<br/>human feature selection and engineering"]
+    D4["Elsewhere nearly ubiquitous: unstructured data,<br/>allocating to alphas; widespread: execution,<br/>HFT alphas (Ch 13–15)"]
+    D2["2023: hype or, more likely, a major AI step<br/>further effects probably marginal<br/>author knows one credible LLM alpha effort"]
+    D3["Markets: nonlinear, dynamic, adversarial, data-poor,<br/>very low signal-to-noise: very high failure odds<br/>(author); no fix given before super-intelligence"]
+    D1 -->|"other uses"| D4
+    D2 -->|"still struggles with"| D3
   end
 
-  subgraph S5["⑤ New markets, new data (16.3–16.4)"]
+  subgraph S5["⑤ New data, new markets (16.3–16.4)"]
+    E4["Alt data burgeoned (Ch 8); new datasets<br/>'only going to continue to escalate'<br/>possibly soon: healthcare (HIPAA), B2B SaaS exhaust"]
     E1["Quants spread: China, crypto;<br/>'will likely only continue'<br/>open: water, options, credit, sports betting"]
-    E2["AngelList 2021 systematic venture fund<br/>Othman: follow the 'best' talent's job interest<br/>broad, small bets 'may be' superior: heretical"]
-    E3["Music royalties: Spotify play counts only<br/>model 'seemed to work quite well'"]
-    E4["Alt data burgeoned (Ch 8); new datasets<br/>'only going to continue to escalate'<br/>next: healthcare (HIPAA), B2B SaaS exhaust"]
-    E1 --> E2 --> E3
-    E3 -->|"built on new datasets"| E4
+    E2["AngelList 2021 systematic venture fund<br/>Othman: follow the best talent's job interest<br/>broad, small bets 'may be' superior: heretical"]
+    E3["Music royalties: Spotify play counts only<br/>model seemed to work quite well"]
+    E1 -->|"e.g."| E2
+    E1 -->|"e.g."| E3
+    E4 -->|"data behind it"| E2
+    E4 -->|"data behind it"| E3
   end
 
   subgraph S6["⑥ Man and machine (16.5)"]
-    F1["Worth watching for over 10 years, still is<br/>humans in ML feature engineering (④)<br/>PC algorithms size discretionary positions"]
-    F2["Optios (DARPA-funded): brainwave scan filters<br/>high-stress decisions, 'good' ones pass<br/>day-traders: promising, 'far too early'"]
-    F1 --> F2
+    F1["Worth watching for over 10 years, still is (author)<br/>explored by quant and discretionary firms"]
+    F4["Machines in the human's work: PC algorithms<br/>size positions for discretionary stock pickers"]
+    F2["Optios (DARPA-funded): brainwave scan filters<br/>high-stress decisions, 'good' ones pass<br/>day-traders: promising, far too early"]
+    F3["Humans in the machine's work:<br/>feature engineering for ML alphas"]
+    F1 --> F4
+    F1 -->|"narrow example"| F2
+    F1 --> F3
   end
 
   subgraph S7["⑦ Conclusion (16.6)"]
-    G1["Advanced: datasets, risk allocation to alphas,<br/>ML for discovering alphas (④ ⑤)<br/>reshaped: investors, platforms (②)"]
-    G2["Much less advanced: portfolio construction<br/>research, risk modeling, execution (③)"]
-    G3["AI: 'a significant unknown' (④)<br/>more geopolitical, health, climate events:<br/>among the harder things for quants"]
-    G1 --> G2 --> G3
+    G1["Much advanced: datasets, ML for discovering<br/>alphas, risk allocation to individual alphas"]
+    G5["Author believes: more geopolitical, health, climate<br/>events; seems unlikely to abate soon; among<br/>the harder things for quants to handle"]
+    G3["AI: 'a significant unknown'<br/>for capital markets and quant investing"]
+    G4["Partly reshaped: how investors see quant,<br/>role of multi-manager platforms"]
+    G2["Much less advanced: research on portfolio<br/>construction, risk modeling, execution"]
   end
 
   TAKE(["Much has stayed exactly the same: quant work is<br/>how to invest more than what; watch how quants adapt"])
 
-  A2 --->|"yet trends to watch"| HUB
-  HUB --->|"trend: business models"| S2
-  B5 --->|"third question (16.1)"| S3
-  C4 --->|"next trend"| S4
-  D3 --->|"next trend"| S5
-  E4 --->|"next trend"| S6
-  F2 --->|"conclusion"| S7
-  G3 --> TAKE
-  %% invisible links keep the subgraphs in one column (Mermaid 11 and 12)
-  HUB ~~~ B1
-  B5 ~~~ C1
-  C4 ~~~ D1
-  D3 ~~~ E1
-  E4 ~~~ F1
-  F2 ~~~ G1
+  A2 -->|"yet trends to watch"| HUB
+  HUB -->|"team structure"| B1
+  HUB --->|"own fund or platform"| B2
+  HUB -->|"build or buy"| C1
+  HUB -->|"machine learning"| D1
+  HUB -->|"AI"| D2
+  HUB ----->|"new asset classes"| E1
+  HUB ----->|"new datasets"| E4
+  HUB --->|"man plus machine"| F1
+  B2 -->|"overlooked funds"| C3
+  B5 -.->|"savvy ones snap up funds"| C3
+  D1 -->|"the human part"| F3
+  D1 -->|"decade's progress"| G1
+  E4 -->|"decade's progress"| G1
+  C2 -->|"still little progress"| G2
+  B2 -->|"investor view"| G4
+  B4 -->|"platforms' role"| G4
+  D2 -->|"how far? open"| G3
+  G1 -->|"yet"| TAKE
+  G4 -->|"yet"| TAKE
+  G5 -->|"so watch"| TAKE
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,C3 key
-  class B2,B4,D3,G3 trap
+  class B2,B4,D3,G5 trap
   class B5,TAKE win
 ```
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "vài xu hướng đáng theo dõi" mở ra mọi topic, và node license alpha của bên thứ ba, nơi tác giả nối cách nhà đầu tư chọn quỹ (②) với việc mua strategy (③). Đỏ (`trap`) là khó khăn hoặc vấn đề còn mở: tình thế feast-or-famine khi gọi vốn, cách platform tuyển và sa thải PM, năm đặc điểm của thị trường làm ML khó, và AI cùng các biến cố toàn cầu. Xanh (`win`) là câu trả lời của sách cho cách quản lý PM (platform do native quant đứng đầu) và lời kết của chapter.
-- Ghi chú "(②)", "(③)", "(④)", "(⑤)" trong một node là các liên kết mà chính sách nêu giữa các section, ví dụ 16.5 nhắc lại vai trò của con người trong feature engineering ở 16.2, và 16.6 nhắc lại các lĩnh vực ở 16.1.3. Node đầu của ⑦ ("Advanced: …") là nơi nhiều topic gặp nhau nhất: nó nhắc lại ②, ④ và ⑤.
-- Các mũi tên "next trend", "third question" và "conclusion" chỉ thứ tự section của sách, không có nghĩa xu hướng trước dẫn tới xu hướng sau. Cách xếp các xu hướng thành một cột là của tôi (ngoài sách): sách nêu chúng như những xu hướng song song. Các link `~~~` chỉ để giữ bố cục một cột và không được vẽ ra. Mũi tên "built on new datasets" trong ⑤ theo câu của sách ở 16.4 rằng một số strategy mới lạ ở 16.3 là kết quả của các dataset mới.
-- Kiểm tra: trang build bằng `build_html.py` (Mermaid 11.4.1; chapter không có công thức nên KaTeX không được dùng) được xem ở hai nơi. Nơi thứ nhất là browser tích hợp của Claude app, qua một server cục bộ. Ở đó không có lỗi render, cả ba khối mermaid đều ra SVG, và trang không cuộn ngang ở 1280px lẫn 375px. Ở 1280px, light mode, đã xem bằng mắt Hình 1–3 và toàn bộ chapter map theo từng đoạn: map xếp thành một cột, mũi tên và tên subgraph đều rõ. Ở dark mode (đã reload sau khi đổi) đã xem Hình 1, Hình 3 và đoạn giữa của map. Ở 375px, Hình 1–3 vừa khung và đọc được nhưng chữ trong Hình 2 và Hình 3 nhỏ, các bảng không bị ép thành mỗi dòng một từ, còn map rộng hơn khung nên cuộn ngang trong hộp của nó. Nơi thứ hai là trang artifact đã publish, mở trong Chrome ở khổ desktop, light mode: Hình 1 (SVG), Hình 2, Hình 3 và các subgraph ①, ② và ④ của map hiển thị đúng. Sau lần xem dark mode, node của Hình 2, Hình 3 và hai node B4, D3 của map đã được sửa chữ hoặc độ rộng, nên bản cuối của chúng chỉ được xem ở light mode. Map chưa được xem trên website (Mermaid 12).
+- Vàng (`key`) là hai ý nền: hub "vài xu hướng đáng theo dõi", và node license alpha của bên thứ ba, nơi tác giả nối cách nhà đầu tư chọn quỹ (②) với việc mua strategy (③). Đỏ (`trap`) là khó khăn hoặc vấn đề còn mở: tình thế feast-or-famine khi gọi vốn, cách platform tuyển và sa thải PM, các đặc điểm của thị trường làm ML khó, và các biến cố toàn cầu. Xanh (`win`) là câu trả lời của sách cho cách quản lý PM (platform do native quant đứng đầu) và lời kết của chapter. Đây là một chapter về xu hướng, nên không phải ô đỏ nào cũng có cách sửa. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub tách ra các xu hướng mà sách nêu song song, nên chúng nằm cạnh nhau. Trừ các dataset mới ở 16.4, nguồn của một số strategy ở 16.3, không xu hướng nào dẫn tới xu hướng khác. Chúng gặp lại nhau ở ⑦, vì phần kết xem lại từng mảng: mảng nào tiến bộ nhiều, mảng nào ít hơn, mảng nào được định hình lại, và mảng nào còn là ẩn số.
+- Ngoài hub, node nối nhiều topic nhất là "Startup or platform" ở ②. Cách nhà đầu tư chọn quỹ tạo ra nguồn cung cho việc license alpha ở ③, và cách nhìn đó cũng được nhắc lại ở phần kết. Node "ML alphas" ở ④ nối sang ⑥, vì 16.5 nhắc lại vai trò của con người trong feature engineering. Ở ⑤, dataset mới là nguồn của một số strategy mới lạ.
+- Bốn thứ là của tôi. Sách chỉ nói "một số strategy mới lạ" ở 16.3 là kết quả của các dataset mới, và việc nối ý đó với hai ví dụ AngelList và tiền bản quyền nhạc là của tôi. Cạnh "how far? open" đặt phỏng đoán "probably marginal" ở 16.2 cạnh chữ "a significant unknown" ở 16.6, trong khi sách không so hai câu này. Cạnh "lesser-known go to" dẫn tới ô mô tả platform điển hình, trong khi sách chỉ nói các startup ít tiếng hơn đi vào platform này hay platform khác. Cách gom thành bảy topic cũng là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 1 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3150px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5461px và có 3 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

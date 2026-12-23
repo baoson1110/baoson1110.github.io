@@ -10,78 +10,114 @@ Số trong ngoặc ở tiêu đề mỗi subgraph là số section của sách.
 %%{init: {"flowchart": {"wrappingWidth": 400, "subGraphTitleMargin": {"top": 0, "bottom": 30}}}}%%
 flowchart TD
   subgraph S1["① Problems of quadratic optimizers (16.1–16.2)"]
-    A1["CLA: exact solution, known number of steps<br/>concerns: instability, concentration,<br/>underperformance"]
-    A2["Small changes in forecast returns<br/>give very different portfolios<br/>dropping returns improves, does not prevent"]
+    A1["CLA: exact solution, known number of steps<br/>three concerns: instability, concentration,<br/>underperformance"]
+    A2["Instability: small deviations in forecast<br/>returns give very different portfolios"]
+    A3["Drop the forecasts, use only the covariance matrix<br/>(risk-based allocation, e.g. risk parity):<br/>improves, but does not prevent instability"]
     A1 --> A2
+    A2 --> A3
   end
+
+  HUB{{"Root cause (16.8): quadratic optimizers<br/>must invert the covariance matrix"}}
 
   subgraph S2["② Markowitz's curse (16.3)"]
-    B1["Condition number: max / min eigenvalue<br/>lowest for a diagonal matrix<br/>grows as correlated investments are added"]
-    B2["More correlation: more need to diversify,<br/>more likely an unstable inverse<br/>needs at least ½N(N+1) IID observations"]
+    B1["Condition number: max / min eigenvalue<br/>lowest for a diagonal matrix, rises fast as<br/>correlated investments are added"]
+    B2["The curse: the more correlated the investments,<br/>the greater the need to diversify, and the<br/>more likely an unstable solution"]
+    B3["Larger N: fewer degrees of freedom per coefficient<br/>needs at least ½N(N + 1) IID observations<br/>N = 50: at least 5 years of daily data"]
+    B4["Naïve equal weights were shown to beat mean-<br/>variance and risk-based optimization out-of-sample"]
     B1 --> B2
+    B3 -->|"makes it worse"| B2
+    B2 --> B4
   end
 
-  H{{"Root cause: inverting the covariance matrix,<br/>a complete graph with ½N(N − 1) edges,<br/>every investment a substitute for any other"}}
-
   subgraph S3["③ From complete graph to tree (16.4)"]
-    C1["No hierarchy: weights vary freely<br/>'a root cause' of CLA's instability<br/>J.P. Morgan vs Goldman Sachs, not a Swiss bank"]
-    C2["Tree: N − 1 edges, rebalance among peers<br/>weights flow top-down, as managers build<br/>stable, intuitive, no inversion needed"]
+    C1["Complete graph: ½N(N − 1) edges, 1225 for N = 50<br/>every investment a substitute for any other<br/>magnifies small estimation errors"]
+    C2["No hierarchy: Goldman Sachs and a small Swiss bank<br/>both count as substitutes for J.P. Morgan<br/>weights vary freely, 'a root cause' of instability"]
+    C3["Tree: only N − 1 edges<br/>weights rebalance among peers and flow<br/>top-down, as many managers build portfolios"]
+    C4["Earlier fixes: constraints, Bayesian priors<br/>(Black-Litterman), more stable inverse (Ledoit-Wolf)<br/>all still built on classical mathematics"]
     C1 --> C2
+    C2 --> C3
   end
 
   subgraph S4["④ HRP in three stages (16.4.1–16.4.3)"]
-    D1["Stage 1, tree clustering<br/>d = √(½(1 − ρ)) → d̃ → single linkage<br/>output: linkage matrix Y"]
-    D2["Stage 2, quasi-diagonalization<br/>expand clusters into a sorted list<br/>similar investments placed together"]
-    D3["Stage 3, recursive bisection<br/>halve the list, α = 1 − Ṽ1 / (Ṽ1 + Ṽ2)<br/>0 ≤ w ≤ 1 and weights sum to 1"]
-    D1 --> D2 --> D3
+    D1["Stage 1, tree clustering: d = √(½(1 − ρ))<br/>→ d̃ between columns of D → merge the closest pair<br/>output: linkage matrix Y"]
+    D2["Stage 2, quasi-diagonalization: expand clusters<br/>into a sorted list, similar investments together"]
+    D4["Inverse-variance weights, as in traditional<br/>risk parity (IVP): optimal when the covariance<br/>matrix is diagonal (Appendix 16.A.2)"]
+    D3["Stage 3, recursive bisection: halve the list,<br/>split weight by α = 1 − Ṽ1 / (Ṽ1 + Ṽ2)<br/>0 ≤ w ≤ 1 and weights sum to 1"]
+    D5["No inverse needed: works even on a singular matrix<br/>time: logarithmic at best, linear at worst"]
+    D1 --> D2
+    D2 --> D3
+    D4 --> D3
+    D3 --> D5
   end
 
-  subgraph S5["⑤ Numerical example (16.5)"]
-    E1["10 series, 5 of them noisy copies<br/>clusters found: (9, 2, 10), (1, 7), (3, 6), (5, 8)<br/>condition number only 150.9324"]
-    E2["CLA: 92.66% in top 5, three zero weights<br/>HRP: 62.57% in top 5, seems a compromise<br/>in-sample σ: CLA 0.4486, HRP 0.4640"]
+  subgraph S5["⑤ Numerical example, in-sample (16.5)"]
+    E1["10 series, 5 of them noisy copies<br/>clusters found: (9, 2, 10), (1, 7), (3, 6), (5, 8)"]
+    E2["CLA: 92.66% in the top 5, three zero weights<br/>only looks diversified: distress in those five<br/>hurts it much more than HRP"]
+    E3["HRP: 62.57% in the top 5, seems a compromise<br/>between CLA's concentration and IVP"]
+    E4["Risk almost equal: σ = 0.4486 for CLA,<br/>0.4640 for HRP, so CLA gives up half the<br/>universe for a small reduction in risk"]
     E1 --> E2
+    E1 --> E3
+    E2 --> E4
+    E3 --> E4
   end
 
   subgraph S6["⑥ Out-of-sample Monte Carlo (16.6)"]
-    F1["10,000 runs, 1-year look-back, monthly rebalance<br/>OOS variance: CLA 0.1157, IVP 0.0928,<br/>HRP 0.0671, the lowest"]
-    F2["Specific shocks punish CLA's concentration<br/>common shocks punish IVP, blind to correlation<br/>HRP diversifies across items and clusters"]
+    F1["One historical dataset risks selection bias (Ch 11)<br/>so 10,000 simulated runs (Ch 13), 1-year look-back,<br/>monthly rebalance"]
+    F2["Out-of-sample variance: CLA 0.1157, the highest,<br/>though variance is what it minimizes<br/>IVP 0.0928 · HRP 0.0671, the lowest"]
+    F3["Shocks to one investment<br/>penalize CLA's concentration"]
+    F4["Shocks to several correlated investments<br/>penalize IVP, which ignores correlation"]
+    F5["HRP protects better against both: diversifies<br/>across all investments and across clusters<br/>at several levels of the hierarchy"]
     F1 --> F2
+    F2 -->|"intuition: CLA"| F3
+    F2 -->|"intuition: IVP"| F4
+    F3 --> F5
+    F4 --> F5
   end
 
-  W(["Exact analytical solutions can perform<br/>much worse than approximate ML solutions<br/>HRP: lower OOS variance than CLA and IVP"])
-
-  subgraph S7["⑦ Beyond portfolios (16.7–16.8)"]
-    G1["Variants: other distances and clusterings,<br/>other α, other constraints<br/>add forecasts, Ledoit-Wolf, Black-Litterman"]
-    G2["Core: a robust way to avoid matrix inversion<br/>uses: allocation across strategies,<br/>bagging and boosting (Ch 6), VAR / VECM"]
-    G1 --> G2
+  subgraph S7["⑦ Beyond this portfolio method (16.7–16.8)"]
+    G1["Variants: other distances or clustering, other α,<br/>constraints; relatively easy to add forecasts,<br/>Ledoit-Wolf shrinkage, Black-Litterman views"]
+    G2["At its core, HRP is a robust procedure to avoid<br/>matrix inversions; author: same ideas can replace<br/>unstable regressions such as VAR and VECM"]
+    G3["Uses: capital across managers or strategies,<br/>bagging and boosting ML signals; author: leveraged<br/>risk parity funds should gain from a stabler method"]
+    G2 --> G3
   end
 
-  A2 -->|"explained by"| S2
-  B2 -->|"root cause (16.8)"| H
-  H --->|"drop edges"| S3
-  C2 -->|"built as"| S4
-  D3 -->|"applied to"| S5
-  E2 -->|"but in-sample only"| S6
-  F2 -->|"conclusion"| W
-  W -..->|"generalises"| S7
-  A2 ~~~ B1
-  C2 ~~~ D1
-  D3 ~~~ E1
-  E2 ~~~ F1
-  W ~~~ G1
+  W(["Exact analytical solutions can perform<br/>much worse than approximate ML solutions<br/>HRP: lower out-of-sample variance than CLA and IVP"])
+
+  A1 -->|"all three traced to"| HUB
+  A3 -->|"still has to invert"| HUB
+  HUB -->|"unstable if ill-conditioned"| B1
+  HUB -->|"uses every edge"| C1
+  A2 -->|"robustness sought by"| C4
+  C3 -->|"tree built by"| D1
+  C3 -->|"top-down split"| D3
+  B2 -->|"avoided by"| D5
+  B1 -.->|"only 150.9324 here"| E1
+  D1 -->|"recovers the copies"| E1
+  D3 -->|"gives the weights"| E3
+  A1 -->|"concentration, shown in"| E2
+  E4 -->|"but only in-sample"| F1
+  B4 -..->|"consistent with"| F2
+  E2 -->|"few large weights"| F3
+  D4 -->|"IVP assumes diagonal"| F4
+  C4 -.->|"can be added to HRP"| G1
+  D3 -->|"replace its rules"| G1
+  HUB -->|"what HRP avoids"| G2
+  D5 -.->|"near-singular cases"| G3
+  F2 -->|"matters with leverage"| G3
+  F2 -->|"so"| W
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class H,D3 key
-  class A2,B2,C1,E2 trap
-  class C2,F2,W win
+  class HUB,D3 key
+  class A2,B2,C2,E2,F3,F4 trap
+  class C3,D5,F5,W win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý mà phần còn lại dựa vào: hub ở giữa, tức là việc nghịch đảo một covariance matrix được nhìn như complete graph, và stage 3 của HRP, nơi trọng số được tính. Màu đỏ (`trap`) là điểm yếu của cách làm cũ: CLA nhạy với input, Markowitz's curse, việc thiếu hierarchy, và sự tập trung của CLA trong ví dụ. Mỗi `trap` dẫn, trực tiếp hoặc qua các topic kế tiếp, tới thứ chương đưa ra để xử lý nó. Màu xanh lá (`win`) là cách sửa và kết quả: tree structure, giải thích trực giác của Monte Carlo, và kết luận.
-- Hub nối nhiều topic nhất: nó nhận ② và dẫn tới ③. Node stage 3 nối ④ với ví dụ ⑤. Mũi tên chấm từ kết luận tới ⑦ là quan hệ yếu hơn, vì chương không kiểm chứng các mở rộng đó bằng thí nghiệm. Các liên kết `~~~` chỉ để xếp bố cục và không được vẽ ra. "(Ch 6)" trong ⑦ là tham chiếu của tôi, không phải của sách.
-- Đã kiểm tra: trang HTML render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong in-app browser của Claude desktop app. Ở desktop 1280px, light theme, tôi xem từng hình, hai bảng và diagram này: không có lỗi KaTeX, không có nhãn chồng lên nhau. Ở dark mode, sau khi reload, tôi xem Hình 6, Hình 7 và diagram này: chữ và mũi tên vẫn đọc được. Ở 375px, trang không cuộn ngang, các hình vừa chiều rộng và hai bảng không bị bóp thành một chữ mỗi dòng. Chữ trong Hình 7 (cây bisection) nhỏ ở 375px. Bốn công thức display (công thức $\tilde{d}$, cặp ma trận $\{d_{i,j}\}$, $\{\tilde{d}_{i,j}\}$, công thức $\tilde{w}$ và chuỗi $d_E$ ở Appendix 16.A.1) rộng hơn khung khoảng 15–41px và cuộn ngang trong khung riêng của chúng.
-
-- Test: file này được build thành `ch16-insights-map.html` với KaTeX 0.16.9 và Mermaid 11.4.1, rồi mở qua một server local trong in-app browser của Claude desktop ở 1280×800 light. Script trong trang cho thấy không có lỗi KaTeX, không còn công thức ở dạng thô, trang không cuộn ngang, có 11 khối figure (tính cả sơ đồ Mermaid), 2 bảng, và chapter map đủ 7 subgraph, 17 node. Tôi không nhìn trang này bằng mắt, chỉ đọc kết quả của script. Tôi chưa xem dark mode, bề rộng điện thoại, website và artifact.
+- Màu vàng (`key`) là hai ý mà phần còn lại dựa vào: hub, tức là quadratic optimizer phải nghịch đảo covariance matrix, và stage 3 của HRP, nơi trọng số được tính. Màu đỏ (`trap`) là điểm yếu: instability, Markowitz's curse, việc thiếu hierarchy, sự tập trung của CLA trong ví dụ, và hai loại shock phạt CLA và IVP. Màu xanh lá (`win`) là cách xử lý và kết quả: tree structure, việc HRP không cần nghịch đảo, sự bảo vệ trước cả hai loại shock, và kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- Hub nối nhiều topic nhất. Nó nhận từ ① cả ba vấn đề của quadratic optimizer, dẫn tới hai cách giải thích instability (condition number ở ② và complete graph ở ③), rồi sang ⑦, vì về cốt lõi HRP là một thủ tục để tránh nghịch đảo ma trận. Ô "Stage 3" là node thứ hai: nó nhận cấu trúc top-down của tree ở ③, cho ra trọng số ở ⑤, và là chỗ để thay quy tắc khi làm biến thể ở ⑦. Ô "Inverse-variance weights" cho thấy HRP và IVP dùng chung một quy tắc chia. IVP coi cả covariance matrix là chéo nên bỏ qua correlation, và đó là điều shock chung phạt ở ⑥.
+- Trong node, $\tilde d$ là khoảng cách giữa các cột của $D$, còn `Ṽ1` và `Ṽ2` là $\tilde V_i^{(1)}$ và $\tilde V_i^{(2)}$, variance của hai nửa danh sách. $\sigma$ ở ⑤ là standard deviation in-sample, còn các số ở ⑥ là variance out-of-sample, nên không so trực tiếp hai bộ số với nhau.
+- Chữ trong tiêu đề ⑤ và ⑦ là của tôi. Hai cạnh "intuition" ở ⑥ là cách hiểu trực giác mà sách đưa ra, không phải chứng minh. Có hai cạnh là cách nối của tôi. Cạnh "avoided by" từ Markowitz's curse tới ô "No inverse needed": sách nói HRP xử lý các điểm yếu của CLA và không cần covariance matrix khả nghịch, nhưng không viết riêng rằng HRP tránh được curse. Cạnh "concentration, shown in" từ ① tới ⑤: sách nêu concentration là một trong ba vấn đề ở 16.1 và cho số liệu ở 16.5, còn việc coi số liệu đó là minh hoạ cho vấn đề kia là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 30 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 4 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2080px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4218px và có 2 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

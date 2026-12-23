@@ -13,45 +13,51 @@ flowchart TD
     A1["A deployed app nobody can evaluate<br/>is worse than one never deployed"]
     A2["Building only what is easy to measure<br/>might miss game-changing apps"]
     A3["Author's belief: evaluation is the biggest<br/>bottleneck to AI adoption, and reliable<br/>pipelines will unlock many new apps"]
-    A2 --> A3
+    A2 -->|"a sign of (inferred)"| A3
   end
   HUB{{"Evaluation-driven development:<br/>define evaluation criteria before building"}}
   subgraph S2["② Four criteria buckets (Evaluation Criteria)"]
     B0["List criteria specific to your application"]
-    B2["Generation capability<br/>factual consistency, safety<br/>AI judges (Ch 3), entailment, classifiers"]
-    B1["Domain-specific capability<br/>often close-ended benchmarks,<br/>exact evaluation (Ch 3)"]
-    B3["Instruction-following<br/>IFEval: checked by program<br/>INFOBench: yes/no criteria"]
     B4["Cost and latency<br/>decide what you<br/>can't compromise on"]
-    B0 --> B2
-    B0 --> B1
-    B0 --> B3
+    B3["Instruction-following<br/>IFEval: checked by program<br/>INFOBench: yes/no criteria"]
+    B1["Domain-specific capability<br/>often close-ended benchmarks,<br/>exact evaluation (Ch 3)"]
+    B2["Generation capability<br/>factual consistency, safety<br/>AI judges (Ch 3), entailment, classifiers"]
     B0 --> B4
+    B0 --> B3
+    B0 --> B1
+    B0 --> B2
   end
   subgraph S3["③ Filter candidates (Workflow, Build vs Buy)"]
-    C1["Hard attributes: impractical to change<br/>licenses, privacy, control<br/>→ filter models out"]
-    C2["Soft attributes: can be improved<br/>accuracy, toxicity,<br/>factual consistency"]
-    C3["Model API or self-host?<br/>seven axes to weigh"]
+    C0["Best model for your app, not best overall:<br/>separate hard from soft attributes<br/>(which is which: depends on model, use case)"]
+    C3["Model API or self-host? Seven axes to weigh<br/>the answer can significantly cut<br/>the number of candidates"]
     C4["Model API<br/>+ likely: best model, more built in<br/>− data leaves, less control"]
     C5["Self-host<br/>+ data stays, model can be frozen<br/>− talent, time, engineering"]
+    C2["Soft attributes: can be improved<br/>accuracy, toxicity,<br/>factual consistency"]
+    C1["Hard attributes: impractical to change<br/>licenses, privacy, control<br/>→ filter models out"]
     C3 --> C4
-    C3 --> C5
     C4 --> C1
+    C3 --> C5
     C5 --> C1
-    C5 -.->|"e.g. latency"| C2
+    C5 -.->|"latency can be soft"| C2
+    C0 --> C1
+    C0 --> C2
   end
   subgraph S4["④ Trust public scores? (Public Benchmarks)"]
+    D0["Public benchmarks and leaderboards:<br/>narrow down to the most promising models"]
     D1["Leaderboards: few benchmarks, some<br/>strongly correlated, unclear selection,<br/>Hugging Face weighs all scores equally"]
     D2["Data contamination: public benchmarks<br/>are likely in the training data"]
     D3["Private leaderboard: public benchmarks<br/>that matter to you, your own weights"]
     D4["Detect: n-gram overlap or perplexity (Ch 3),<br/>then decontaminate. Benchmarks should<br/>keep part of the data private"]
     D5["Public benchmarks weed out bad models,<br/>they won't find the best one for your app"]
-    D1 --> D3
-    D2 --> D4
+    D0 --> D1
+    D0 --> D2
+    D1 -->|"lessons for your own"| D3
+    D2 -->|"handled by"| D4
     D3 --> D5
     D2 --> D5
   end
   subgraph S5["⑤ Build your own pipeline (Pipeline: 1, 2)"]
-    E1["Step 1. Evaluate end to end<br/>and per component;<br/>if applicable, per turn and per task"]
+    E1["Your own pipeline, step 1: evaluate<br/>end to end and per component;<br/>if applicable, per turn and per task"]
     E2["Step 2. Clear guideline:<br/>what good means, what is out of scope"]
     E4["Tie metrics to business metrics<br/>and set a usefulness threshold"]
     E3["Scoring rubric with examples,<br/>validated by humans"]
@@ -64,49 +70,52 @@ flowchart TD
     F1["Mix methods: cheap classifier,<br/>AI judge, logprobs, human experts"]
     F2["Slice the data: averages can hide<br/>a reversal (Simpson's paradox)"]
     F3["Enough examples? Bootstrap to check<br/>3x smaller difference needs<br/>about 10x more samples"]
-    F4["Evaluate the pipeline itself: right signals,<br/>reliability, metric correlation, added cost"]
+    F4["Evaluate the pipeline itself: right signals,<br/>reliability, metric correlation,<br/>added cost and latency"]
     F5["Iterate, but keep it consistent<br/>and track every variable"]
     F0 --> F1
     F0 --> F2
     F0 --> F3
-    F1 --> F4
-    F2 --> F4
-    F3 --> F4
-    F4 --> F5
+    F1 -->|"reliability of AI judges"| F4
+    F2 -.->|"right signals? (inferred)"| F4
+    F3 -->|"tests its reliability"| F4
+    F4 -.->|"what to fix (inferred)"| F5
   end
   T(["No perfect evaluation method exists.<br/>Combining methods can help<br/>mitigate many of the challenges"])
 
-  A1 -->|"so start with"| HUB
-  A3 -->|"so start with"| HUB
-  HUB ----->|"starts from"| S2
-  B4 --->|"criteria to screen models"| S3
-  B1 -.->|"public benchmarks"| S4
-  C1 --->|"remaining models"| S4
-  D5 --->|"a few promising models"| S5
-  B2 -.->|"80% consistent: good enough?"| E4
-  E3 --->|"key to scorers, judges"| S6
+  A1 -->|"so start with (inferred)"| HUB
+  A3 -->|"so start with (inferred)"| HUB
+  A2 -.->|"the downside of"| HUB
+  HUB -->|"starts from"| B0
+  HUB -.->|"define good before building"| E2
+  B4 -->|"re-evaluate at each scale"| C3
+  B0 -->|"criteria to screen models"| C0
+  B1 -.->|"public benchmarks for it"| D3
+  B2 -.->|"80% consistent: enough?"| E4
+  C1 -->|"remaining models"| D0
+  C4 -.->|"may not expose logprobs"| F1
+  D5 -->|"a few promising models"| E1
   D1 -.->|"same correlation check"| F4
+  E3 -->|"key to scorers, judges"| F1
+  E2 -.->|"an out-of-scope test set"| F2
+  E3 -.->|"rubric may change"| F5
   F1 -->|"combine, none is perfect"| T
-  B4 ~~~~ C3
-  C1 ~~~ D1
-  D5 ~~~ E1
-  E3 ~~~ F0
-  F5 ~~~ T
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
-  class HUB,C1,E2 key
+  class HUB,C0,E2 key
   class A1,A2,D1,D2 trap
   class D3,D4,T win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà phần còn lại dựa vào: định nghĩa tiêu chí trước, tách hard với soft attribute, và guideline rõ ràng. Đỏ (`trap`) là vấn đề hoặc rủi ro. Xanh (`win`) là cách giải quyết hoặc kết luận.
-- **Nhánh.** Các ý ngang hàng tách nhánh từ một node chung: bốn nhóm tiêu chí ở ②, hai lựa chọn API và self-host ở ③, ba việc về methods và data ở ⑥. Mũi tên từ "Cost and latency" sang ③ đại diện cho cả bốn nhóm. Nó xuất phát từ node đó chỉ để hình dễ đọc.
+- **Màu và nét.** Vàng (`key`) là ý mà phần còn lại dựa vào: định nghĩa tiêu chí trước, tách hard với soft attribute, và guideline rõ ràng. Đỏ (`trap`) là vấn đề hoặc rủi ro. Xanh (`win`) là cách giải quyết hoặc kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ phụ.
+- **Sách xử lý từng trap thế nào.** Với application không đánh giá được, map nối tới evaluation-driven development. Với việc chỉ làm thứ dễ đo, sách không đưa cách sửa riêng. Tác giả tin rằng pipeline đáng tin cậy sẽ mở ra nhiều application mới. Với leaderboard công khai, sách không sửa chúng mà rút bài học để bạn tự lập leaderboard riêng. Với data contamination, cách xử lý là phát hiện rồi loại bỏ, nhưng theo tác giả thì sẽ luôn có mẫu bị contaminated.
+- **Node nối nhiều topic nhất.** Ô "Mix methods" ở ⑥ nhận liên hệ từ ③ và ⑤, rồi dẫn tới kết luận. Từ ⑤, sách viết scoring rubric rõ ràng và example là điều kiện để scorer chuyên dụng và AI judge làm tốt. Từ ③, sách viết nhiều model API không mở logprobs hoặc chỉ mở một phần, trong khi logprobs hữu ích cho evaluation. Hub nhận ba ý từ ①, rồi nối tới danh sách tiêu chí ở ② và guideline ở ⑤. Mũi tên thứ hai dựa vào một câu ở Step 2 của sách: trước khi xây application, hãy nghĩ xem thế nào là câu trả lời tốt.
+- **Bốn nhóm tiêu chí đi tiếp đâu.** Cả danh sách dùng để sàng model ở ③. Cost and latency nối riêng tới câu hỏi API hay self-host, vì sách nói ở mỗi quy mô công ty cần xem lại lựa chọn này. Domain-specific capability nối tới ô "Private leaderboard" vì khi lập leaderboard riêng, sách khuyên gom những benchmark đo đúng năng lực bạn cần, ví dụ làm coding agent thì xem benchmark về code. Sách cũng nói nhóm này có thể được đánh giá bằng benchmark không công khai, nhưng ④ chỉ bàn benchmark công khai. Generation capability nối tới ⑤ vì sách lấy factual consistency 80% làm ví dụ khi gắn metric với business metric: mức đó có thể không dùng được cho câu hỏi về thanh toán, nhưng đủ tốt cho gợi ý sản phẩm.
+- **Ý quay lại ở ⑥.** Leaderboards nối tới ô "Evaluate the pipeline itself" vì sách nhắc lại phép kiểm tra correlation, lần này cho metric của chính bạn. Mũi tên từ guideline tới ô "Slice the data" là cách tôi nối: guideline định nghĩa input nào ngoài phạm vi, còn phần slicing khuyên có một bộ đánh giá gồm những input đó.
 - **Luồng chính.** ② cho ra tiêu chí. ③ và ④ dùng tiêu chí để thu hẹp số model. ⑤ và ⑥ chọn model cuối cùng bằng pipeline của chính bạn. Sách nói các bước này lặp lại được, nhưng map không vẽ mũi tên quay ngược. Bước 4 trong workflow của sách, theo dõi model trong production, không có trên map; sách để phần monitoring cho Chapter 10.
-- **Nét đứt là liên hệ phụ.** Generation capability nối tới ⑤ vì sách lấy factual consistency 80% làm ví dụ khi gắn metric với business metric. Leaderboards nối tới ⑥ vì sách nhắc lại phép kiểm tra correlation, lần này cho metric của chính bạn. Domain-specific capability nối tới ④ vì sách nói có thể dựa vào domain-specific benchmark, public hoặc private, để đánh giá nhóm này; ④ chỉ bàn public benchmark.
-- **Mũi tên "key to scorers, judges".** Sách viết scoring rubric rõ ràng và example là điều kiện để các scorer chuyên dụng và AI judge làm tốt, nên mũi tên đi từ rubric sang ⑥.
-- **Phần tôi tự nối, ngoài sách.** Mũi tên trong ① từ "Building only what is easy to measure" sang "Author's belief" (sách đặt hai ý này liền nhau, không nói rõ quan hệ), hai mũi tên "so start with" từ ① tới hub, ba mũi tên đi vào node "Evaluate the pipeline itself" từ methods, slicing và số lượng example, và mũi tên từ node đó sang "Iterate". Ký hiệu `~~~` trong code chỉ để sắp bố cục và không được vẽ ra; dòng `F5 ~~~ T` chỉ đặt ô kết luận xuống cuối map.
-- **Đã test ở đâu.** Trang render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong browser tích hợp của ứng dụng Claude. Các hình và bảng phía trên không đổi từ lần kiểm tra trước: trên desktop (1280px) đã xem từng hình; ở dark mode đã xem Hình 6 và Hình 7; ở bề rộng 375px, trang không bị cuộn ngang, các hình đều vừa màn hình nhưng chữ trong biểu đồ nhỏ, còn Bảng 2 và Bảng 4 phải cuộn ngang trong khung của chúng; trên trang artifact thật (Chrome, desktop, nền sáng) đã xem một công thức và Hình 9 ở một bản trước. Chapter map được sửa ngày 23/12/2026 và kiểm tra lại: đã xem toàn bộ map và từng khối ở 1280px (nền sáng và tối); ở 375px chỉ xem phần đầu của map: trang không tràn ngang, map cuộn trong khung của nó. Map rộng khoảng 2.200px, hiện ở 80%, nên phải cuộn ngang trong khung. Nhãn "80% consistent: good enough?" bị xuống hai dòng. Các mũi tên chỉ vào cả một khối dừng hơi sớm trước viền khối. Chapter map cũng đã được render bằng Mermaid 12.4.1 trên một trang thử (nền sáng, chưa xem trên website); ở bản đó, script đo và ảnh toàn map không cho thấy mũi tên nào đi qua tiêu đề khối hay đè lên ô.
+- **Phần tôi tự nối, ngoài sách.** Đó là năm mũi tên có chữ "(inferred)" và ba mũi tên nét đứt không có chữ đó. Trong ①, sách đặt ý "Building only what is easy to measure" và "Author's belief" liền nhau mà không nói rõ quan hệ. Hai mũi tên "so start with" từ ① tới hub cũng là cách tôi nối. Trong ⑥, tôi nối slicing với câu hỏi pipeline có cho tín hiệu đúng không, và nối việc đánh giá pipeline với việc sửa nó ở ô "Iterate". Ba mũi tên nét đứt là "define good before building", "may not expose logprobs" và "an out-of-scope test set". Với mũi tên thứ nhất, câu ở Step 2 không nhắc tới evaluation-driven development. Với mũi tên thứ hai, sách nói ở cùng một chỗ rằng logprobs hữu ích cho evaluation và nhiều API không mở hoặc chỉ mở một phần; phần tôi nối là từ đó sang lời khuyên ở Step 3, có logprobs thì hãy dùng. Với mũi tên thứ ba, sách nói về input ngoài phạm vi ở cả guideline lẫn phần slicing, nhưng không tự nối hai chỗ đó.
+- **Một nét đứt bị vẽ liền.** Trong Mermaid 12.4.1 (bản của website), mũi tên "may not expose logprobs" hiện thành nét liền vì nó nhảy qua một mũi tên khác. Nó vẫn là liên hệ phụ.
+- **Đã test ở đâu.** Trang render bằng KaTeX 0.16.9 và Mermaid 11.4.1 trong browser tích hợp của ứng dụng Claude. Các hình và bảng phía trên không đổi từ lần kiểm tra trước: trên desktop (1280px) đã xem từng hình; ở dark mode đã xem Hình 6 và Hình 7; ở bề rộng 375px, trang không bị cuộn ngang, các hình đều vừa màn hình nhưng chữ trong biểu đồ nhỏ, còn Bảng 2 và Bảng 4 phải cuộn ngang trong khung của chúng; trên trang artifact thật (Chrome, desktop, nền sáng) đã xem một công thức và Hình 9 ở một bản trước. Chapter map được vẽ lại ngày 23/12/2026 và kiểm tra bằng Chromium headless, không phải browser tích hợp. Trên trang này (Mermaid 11.4.1, 1280px), script đo cho thấy: mọi sơ đồ mermaid đều vẽ được, map đủ 6 khối và 32 ô, không dòng nào trong ô bị xuống hàng, không đường nào chạy xuyên qua một ô khác. Đã xem ảnh toàn map ở nền sáng và tối, thu nhỏ cho vừa màn hình. Map rộng khoảng 3.600px, hiện ở 80%, nên phải cuộn ngang nhiều. Hai nhãn bị xuống hai dòng: "define good before building" và "re-evaluate at each scale". Ở 375px, script đo cho thấy trang không tràn ngang; chỉ xem phần đầu của map: map cuộn trong khung của nó. Chapter map cũng đã được render bằng Mermaid 12.4.1 với cấu hình của website trên một trang thử local (nền sáng, chưa xem trên website đã publish): đã xem ảnh toàn map, map rộng khoảng 1.900px, script đo không thấy đường nào chạy xuyên qua ô, có 5 đường chạy ngang qua tiêu đề khối, và nét đứt "may not expose logprobs" bị vẽ thành nét liền. Ở cả hai bản Mermaid, script của trang thử không thấy mũi tên chỉ ngược lên hay nhãn đè lên tiêu đề khối, ô hoặc nhãn khác.

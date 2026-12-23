@@ -9,23 +9,28 @@ Phần trong ngoặc ở tiêu đề mỗi khối là số trang sách (p.), vì
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 25}}}%%
 flowchart TD
-  HUB{{"Why do foundation models differ?<br/>Decisions about training data,<br/>architecture and size, post-training"}}
+  HUB{{"Why do foundation models differ?<br/>Generally: decisions about training data,<br/>architecture and size, post-training"}}
 
   subgraph S1["① Training data<br/>(p. 50–57)"]
     A1["Often 'use what we have, not what we want'<br/>Common Crawl: questionable quality,<br/>45.88% English"]
-    A2["Much better in English than other languages;<br/>unlikely to do well on domain-specific tasks"]
+    A2["Much better in English than other languages<br/>under-represented: big reason, not the only one"]
+    A4["Unlikely to do well on domain-specific tasks,<br/>especially ones never seen in training"]
     A3["Curate data for specific<br/>languages and domains"]
     A1 --> A2
+    A1 --> A4
     A2 -->|"answer"| A3
+    A4 -->|"answer"| A3
   end
 
   subgraph S2["② Architecture<br/>(p. 58–67)"]
-    B1["Seq2seq: one final hidden state,<br/>sequential input and output"]
+    B1["Seq2seq, quality: basic decoder uses<br/>only one final hidden state"]
+    B6["Seq2seq, speed: RNNs handle<br/>input and output sequentially"]
     B2["Transformer: attention without RNNs,<br/>input tokens in parallel"]
-    B3["Output is still sequential<br/>motivates inference optimization (Ch 9)"]
+    B3["Output is still sequential<br/>no fix given here; motivates<br/>inference optimization (Ch 9)"]
     B4["Hard to extend<br/>context length"]
     B5["Alternatives gaining traction<br/>RWKV, Mamba, Jamba"]
-    B1 -->|"addressed by"| B2
+    B1 -->|"addressed by attention"| B2
+    B6 -->|"input side: drop RNNs"| B2
     B2 --> B3
     B2 --> B4
     B4 -->|"one aim of"| B5
@@ -40,12 +45,12 @@ flowchart TD
   end
 
   subgraph S4["④ Post-training<br/>(p. 78–88)"]
-    D1["Pre-trained: likely optimized for completion,<br/>not conversing; can be racist, rude or wrong"]
+    D1["Pre-trained by self-supervision, typically:<br/>optimized for completion, not conversing;<br/>can be racist, rude or wrong"]
     D2["SFT: mimic labelers'<br/>demonstration responses"]
     D3["Preference finetuning<br/>RLHF, DPO"]
     D4["Human preference is diverse,<br/>solutions far from foolproof<br/>no fix given"]
     D5["Reward model (RLHF)<br/>learns from comparisons only"]
-    D1 -->|"step 1"| D2
+    D1 -->|"addressed by, step 1"| D2
     D2 -->|"step 2"| D3
     D3 --> D4
     D3 --> D5
@@ -54,7 +59,7 @@ flowchart TD
   subgraph S5["⑤ Sampling<br/>(p. 88–99)"]
     E1["Logits → softmax → probabilities<br/>→ sample the next token"]
     E2["Temperature, top-k, top-p<br/>shape each token choice"]
-    E3["Test time compute: sample many, pick one<br/>OpenAI, math: verifier boost about 30× size"]
+    E3["Test time compute: sample many, pick one<br/>OpenAI, math: a verifier gives about<br/>the same boost as a 30× larger model"]
     E1 -->|"one token"| E2
     E1 -->|"whole output"| E3
   end
@@ -63,61 +68,55 @@ flowchart TD
     F0["Needed by the task itself<br/>or by a downstream application"]
     F1["'Bandages': prompting, post-processing,<br/>test time compute"]
     F2["Intensive: constrained sampling,<br/>finetuning"]
-    F0 -->|"model already good"| F1
     F0 -->|"model needs more"| F2
+    F0 -->|"model already good"| F1
   end
 
   subgraph S7["⑦ Probabilistic nature<br/>(p. 105–111)"]
-    G1["Great for creative tasks,<br/>can be a pain for everything else"]
+    G1["Same question, answer can change<br/>great for creative tasks,<br/>can be a pain for everything else"]
     G2["Inconsistency. Same input, fix: cache,<br/>sampling variables, seed (no 100% guarantee)<br/>Similar input: prompts (Ch 5), memory (Ch 6)"]
     G3["Hallucination: sampling alone<br/>does not explain it<br/>prompts, context can help mitigate (Ch 5–6)"]
     G4["Hypothesis 1, self-delusion: cannot tell<br/>given data from its own output<br/>can mitigate: RL, factual/counterfactual data"]
     G5["Hypothesis 2, knowledge mismatch:<br/>labelers know things the model does not<br/>proposed: verify sources, better RL reward"]
-    G1 --> G2
-    G1 --> G3
-    G3 --> G4
-    G3 --> G5
+    G1 -->|"can cause"| G2
+    G1 -->|"can cause"| G3
+    G3 ---> G5
+    G3 ---> G4
   end
 
   END(["Build workflows around the probabilistic nature<br/>first step: a solid evaluation pipeline (Ch 3–4)"])
 
-  HUB --->|"data"| S1
-  HUB --->|"architecture"| S2
-  HUB --->|"size"| S3
-  HUB --->|"alignment"| S4
-  A1 -->|"low quality addressed by"| S4
-  B2 -.->|"token probabilities"| S5
-  C1 -.->|"alternative to scaling"| E3
-  D5 -->|"can score each output"| S5
+  HUB ---->|"data"| S1
+  HUB -->|"architecture"| S2
+  HUB -->|"size"| S3
+  HUB -->|"alignment"| S4
+  A1 -->|"one source of these issues"| D1
+  B2 -..->|"output layer: token probabilities"| E1
+  C1 -..->|"possible alternative to scaling"| E3
+  D5 -->|"can score each output"| E3
   E3 -->|"retry until valid"| F1
-  E1 ----->|"probabilistic output"| S7
-  E2 -->|"fix the variables"| G2
-  D2 -->|"may teach hallucination"| S7
-  D3 -.->|"hallucination: mixed"| S7
-  G2 -->|"work around it"| END
-  G3 -->|"work around it"| END
-
-  HUB ~~~ A1
-  B5 ~~~~ C1
-  C3 ~~~~ D1
-  D5 ~~~~~ E1
-  E3 ~~~~ F0
-  G5 ~~~ END
+  E1 -.->|"filter the logits"| F2
+  E1 ---->|"probabilistic output"| G1
+  E2 -->|"hold these fixed"| G2
+  D1 -->|"self-supervision may cause it"| G4
+  D2 -->|"may teach hallucination"| G5
+  D3 -.->|"RLHF: mixed evidence"| G3
+  G1 -->|"requires"| END
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class HUB,B2,C2,E1 key
-  class A1,A2,B1,B3,B4,C3,D1,D4,G2,G3 trap
+  class A1,A2,A4,B1,B6,B3,B4,C3,D1,D4,G2,G3 trap
   class A3,B5,D3,E3,END win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng (`key`) là ý mà các ý khác dựa vào. Đỏ (`trap`) là vấn đề hoặc giới hạn. Xanh (`win`) là cách xử lý hoặc kết luận. Node không màu là nội dung bình thường. Hai ô hypothesis về hallucination không tô đỏ: chúng là hai cách giải thích, và dòng cuối mỗi ô là hướng giảm mà sách dẫn lại.
-- **Các nhánh chính.** Câu hỏi trung tâm tách thành bốn nhánh: training data (①), architecture (②), size (③) và post-training (④). Sách viết khác biệt giữa các foundation model có thể truy về các quyết định về bốn thứ này; vẽ chúng thành bốn nhánh song song là cách tôi sắp xếp (ngoài sách). Riêng ① còn nối sang ④, vì sách nói post-training xử lý vấn đề do pre-training data chất lượng thấp gây ra. Mũi tên này chỉ vào cả khối ④, vì thứ xử lý là SFT và preference finetuning.
-- **Node nối nhiều chủ đề nhất.** Test time compute (⑤) là một cách tạo structured outputs (⑥). Mũi tên "can score each output" từ reward model kết thúc ở viền ⑤ và ứng với test time compute: Stitch Fix và Grab dùng riêng reward model để chọn output. Hallucination (⑦) nối ngược về ④ theo hai đường, cả hai kết thúc ở viền ⑦. Đường thứ nhất: SFT có thể dạy model hallucinate (hypothesis 2). Đường thứ hai, nét đứt: bằng chứng về RLHF trái chiều. Schulman nói OpenAI thấy RLHF giúp giảm hallucination, còn paper InstructGPT cho thấy RLHF làm hallucination tệ hơn.
-- **Hai nét đứt còn lại.** "Token probabilities": output layer của transformer cho ra token probabilities, thứ được dùng để sample ở ⑤. "Alternative to scaling": DeepMind lập luận rằng tăng test time compute có thể hiệu quả hơn tăng số parameter.
-- **Chi tiết trong ô.** Con số "about 30×" là kết quả của OpenAI trên bài toán math. Hướng giảm ở hypothesis 1 là hai kỹ thuật của DeepMind. Đề xuất ở hypothesis 2 là của Schulman và có điều kiện: nếu đúng là LLM biết nó biết gì ("If this belief is true").
-- **Phần tôi tự sắp xếp (ngoài sách).** Nhãn trên các mũi tên là cách diễn đạt ngắn của tôi. Hai mũi tên "work around it" từ ⑦ xuống ô kết luận gộp lại câu của sách rằng làm việc với AI model đòi hỏi xây workflow quanh bản chất probabilistic. Khối ⑥ chỉ nhận mũi tên từ ⑤ và không có mũi tên đi ra; tôi không thêm mũi tên nào ngoài những liên hệ sách nêu. Các dòng `~~~` trong code chỉ để căn bố cục và không hiện trên hình.
-- **Đã kiểm tra.** Trang được render bằng Mermaid 11.4.1 và KaTeX 0.16.9 trong in-app browser. Các hình phía trên không đổi từ lần kiểm tra trước: trên trang artifact mở bằng Chrome, đã xem Hình 2 và vài công thức ở bản đầu tiên; ở desktop (1280px, light) đã xem từng hình; ở dark mode đã xem các Hình 5, 6, 7, 9; ở 375px mọi hình đều vừa chiều ngang và chữ trong các biểu đồ khá nhỏ. Map được sửa ngày 23/12/2026 và kiểm tra lại: đã xem toàn bộ map và từng khối ở 1280px (light và dark); ở 375px chỉ xem phần đầu của map: trang không tràn ngang, map cuộn trong khung của nó. Map rộng khoảng 2.700px, hiện ở 80%, nên phải cuộn ngang nhiều. Các mũi tên chỉ vào cả một khối dừng hơi sớm trước viền khối. Map cũng đã được render bằng Mermaid 12.4.1 trên một trang thử (light, chưa xem trên website); ở bản đó, script đo và ảnh toàn map không cho thấy mũi tên nào đi qua tiêu đề khối hay đè lên ô.
+- **Màu và nét.** Vàng (`key`) là ý mà các ý khác dựa vào. Đỏ (`trap`) là vấn đề hoặc giới hạn: ô đỏ có mũi tên tới cách xử lý, hoặc ghi ngay trong ô cách giảm hay "no fix given". Ô "use what we have" ở ① là ngoại lệ: ba mũi tên của nó dẫn tới ba hệ quả, và cách xử lý nằm sau mỗi hệ quả đó. Riêng ô "Output is still sequential" ghi "no fix given here", vì chapter này chỉ nói đặc điểm đó là một động lực cho các kỹ thuật tối ưu inference ở Chapter 9. Xanh (`win`) là cách xử lý hoặc kết luận. Node không màu là nội dung bình thường. Hai ô hypothesis về hallucination không tô đỏ: chúng là hai cách giải thích, và dòng cuối mỗi ô là hướng giảm mà sách dẫn lại. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Các nhánh chính.** Câu hỏi trung tâm tách thành bốn nhánh: training data (①), architecture (②), size (③) và post-training (④). Bốn mũi tên này dừng ở viền khối, vì mỗi quyết định ứng với cả chủ đề. Riêng ① còn nối sang ④: pre-training data chất lượng thấp là một nguồn gốc của các vấn đề ở model vừa pre-train, và sách viết hai bước SFT và preference finetuning tồn tại vì dữ liệu đó kém. Vấn đề còn lại trong ô, tối ưu cho completion chứ không phải hội thoại, đến từ self-supervision.
+- **Node nối nhiều chủ đề nhất.** Ô "Logits → softmax → probabilities" (⑤) nhận token probabilities từ output layer của transformer (②). Nó dẫn sang ⑥, vì constrained sampling lọc logit để chỉ giữ token hợp lệ, và sang ⑦, vì sampling làm output có tính xác suất. Ô "Test time compute" (⑤) nhận liên hệ từ ③ và ④, rồi dẫn sang ⑥ như một cách lấy structured outputs. Từ ④, reward model có thể chấm điểm từng output: Stitch Fix và Grab dùng riêng reward model để chọn output. Từ ③, DeepMind lập luận rằng tăng test time compute có thể hiệu quả hơn tăng số parameter.
+- **Hallucination (⑦) nối về ④ theo ba đường.** Đường thứ nhất: hypothesis 1 giải thích self-supervision, tức cách pre-train, gây hallucination ra sao. Đường thứ hai: SFT có thể dạy model hallucinate, khi người gán nhãn dùng kiến thức mà model không có (hypothesis 2). Đường thứ ba, nét đứt: bằng chứng về RLHF trái chiều. Schulman nói OpenAI thấy RLHF giúp giảm hallucination, còn paper InstructGPT cho thấy RLHF làm hallucination tệ hơn.
+- **Chi tiết trong ô.** Con số "about the same boost as a 30× larger model" là kết quả của OpenAI trên bài toán math. Hướng giảm ở hypothesis 1 là hai kỹ thuật của DeepMind. Đề xuất ở hypothesis 2 là của Schulman và có điều kiện: nếu đúng là LLM biết nó biết gì ("If this belief is true").
+- **Phần tôi tự sắp xếp (ngoài sách).** Sách viết khác biệt giữa các foundation model nhìn chung có thể truy về các quyết định về bốn thứ ở trên. Vẽ chúng thành bốn nhánh song song là cách tôi sắp xếp. Nhãn trên các mũi tên là cách diễn đạt ngắn của tôi. Khối ⑥ chỉ nhận mũi tên từ ⑤ và không có mũi tên đi ra, vì tôi không thêm mũi tên nào ngoài những liên hệ sách nêu.
+- **Đã kiểm tra.** Trang được render bằng Mermaid 11.4.1 và KaTeX 0.16.9 trong in-app browser. Các hình phía trên không đổi từ lần kiểm tra trước: trên trang artifact mở bằng Chrome, đã xem Hình 2 và vài công thức ở bản đầu tiên; ở desktop (1280px, light) đã xem từng hình; ở dark mode đã xem các Hình 5, 6, 7, 9; ở 375px mọi hình đều vừa chiều ngang và chữ trong các biểu đồ khá nhỏ. Map được vẽ lại ngày 23/12/2026 và kiểm tra bằng Chromium headless, không phải in-app browser. Trên trang này (Mermaid 11.4.1, 1280px), script đo cho thấy: mọi sơ đồ mermaid đều vẽ được, map đủ 7 khối và 31 ô, không dòng nào trong ô bị xuống hàng, không đường nào chạy xuyên qua một ô khác. Đã xem ảnh toàn map ở light và dark, thu nhỏ cho vừa màn hình. Map rộng khoảng 4.700px, hiện ở 80%, nên phải cuộn ngang nhiều. Bốn nhãn bị xuống hai dòng: "one source of these issues", "output layer: token probabilities", "possible alternative to scaling" và "self-supervision may cause it". Ba mũi tên chỉ vào cả khối ②, ③ và ④ dừng trước viền khối. Ở 375px, script đo cho thấy trang không tràn ngang; chỉ xem phần đầu của map: map cuộn trong khung của nó. Map cũng đã được render bằng Mermaid 12.4.1 với cấu hình của website trên một trang thử local (light, chưa xem trên website đã publish): đã xem ảnh toàn map, map rộng khoảng 2.000px, và script đo không thấy đường nào chạy xuyên qua ô hay qua tiêu đề khối, cũng không có nét đứt nào bị vẽ liền. Ở cả hai bản Mermaid, script của trang thử không thấy mũi tên chỉ ngược lên hay nhãn đè lên tiêu đề khối, ô hoặc nhãn khác.

@@ -11,83 +11,110 @@ Phần trong ngoặc ở tiêu đề mỗi khối là số trang sách của ch�
 flowchart TD
   subgraph S1["① Why evaluation is hard (113–118)"]
     A1["More AI use → more opportunity<br/>for catastrophic failure"]
-    A2["Smarter models, black boxes, saturated<br/>benchmarks, scope beyond known tasks"]
+    A2["Smarter models are harder to judge<br/>most foundation models are treated as black boxes<br/>scope goes beyond known tasks"]
+    A5["Public benchmarks saturate fast<br/>e.g. GLUE (2018) in just one year"]
     A3["Investment in evaluation lags behind<br/>→ inadequate infrastructure"]
-    A4["Many settle for word of mouth<br/>or eyeballing the results"]
-    A2 --> A4
+    A4["Many settle for word of mouth or eyeballing<br/>the results: more risk, slower iteration"]
     A3 --> A4
+    A2 --> A4
+    A5 --> A4
   end
+
   Q{{"Open-ended output: no complete list of<br/>correct answers. How to evaluate it<br/>automatically and systematically?"}}
+
   subgraph S2["② Language modeling metrics (118–125)"]
     B1["Cross entropy = data entropy + KL divergence<br/>BPC, BPB: the same idea in other units"]
     B2["Perplexity = 2^(cross entropy in bits)<br/>= uncertainty about the next token"]
-    B3["Uses: proxy for capability,<br/>contamination, deduplication,<br/>abnormal texts"]
-    B4["Might not be a great proxy after<br/>post-training (SFT, RLHF: Ch 2)<br/>no fix given"]
+    B3["Proxy for capability: language model performance<br/>tends to correlate with downstream performance,<br/>but does not fully explain it"]
+    B5["Other uses: detect contamination and<br/>abnormal texts, deduplicate training data"]
+    B4["Might not be a great proxy<br/>after post-training (SFT,<br/>RLHF: Ch 2); no fix given"]
     B1 --> B2
+    B2 --> B5
     B2 --> B3
-    B2 --> B4
+    B3 --> B4
   end
+
   subgraph S3["③ Exact evaluation (125–136)"]
-    C0["No ambiguity in the score"]
-    C1["Functional correctness: does it do its job?<br/>The ultimate metric, not easily automated<br/>(can be for code: tests, pass@k)"]
-    C2["Similarity to reference data<br/>by form: exact match, lexical"]
-    C3["References can be costly,<br/>incomplete or wrong"]
+    C0["Exact: no ambiguity in the score"]
+    C1["Functional correctness: does it do its job?<br/>Author: ultimate metric; not easily automated<br/>(can be for code: tests, pass@k)"]
+    C2["Similarity to reference data<br/>by form (exact match, lexical) or by meaning<br/>higher lexical score: not always a better answer"]
+    C3["References can be costly, incomplete or wrong<br/>a good answer can then score low"]
     C4["Semantic similarity: compares meaning<br/>depends on embedding quality"]
     C0 --> C1
     C0 --> C2
+    C1 -->|"if not automatable"| C2
     C2 --> C3
     C3 -->|"less complete set needed"| C4
   end
+
   subgraph S4["④ Using AI as a judge (136–148)"]
-    D1["Judge = model + prompt + sampling<br/>Fast, relatively cheap, any criteria<br/>GPT-4 vs humans on MT-Bench: 85% agreement"]
-    D3["Can be inconsistent; criteria not standardized<br/>fix: examples in the prompt; trust only judges<br/>whose model and prompt you can see"]
-    D4["Prone to self, first-position, verbosity bias<br/>fix for position: repeat in other orders"]
+    D1["Judge = model + prompt + sampling<br/>Fast, relatively cheap; references optional<br/>GPT-4 vs humans on MT-Bench: 85% agreement"]
+    D2["Any criteria, three ways: score one answer,<br/>compare it with a reference,<br/>or pick the better of two answers"]
+    D3["Can be inconsistent on the same input<br/>fix: sampling (Ch 2), examples in the prompt<br/>consistent is not necessarily accurate"]
+    D8["Criteria not standardized, judges can change:<br/>unreliable for tracking an app over time<br/>fix: trust only if you see model and prompt"]
+    D4["Prone to self, first-position, verbosity bias<br/>fix for position: repeat in other orders<br/>verbosity might go away with stronger models"]
     D5["Can add nontrivial cost and latency<br/>fix for cost: weaker judges, spot-checking<br/>latency: a trade-off with reduced risk"]
+    D9["Judge can be stronger than the judged model,<br/>the same or weaker<br/>whether weaker works is an open question"]
     D6["Small, specialized judges can be more<br/>reliable for specific judgments"]
-    D7["Preference models predict<br/>which response users prefer"]
+    D7["Preference models predict which response<br/>users prefer; built because preference<br/>signals are expensive to collect"]
+    D1 --> D2
     D1 --> D3
+    D1 --> D8
     D1 --> D4
     D1 --> D5
-    D5 -->|"smaller judges"| D6
-    D6 --> D7
+    D5 -->|"weaker judges"| D9
+    D4 -->|"self-bias if same"| D9
+    D9 -->|"author is excited about"| D6
+    D6 -->|"one kind"| D7
   end
+
   subgraph S5["⑤ Comparative evaluation (148–156)"]
-    E1["Pairwise matches → win rates → ranking<br/>Typically easier than scoring,<br/>relatively hard to game"]
-    E2["Pairs grow quadratically<br/>bottleneck can be mitigated by better matching<br/>Transitivity unclear: no fix given"]
-    E3["Crowd votes lack quality control<br/>fix: hard prompts, trained evaluators"]
-    E4["Says which is better,<br/>not whether it is good enough<br/>Many questions should use correctness"]
+    E1["Pairwise matches → win rates → ranking<br/>Typically easier than scoring, might stay the<br/>only option once models surpass humans"]
+    E5["Relatively hard to game; author: never<br/>saturated as long as stronger models come"]
+    E2["Pairs grow quadratically<br/>fix: better matching can mitigate the bottleneck<br/>transitivity assumed but unclear: no fix given"]
+    E3["Crowd votes: hard to enforce quality control<br/>fix: hard prompts, trained evaluators"]
+    E4["Says which is better,<br/>not whether it is good enough"]
+    E6["Preference does not suit every question:<br/>many should be answered by correctness"]
+    E1 --> E5
     E1 --> E2
     E1 --> E3
     E1 --> E4
+    E1 --> E6
   end
-  Z(["Supplement AI judges with exact<br/>and/or human evaluation;<br/>build a reliable pipeline (Ch 4)"])
+
+  Z(["Supplement AI judges with exact and/or human<br/>evaluation; comparative results need other<br/>evaluation too; build a reliable pipeline (Ch 4)"])
+
   A1 -->|"makes it urgent"| Q
   A4 -->|"not enough, so"| Q
-  Q ---->|"via the language model"| S2
-  Q --->|"exact"| S3
-  Q --->|"subjective"| S4
-  B3 -...->|"measure tasks directly"| S3
-  C3 ----->|"no references needed"| S4
-  D7 --->|"signals for"| S5
-  D3 -->|"supplement"| Z
+  Q --->|"via the language model"| S2
+  Q -->|"exact"| C0
+  Q -->|"subjective"| D1
+  B3 -.->|"measure tasks directly"| S3
+  C3 -->|"a judge can skip them"| D1
+  C2 -.->|"a judge can compare instead"| D2
+  D2 -->|"can pick match winners"| E1
+  D7 --->|"preference signals for"| E1
+  A5 -.->|"unlike saturating benchmarks"| E5
+  A2 -.->|"comparing may still work"| E1
+  D8 -->|"so supplement"| Z
   E4 -->|"needs other evaluation"| Z
-  Q ~~~ B1
-  B4 ~~~ C0
-  C4 ~~~~ D1
-  D7 ~~~ E1
+
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class Q,B2,D1 key
-  class A2,A3,A4,B4,C3,D3,D4,D5,E2,E3,E4 trap
+  class A2,A3,A4,A5,B4,C3,D3,D4,D5,D8,E2,E3,E4 trap
   class C4,Z win
 ```
 
 **Cách đọc:**
 
-- **Màu.** Vàng là ý mà phần còn lại dựa vào: câu hỏi trung tâm, perplexity và định nghĩa AI judge. Đỏ là khó khăn hoặc giới hạn. Ba ô đỏ ở ① là bối cảnh dẫn tới câu hỏi trung tâm, không phải vấn đề có fix riêng. Ở các khối sau, ô đỏ ghi "fix:" hoặc có mũi tên đi tiếp khi sách có hướng xử lý, và ghi "no fix given" khi sách không nêu. Với bias, sách nêu cách giảm riêng cho first-position bias. Self-bias không có cách giảm cụ thể, còn verbosity bias có thể mất đi khi model mạnh lên. Với AI judge, sách nêu cách giảm cost là dùng judge yếu hơn và spot-checking; về latency, sách nêu trade-off với việc giảm rủi ro khi đánh giá trước khi trả response cho user. Với comparative evaluation, số cặp vẫn tăng theo bình phương; sách viết scaling bottleneck này có thể được giảm bớt bằng thuật toán matching tốt hơn (không cần so mọi cặp nhiều như nhau), còn giả định transitivity thì sách không nêu fix. Xanh lá là cách giải quyết hoặc điều rút ra.
-- **Các nhánh chính.** Câu hỏi trung tâm tách thành ba hướng: đo language model bên dưới (②), chấm exact (③) và chấm subjective (④). Ô "References can be costly, incomplete or wrong" nối ③ với ④, vì AI judge chạy được khi không có reference data. Preference model nối ④ với ⑤: cả comparative evaluation lẫn post-training alignment đều cần preference signal, thứ tốn kém để thu thập, và đó là lý do preference model ra đời.
-- **Nét đứt "measure tasks directly".** Perplexity chỉ là proxy cho hiệu năng trên downstream task; sách viết phần còn lại của chapter bàn cách đo hiệu năng đó trực tiếp. Mũi tên chỉ vào ③ nhưng đại diện cho cả ③, ④ và ⑤.
-- **Giới hạn của preference.** Dòng "Many questions should use correctness" ở ⑤ là ý sách nhấn mạnh: không phải câu hỏi nào cũng nên được trả lời bằng preference.
-- **Phần tôi tự nối (ngoài sách).** Đó là mũi tên từ chi phí sang judge nhỏ chuyên dụng, và việc đặt câu hỏi trung tâm làm điểm rẽ nhánh. Sách chỉ gợi ý dùng model yếu hơn để giảm chi phí, còn judge chuyên dụng được giới thiệu vì có thể đáng tin hơn cho loại đánh giá cụ thể. Các dòng `~~~` trong code chỉ để căn bố cục và không hiện trên hình.
-- **Kiểm tra.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser của Claude. Các hình phía trên không đổi từ lần kiểm tra trước: đã xem ở bề rộng 1280px (theme sáng và tối) và 375px (theme sáng); ở 375px, chữ trong các biểu đồ nhỏ. Chapter map được sửa ngày 23/12/2026 và kiểm tra lại: đã xem toàn bộ map và từng khối ở 1280px (theme sáng và tối); ở 375px chỉ xem phần đầu của map: trang không tràn ngang, map cuộn trong khung của nó. Map rộng khoảng 1.700px, hiện ở 80%. Nhãn "less complete set needed" bị xuống hai dòng. Các mũi tên chỉ vào cả một khối dừng hơi sớm trước viền khối. Chapter map cũng đã được render bằng Mermaid 12.4.1 trên một trang thử (theme sáng, chưa xem trên website); ở bản đó, script đo và ảnh toàn map không cho thấy mũi tên nào đi qua tiêu đề khối hay đè lên ô.
+- **Màu và nét.** Vàng là ý mà phần còn lại dựa vào: câu hỏi trung tâm, perplexity và định nghĩa AI judge. Đỏ là khó khăn hoặc giới hạn. Bốn ô đỏ ở ① là bối cảnh dẫn tới câu hỏi trung tâm, không phải vấn đề có fix riêng. Ở các khối sau, ô đỏ ghi "fix:" hoặc có mũi tên đi tiếp khi sách có hướng xử lý, và ghi "no fix given" khi sách không nêu. Ô "Preference does not suit every question" ở ⑤ không tô đỏ, vì nó nói về phạm vi dùng của preference và đã nêu luôn cách trả lời thay thế. Xanh lá là cách giải quyết hoặc điều rút ra. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn.
+- **Sách xử lý từng giới hạn đến đâu.** Với bias của AI judge, sách nêu cách giảm riêng cho first-position bias. Self-bias không có cách giảm cụ thể, còn verbosity bias có thể mất đi khi model mạnh lên. Để giảm cost, sách nêu judge yếu hơn và spot-checking. Về latency, sách nêu trade-off với việc giảm rủi ro khi đánh giá trước khi trả response cho user. Với comparative evaluation, số cặp vẫn tăng theo bình phương, nhưng scaling bottleneck này có thể được giảm bớt bằng thuật toán matching tốt hơn, vì không cần so mọi cặp nhiều như nhau. Giả định transitivity thì sách không nêu fix.
+- **Các ô nối nhiều topic nhất.** Câu hỏi trung tâm tách thành ba hướng: đo language model bên dưới (②), chấm exact (③) và chấm subjective (④). Ô "Judge = model + prompt + sampling" nhận mũi tên từ câu hỏi trung tâm và từ ô "References can be costly, incomplete or wrong" ở ③, vì AI judge chạy được khi không có reference data. Ô "Pairwise matches → win rates → ranking" ở ⑤ nhận ba mũi tên. Một mũi tên đến từ ①: khi model vượt năng lực người, người chấm có thể không cho điểm cụ thể được nữa nhưng vẫn có thể nhận ra khác biệt. Hai mũi tên đến từ ④: judge có thể chọn bên thắng, và preference model.
+- **Preference model và ⑤.** Cả comparative evaluation lẫn post-training alignment (Chapter 2) đều cần preference signal, thứ tốn kém để thu thập. Đó là lý do preference model ra đời.
+- **Nét đứt "measure tasks directly".** Perplexity chỉ là proxy cho hiệu năng trên downstream task, và sách viết phần còn lại của chapter bàn cách đo hiệu năng đó trực tiếp. Mũi tên chỉ vào khối ③ nhưng đại diện cho cả ③, ④ và ⑤.
+- **Phạm vi của preference.** Sách nhấn mạnh rằng không phải câu hỏi nào cũng nên được trả lời bằng preference. Nhiều câu cần được trả lời bằng tính đúng sai.
+- **Phần tôi tự nối (ngoài sách).** Có ba chỗ. Thứ nhất là việc đặt câu hỏi trung tâm làm điểm rẽ nhánh. Thứ hai là mũi tên "preference signals for": sách nói ⑤ cần preference signal và nhu cầu đó thúc đẩy việc làm preference model, nhưng không nói thẳng rằng preference model cung cấp signal cho ⑤. Thứ ba là nét đứt "comparing may still work": ý này nằm trong phần sách bàn về ⑤, còn việc nối ngược về khó khăn "Smarter models are harder to judge" ở ① là của tôi.
+- **Hai mũi tên dừng ở viền khối.** Đó là "via the language model" vào ② và "measure tasks directly" vào ③. Chúng nói về cả khối chứ không về riêng ô nào.
+- **Kiểm tra.** Trang được render bằng KaTeX 0.16.9 và Mermaid 11.4.1, xem trong in-app browser của Claude. Các hình phía trên không đổi từ lần kiểm tra trước: đã xem ở bề rộng 1280px (theme sáng và tối) và 375px (theme sáng); ở 375px, chữ trong các biểu đồ nhỏ. Chapter map được vẽ lại ngày 23/12/2026 và kiểm tra bằng Chromium headless, không phải in-app browser. Trên trang này (Mermaid 11.4.1, 1280px), script đo cho thấy: mọi sơ đồ mermaid đều vẽ được, map đủ 5 khối và 32 ô, không dòng nào trong ô bị xuống hàng, không đường nào chạy xuyên qua một ô khác. Đã xem ảnh toàn map ở theme sáng và tối, thu nhỏ cho vừa màn hình. Map rộng khoảng 4.100px, hiện ở 80%, nên phải cuộn ngang nhiều. Ba nhãn bị xuống hai dòng: "less complete set needed", "a judge can compare instead" và "unlike saturating benchmarks". Hai đường chạy ngang qua tiêu đề khối: "exact" qua tiêu đề ③ và "preference signals for" qua tiêu đề ⑤; nhãn "preference signals for" nằm sát phía trên tiêu đề ⑤. Ở 375px, script đo cho thấy trang không tràn ngang; chỉ xem phần đầu của map: map cuộn trong khung của nó. Chapter map cũng đã được render bằng Mermaid 12.4.1 với cấu hình của website trên một trang thử local (theme sáng, chưa xem trên website đã publish): đã xem ảnh toàn map, map rộng khoảng 2.400px, script đo không thấy đường nào chạy xuyên qua ô hay nét đứt nào bị vẽ liền, và có 6 đường chạy ngang qua tiêu đề khối. Ở cả hai bản Mermaid, script của trang thử không thấy mũi tên chỉ ngược lên hay nhãn đè lên tiêu đề khối, ô hoặc nhãn khác.

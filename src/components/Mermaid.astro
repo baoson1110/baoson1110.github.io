@@ -214,6 +214,11 @@
 		height: auto;
 		margin: 0 auto;
 	}
+	/* Mermaid 12.4 gives a dotted edge that hops over another one an inline dash as long as
+	   the edge, which draws it solid. */
+	.diagram-canvas svg .edge-pattern-dotted {
+		stroke-dasharray: 2 !important;
+	}
 	/* A large diagram is seen through a window of fixed height and moved inside it. */
 	.diagram-large .diagram-canvas {
 		position: relative;

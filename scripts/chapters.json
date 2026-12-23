@@ -622,5 +622,93 @@
 		"chapter": 10,
 		"title": "AI Engineering Architecture and User Feedback",
 		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch1-summary/ch1_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "01-overview-of-machine-learning-systems",
+		"chapter": 1,
+		"title": "Overview of Machine Learning Systems",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch2-summary/ch2_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "02-introduction-to-machine-learning-systems-design",
+		"chapter": 2,
+		"title": "Introduction to Machine Learning Systems Design",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch3-summary/ch3_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "03-data-engineering-fundamentals",
+		"chapter": 3,
+		"title": "Data Engineering Fundamentals",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch4-summary/ch4_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "04-training-data",
+		"chapter": 4,
+		"title": "Training Data",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch5-summary/ch5_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "05-feature-engineering",
+		"chapter": 5,
+		"title": "Feature Engineering",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch6-summary/ch6_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "06-model-development-and-offline-evaluation",
+		"chapter": 6,
+		"title": "Model Development and Offline Evaluation",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch7-summary/ch7_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "07-model-deployment-and-prediction-service",
+		"chapter": 7,
+		"title": "Model Deployment and Prediction Service",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch8-summary/ch8_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "08-data-distribution-shifts-and-monitoring",
+		"chapter": 8,
+		"title": "Data Distribution Shifts and Monitoring",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch9-summary/ch9_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "09-continual-learning-and-test-in-production",
+		"chapter": 9,
+		"title": "Continual Learning and Test in Production",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch10-summary/ch10_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "10-infrastructure-and-tooling-for-mlops",
+		"chapter": 10,
+		"title": "Infrastructure and Tooling for MLOps",
+		"figures": "figures"
+	},
+	{
+		"source": "MLE-Huyenchip/ch11-summary/ch11_summary.md",
+		"book": "designing-machine-learning-systems",
+		"file": "11-the-human-side-of-machine-learning",
+		"chapter": 11,
+		"title": "The Human Side of Machine Learning",
+		"figures": "figures"
 	}
 ]

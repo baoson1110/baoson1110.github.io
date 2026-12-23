@@ -7,101 +7,106 @@ chapter: 3
 Số trong ngoặc ở tiêu đề mỗi nhóm là số section của sách, trùng với các mục ở phần tóm tắt phía trên.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
   subgraph S1["① What is alpha, and what does it cost? (opening)"]
-    A1["Alpha model = the part that seeks profit<br/>conventional: return beyond the benchmark (12% vs 10% = +2%, beta 1)<br/>author: skill in timing selection and sizing"]
-    A2["Every alpha is an exposure: pays in favor, costs out of favor<br/>the behaviors exploited are unstable and episodic<br/>aim: earn enough in good times, limit downside in bad"]
+    A1["Alpha model: the part that seeks profit<br/>usual: beyond benchmark, 12% vs 10% = +2% (beta 1)<br/>author: skill in timing selection and/or sizing"]
+    A2["Every alpha is an exposure: pays in favor, costs out<br/>of favor; behaviors exploited are unstable, episodic<br/>aim: earn enough in good times, limit downside in bad"]
     A1 --> A2
   end
-
-  HUB{{"A small number of core ideas × many implementation choices<br/>= an explosion of different strategies<br/>e.g. similarity: Pearson 0.72 vs Kendall 0.53 on the same 30 points (Exh 3.1)"}}
-
+  HUB{{"A few core ideas × many implementation choices<br/>= an explosion of different strategies; e.g. similarity:<br/>Pearson 0.72 vs Kendall 0.53, same 30 points (Exh 3.1)"}}
   subgraph S2["② Two routes to an alpha idea (3.1)"]
     B1["Theory-driven: by far the more common<br/>observe, theorize, then test<br/>8 phenomena, split by input data (Exh 3.2)"]
     B2["Data-driven: a growing minority<br/>patterns without a named theory<br/>still must choose relevant data"]
   end
-
+  subgraph S4["④ Theory-driven ideas from FUNDAMENTAL data (3.2.2)"]
+    D1["Value/yield: markets tend to overrate risky assets' risk<br/>carry, EUR/USD: 4.25% − 2% = 2.25% margin of safety<br/>QLS: rank, buy high yield, short low yield"]
+    D2["Transform data before use<br/>P/E misleads: −20 vs −10, undefined at 0 earnings<br/>invert to E/P, well behaved (Exh 3.6)"]
+    D3["Growth: tends to trend; most alt data targets growth<br/>author: sentiment (analyst revisions) = close cousin<br/>Supply/demand (OPEC cut, buybacks): debatably distinct"]
+    D5["Quality: leverage, revenue diversity, management, fraud<br/>risk, quality sentiment; strong for bank stocks in 2008<br/>tends to be poor in good markets, terrible in euphoria"]
+    D6["Tactical/events: one-off, little precedent<br/>backtesting difficult to impossible"]
+    D7["Bayesian priors 'may unlock' it<br/>lockdown: Carnival, AAL, Hilton vs P&G, Netflix<br/>forecast the event, map baskets fast"]
+    D1 --> D2
+    D1 -->|"safety not really captured"| D5
+    D3 -->|"safety not really captured"| D5
+    D3 -.->|"arguably supply/demand"| D6
+    D6 -->|"may be solved by"| D7
+  end
+  subgraph S5["⑤ Can data alone find alpha? (3.3)"]
+    E1["＋ fewer competitors, finds unnamed behaviors<br/>best chance at high frequency: 1-hour holds<br/>= about 1,500 bets/yr vs 12 for 1-month"]
+    E2["Markets are adversarial, dynamic, data-sparse<br/>low signal-to-noise, spurious fits (moon phases)<br/>'in general' does not work, a few exceptions"]
+    E3["Researcher judgment stays in the loop: select, engineer<br/>features, define 'current', 'similar'; interpretability:<br/>perturb features, trust what makes sense"]
+    E1 -->|"but"| E2
+    E2 --> E3
+  end
   subgraph S3["③ Theory-driven ideas from PRICE data (3.2.1)"]
     C1["Trend following<br/>why: slow consensus-building, or greater fools<br/>e.g. 60d vs 200d MA crossover (Exh 3.3)"]
     C2["Whipsaw and streaky returns<br/>typical successful trend follower: under 1 point<br/>of return per point of downside risk"]
     C3["Mean reversion<br/>why: liquidity imbalances, price overshoot<br/>stat arb: A relative to B, not A alone"]
     C4["Blow-ups: AAL minus DAL spread<br/>around March 2020 (Exh 3.4)<br/>must be avoided; no fix given"]
-    C5["Technical sentiment (far less common)<br/>put/call volume and implied vol, order book shape<br/>direction of use still debated"]
+    C5["Technical sentiment (far less common)<br/>put/call volume, implied vol, order book shape<br/>direction of use still debated"]
     C6(["Trend and reversion can both work<br/>largely because of different timeframes<br/>trend longer, reversion shorter (Exh 3.5)"])
     C1 --> C2
     C3 --> C4
     C1 --> C6
     C3 --> C6
   end
-
-  subgraph S4["④ Theory-driven ideas from FUNDAMENTAL data (3.2.2)"]
-    D1["Value/yield: markets tend to overestimate risk of risky assets<br/>carry: 4.25% − 2% = 2.25% margin of safety (EUR vs USD)<br/>QLS: rank, buy high yield, short low yield"]
-    D2["Transform data before use<br/>P/E misleads: −20 vs −10, undefined at 0 earnings<br/>invert to E/P, well behaved (Exh 3.6)"]
-    D3["Growth/sentiment: growth tends to trend<br/>analyst estimate revisions = close cousin; most alt data targets growth<br/>Supply/demand (OPEC cut, buybacks): debatably distinct"]
-    D5["Quality: leverage, revenue diversity,<br/>management, fraud risk, quality sentiment<br/>strong for bank stocks in 2008; poor in good markets, terrible in euphoria"]
-    D6["Tactical/events: one-off, little precedent<br/>backtesting difficult to impossible"]
-    D7["Bayesian priors 'may unlock' it<br/>lockdown: Carnival, AAL, Hilton vs P&G, Netflix<br/>forecast the event, map baskets fast"]
-    D1 --> D2
-    D6 --> D7
-  end
-
-  subgraph S5["⑤ Can data alone find alpha? (3.3)"]
-    E1["＋ fewer competitors, finds unnamed behaviors<br/>best chance at high frequency:<br/>1-hour holds: about 1,500 bets/yr vs 12 for 1-month"]
-    E2["Markets are adversarial, dynamic, data-sparse<br/>low signal-to-noise, spurious fits (moon phases)<br/>'in general' does not work, a few exceptions"]
-    E3["Researcher judgment stays in the loop<br/>select/engineer features, define 'current' and 'similar'<br/>interpretability: perturb features, trust what makes sense"]
-    E1 --> E2 --> E3
-  end
-
   subgraph S6["⑥ How one idea becomes many strategies (3.4)"]
-    F1["Forecast target: direction, magnitude, duration<br/>Universe: liquid, data-rich, predictable instruments<br/>Run frequency: frequent = costs + noise, rare = market impact"]
-    F2["Time horizon: HF, short, medium, long<br/>Apr–May 2008: 60/200d MA short, 5/20d mostly long (Exh 3.7)<br/>differences larger at short timescales"]
-    F3["Bet structure: intrinsic vs relative<br/>relative: tends to give smoother returns in normal times"]
+    F1["7 choices. Target: direction, magnitude, duration<br/>Universe: liquid, data-rich, predictable instruments<br/>Run frequency: high → costs, noise; low → market impact"]
+    F2["Time horizon: HF, short, medium, long<br/>Apr–May 2008 (Exh 3.7): 60/200d MA short, 5/20d<br/>mostly long; differences larger at short timescales"]
+    F3["Bet structure: intrinsic vs relative<br/>relative: tends to give smoother returns<br/>in normal times"]
     F4["Bad groupings when regimes change<br/>pairs are rarely truly comparable<br/>statistics fooled: Internet stocks vs corn"]
     F5["Use larger clusters than pairs<br/>combine sector heuristics<br/>with recent-correlation statistics"]
-    F6["Model specification and parameters<br/>trend = total return, MA crossover, or breakout<br/>ML suits parameter setting"]
-    F7["Refitting to recent data<br/>millions to billions of calculations<br/>raises overfitting risk; no fix given"]
+    F6["Model specification and parameters<br/>trend = total return, moving average, or breakout<br/>ML suits parameter setting"]
+    F7["Refitting to recent data: sometimes millions<br/>or even billions of calculations<br/>raises overfitting risk; no fix given"]
     F8["Conditioning variables<br/>modifying: stop-loss, profit-target, time-stop<br/>secondary: GARP, buy dips in uptrends"]
-    F3 --> F4 --> F5
+    F1 --> F2
+    F1 --> F3
+    F1 --> F6
+    F1 --> F8
+    F3 --> F4
+    F4 -->|"eased by"| F5
     F6 --> F7
   end
-
   subgraph S7["⑦ How to combine several alphas (3.5)"]
     G1["Why blend: a reasonable mix is 'very likely'<br/>better than any single alpha over time<br/>A + B about twice as likely right (Exh 3.9)"]
     G2["Linear (by far most common): weighted sum<br/>70% × 20% + 30% × (−10%) = +11% for XOM<br/>weights: regression, equal, equal-risk"]
-    G3["Nonlinear: conditional (yield counts only if trend agrees)<br/>or rotation (more weight to recent winners)<br/>ML weights: more successful than ML forecasting"]
+    G3["Nonlinear: conditional (yield only if trend agrees)<br/>or rotation (more weight to recent winners)<br/>ML weights: more successful than ML forecasting"]
     G1 --> G2
     G1 --> G3
   end
+  TAKE(["Takeaway (3.6): a return or direction forecast,<br/>sometimes with horizon, probability; feeds portfolio<br/>construction (Ch 6), with risk (Ch 4), cost (Ch 5)"])
 
-  TAKE(["Takeaway (3.6): output = a return or direction forecast,<br/>sometimes with a horizon and a probability<br/>feeds portfolio construction (Ch 6) with risk (Ch 4) and cost (Ch 5) models"])
-
-  A1 -->|"built from"| HUB
-  HUB -->|"ideas from theory"| B1
-  HUB -->|"ideas from data"| B2
-  B1 -->|"on price data"| C1
-  B1 -->|"on price data"| C3
-  B1 -.->|"on price data"| C5
-  B1 -->|"on fundamental data"| D1
-  B1 -->|"on fundamental data"| D3
-  B1 -->|"on fundamental data"| D5
-  B1 -.->|"on fundamental data"| D6
-  B2 -->|"examined in"| E1
-  HUB -->|"implemented through"| F1
-  A2 -.->|"e.g. trend drawdowns"| C2
-  A2 -.->|"e.g. euphoria"| D5
-  A2 -.->|"diversify (inferred)"| G1
-  C1 -.->|"opposed by value"| D1
-  C2 -->|"fix: stops, filters"| F8
-  C5 -.->|"mostly a conditioner"| F8
-  C6 -->|"horizon is chosen"| F2
-  C3 -->|"relative forecasts"| F3
-  D1 -.->|"QLS, carry"| F3
-  E2 -.->|"ML better at"| F6
-  E2 -.->|"ML better at"| G3
-  F8 -.->|"same logic"| G3
-  F2 -->|"many models, then"| G1
   G2 -->|"composite forecast"| TAKE
   G3 -->|"composite forecast"| TAKE
+  F2 ---->|"blend across horizons"| G1
+  A2 -.->|"e.g. euphoria"| D5
+  C5 -.->|"mostly a conditioner"| F8
+  E2 -...->|"ML better suited"| F6
+  HUB -->|"implemented through"| F1
+  B1 -->|"fundamental data"| D5
+  C1 -.->|"rotation: trend in alphas"| G3
+  A2 -.->|"diversify (inferred)"| G1
+  B2 -.->|"human choice remains"| E3
+  C3 -->|"relative forecasts"| F3
+  A1 -->|"built from"| HUB
+  B1 -.->|"fundamental data"| D6
+  C2 -->|"fix: stops, filters"| F8
+  C1 -.->|"opposed by value"| D1
+  B1 -->|"fundamental data"| D3
+  C6 -->|"horizon is chosen"| F2
+  B1 -->|"price data"| C1
+  B1 -->|"fundamental data"| D1
+  A2 -.->|"e.g. trend drawdowns"| C2
+  D3 -...->|"with value: GARP"| F8
+  D1 -...->|"QLS, carry"| F3
+  F8 -.->|"same logic"| G3
+  E2 -.->|"ML more successful"| G3
+  B1 -.->|"price data"| C5
+  HUB -->|"ideas from data"| B2
+  B1 -->|"price data"| C3
+  HUB -->|"ideas from theory"| B1
+  B2 --->|"advantages"| E1
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
@@ -113,6 +118,8 @@ flowchart TD
 
 **Cách đọc:**
 
-- Vàng (`key`) là ý nền: hub "ít ý tưởng lõi × nhiều lựa chọn implementation" và node Theory-driven. Đỏ (`trap`) là bẫy, mỗi node đỏ có mũi tên tới cách xử lý màu xanh (`win`) hoặc ghi "no fix given" trong node. Mũi tên đứt là quan hệ yếu hơn, và mũi tên "diversify (inferred)" là do tôi suy ra từ Section 3.5 chứ sách không nói thẳng.
-- Các node nối nhiều topic nhất là hub (① sang ② và ⑥), `Theory-driven` (② sang ③ và ④), `Conditioning variables` (nhận từ ③, nối sang ⑦) và `Why blend` (nhận từ ① và ⑥).
-- Diagram này (32 node, 7 subgraph) và ba sơ đồ mermaid nhỏ đã render không lỗi với Mermaid 11.4.1, cả light lẫn dark mode. 42 công thức LaTeX render không lỗi với KaTeX 0.16.9. 10 hình SVG được xem từng hình trên desktop. Ở khổ điện thoại (375px) các hình vừa chiều ngang, nhưng chữ trong các biểu đồ đường khá nhỏ và cần phóng to để đọc. Bản HTML được kiểm tra trong browser tích hợp của Claude app, và bản artifact đã publish được mở lại trong Chrome.
+- Vàng (`key`) là ý nền: hub "ít ý tưởng lõi × nhiều lựa chọn implementation" và ô `Theory-driven`. Đỏ (`trap`) là bẫy hoặc trở ngại. Mỗi ô đỏ có mũi tên tới cách xử lý màu xanh (`win`), hoặc ghi "no fix given" trong ô. Xanh cũng dùng cho kết luận. Nét liền là quan hệ chính. Nét đứt là liên hệ yếu hơn hoặc phụ, ví dụ một minh họa, một sự đối lập, một điểm giống nhau, hay một loại strategy ít gặp hơn. Trên website (Mermaid 12.4.1) ba cạnh nét đứt bị vẽ thành nét liền: "rotation: trend in alphas", cạnh "fundamental data" tới ô `Tactical/events`, và "QLS, carry".
+- Ô có nhiều mũi tên sang topic khác nhất là `Theory-driven`, nơi tám loại hiện tượng tách ra thành các ô ở ③ và ④. Hub nhận từ ①, rồi chia sang hai nguồn ý tưởng ở ② và phần implementation ở ⑥. Ô `Conditioning variables` nhận từ ba nơi: cách giảm rủi ro whipsaw, cách dùng phổ biến nhất của technical sentiment, và GARP (growth kết hợp với value). Nó dẫn tiếp sang conditional model ở ⑦. Ô `Nonlinear` ở ⑦ còn nhận từ `Trend following`, vì tác giả gọi rotation model là một dạng trend following áp dụng cho các alpha factor. Dòng "ML weights" trong ô này là một trường phái riêng của sách (machine-learning model), không phải một loại nonlinear model. Nó nằm chung ô vì theo sách nó thường cập nhật trọng số giống rotation model.
+- Ở ⑥, ô đầu gộp ba lựa chọn (forecast target, investment universe, run frequency). Bốn mũi tên từ ô đó dẫn tới bốn lựa chọn còn lại trong bảy lựa chọn của sách. Các mũi tên này nghĩa là "gồm có", không phải thứ tự thực hiện. Ở ④, growth và supply/demand nằm chung một ô. Cạnh "arguably supply/demand" chỉ nói về phần supply/demand, còn cạnh "safety not really captured" và cạnh "with value: GARP" chỉ nói về phần growth.
+- Phần không có trong sách: cách gom thành bảy topic, và cạnh "diversify (inferred)". Sách nói đa dạng hóa alpha có ích (Section 3.5) và nói alpha nào cũng có giai đoạn kém (Section 3.2.1.1), nhưng không tự nối hai ý đó. Hai cạnh nữa là do tôi ghép từ hai chỗ sách nói riêng. Cạnh "horizon is chosen" (③ sang ⑥): sách nói trend và mean reversion cùng chạy được chủ yếu vì khác khung thời gian (Section 3.2.1.2), và kể time horizon là một trong bảy lựa chọn implementation (Section 3.4). Cạnh "e.g. euphoria" (① sang ④): sách nói mọi loại alpha đều có giai đoạn kém (Section 3.2.1.1), và nói quality rất tệ khi thị trường hưng phấn quá mức (Section 3.2.2.4).
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 3 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 3370px và có 4 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 5305px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

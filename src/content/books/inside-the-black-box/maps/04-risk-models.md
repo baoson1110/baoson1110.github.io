@@ -4,109 +4,120 @@ chapter: 4
 ---
 ## Mermaid diagram
 
-Đã render bằng Mermaid 11.17.2 (jsdelivr) trong built-in browser của Claude desktop app, không có lỗi và không có label nào báo "Unsupported markdown". Diagram có 7 subgraph, 30 node, mỗi node đúng 3 dòng, kích thước khoảng 4310×2440 px nên cần zoom. Layout 3 dòng/node dựa vào dòng init `wrappingWidth: 420`; renderer bỏ qua dòng này sẽ wrap ở 200px và node sẽ cao hơn.
+Tên mỗi subgraph ghi trong ngoặc số section của sách mà nó tóm tắt.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
   subgraph SG1["① Why manage risk, and what counts as risk? (opening)"]
-    W1["Risk management = intentional selection and sizing<br/>of exposures, not just avoiding loss<br/>'in general' less profit, but lower odds of large loss"]
-    W2["Alpha (Ch 3) = exposure expected to pay;<br/>its ups and downs are accepted, not 'risk per se'<br/>Risk = comes along, no long-run profit, not forecast"]
+    W1["Risk management = intentional selection and<br/>sizing of exposures, not just avoiding loss<br/>'in general' less profit, large loss less likely"]
+    W2["Alpha (Ch 3): exposure expected to pay, its<br/>ups and downs accepted, not 'risk per se'<br/>Risk: comes along unforecast, no long-run profit"]
     W3["Unconstrained value strategy: cheap tech stocks<br/>cluster → 'likely' net long the tech sector<br/>= unintended bet, no evidence it pays long-term"]
     W1 --> W2
     W2 --> W3
   end
 
-  H{{"Risk = any exposure the alpha model<br/>does not intentionally forecast<br/>3 choices: accept, limit its size, eliminate it"}}
+  H{{"Risk = any exposure the alpha model<br/>does not intentionally forecast<br/>3 choices: accept, limit size, eliminate"}}
 
   subgraph SG2["② How large may one bet get? (4.1, 4.1.1)"]
     B1["'Sure thing' → all capital in one trade<br/>empirically a sure thing rarely exists<br/>→ 'likely' bankrupt at some point"]
-    B2["Hard constraint: e.g., no position above 3%<br/>of the portfolio, however strong the signal<br/>− arbitrary: why is 3.01% so much worse?"]
-    B3["Penalty function: pass the limit only for a much<br/>larger expected return, harder the further out<br/>(3.01% far easier than 6%) = rules for exceptions"]
-    B4["Limit level + penalty severity = parameters to set<br/>theory: set → test → adjust (example: 5% → 3%)<br/>data: test many levels, or ML over combinations"]
-    B1 --> B2
-    B2 --> B3
+    B2["Hard constraint: e.g. no position above 3%<br/>of the portfolio, however strong the signal<br/>− somewhat arbitrary: 3.01% so much worse?"]
+    B3["Penalty: pass the limit only for a much larger<br/>expected return, harder the further out (3.01%<br/>far easier than 6%) = rules for exceptions"]
+    B4["Parameters: limit level and penalty severity<br/>theory: set → test → adjust (e.g. 5% → 3%)<br/>data: test many levels, or ML on combinations"]
+    B1 -->|"fixed by"| B2
+    B2 -->|"arbitrariness eased by"| B3
+    B2 --> B4
     B3 --> B4
   end
 
   subgraph SG3["③ How much risk is in the market, how much leverage? (4.1.2–4.1.3)"]
-    M1["Volatility = std dev of returns over time<br/>more volatility → more risk 'is said' to be present<br/>(uncertainty as risk: chosen for easy computation)"]
-    M2["Dispersion = cross-sectional std dev in one period<br/>larger → more diversified bets → less risk<br/>(higher correlation → more risk)"]
-    M3["Limits apply to: single positions, sectors,<br/>asset classes, risk types (e.g., ±5% net market<br/>exposure, market cap) and overall leverage"]
-    M4["VaR-style constant risk: volatility up → leverage down<br/>author: core purpose 'seems to me' flawed (Ch 10)<br/>'often' too little risk in normal times, too much in turmoil"]
-    M5["Leverage follows the odds: scale with strength and<br/>certainty of alpha forecasts ('seems reasonable')<br/>Kelly 1956; many bet 'half Kelly' (returns streaky)"]
-    M1 --> M4
-    M2 --> M4
-    M3 --> M4
-    M4 --> M5
+    M1["Volatility = std dev of returns over time<br/>higher → more risk 'is said' to be present<br/>(uncertainty as risk: chosen for easy math)"]
+    M2["Dispersion: cross-sectional std dev per period<br/>larger → more diversified bets → less risk<br/>(higher correlation → more risk)"]
+    M3["Limits apply to: single positions, sectors,<br/>asset classes, risk types (e.g. ±5% net market<br/>exposure, market cap) and overall leverage"]
+    M4["VaR-style constant risk: 'seems to me' flawed<br/>in its core purpose (Ch 10); 'often' too little<br/>risk in normal times, too much in turmoil"]
+    M5["Scale leverage with strength and certainty of<br/>alpha forecasts ('seems' reasonable); Kelly 1956<br/>many bet 'half Kelly': returns tend to streak"]
+    M1 -->|"up → leverage down"| M4
+    M2 -->|"also a risk proxy"| M4
+    M3 -->|"leverage follows the odds"| M5
+    M3 -->|"leverage holds risk steady"| M4
+    M4 -->|"sounder in theory, harder in practice"| M5
   end
 
   subgraph SG4["④ Which exposures to remove completely? (4.2, 4.2.1)"]
-    E1["Long CVX only, on the view 'CVX beats XOM'<br/>market drops → 'likely' loss even if the view is right<br/>= accidental market-direction risk"]
-    E2["Long CVX + short an equal amount of XOM<br/>→ indifferent to market direction<br/>Rule: remove unintended exposures (not paid enough)"]
-    E3["Risk control inside alpha: forecast each stock<br/>relative to its sector → no sector bet<br/>(the whole risk model can live in the alpha model)"]
+    E1["Long CVX only, as CVX is likely to beat XOM<br/>market drops → 'likely' loss even if right<br/>= accidental market-direction risk"]
+    E2["Long CVX, short an equal amount of XOM<br/>→ indifferent to market direction<br/>Rule: cut unintended exposures, not paid enough"]
+    E3["Risk control inside alpha: forecast each stock<br/>relative to its sector → no sector bet<br/>(the whole risk model can live inside alpha)"]
     E5["Unconstrained market-neutral value model<br/>'very likely' = hidden bet on small caps<br/>(buys fallen stocks, shorts rallied ones)"]
-    E4["Theory-driven model: predefined, named systematic<br/>risks (not diversifiable): market, sector, market cap, rates<br/>→ measure, then bet on purpose or eliminate"]
-    E1 --> E2
+    E4["Theory-driven: named, predefined systematic<br/>(undiversifiable) risks: market, rates, sector,<br/>market cap → measure, bet on purpose or remove"]
+    E1 -->|"fixed by"| E2
     E2 --> E3
     E2 --> E4
     E5 -->|"exposed by"| E4
   end
 
   subgraph SG5["⑤ Theory-driven or empirical risk model? (4.2.2–4.2.3)"]
-    P1["Empirical model: PCA on history finds unnamed factors<br/>Treasuries: 1st factor 'usually' = level of rates<br/>stocks: market, 'usually' then sector; common in stat arb"]
-    P2["'Fooled' by data: non-persistent or spurious factors<br/>Regime change: stale history → risks modelled wrongly,<br/>right again only if it persists (no fix given for either)"]
-    P4["Data vs adaptiveness: 2 years of daily data ≈ 520 days<br/>→ only 2 of 520 points change per day → slow to adapt<br/>shorter window → statistics too weak to act on"]
-    P5["Partial fix ('in part'): 1-minute intraday snapshots<br/>= 'almost 400' data points per day<br/>→ far fewer days for the same significance"]
-    P6["Theory: factors make sense → faith in bad spells<br/>(Buffett in the Internet bubble), but rigid<br/>Empirical: 'may be' more adaptive (e.g., Iraq 2003)"]
-    P7(["Most quants 'tend to' use theory-driven (comfort)<br/>hybrids are reasonable; a small minority add<br/>temporary 'made-to-order' factors by judgment"])
-    P8["Build or buy: premade (BARRA, Northfield, Axioma,<br/>Wolfe) mostly not empirical, mostly equity-only<br/>ready now but generic; build = customised"]
+    P1["Empirical, common in stat arb: PCA on history →<br/>unnamed factors; Treasuries: 1st 'usually' rate<br/>level; stocks: market, 'usually' then sector"]
+    P2["'Fooled' by data: factors that do not persist,<br/>or spurious ones (no fix given)"]
+    P9["Why empirical: 'may be' more adaptive when<br/>market drivers change (e.g. Iraq 2003)"]
+    P3["Regime change: stale history → risks modelled<br/>wrongly, right again only if the new behaviour<br/>persists (no fix given)"]
+    P4["Much data needed: 2 years daily ≈ 520 days<br/>→ only 2 of 520 change per day: slow to adapt<br/>shorter window → statistics too weak to act on"]
+    P5["Partial fix ('in part'): 1-minute snapshots<br/>= 'almost 400' data points per day<br/>→ far fewer days for the same significance"]
+    P6["Why theory: factors make sense → faith in<br/>bad spells (Buffett in the Internet bubble)<br/>− relatively rigid"]
+    P7(["Most quants 'tend to' use theory (comfort)<br/>hybrids are reasonable; a small minority add<br/>temporary 'made-to-order' factors by judgment"])
+    P8["Build, or buy from BARRA, Northfield, Axioma,<br/>Wolfe: mostly not empirical, mostly equity-only<br/>ready now but generic; build = customised"]
     P1 --> P2
-    P1 --> P4
-    P4 --> P5
-    P1 --> P6
+    P1 --> P9
+    P9 -->|"fails early in"| P3
+    P9 -->|"could lose most to"| P4
+    P4 -->|"eased by"| P5
     P6 --> P7
-    P7 --> P8
+    P9 -->|"hybrids use both"| P7
+    P7 -->|"then: build or buy?"| P8
   end
 
   subgraph SG6["⑥ Where should risk control live? (end of 4.2.3)"]
-    L1["Blend deep-value + earnings-surprise signals, then<br/>one overarching risk model → controls sector/market cap<br/>for stocks driven almost entirely by big news"]
-    L2["Author's 'firm opinion': build exposure choices<br/>into each alpha, each with its own risk budget<br/>risk model stays: shows the bets, 'perhaps' broad bands"]
-    L1 --> L2
+    L1["Blend deep value + earnings surprise, then one<br/>risk model over both controls sector, market cap<br/>for stocks driven almost entirely by big news"]
+    L2["Author's 'firm opinion', where possible: exposure<br/>choices inside each alpha, own risk budget each<br/>risk model still shows bets, 'perhaps' broad bands"]
+    L1 -->|"author prefers"| L2
   end
 
   subgraph SG7["⑦ What do risk models miss? (4.3)"]
-    L4["A major risk factor (often outside the risk model)<br/>drives all → not 'anywhere near' 7 independent strategies<br/>(Ch 3); value 'tends to' act like mean reversion"]
-    L6["Judge the true diversification of the strategy mix<br/>and allocate risk accordingly<br/>(can be modelled, but not a conventional risk model)"]
-    L4 --> L6
+    L4["Dominant risk factors, often outside the risk model<br/>→ not 'anywhere near' 7 independent strategies<br/>(Ch 3); value 'tends to' act like mean reversion"]
+    L6["Judge true diversification of the strategy mix,<br/>allocate risk accordingly (can be modelled,<br/>but not a conventional risk model)"]
+    L4 -->|"so"| L6
   end
 
-  K(["Takeaway (4.4): be intentional about each exposure<br/>identify → measure → decide; less risk 'almost always'<br/>= less return; rests on portfolio manager's judgment"])
+  K(["Takeaway (4.4): be intentional about exposures<br/>identify → measure → decide; rests on manager's<br/>judgment; less risk 'almost always' = less return"])
 
+  W3 -->|"example behind definition"| H
   W2 -->|"defines"| H
   W3 -->|"avoided by"| E3
   H -->|"choice: limit size"| B2
-  H -->|"choice: eliminate type"| E2
-  H -->|"targets unforecast risks"| M3
-  B4 -->|"limits applied to"| M3
+  H --->|"choice: eliminate type"| E2
+  H -->|"generally what is limited"| M3
+  B4 --->|"limits applied to"| M3
   E4 -->|"same goal, from data"| P1
-  E4 -->|"theory side of"| P6
-  E3 -.->|"taken further by"| L2
-  P7 -.->|"as one overarching model"| L1
-  M2 -.->|"same logic, strategy level"| L4
-  L2 -.->|"still blind to"| L4
+  E4 -->|"why quants like it"| P6
+  E3 -.->|"taken further by (inferred)"| L2
+  P7 -..->|"as overarching model (inferred)"| L1
+  M2 -.->|"same logic (inferred)"| L4
+  L2 -.->|"still blind to (inferred)"| L4
   P7 -->|"same goal either way"| K
-  L6 -->|"completes"| K
+  L6 -.->|"completes (inferred)"| K
+  W1 -.->|"restated in 4.4"| K
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class H,W2 key
-  class W3,B1,M4,E1,E5,P2,P4,L1,L4 trap
+  class W3,B1,M4,E1,E5,P2,P3,P4,L1,L4 trap
   class B3,M5,E2,E3,P5,L2,L6,K win
 ```
 
 **Cách đọc:**
-- Màu vàng (`key`) là định nghĩa nền của chương: alpha khác risk ở chỗ nào, và hub `Risk = any exposure the alpha model does not intentionally forecast`. Màu đỏ (`trap`) là bẫy hoặc điểm yếu. Mỗi node đỏ có mũi tên tới cách xử lý, hoặc ghi "no fix given" ngay trong node. Màu xanh (`win`) là cách xử lý. Hai node đỏ `Sure thing` (②) và `Unconstrained market-neutral value model` (④) đi tới node không màu, vì cách xử lý của chúng (hard constraint, theory-driven model) là công cụ chuẩn có cả ưu lẫn nhược. Node bo tròn là kết luận. Mũi tên đứt là liên kết do tôi suy ra, không phải sách nói trực tiếp. Mũi tên liền `completes` từ ⑦ tới takeaway cũng là liên kết của tôi, vì §4.4 không nhắc lại §4.3.
-- Hub nối nhiều topic nhất: nó nhận định nghĩa từ ①, rồi tách thành hai nhánh "limit size" (② và ③) và "eliminate type" (④). Hai cầu nối tiếp theo là `Risk control inside alpha` (④), dẫn tới ý kiến riêng của tác giả ở ⑥, và `Theory-driven model` (④), dẫn sang phần so sánh với empirical ở ⑤.
-- Đọc từ trên xuống: vì sao quản lý risk và risk là gì → giới hạn độ lớn khoản cược → đo risk và chọn leverage → loại bỏ cả loại exposure → chọn theory-driven hay empirical → đặt risk control ở đâu → risk model bỏ sót gì → takeaway.
+
+- Màu vàng (`key`) là định nghĩa nền của chương: alpha khác risk ở chỗ nào, và hub `Risk = any exposure the alpha model does not intentionally forecast`. Màu đỏ (`trap`) là bẫy hoặc điểm yếu. Mỗi node đỏ có mũi tên tới cách xử lý, hoặc ghi "no fix given" ngay trong node. Riêng node `Unconstrained value strategy` (①) còn có thêm một mũi tên tới hub, vì sách rút định nghĩa risk từ ví dụ đó. Màu xanh (`win`) là cách xử lý hoặc kết luận. Hai node đỏ `Sure thing` (②) và `Unconstrained market-neutral value model` (④) đi tới node không màu, vì cách xử lý của chúng (hard constraint, theory-driven model) là công cụ chuẩn có cả ưu lẫn nhược. Node bo tròn là kết luận. Nét liền là quan hệ chính, nét đứt là liên hệ yếu hơn. Chữ trong dấu nháy đơn là lời của tác giả, nên "me" là tác giả.
+- Hub nối nhiều topic nhất. Nó nhận định nghĩa và ví dụ từ ①. Từ đó nó dẫn tới "limit size" ở ②, "eliminate type" ở ④, và những thứ thường bị giới hạn ở ③. Hai cầu nối tiếp theo nằm ở ④. Node `Theory-driven` dẫn sang cả hai phía của phần so sánh ở ⑤. Node `Risk control inside alpha` là cách tránh sector bet của ví dụ ở ①, và dẫn tới ý kiến riêng của tác giả ở ⑥.
+- Các nhánh song song ở ②, ③ và ⑤ đọc như sau. Ở ②, mức giới hạn của hard constraint và độ nặng của penalty đều là parameter phải đặt. Ở ③, leverage có thể được chỉnh để giữ risk ổn định, hoặc theo xác suất thắng. Tác giả cho rằng cách sau vững hơn về lý thuyết nhưng khó làm hơn nhiều. Ở ⑤, lợi thế thích nghi của empirical model vướng hai điểm yếu: giai đoạn đầu sau khi regime đổi, và nhu cầu nhiều dữ liệu.
+- Phần không có trong sách: cách gom thành bảy topic, và năm cạnh ghi "(inferred)". Đó là `taken further by` (④ sang ⑥), `as overarching model` (⑤ sang ⑥), `same logic` (③ sang ⑦), `still blind to` (⑥ sang ⑦) và `completes` (⑦ sang takeaway). Sách nêu ý ở hai đầu của mỗi cạnh nhưng không tự nối chúng. Cạnh `exposed by` ở ④ là cách tôi đọc ví dụ small cap: sách đưa nó làm ví dụ về risk ẩn mà một theory-driven model đo được, chứ không nói điều đó trong một câu. Cạnh `restated in 4.4` thì khác: Section 4.4 nói lại đúng ý của phần mở đầu rằng risk management là chọn exposure và chọn độ lớn của nó.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 7 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên, cả 6 cạnh nét đứt được vẽ đứt. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2730px và có 6 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 3995px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.

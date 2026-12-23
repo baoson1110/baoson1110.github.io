@@ -11,7 +11,9 @@ Tên mỗi subgraph ghi trong ngoặc số section của sách mà nó tóm tắ
 flowchart TD
   subgraph SG1["① Why research never stops (opening, 9.1)"]
     W1["Research = 'the heart of quant trading'<br/>mostly alpha models; same principles<br/>hold for the whole black box"]
+    W3["Most judgment-driven stage: without rigor,<br/>quants could easily be led astray by<br/>wishful thinking and emotion"]
     W2["Nature is stable, markets are not:<br/>regulation, psychology, competition<br/>→ research must be ongoing and prolific"]
+    W1 --> W3
     W1 --> W2
   end
 
@@ -26,64 +28,100 @@ flowchart TD
   subgraph SG3["③ Where ideas come from (9.2)"]
     I1["4 sources: market observation (Donchian),<br/>papers (Markowitz, Ch 6), migrating staff,<br/>traders; ML features likely the same"]
     I2["Chart-pattern funds: many came, mostly gone<br/>maybe no valid theory, or traders<br/>less rule-based than believed"]
-    I1 --> I2
+    I1 -->|"from traders"| I2
   end
 
   subgraph SG4["④ Train and measure (9.3–9.3.2)"]
-    T1["In-sample = answer key: try parameter sets<br/>keep the best; more data: + robust,<br/>− may only explain the past"]
+    T1["In-sample = answer key: try parameter sets,<br/>keep the best; more data: + can be robust,<br/>− greater risk it only explains the past"]
     T2["Metrics: profit curve, return, σ, drawdowns,<br/>R², quintiles, % winners, Sharpe/IR/Calmar,<br/>fit with other strategies, time decay"]
     T3["S&P strategy 1982–2000, pre-cost:<br/>746%, R² 0.0085, Calmar 0.31;<br/>1-day delay → 870%; never traded"]
-    T4["Drawdown limits: sample bias (conv. arb<br/>calm 1990–97, hit 1998), no great fix;<br/>resampling helps, deck may be biased"]
-    T5["Sensitivity: nearby parameters should<br/>give similar results (P/E 12 vs 11)<br/>else suspect overfitting"]
+    T4["Drawdown limit 1: sample bias<br/>conv. arb calm 1990–97, hit 1998<br/>no great fix: larger sample, or judgment"]
+    T7["Drawdown limit 2: history is only one path<br/>fix: resampling, a more robust estimate,<br/>but the deck itself may be biased"]
+    T5["Sensitivity: nearby parameters should<br/>give similar results (P/E 12 vs 11)<br/>else be a bit suspicious"]
     T6(["Metrics inform, judgment decides:<br/>confidence to build theories, humility:<br/>most ideas simply don't work"])
-    T1 --> T2 --> T3 --> T4 --> T5 --> T6
+    T1 -->|"best by which metric?"| T2
+    T2 -->|"worked example"| T3
+    T2 --> T4
+    T2 --> T7
+    T2 --> T5
+    T2 --> T6
+    T4 -->|"left to judgment"| T6
   end
 
   subgraph SG5["⑤ How much to fit? (9.3.3)"]
     F1["Overfitting = expecting a sample to tell<br/>the whole story = Type I (false positive)<br/>e.g. height vs maths, confounded by age"]
     F2["Exhibit 9.5: lonely peak D likely luck,<br/>C next to a cliff → pick B:<br/>plateau with margin = robust"]
-    F3["Parsimony (Occam, Popper): few assumptions<br/>but not simpler than needed (Einstein);<br/>too simple = underfitting = Type II"]
-    F4["Fit level tracks alpha supply and demand:<br/>alpha ample until about the early 2010s;<br/>now competition, alt data, ML → fit more"]
+    F3["Parsimony (Occam, Popper): few assumptions<br/>many parameters or signals: more skepticism,<br/>given the higher risk of overfitting"]
+    F7["Einstein: but not simpler than needed<br/>too simple = underfitting = Type II<br/>fix: balance the two risks"]
+    F4["Ample alpha, less fitting ('I suppose')<br/>overfitting the main worry to about early 2010s<br/>now competition, alt data, ML → fit more"]
     F5["Strong prior needs little data:<br/>COVID 2020 (travel hurt, Zoom up);<br/>card data → online retailer sales"]
     F6(["Author's opinion: balance not in the middle;<br/>'good chance' industry over-rates fitting,<br/>esp. beyond the shortest horizons"])
-    F1 --> F2 --> F3 --> F4 --> F5 --> F6
+    F1 -->|"safer choice"| F2
+    F1 -->|"guarded by"| F3
+    F3 -->|"taken too far"| F7
+    F7 -->|"alpha supply, demand?"| F4
+    F7 -->|"how strong a prior?"| F5
+    F4 --> F6
+    F5 --> F6
   end
 
   subgraph SG6["⑥ New data and real trading (9.3.4–9.3.5)"]
-    O1["OOS: parameters fixed, unseen data<br/>R² OOS / R² IS about ½ or better = good<br/>hold-out, rolling, growing window"]
-    O2["Traps: refit after an OOS failure → OOS<br/>becomes in-sample; burning data =<br/>hindsight look-ahead (dot-com)"]
-    O3["Fix: hide or shuffle OOS data, split<br/>research from selection; or skip OOS:<br/>few params + strict in-sample checks"]
+    O8["Back-tests must assume how trades went:<br/>what they cost, which shorts were possible"]
     O4["Costs: 55% right, ±0.01 USD per share:<br/>free → +0.10, cost 0.01 → −0.90 per 100<br/>fix: err high, best roughly right (Ch 5)"]
     O5["Short availability: best shorts hard to<br/>borrow, naked short illegal in the US<br/>no fix given (HTB history hard to find)"]
-    O1 --> O2 --> O3 --> O4 --> O5
+    O1["OOS: parameters fixed, unseen data<br/>R² OOS / R² IS about ½ or better = good<br/>hold-out, rolling, growing window"]
+    O2["Refit after an OOS failure: OOS data<br/>become in-sample; going back and forth:<br/>in general a terrible idea; no fix given"]
+    O6["Burning data: building with hindsight<br/>about the OOS period (dot-com)<br/>= subtle look-ahead bias"]
+    O7["Or skip OOS, 'a bit of a myth' to some:<br/>few params at reasonable values<br/>+ strict in-sample checks"]
+    O3["Hide or shuffle OOS data,<br/>split research from selection<br/>testing stays tricky either way"]
+    O8 --> O4
+    O8 --> O5
+    O1 --> O2
+    O1 --> O6
+    O1 -->|"alternative"| O7
+    O6 -->|"mitigated by"| O3
   end
 
   K1(["Research = most judgment-heavy stage (9.4)<br/>errors get baked in, repeated systematically<br/>→ careful, continuous research program"])
   K2(["Key tradeoff: general = robust, less accurate;<br/>specific = accurate, may break down<br/>'As simple as possible, but not simpler'"])
 
-  W2 -->|"demands rigor of"| SG2
+  W2 --->|"demands rigor of"| S1
+  W3 --->|"disciplined by"| S1
+  W2 -->|"no fair sample exists"| H
+  S1 -->|"assumes a useful past"| H
   S2 -->|"never proven, so"| H
-  S2 -->|"theories come from"| SG3
-  I2 -->|"fix: test it fully"| SG4
+  S1 -->|"theories come from"| I1
+  I2 -->|"fix: test it fully"| T1
   H -.->|"explains (inferred)"| T4
-  H -->|"root of overfitting"| SG5
+  H -->|"root of overfitting"| F1
+  H -->|"so B beats D"| F2
+  H -->|"models generalize it"| K2
+  T1 -->|"risk: only explains past"| F1
   T5 -->|"smoothness = robustness"| F2
-  F2 --->|"fixed params go to"| SG6
-  F3 -.->|"enables (inferred)"| O3
-  O5 -->|"why care matters"| K1
-  F6 -->|"frames"| K2
+  T5 -->|"if not, may indicate"| F1
+  T2 -->|"many metrics reused"| O1
+  T2 -->|"verdict can hinge on"| O8
+  T6 -->|"judgment matters most"| K1
+  F2 -->|"fixed params go to"| O1
+  F3 -.->|"enables (inferred)"| O7
+  F7 -->|"same Einstein rule"| K2
+  W2 -->|"markets keep evolving"| F6
+  W3 -->|"wishful thinking again"| O6
+  O5 -.->|"why care matters (inferred)"| K1
+  F6 -.->|"same balance (inferred)"| K2
   K1 -->|"guided by"| K2
 
   classDef key fill:#ffe9a8,stroke:#c98a00,stroke-width:2px,color:#000
   classDef trap fill:#ffd6d6,stroke:#c0392b,color:#000
   classDef win fill:#d4f5d4,stroke:#2e8b57,stroke-width:2px,color:#000
   class H,S2 key
-  class I2,T4,F1,O2,O4,O5 trap
-  class F2,O3,T6,K1,K2 win
+  class W3,I2,T4,T7,F1,F7,O2,O6,O4,O5 trap
+  class F2,F3,O3,T6,K1,K2 win
 ```
 
 **Cách đọc:**
 
-- Màu vàng (`key`) là ý tưởng nền: falsification và hub "Past = a general guide". Màu đỏ (`trap`) là bẫy. Mỗi bẫy có mũi tên tới cách sửa màu xanh (`win`), hoặc ghi "fix: …", "no great fix" hay "no fix given" ngay trong node, đúng như sách. Node bo tròn là kết luận. Mũi tên nét đứt là quan hệ yếu hơn. Hai mũi tên ghi "(inferred)" là do tôi suy ra, không phải sách nối: sample bias của drawdown với hub, và parsimony với cách bỏ out-of-sample test.
-- Hub "Past = a general guide" nối ② với ④ và ⑤: nó là lý do drawdown lịch sử có thể đánh giá thấp rủi ro, và là gốc của overfitting. Node Exhibit 9.5 ở ⑤ là cầu nối thứ hai: nó nhận câu hỏi về độ nhạy parameter từ ④ và chuyển bộ parameter đã cố định sang out-of-sample test ở ⑥.
-- Đã render bằng Mermaid 11.4.1 và KaTeX 0.16.9 trong built-in browser của Claude desktop app, ở 1280px và 375px. Ở 1280px: 19 công thức không lỗi, cả hai mermaid block đều ra hình, trang không cuộn ngang. Chín hình SVG được xem từng hình qua bản render PNG của Quick Look (macOS). Trong dark mode đã xem hết chapter map, Hình 7 và Hình 10. Ở 375px mọi hình vừa chiều ngang nhưng chữ trong hình nhỏ, và chapter map rộng khoảng 1.490px nên phải cuộn ngang. Trên map, hai label "demands rigor of" và "fix: test it fully" nằm sát ngay trên tiêu đề ② và ④ nhưng vẫn đọc được.
+- Màu vàng (`key`) là hai ý nền: falsification và hub "Past = a general guide". Màu đỏ (`trap`) là bẫy hoặc hạn chế. Mỗi node đỏ có mũi tên tới node xử lý nó, hoặc ghi "fix: …", "no great fix" hay "no fix given" ngay trong node, đúng như sách. Màu xanh (`win`) là cách xử lý hoặc kết luận. Hai node đỏ có mũi tên tới node không tô màu: nguy cơ chiều theo mong muốn chủ quan ở ① được xử lý bằng scientific method ở ②, và chart pattern ở ③ được xử lý bằng cách đưa ý tưởng qua toàn bộ quy trình test ở ④. Node bo tròn là kết luận. Nét liền là quan hệ chính, nét đứt là quan hệ yếu hơn.
+- Hub nhận ba lý do. Scientific method bắt đầu từ quan sát, tức giả định quá khứ có giá trị. Theory không bao giờ được chứng minh. Thị trường luôn thay đổi nên không có sample nào đại diện đầy đủ. Từ hub có mũi tên tới gốc của overfitting, tới lý do chọn điểm B thay vì điểm D ở ⑤, và tới đánh đổi cuối chương. Node Metrics ở ④ là node tách nhiều nhánh nhất: ví dụ S&P strategy, hai hạn chế của drawdown, độ nhạy parameter và phán đoán đều đi ra từ nó. Nó cũng nối sang ⑥, vì nhiều metric được dùng lại trong out-of-sample test. Ở ⑤, hai câu hỏi về cung cầu alpha và độ mạnh của prior đứng song song, rồi cùng dẫn tới ý kiến của tác giả.
+- Bốn mũi tên nét đứt ghi "(inferred)" là do tôi suy ra, không phải sách nối: sample bias của drawdown với hub, parsimony với cách bỏ out-of-sample test, short availability với kết luận về sự cẩn thận ở 9.4, và ý kiến của tác giả về mức fit với đánh đổi cuối chương. Trong bốn cạnh này, cạnh "why care matters (inferred)" là nét đứt trong code nhưng bị vẽ thành nét liền trên website (Mermaid 12.4.1). Có bốn mũi tên nét liền nối hai chỗ mà sách nói cùng một ý nhưng không tự dẫn chiếu: "never proven, so" (falsification ở 9.1 với ý quá khứ chỉ là chỉ dẫn chung ở 9.3), "risk: only explains past" (9.3.1 với định nghĩa overfitting ở 9.3.3), "wishful thinking again" (9.1 với 9.3.4) và "judgment matters most" (9.3.2 với 9.4). Cách gom thành sáu topic là của tôi.
+- Test: sơ đồ này được vẽ lại ngày 2026-12-23 và render bằng Mermaid 12.4.1 (look neo, cấu hình của website) và Mermaid 11.4.1 (cấu hình của trang HTML) trong Chrome 159 headless, qua một trang thử local. Script trong trang cho thấy ở cả hai bản: không lỗi cú pháp, đủ 6 subgraph và 32 node, không nhãn cạnh nào đè lên tiêu đề subgraph, node hay nhãn khác, không cạnh nào chỉ ngược lên. Ở 12.4.1 có 1 cạnh nét đứt bị vẽ thành nét liền. Tôi đã xem ảnh chụp toàn bộ sơ đồ ở cả hai bản, thu nhỏ cho vừa màn hình. Ở 12.4.1 sơ đồ rộng 2550px và có 5 đường cạnh chạy ngang qua tiêu đề subgraph. Ở 11.4.1 sơ đồ rộng 4890px và có 1 đường cạnh chạy ngang qua tiêu đề subgraph, nên phải cuộn ngang trong trang HTML. Chưa xem dark mode, bề rộng điện thoại và artifact. Phần chữ, hình và công thức phía trên không đổi trong lần này.
